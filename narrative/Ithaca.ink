@@ -9,32 +9,6 @@
 
 INCLUDE homecoming.ink
 
-VAR f_athena = false
-VAR f_bare = true
-VAR f_seen = false
-VAR f_late = false
-VAR f_rope = false
-VAR f_helped = false
-VAR f_observed = false
-VAR f_tale = false
-VAR f_claim = "none"
-VAR f_word = "quiet"
-VAR f_suspicion = 0
-VAR f_turn = 0
-VAR f_heard = false
-VAR f_weaving = false
-VAR f_asked = false
-VAR f_well = false
-VAR f_private = false
-VAR f_helpSon = false
-VAR f_result = "secret"
-VAR f_early = false
-VAR f_met = false
-VAR f_atWell = false
-VAR f_trust = false
-VAR f_empty = false
-VAR f_listening = false
-VAR f_proof = false
 VAR v_escort = false
 VAR v_response = ""
 VAR v_used = 0
@@ -118,19 +92,17 @@ The homecoming of Odysseus
 === chapters ===
 These starts supply a previous journey. Begin at the bay to make every choice yourself.
 + [14 · Eumaeus’s welcome · disguised]
-    ~ f_bare = false
     ~ guise = "masked"
     -> supplied_farm
 + [14 · Eumaeus’s welcome · undisguised]
     ~ guise = "bare"
     -> supplied_farm
 + [15–16 · The crossing and the reunion]
-    ~ f_bare = false
     ~ guise = "masked"
     ~ giftsHidden = true
-    ~ f_athena = true
-    ~ f_tale = true
-    ~ f_turn = 3
+    ~ metAthena = true
+    ~ tale = true
+    ~ turn = 3
     Story so far · A disguised guest has told Eumaeus a Cretan tale.
     -> crossing
 + [17 · The village] -> sample_village
@@ -173,7 +145,7 @@ Up to three errands before nightfall. Take the east road to leave without him.
 
 === supplied_farm ===
 ~ giftsHidden = true
-~ f_athena = true
+~ metAthena = true
 ~ suppliedArrival = true
 ~ welcomeAs = guise
 Story so far · Eumaeus drove off the dogs.
@@ -188,42 +160,53 @@ Odysseus thinks · Twenty years away. What has become of my house?
 + [Inspect the skiff]
     Odysseus thinks · A little fishing boat. The Phaeacian ship is long gone.
     -> shore
-+ [Climb now · Leave the gifts] -> climb
++ [Climb now · Leave the gifts]
+    ~ rushed = true
+    -> climb
 
 === shepherd ===
 -> scene_shore ->
 + [The mist lifts]
-    ~ f_athena = true
+    ~ metAthena = true
     -> scene_smile ->
     -> cave
-+ [Climb now · Leave the gifts] -> climb
++ [Climb now · Leave the gifts]
+    ~ rushed = true
+    -> climb
 
 === cave ===
 + [Hide the gifts]
     -> scene_gifts ->
     -> stone
-+ [Climb now · Leave the gifts] -> climb
++ [Climb now · Leave the gifts]
+    ~ rushed = true
+    -> climb
 
 === stone ===
 + [Roll the stone]
     ~ giftsHidden = true
     You roll the stone across the entrance.
     -> disguise
-+ [Climb now · Leave the gifts] -> climb
++ [Climb now · Leave the gifts]
+    ~ rushed = true
+    -> climb
 
 === disguise ===
 + [Return to Athena]
     -> scene_disguise ->
     -> accept
-+ [Climb as I am] -> climb
++ [Climb as I am]
+    ~ rushed = true
+    -> climb
 
 === accept ===
 + [Accept disguise]
-    ~ f_bare = false
     ~ guise = "masked"
     -> scene_beggar ->
     -> climb
-+ [Climb as I am] -> climb
++ [Climb as I am]
+    ~ rushed = true
+    -> climb
 
 === climb ===
 // Athena never disguises you unasked. Climbing early is climbing as you are.
@@ -231,14 +214,14 @@ Odysseus thinks · Twenty years away. What has become of my house?
     ~ guise = "bare"
 }
 {not giftsHidden:
-    ~ f_suspicion += 1
+    ~ suspicion += 1
 }
-{f_bare: {climb_note()}}
+{(guise == "bare"): {climb_note()}}
 + [Climb to the farm] -> dogs
 + [Homer’s account · Book 13]
     Athena appears as a young shepherd. Odysseus invents a Cretan past. They hide his gifts in the cave of the Nymphs before she disguises him.
-    Your journey · {f_bare:You climbed without a disguise. {giftsHidden:The gifts are safe.|You left the gifts in sight.}|You hid the gifts and took the disguise, as in Homer.}
-    Our adaptation · {f_bare:The game lets you climb in your own face and seek Athena’s help later. The farmhand is invented.|The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written.}
+    Your journey · {(guise == "bare"):You climbed without a disguise. {giftsHidden:The gifts are safe.|You left the gifts in sight.}|You hid the gifts and took the disguise, as in Homer.}
+    Our adaptation · {(guise == "bare"):The game lets you climb in your own face and seek Athena’s help later. The farmhand is invented.|The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written.}
     -> to_farm
 
 === to_farm ===
@@ -253,43 +236,57 @@ Odysseus thinks · Twenty years away. What has become of my house?
 -> rescue
 
 === rescue ===
-~ f_seen = f_bare
 -> scene_rescue ->
 + [Explore the farm] -> farm
 
 === farm ===
-~ f_listening = f_turn == 0 and f_bare
-~ f_empty = not f_seen and f_claim == "none" and f_suspicion == 0
-~ f_trust = f_helped and f_suspicion == 0
-~ f_proof = f_trust and f_observed
-Eumaeus’s farm · {3 - f_turn} {f_turn == 2:errand|errands} left
-+ {f_word == "overheard"} [Stop the farmhand] -> stop_hand
-+ {f_word != "overheard" and f_turn < 2 and not f_heard} [{f_listening:Meet the farmhand|Visit the skiff}] -> skiff
-+ {f_bare} [{f_athena:Speak to Athena|Speak to the shepherd} · Free] -> late_mask
-+ {not f_helped and not f_rope} [Search the beach · Free] -> rope
-+ {not f_helped} [Mend the pen{f_rope: · Free}] -> pen
-+ {not f_observed} [Watch from the olives] -> prayer
-+ {f_claim == "none" and (not f_tale or f_proof)} [Speak to Eumaeus] -> yard
-+ {not f_well} [Follow the stepping stones · Free]
-    ~ f_well = true
-    A well behind the olives. From here I can barely hear the yard.
+Eumaeus’s farm · {3 - turn} {turn == 2:errand|errands} left // principles-ok: v0.13.3 wording predates the principles; remove when the farm is reworked
++ {offered("shoreline")} [{label("shoreline")}] -> act("shoreline")
++ {offered("shepherd")} [{label("shepherd")} · Free] -> act("shepherd")
++ {offered("rope")} [{label("rope")} · Free] -> act("rope")
++ {offered("pen")} [{label("pen")}{free("pen"): · Free}] -> act("pen")
++ {offered("grove")} [{label("grove")}] -> act("grove")
++ {offered("farmer")} [{label("farmer")}] -> act("farmer")
++ {not foundWell} [Follow the stepping stones · Free]
+    ~ foundWell = true
+    {well_found()}
     Behind the wall, the voices in the yard fade.
     -> farm
-+ {f_well and f_claim != "known" and (f_seen or (f_claim == "none" and (not f_tale or f_trust)))} [Speak by the well] -> well
-+ {not f_asked} [Sit by the fire] -> fire
-+ [Rest at the hut] -> rest
++ {offered("well")} [{label("well")}] -> act("well")
++ {offered("hearth")} [{label("hearth")}] -> act("hearth")
++ [{label("rest")}] -> act("rest")
 + [Look around · Free] -> farm_notes
 + [Leave for town · Miss the reunion] -> leave_farm
 
+// Every farm opportunity runs the same way. The words and the rules are in
+// homecoming.ink, which the 3D game uses too.
+=== act(id) ===
+{voice(id)}{prompt(id)}
++ [{yes(id)}] -> do(id, false)
++ {second(id)} [{no(id)}] -> do(id, true)
++ {second(id)} [Keep exploring] -> farm
++ {not second(id)} [{no(id)}] -> farm
+
+=== do(id, isSecond) ===
+~ temp said = resolve(id, isSecond)
+{ said == "":
+    -> farm
+}
+{said}
+{ turn >= 3:
+    -> cloak
+}
+-> farm
+
 === farm_notes ===
 Odysseus thinks · Who can I trust before nightfall?
-{suppliedArrival:Story so far · The gifts were hidden. {f_seen:Odysseus reached the farm in his own face.|Athena disguised Odysseus before the climb.}{f_late: You returned for a disguise.}}
-{f_seen:Over bread, Eumaeus almost called me by another name.|Eumaeus still sets a place for his absent master.}
-{f_seen and not suppliedArrival:You climbed without a disguise. {f_late:You went back to Athena for one. }{giftsHidden:The gifts are safe.|You left the gifts in sight.}}
-{f_word == "overheard":The farmhand leaves with your name after the next action.|Walk and inspect freely. Each commitment uses one action unless marked free.}
-Eumaeus · {f_claim == "known":He knows your name and has pledged his help.|{f_suspicion > 0:He’s wary of you and protective of the prince.|{f_claim == "doubted":He doubts your claim but won’t turn you away.|{f_trust:He trusts you as a guest. Your name is still safe.|He offers shelter to a stranger. His confidence must be earned.}}}}
-Telemachus · {f_suspicion > 0 or f_word == "spread":Eumaeus fears for his safety. Expect a wary welcome.|{f_bare:He was a baby when you left. Will he know you?|He hasn’t seen through your disguise.}}
-Word in town · {f_word == "spread":The suitors have heard a rumour of your return.|{f_word == "overheard":The lad knows your name. Reach the skiff before dusk.|{f_word == "stopped":The farmhand agreed to keep quiet.|{f_private:Only Eumaeus heard you at the well. The road is quiet.|No word of your return has reached town.}}}}
+{suppliedArrival:Story so far · The gifts were hidden. {(welcomeAs == "bare"):Odysseus reached the farm in his own face.|Athena disguised Odysseus before the climb.}{(guise == "late"): You returned for a disguise.}}
+{(welcomeAs == "bare"):Over bread, Eumaeus almost called me by another name.|Eumaeus still sets a place for his absent master.}
+{(welcomeAs == "bare") and not suppliedArrival:You climbed without a disguise. {(guise == "late"):You went back to Athena for one. }{giftsHidden:The gifts are safe.|You left the gifts in sight.}}
+{word == "overheard":The farmhand leaves with your name after the next action.|Walk and inspect freely. Each commitment uses one action unless marked free.}
+Eumaeus · {claim == "known":He knows your name and has pledged his help.|{suspicion > 0:He’s wary of you and protective of the prince.|{claim == "doubted":He doubts your claim but won’t turn you away.|{trusted():He trusts you as a guest. Your name is still safe.|He offers shelter to a stranger. His confidence must be earned.}}}}
+Telemachus · {suspicion > 0 or word == "spread":Eumaeus fears for his safety. Expect a wary welcome.|{(guise == "bare"):He was a baby when you left. Will he know you?|He hasn’t seen through your disguise.}}
+Word in town · {town_note()}
 + [Look inside]
     Odysseus thinks · A bed of brushwood. The smoke smells of olive wood.
     -> farm
@@ -297,167 +294,6 @@ Word in town · {f_word == "spread":The suitors have heard a rumour of your retu
     Odysseus thinks · He keeps the pen in good repair. Whom does he expect to come home?
     -> farm
 + [Keep exploring] -> farm
-
-=== stop_hand ===
-He’s untying the skiff. Give him your last silver to keep the story out of town?
-+ [Buy his silence]
-    ~ f_word = "stopped"
-    {f_bare:The lad pockets your silver. “I saw a traveller. That’s all.” Your name is safe. Eumaeus still has doubts.|The lad pockets your silver. “One old beggar on the hill. That’s all I saw.” Your name is safe. Eumaeus still has his doubts.}
-    -> spend_farm
-+ [Leave it] -> farm
-
-=== skiff ===
-The lad knows every sailor in the bay. Ask him why the harbour is so quiet?
-+ [Ask about ships]
-    ~ f_heard = true
-    “The suitors took a ship to lie in wait for the prince.” You can warn Telemachus that his enemies may follow him home.
-    -> spend_farm
-+ [Leave it] -> farm
-
-=== late_mask ===
-Athena · {f_athena:A familiar face draws eyes. Shall I give you the face of an old beggar?|You walked past a goddess, Odysseus. Shall I give you a face no one here will know?}
-+ [Take the disguise]
-    ~ f_bare = false
-    ~ guise = "late"
-    ~ f_late = true
-    ~ f_athena = true
-    {f_word == "quiet":Athena brushes your cheek. Your back bends. A beggar’s staff rests in your hand.|Athena changes your face. The farmhand still remembers the name you gave.}
-    -> farm
-+ [Stay as I am] -> farm
-
-=== rope ===
-Odysseus thinks · {not giftsHidden:The gifts still glint in the open. Hide them and bring the rope back for the pen?|A coil of good rope lies beside the cave. I could put it to use at the pen.}
-+ [Take the rope]
-    ~ f_rope = true
-    {not giftsHidden:
-        ~ giftsHidden = true
-        ~ f_suspicion = MAX(0, f_suspicion - 1)
-        You hide the gifts in the cave and take the rope. No riches left to give you away.
-    - else:
-        You take the coil. Mending the pen will cost no daylight.
-    }
-    -> farm
-+ [Leave it] -> farm
-
-=== pen ===
-Odysseus thinks · {f_rope:The rope I found fits the gate. I can mend it in minutes.|The latch is fraying. Splicing it takes time. Perhaps there’s spare rope by the cave.}
-+ [{f_rope:Use the rope|Splice the latch}]
-    ~ f_helped = true
-    ~ f_suspicion = MAX(0, f_suspicion - 1)
-    {f_suspicion > 0:The gate holds. Eumaeus nods, but keeps watching you.|Eumaeus tests the knot and smiles. He beckons you closer to the fire.}
-    {f_rope: -> farm}
-    -> spend_farm
-+ [Leave it] -> farm
-
-=== prayer ===
-Odysseus thinks · From here I can hear Eumaeus at his evening prayers. Should I stay a while?
-+ [Listen quietly]
-    ~ f_observed = true
-    {f_claim == "doubted":“Zeus, send my master home.” He still hopes, even though he doubted me.|{f_claim == "known":Eumaeus sets aside the finest cut. “Zeus, let his son come home safely too.”|“Zeus, send my master home.” He’s loyal. If I earn his trust, my scar could prove my name.}}
-    -> spend_farm
-+ [Leave it] -> farm
-
-=== yard ===
-~ f_atWell = false
-{
-- f_proof:
-    Eumaeus · I’d know my king by the old scar on his leg. We’re alone. You can speak freely.
-- f_turn > 0:
-    Eumaeus · You ask after Odysseus like a friend. Who are you, stranger?
-- f_empty:
-    Eumaeus · I could tell you about him by the fire. But who are you, stranger?
-- f_seen:
-    Eumaeus · {f_listening:Who are you? Careful, that lad hears everything. Beyond the olives, I draw water alone.|There’s something familiar about you. I draw water alone beyond the olives. Who are you, stranger?}
-- else:
-    Eumaeus · The lad’s gone down to the bay. Just us now. Who are you, stranger?
-}
--> claim
-
-=== well ===
-~ f_atWell = true
-~ f_proof = f_seen or f_trust
-{f_seen:
-    Eumaeus · {f_late:You have a different face, but I know that voice. My king carried a scar from a boar.|I’d still stand by my king. A boar left a scar on his leg. Could you be him?}
-- else:
-    Eumaeus · {f_proof:You mended my gate. I’ll hear you out. My king had a scar from a boar. Do you?|{f_turn == 0:Even that lad can’t hear us here. Now, stranger, who are you?|Only the olives are listening. Who are you, stranger?}}
-}
--> claim
-
-=== claim ===
-+ {not f_tale and f_claim == "none"} [Tell a Cretan tale]
-    ~ f_tale = true
-    You tell a tale of Crete and a king still alive. Eumaeus shakes his head. “Eat. You owe me no stories.”
-    -> spend_farm
-+ {f_tale and f_claim == "none"} [Keep my secret] -> farm
-+ [{f_proof:Show my scar|Reveal my name}]
-    { f_proof:
-        ~ f_private = f_atWell
-        {f_claim == "doubted":
-            ~ f_suspicion = MAX(0, f_suspicion - 1)
-        }
-        ~ f_claim = "known"
-        {f_atWell:He traces the scar and embraces you. “My king. Let the boy hear it from you.”|He traces the scar. “My king!” He embraces you. “Your son must hear it from you.”}
-    - else:
-        ~ f_claim = "doubted"
-        ~ f_suspicion += 1
-        {
-        - f_atWell:
-            ~ f_private = true
-            “I’ve heard too many tales of my master.” Eumaeus draws back. No one else heard your name.
-        - f_listening:
-            ~ f_word = "overheard"
-            “I’ve heard too many tales of my master.” The farmhand heard you. Catch him at the skiff before your next errand.
-        - f_turn == 0:
-            “I’ve heard too many tales of my master.” Eumaeus draws back. No one else heard your name.
-        - else:
-            “Don’t trade on a dead man’s name.” Eumaeus steps back. “I’ll warn the boy.”
-        }
-    }
-    -> spend_farm
-+ [Keep exploring] -> farm
-
-=== fire ===
-Eumaeus · {f_suspicion > 0:I’ll share my bread. I won’t share the queen’s business with someone I can’t trust.|{f_empty:My master sat there. His wife still keeps his place, too.|{f_trust or f_observed:Come closer. What do you want to know of the queen?|The queen has troubles enough. Why would a stranger ask about her?}}}
-+ [{f_suspicion > 0:Offer an apology|{f_empty:Ask about his wife|{f_observed:Mention his prayer|Ask about Penelope}}}]
-    ~ f_asked = true
-    {
-    - f_suspicion > 0:
-        ~ f_suspicion -= 1
-        You apologise. “We’ve both known hard days,” he says. “I’ll speak more gently of you.”
-    - f_empty or f_trust or f_observed:
-        ~ f_weaving = true
-        {f_empty:“Penelope unpicked her weaving each night to keep the suitors waiting. She bought her son time.”|“The queen still weeps for him. She unpicked her weaving each night to keep the suitors waiting.” Your son might listen if you speak of her.}
-    - else:
-        ~ f_suspicion += 1
-        “What business is she of yours?” Eumaeus draws the door shut. He suspects you’re here for the suitors.
-    }
-    -> spend_farm
-+ {f_claim != "known"} [Press for names]
-    ~ f_asked = true
-    ~ f_suspicion += 1
-    “Who sent you to ask which servants are loyal?” Eumaeus turns away. He’ll keep you away from the prince.
-    -> spend_farm
-+ [Keep exploring] -> farm
-
-=== rest ===
-Odysseus thinks · If I take my place by the hearth now, the day’s opportunities will pass.
-+ [Rest until morning]
-    ~ f_turn = 2
-    You settle by the fire and let the last of the daylight slip away.
-    -> spend_farm
-+ [Keep exploring] -> farm
-
-=== spend_farm ===
-~ f_turn += 1
-{
-- f_turn >= 2 and f_word == "overheard":
-    ~ f_word = "spread"
-     Too late. The lad took your name to town. A suitor watches the road.
-- f_turn == 2 and f_word != "stopped":
-     The farmhand has left for town.
-}
-{f_turn >= 3: -> cloak}
--> farm
 
 === cloak ===
 Nightfall
@@ -471,8 +307,8 @@ Nightfall
 + [The crossing] -> crossing
 + [Homer’s account · Book 14]
     Odysseus sits down and drops his stick. Eumaeus drives off four dogs, feeds him and hears a long Cretan tale. He lends him a cloak.
-    Your journey · {suppliedArrival:Story so far · Eumaeus drove off the dogs. |{called:You called for help instead of crouching. |{f_seen:You crouched without a staff. |You dropped the staff. }}}
-    {f_claim != "none":{f_private:{f_word != "quiet":You gave your name in the yard, then proved it by the well. |Only Eumaeus heard your claim at the well. }|You spoke your name early. }In Homer, Eumaeus recognises the scar in Book 21.|{f_tale:You told the Cretan story.|You kept your name secret without the Cretan story.}}
+    Your journey · {suppliedArrival:Story so far · Eumaeus drove off the dogs. |{called:You called for help instead of crouching. |{(welcomeAs == "bare"):You crouched without a staff. |You dropped the staff. }}}
+    {claim != "none":{privateClaim:{word != "quiet":You gave your name in the yard, then proved it by the well. |Only Eumaeus heard your claim at the well. }|You spoke your name early. }In Homer, Eumaeus recognises the scar in Book 21.|{tale:You told the Cretan story.|You kept your name secret without the Cretan story.}}
     Our adaptation · The empty stool and the early chance to prove your name are inventions. In Homer, Eumaeus sees the scar in Book 21.
     -> crossing
 
@@ -497,45 +333,39 @@ Eumaeus · Telemachus! My sweet boy, you’re alive. Let me look at you.
 + [Leave for town · Miss the reunion] -> leave_farm
 
 === message ===
-Telemachus · {f_suspicion > 0 or f_word == "spread":Stay there, stranger. What do you want with me?|Stay seated, stranger. We’ll find room.}
-Eumaeus · {f_claim == "known":A friend of our house, my boy. You can trust him.|{f_word == "spread":The farmhand’s taken this man’s claim to town. The suitors will hear.|{f_suspicion > 0:Be careful, my boy. I don’t trust his questions.|{f_helped:He mended my gate without asking for a thing.|A guest under my roof. I leave him in your care.}}}}
+Telemachus · {suspicion > 0 or word == "spread":Stay there, stranger. What do you want with me?|Stay seated, stranger. We’ll find room.}
+Eumaeus · {claim == "known":A friend of our house, my boy. You can trust him.|{word == "spread":The farmhand’s taken this man’s claim to town. The suitors will hear.|{suspicion > 0:Be careful, my boy. I don’t trust his questions.|{helped:He mended my gate without asking for a thing.|A guest under my roof. I leave him in your care.}}}}
 Telemachus · Go quickly, Eumaeus. Tell my mother I’m safe. Tell her alone.
-+ {f_heard or f_weaving} [{f_heard and f_weaving:Tell of loom and ambush|{f_heard:Warn of the ambush|Speak of the loom}}]
-    ~ f_helpSon = true
-    Odysseus · {f_heard and f_weaving:Your mother undid the weaving to protect you. Now the suitors have a ship watching for you.|{f_heard:Those men at sea will be coming back. Don’t let them catch you on the road.|Your mother undid the web at night. She’s been protecting your place here.}}
++ {heard or weaving} [{heard and weaving:Tell of loom and ambush|{heard:Warn of the ambush|Speak of the loom}}]
+    ~ helpedSon = true
+    Odysseus · {heard and weaving:Your mother undid the weaving to protect you. Now the suitors have a ship watching for you.|{heard:Those men at sea will be coming back. Don’t let them catch you on the road.|Your mother undid the web at night. She’s been protecting your place here.}}
     Telemachus · You’ve been listening. Perhaps I was too quick to judge you.
     -> visit
-+ [{f_heard or f_weaving:Say nothing|Follow the dogs’ gaze}] -> visit
++ [{heard or weaving:Say nothing|Follow the dogs’ gaze}] -> visit
 + [Leave for town · Miss the reunion] -> leave_farm
 
 === visit ===
 Athena · Your son can’t see me. But the dogs can. See how they shrink away?
-Athena · {f_suspicion >= 2 and not f_helpSon:He won’t stay alone with you. You gave him too many reasons for doubt. He’s leaving for town.|{f_bare:He was a baby when you left. Tell him who you are now, or let him go.|{(f_suspicion > 0 or f_word == "spread") and not f_helpSon:Your son is wary. Show him your face now or he’ll leave without you.|It’s time. Let him see his father. If you wait, he’ll leave for town.}}}
-+ {f_suspicion < 2 or f_helpSon} [{f_bare:Tell him my name|Show my face}] -> reveal
-+ [{f_bare:Say nothing|Stay hidden}]
+Athena · {suspicion >= 2 and not helpedSon:He won’t stay alone with you. You gave him too many reasons for doubt. He’s leaving for town.|{(guise == "bare"):He was a baby when you left. Tell him who you are now, or let him go.|{(suspicion > 0 or word == "spread") and not helpedSon:Your son is wary. Show him your face now or he’ll leave without you.|It’s time. Let him see his father. If you wait, he’ll leave for town.}}}
++ {suspicion < 2 or helpedSon} [{(guise == "bare"):Tell him my name|Show my face}] -> reveal
++ [{(guise == "bare"):Say nothing|Stay hidden}]
     Telemachus · Tell Eumaeus I’ve gone ahead.
-    {f_bare:Odysseus · I watched him go. Athena, give me a beggar’s face. I’ll find my son in the palace.|Odysseus thinks · I watched him go. Now I’ll have to find my son in a palace full of enemies.}
-    ~ f_result = "missed"
+    {(guise == "bare"):Odysseus · I watched him go. Athena, give me a beggar’s face. I’ll find my son in the palace.|Odysseus thinks · I watched him go. Now I’ll have to find my son in a palace full of enemies.}
+    ~ waiting = true
+    ~ result = ending()
     -> farm_end
 + [Leave for town · Miss the reunion] -> leave_farm
 
 === reveal ===
-~ f_met = true
-{
-- f_word == "spread":
-    ~ f_result = "rumour"
-- f_suspicion > 0 and not f_helpSon:
-    ~ f_result = "uneasy"
-- f_claim == "known":
-    ~ f_result = "household"
-}
-{f_bare:
+~ met = true
+~ result = ending()
+{(guise == "bare"):
     Telemachus · Why do you look at me like that?
     Odysseus · You were small enough to carry in one arm. I’m your father.
     Telemachus · Strangers have promised his return all my life. How can I believe you?
     Odysseus · Look at me, Telemachus. You have my eyes. Your mother always said so.
 - else:
-    Telemachus · {(f_suspicion > 0 or f_word == "spread") and not f_helpSon:Eumaeus warned me about you. An old man one moment, a god the next!|Your clothes, your face … you must be a god!}
+    Telemachus · {(suspicion > 0 or word == "spread") and not helpedSon:Eumaeus warned me about you. An old man one moment, a god the next!|Your clothes, your face … you must be a god!}
     Odysseus · No god. I’m your father, the man you grieve for.
     Telemachus · No mortal could change like this. Some spirit is playing with me.
     Odysseus · Athena made me old and made me young again. After twenty years, my son, I’m home.
@@ -546,24 +376,24 @@ Athena · {f_suspicion >= 2 and not f_helpSon:He won’t stay alone with you. Yo
 They hold each other and weep. For a long time neither can speak.
 Telemachus · There are more than a hundred of them. How can the two of us stand against so many?
 Odysseus · Athena and Zeus stand with us. Go on to the palace tomorrow. I’ll come later, as a beggar.
-Telemachus · {f_result == "household":Eumaeus can let you in by the servants’ door. The three of us will keep the secret.|{f_result == "rumour":Your name’s already on the road to town. They’ll watch the gate. I’ll look for another way in.|{f_result == "uneasy":Father, you risked too much. I won’t bring the servants into this. You’ll have to enter alone.|Even Mother must wait. We’ll keep this between us.}}}
-+ [{f_bare:A beggar’s face|The disguise returns}]
-    Dusk · {f_bare:Before Eumaeus returns, Athena gives you a beggar’s face for the road to town.|Athena makes you old again before Eumaeus returns.}
+Telemachus · {result == "household":Eumaeus can let you in by the servants’ door. The three of us will keep the secret.|{result == "rumour":Your name’s already on the road to town. They’ll watch the gate. I’ll look for another way in.|{result == "uneasy":Father, you risked too much. I won’t bring the servants into this. You’ll have to enter alone.|Even Mother must wait. We’ll keep this between us.}}}
++ [{(guise == "bare"):A beggar’s face|The disguise returns}]
+    Dusk · {(guise == "bare"):Before Eumaeus returns, Athena gives you a beggar’s face for the road to town.|Athena makes you old again before Eumaeus returns.}
     Eumaeus · The queen knows you’re safe. I saw another ship coming in. The suitors are back.
-    Telemachus · {f_result == "household":Watch the servants’ door for us tomorrow, old friend.|{f_result == "rumour":Keep him clear of the main gate. Word travels fast.|{f_result == "uneasy":I’ll go ahead. Let the stranger find his own way.|Tomorrow, bring our guest to town. I’ll go ahead.}}}
+    Telemachus · {result == "household":Watch the servants’ door for us tomorrow, old friend.|{result == "rumour":Keep him clear of the main gate. Word travels fast.|{result == "uneasy":I’ll go ahead. Let the stranger find his own way.|Tomorrow, bring our guest to town. I’ll go ahead.}}}
     -> farm_end
 
 === leave_farm ===
-~ f_early = true
-~ f_result = "missed"
-{f_word == "overheard":
-    ~ f_word = "spread"
+~ earlyRoad = true
+~ result = "missed"
+{word == "overheard":
+    ~ word = "spread"
 }
-{f_bare:Athena masks you for town. You missed your son. The weaver may help.|You left before the reunion. The weaver may help you reach your son.}
+{(guise == "bare"):Athena masks you for town. You missed your son. The weaver may help.|You left before the reunion. The weaver may help you reach your son.}
 -> farm_end
 
 === farm_end ===
-{f_result:
+{result:
 - "secret":
     The secret reunion
     Your son goes ahead. Eumaeus will escort a stranger through the palace gates. Only Telemachus knows your face.
@@ -582,28 +412,27 @@ Telemachus · {f_result == "household":Eumaeus can let you in by the servants’
 }
 + [Take the road to town] -> village
 + [Journal · Your son]
-    {f_early:You chose the road before the reunion. The weaver in town might help you reach your son.}
-    Telemachus · {not f_met:He left without learning who you are.|{f_result == "uneasy":He knows you but doubts your judgement.|He knows you and will help.}}
+    {earlyRoad:You chose the road before the reunion. The weaver in town might help you reach your son.}
+    Telemachus · {not met:He left without learning who you are.|{result == "uneasy":He knows you but doubts your judgement.|He knows you and will help.}}
     -> farm_end
-+ {not f_early} [Homer’s account · Book 16]
++ {not earlyRoad} [Homer’s account · Book 16]
     The dogs welcome Telemachus. He sends Eumaeus to Penelope. Only Odysseus and the dogs see Athena. Father and son reunite and plan in secret.
-    {not f_met:You left without telling Telemachus who you are. He still thinks his father is missing.}
+    {not met:You left without telling Telemachus who you are. He still thinks his father is missing.}
     Our adaptation · The farmyard stands in for the hut and its surroundings. The conversation and the suitors’ return are condensed.
     -> village
 
 // BOOK 17   •   The road and the market
 
 === sample_village ===
-~ f_bare = false
-~ f_met = true
-~ f_tale = true
+~ met = true
+~ tale = true
 Story so far · Telemachus knows your name. Eumaeus walks beside you.
 -> village
 
 === village ===
-~ v_escort = f_result == "secret" or f_result == "household" or f_result == "rumour"
+~ v_escort = result == "secret" or result == "household" or result == "rumour"
 17 · The road to town
-{f_result:
+{result:
 - "secret": Telemachus has gone ahead. Eumaeus walks beside you, keeping his promise to shelter a stranger.
 - "household": Eumaeus knows you. He’s arranged for the servants to open the kitchen door.
 - "uneasy": Telemachus doubts your judgement. You’re travelling alone. The villagers may know another way in.
@@ -634,7 +463,7 @@ You skirted Melanthius and spotted the flock. Follow it before the market closes
 -> market
 
 === market ===
-~ v_watched = not v_calmed and (f_word == "spread" or f_result == "rumour" or v_response == "challenge")
+~ v_watched = not v_calmed and (word == "spread" or result == "rumour" or v_response == "challenge")
 ~ v_ally = v_help or v_response == "challenge"
 Market square · {2 - v_used} {v_used == 1:action|actions} left
 + {v_used < 2 and not v_water and not v_help} [Fill a water jar · Free] -> water
@@ -642,7 +471,7 @@ Market square · {2 - v_used} {v_used == 1:action|actions} left
 + {v_used < 2 and not v_bread} [Help the baker] -> baker
 + {v_used < 2 and (not v_heard or (v_response == "passed" and v_help and not v_message and not v_calmed))} [Listen in the square] -> crowd
 + {v_used < 2 and v_heard and v_response != "challenge"} [Follow the shepherds] -> flock
-+ {v_bread or f_result == "household"} [Take the servants’ door] -> kitchen
++ {v_bread or result == "household"} [Take the servants’ door] -> kitchen
 + [Approach the main gate] -> gate
 + [Journal · Market square]
     Odysseus thinks · The feast is approaching. How will I reach the palace?
@@ -689,10 +518,10 @@ Baker · The suitors want their bread. Will you take this basket to the servants
     {v_response == "quiet" and v_used == 0:Melanthius eats with Eurymachus. His shepherds are still outside. Follow them now, before the feast.|The goatherd sits beside Eurymachus. The servants will believe anything he tells them.}
     ~ v_used += 1
     -> market
-+ {v_ally} [{f_result == "missed":Send word to my son|{v_watched:Dispel the rumour|Ask for an escort}}]
++ {v_ally} [{result == "missed":Send word to my son|{v_watched:Dispel the rumour|Ask for an escort}}]
     ~ v_heard = true
     ~ v_used += 1
-    {f_result == "missed":
+    {result == "missed":
         ~ v_message = true
         A neighbour runs ahead. Your son will hear that a stranger from the farm asks for a private audience.
     - else:
@@ -770,7 +599,7 @@ Story so far · Your son knows you. You enter as a guest with Eumaeus.
 
 === palace ===
 ~ p_companion = v_escort and v_arrival != "shadow" and v_arrival != "bread"
-~ p_knows = f_result != "missed"
+~ p_knows = result != "missed"
 {v_arrival == "seen":
     ~ p_attention = 2
 - else:
@@ -1440,7 +1269,7 @@ Story so far · Your son knows you. Penelope trusts the stranger. Philoetius has
 ~ c_son = a_son
 ~ c_seen = m_exposed
 ~ c_people = m_result == "outside" or m_result == "witness" or v_arrival == "welcome"
-~ c_friend = m_loyal or f_claim == "known"
+~ c_friend = m_loyal or claim == "known"
 ~ c_trust = a_result == "pact" or a_result == "dawn"
 ~ c_away = m_result == "outside"
 21 · The bow contest

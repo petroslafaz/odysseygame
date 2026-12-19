@@ -1,4 +1,4 @@
-import { scene, climbNote, type Scene } from "./script.ts";
+import { ask, scene, climbNote, type Scene } from "./script.ts";
 import { roadTaken } from "./rumour.ts";
 import type { Contest, Place21 } from "./contest.ts";
 import type { Morning, Place20 } from "./morning.ts";
@@ -403,12 +403,7 @@ export function advance(c: Chapter, second?: boolean) {
       c.stage = "rescue";
       break;
     case "rescue":
-      if (c.welcomeAs)
-        c.log.push(
-          c.welcomeAs === "bare"
-            ? "Over bread, Eumaeus almost called me by another name."
-            : "Eumaeus still sets a place for his absent master.",
-        );
+      if (c.welcomeAs) c.log.push(ask<string>(c, "bread_note"));
       c.stage = "farm";
       break;
     case "farm":
