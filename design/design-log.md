@@ -14,6 +14,10 @@
 
 19 December 2026. Petros noticed that "improve the narrative" leaves too much to interpretation. Proposed and added: story terms, story versus narrative, Schell's Elemental Tetrad and a feedback-to-discipline table in the [glossary](design-principles.md#craft-vocabulary); Emotion, Character Transformation and The Story Machine as optional [lenses](working-method.md#design-lenses); and an intake rule in CLAUDE.md (Where, What, Why, How, Preserve). Beat now means an event within a scene. Open: Petros to confirm after using it.
 
+## Ink becomes the one source (in progress)
+
+**19 December · Step 1, the beach (preview)** · Hypothesis: if Ink alone writes the story, the headless tests and Petros's story-only playthroughs in Ink use exactly what the 3D game shows. The beach (shore, the mist lifts, hide the gifts, return to Athena, a stranger, the dogs, the gate) now lives in `narrative/homecoming.ink` as tunnels. `src/story/script.ts` copies state in, runs a scene and returns the lines and choices; `story.ts` no longer holds that text. `narrative/Ithaca.ink` includes the same file, so Inky plays the same words. The Eumaeus welcome and first-question pilot moved into the same file (`eumaeus.ink` is gone). Preserve: every word, choice and consequence. Check: `tests/logic/beach.test.mjs` compares 448 states against a snapshot made from the v0.13.3 TypeScript (`scripts/golden-beach.mjs`), and `test:agree`, `test:ink`, `test:story` and the browser suites pass. Next: the farm (step 2), then Telemachus and the journal (step 3). Judged by: Petros plays the preview and says the beach feels the same.
+
 ## One baseline on main
 
 **18 December · v0.13.3 on `main`** · Petros decided that v0.13.3 (`503c37d`, the beach, stairs and farm) is the visual and game baseline, and that The Awakening (v0.14) is shelved. `main` now carries that game together with the process documents, CI and CLAUDE.md, so new work starts from the game we prefer. The Pages builds, including `/awakening/`, stay where they are.

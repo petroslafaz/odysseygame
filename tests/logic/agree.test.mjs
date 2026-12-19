@@ -5,9 +5,8 @@
 // Differences we know about and have chosen to keep are listed in KNOWN at the
 // bottom and asserted, so they cannot change silently.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { Story } from "inkjs";
-import { Compiler } from "inkjs/full";
+import { compileFile } from "../../scripts/inkfile.mjs";
 import {
   freshChapter,
   advance,
@@ -17,11 +16,7 @@ import {
 } from "../../src/story/story.ts";
 import { options, resolve, discoverWell, impressions } from "../../src/story/farm.ts";
 
-const compiler = new Compiler(readFileSync("narrative/Ithaca.ink", "utf8"));
-const compiled = compiler.Compile();
-if (compiler.errors.length || compiler.warnings.length)
-  throw Error([...compiler.errors, ...compiler.warnings].join("\n"));
-const json = compiled.ToJson();
+const json = compileFile("narrative/Ithaca.ink");
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();
 function inkRun() {
@@ -57,7 +52,7 @@ function inkRun() {
 // What the player has decided, as the 3D game and the Ink story each record it.
 const shared = [
   ["bare", (c) => c.guise === "bare", "f_bare"],
-  ["gifts hidden", (c) => c.giftsHidden, "f_gifts"],
+  ["gifts hidden", (c) => c.giftsHidden, "giftsHidden"],
   ["met Athena", (c) => c.metAthena, "f_athena"],
   ["suspicion", (c) => c.suspicion, "f_suspicion"],
 ];
@@ -162,7 +157,7 @@ for (const [name, route] of Object.entries(routes)) {
       );
       const said = ink.pick(called ? "Call for help" : crouch);
       advance(c, called);
-      assert.equal(ink.get("f_called"), c.called, where);
+      assert.equal(ink.get("called"), c.called, where);
       // The welcome the game plays at the gate and the one Ink prints.
       const lines = episode(c).lines;
       assert.equal(c.stage, "rescue");

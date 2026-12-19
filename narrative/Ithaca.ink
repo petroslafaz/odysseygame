@@ -1,17 +1,18 @@
 // ITHACA   •   The homecoming   •   Books 13–21
 // Standalone story edition 0.13.4, based on the 0.13.3 game.
-// Open this one file in an Ink player. No includes, game bindings or assets.
+// Open this file in an Ink player, from the narrative folder. It includes
+// homecoming.ink, which the 3D game reads too: Books 13 to 16 are written there.
 // Start at the bay for a continuous run. Later starts supply a possible past.
 // Repeatable choices replace walking. A thought belongs to Odysseus alone.
 // Each chapter ends with an optional comparison with the poem.
 // Restart the player for a clean run. Search for === to find scenes.
 
+INCLUDE homecoming.ink
+
 VAR f_athena = false
-VAR f_gifts = false
 VAR f_bare = true
 VAR f_seen = false
 VAR f_late = false
-VAR f_called = false
 VAR f_rope = false
 VAR f_helped = false
 VAR f_observed = false
@@ -28,7 +29,6 @@ VAR f_private = false
 VAR f_helpSon = false
 VAR f_result = "secret"
 VAR f_early = false
-VAR f_supplied = false
 VAR f_met = false
 VAR f_atWell = false
 VAR f_trust = false
@@ -119,11 +119,15 @@ The homecoming of Odysseus
 These starts supply a previous journey. Begin at the bay to make every choice yourself.
 + [14 · Eumaeus’s welcome · disguised]
     ~ f_bare = false
+    ~ guise = "masked"
     -> supplied_farm
-+ [14 · Eumaeus’s welcome · undisguised] -> supplied_farm
++ [14 · Eumaeus’s welcome · undisguised]
+    ~ guise = "bare"
+    -> supplied_farm
 + [15–16 · The crossing and the reunion]
     ~ f_bare = false
-    ~ f_gifts = true
+    ~ guise = "masked"
+    ~ giftsHidden = true
     ~ f_athena = true
     ~ f_tale = true
     ~ f_turn = 3
@@ -168,11 +172,12 @@ Up to three errands before nightfall. Take the east road to leave without him.
 + [Back to chapters] -> chapters
 
 === supplied_farm ===
-~ f_gifts = true
+~ giftsHidden = true
 ~ f_athena = true
-~ f_supplied = true
+~ suppliedArrival = true
+~ welcomeAs = guise
 Story so far · Eumaeus drove off the dogs.
--> bread
+-> rescue
 
 // BOOK 13   •   Phorcys Bay
 
@@ -186,55 +191,53 @@ Odysseus thinks · Twenty years away. What has become of my house?
 + [Climb now · Leave the gifts] -> climb
 
 === shepherd ===
-Odysseus · The Phaeacians left me sleeping on this shore. Friend, what land is this?
-Shepherd · You must come from very far away. Even in Troy they know the name of Ithaca.
-Odysseus · Ithaca! I heard of it in Crete, before I fled …
+-> scene_shore ->
 + [The mist lifts]
     ~ f_athena = true
-    Athena · A Cretan now? Even at home you can’t resist a good lie.
-    Odysseus · Athena! Is it truly home?
-    Athena · Look again. The olive tree, the bay of Phorcys, the cave of the Nymphs. Let’s hide your gifts there.
+    -> scene_smile ->
     -> cave
 + [Climb now · Leave the gifts] -> climb
 
 === cave ===
 + [Hide the gifts]
-    Odysseus · Every piece of gold, every cloak. The Phaeacians left it all.
-    Athena · Help me roll the stone across the entrance. No one will find them.
+    -> scene_gifts ->
     -> stone
 + [Climb now · Leave the gifts] -> climb
 
 === stone ===
 + [Roll the stone]
-    ~ f_gifts = true
+    ~ giftsHidden = true
     You roll the stone across the entrance.
     -> disguise
 + [Climb now · Leave the gifts] -> climb
 
 === disguise ===
 + [Return to Athena]
-    Athena · Suitors feast in your halls. Penelope puts them off, but they’re eating through your wealth.
-    Athena · Go first to your swineherd, Eumaeus. He loves you still. I’ll go to Sparta for your son.
-    Odysseus · Then give me a face that no one knows.
+    -> scene_disguise ->
     -> accept
 + [Climb as I am] -> climb
 
 === accept ===
 + [Accept disguise]
     ~ f_bare = false
-    Odysseus thinks · My hands … an old man’s hands. Even my own son would pass me by.
+    ~ guise = "masked"
+    -> scene_beggar ->
     -> climb
 + [Climb as I am] -> climb
 
 === climb ===
-{not f_gifts:
+// Athena never disguises you unasked. Climbing early is climbing as you are.
+{ guise == "":
+    ~ guise = "bare"
+}
+{not giftsHidden:
     ~ f_suspicion += 1
 }
-{f_bare: You climbed in your own face.{not f_gifts: The gifts still lie on the shore.}}
+{f_bare: {climb_note()}}
 + [Climb to the farm] -> dogs
 + [Homer’s account · Book 13]
     Athena appears as a young shepherd. Odysseus invents a Cretan past. They hide his gifts in the cave of the Nymphs before she disguises him.
-    Your journey · {f_bare:You climbed without a disguise. {f_gifts:The gifts are safe.|You left the gifts in sight.}|You hid the gifts and took the disguise, as in Homer.}
+    Your journey · {f_bare:You climbed without a disguise. {giftsHidden:The gifts are safe.|You left the gifts in sight.}|You hid the gifts and took the disguise, as in Homer.}
     Our adaptation · {f_bare:The game lets you climb in your own face and seek Athena’s help later. The farmhand is invented.|The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written.}
     -> to_farm
 
@@ -244,23 +247,14 @@ Odysseus · Ithaca! I heard of it in Crete, before I fled …
 // BOOK 14   •   Eumaeus's farm
 
 === dogs ===
+~ welcomeAs = guise
 14 · The swineherd
-Four dogs rush out barking. The swineherd looks up from his work.
-+ [{f_bare:Crouch low|Crouch & drop staff}] -> rescue
-+ [Call for help]
-    ~ f_called = true
-    -> rescue
+-> scene_dogs ->
+-> rescue
 
 === rescue ===
-Eumaeus · Back! Away with you!
--> bread
-
-=== bread ===
 ~ f_seen = f_bare
-Eumaeus · Here, stranger. Share my bread. Zeus watches over every guest.
-Eumaeus · {f_bare:For a moment there, I nearly called you by his name.|Twenty years, and I still set a place for him.}
-Odysseus thinks · My son Telemachus is due at dawn. Will I know him when I see him?
-Up to three errands before nightfall. Take the east road to leave without him.
+-> scene_rescue ->
 + [Explore the farm] -> farm
 
 === farm ===
@@ -289,9 +283,9 @@ Eumaeus’s farm · {3 - f_turn} {f_turn == 2:errand|errands} left
 
 === farm_notes ===
 Odysseus thinks · Who can I trust before nightfall?
-{f_supplied:Story so far · The gifts were hidden. {f_seen:Odysseus reached the farm in his own face.|Athena disguised Odysseus before the climb.}{f_late: You returned for a disguise.}}
+{suppliedArrival:Story so far · The gifts were hidden. {f_seen:Odysseus reached the farm in his own face.|Athena disguised Odysseus before the climb.}{f_late: You returned for a disguise.}}
 {f_seen:Over bread, Eumaeus almost called me by another name.|Eumaeus still sets a place for his absent master.}
-{f_seen and not f_supplied:You climbed without a disguise. {f_late:You went back to Athena for one. }{f_gifts:The gifts are safe.|You left the gifts in sight.}}
+{f_seen and not suppliedArrival:You climbed without a disguise. {f_late:You went back to Athena for one. }{giftsHidden:The gifts are safe.|You left the gifts in sight.}}
 {f_word == "overheard":The farmhand leaves with your name after the next action.|Walk and inspect freely. Each commitment uses one action unless marked free.}
 Eumaeus · {f_claim == "known":He knows your name and has pledged his help.|{f_suspicion > 0:He’s wary of you and protective of the prince.|{f_claim == "doubted":He doubts your claim but won’t turn you away.|{f_trust:He trusts you as a guest. Your name is still safe.|He offers shelter to a stranger. His confidence must be earned.}}}}
 Telemachus · {f_suspicion > 0 or f_word == "spread":Eumaeus fears for his safety. Expect a wary welcome.|{f_bare:He was a baby when you left. Will he know you?|He hasn’t seen through your disguise.}}
@@ -324,6 +318,7 @@ The lad knows every sailor in the bay. Ask him why the harbour is so quiet?
 Athena · {f_athena:A familiar face draws eyes. Shall I give you the face of an old beggar?|You walked past a goddess, Odysseus. Shall I give you a face no one here will know?}
 + [Take the disguise]
     ~ f_bare = false
+    ~ guise = "late"
     ~ f_late = true
     ~ f_athena = true
     {f_word == "quiet":Athena brushes your cheek. Your back bends. A beggar’s staff rests in your hand.|Athena changes your face. The farmhand still remembers the name you gave.}
@@ -331,11 +326,11 @@ Athena · {f_athena:A familiar face draws eyes. Shall I give you the face of an 
 + [Stay as I am] -> farm
 
 === rope ===
-Odysseus thinks · {not f_gifts:The gifts still glint in the open. Hide them and bring the rope back for the pen?|A coil of good rope lies beside the cave. I could put it to use at the pen.}
+Odysseus thinks · {not giftsHidden:The gifts still glint in the open. Hide them and bring the rope back for the pen?|A coil of good rope lies beside the cave. I could put it to use at the pen.}
 + [Take the rope]
     ~ f_rope = true
-    {not f_gifts:
-        ~ f_gifts = true
+    {not giftsHidden:
+        ~ giftsHidden = true
         ~ f_suspicion = MAX(0, f_suspicion - 1)
         You hide the gifts in the cave and take the rope. No riches left to give you away.
     - else:
@@ -476,7 +471,7 @@ Nightfall
 + [The crossing] -> crossing
 + [Homer’s account · Book 14]
     Odysseus sits down and drops his stick. Eumaeus drives off four dogs, feeds him and hears a long Cretan tale. He lends him a cloak.
-    Your journey · {f_supplied:Story so far · Eumaeus drove off the dogs. |{f_called:You called for help instead of crouching. |{f_seen:You crouched without a staff. |You dropped the staff. }}}
+    Your journey · {suppliedArrival:Story so far · Eumaeus drove off the dogs. |{called:You called for help instead of crouching. |{f_seen:You crouched without a staff. |You dropped the staff. }}}
     {f_claim != "none":{f_private:{f_word != "quiet":You gave your name in the yard, then proved it by the well. |Only Eumaeus heard your claim at the well. }|You spoke your name early. }In Homer, Eumaeus recognises the scar in Book 21.|{f_tale:You told the Cretan story.|You kept your name secret without the Cretan story.}}
     Our adaptation · The empty stool and the early chance to prove your name are inventions. In Homer, Eumaeus sees the scar in Book 21.
     -> crossing

@@ -1,4 +1,4 @@
-import { entries, type Entry } from "../story/eumaeus";
+import { entries, type Entry } from "../story/script";
 import { resolve, yardOpening, listening, discoverWell } from "../story/farm";
 import {
   advance,

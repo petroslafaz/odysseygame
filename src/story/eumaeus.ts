@@ -1,22 +1,19 @@
 import { Story } from "inkjs";
-import script from "../../narrative/eumaeus.json" with { type: "json" };
-import type { Line } from "./story.ts";
+import script from "../../narrative/homecoming.json" with { type: "json" };
+import type { Entry } from "./script.ts";
 
 type Visit = "masked" | "bare" | "late" | "guarded";
 
 // Ink supplies words. Never retain a choice cursor across a walk-away or reload.
-function start(knot: "welcome" | "yard", visit: Visit) {
+function start(knot: "pilot_welcome" | "pilot_yard", visit: Visit) {
   const story = new Story(script);
   story.variablesState.$("in_game", true);
-  story.variablesState.$("arrival", visit === "late" ? "bare" : visit);
-  story.variablesState.$("visit", visit);
+  story.variablesState.$("pilot_arrival", visit === "late" ? "bare" : visit);
+  story.variablesState.$("pilot_visit", visit);
   story.ChoosePathString(knot);
   return story;
 }
 
-export type Entry = { id: string; text: string };
-// Attach editorial IDs without adding draft data to the simulation or saves.
-export const entries = new WeakMap<Line, Entry>();
 function read(story: Story, expected: string): Entry {
   while (story.canContinue) {
     const line = story.Continue()?.trim();
@@ -27,36 +24,19 @@ function read(story: Story, expected: string): Entry {
     if (id && story.currentTags?.includes(expected)) return { id, text: line };
     break;
   }
-  throw Error("Eumaeus.ink expected " + expected);
+  throw Error("homecoming.ink expected " + expected);
 }
 
 function end(story: Story) {
   while (story.canContinue)
     if (story.Continue()?.trim())
-      throw Error("Unexpected extra line in Eumaeus.ink");
+      throw Error("Unexpected extra line in homecoming.ink");
   if (story.currentChoices.length)
-    throw Error("Unexpected extra choice in Eumaeus.ink");
-}
-
-export function welcome(guise: "masked" | "bare"): Line[] {
-  const story = start("welcome", guise);
-  const speech = [
-    read(story, "speaker:Eumaeus"),
-    read(story, "speaker:Eumaeus"),
-    read(story, "thought:Odysseus"),
-  ];
-  const lines: Line[] = [
-    ["Eumaeus", speech[0].text],
-    ["Eumaeus", speech[1].text],
-    ["Odysseus", speech[2].text, "thought", read(story, "guidance").text],
-  ];
-  lines.forEach((line, i) => entries.set(line, speech[i]));
-  end(story);
-  return lines;
+    throw Error("Unexpected extra choice in homecoming.ink");
 }
 
 function yard(visit: Visit) {
-  const story = start("yard", visit);
+  const story = start("pilot_yard", visit);
   const prompt = read(story, "speaker:Eumaeus");
   while (story.canContinue)
     if (story.Continue()?.trim()) throw Error("Expected the yard choices");
