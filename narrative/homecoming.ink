@@ -1196,3 +1196,31 @@ Up to three errands before nightfall. Take the east road to leave without him. #
 // The log line the game keeps when the player takes the road to town early.
 === function road_note()
 ~ return "You chose the road before the reunion. The weaver in town might help you reach your son."
+
+
+// Small story strings the 3D game shows outside a scene: the labels and thoughts
+// for things you can look at, and the journal's one-line note.
+=== function scenery_label(id) ===
+{ id:
+- "skiff": ~ return "Inspect the skiff"
+- "house": ~ return "Look inside"
+- "pen": ~ return "Watch the pigs"
+}
+~ return ""
+
+=== function scenery_text(id) ===
+{ id:
+- "skiff": ~ return "A little fishing boat. The Phaeacian ship is long gone."
+- "house": ~ return "A bed of brushwood. The smoke smells of olive wood."
+- "pen": ~ return "He keeps the pen in good repair. Whom does he expect to come home?"
+}
+~ return ""
+
+=== function journal_note(book, isFree) ===
+{ book == 13:
+    ~ return "Twenty years away. What has become of my house?"
+}
+{ isFree:
+    ~ return "Who can I trust before nightfall?"
+}
+~ return "My son’s safety depends on secrecy."
