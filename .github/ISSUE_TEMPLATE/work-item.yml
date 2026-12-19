@@ -1,6 +1,5 @@
 name: Work item
 description: Define a piece of work before anyone builds it
-labels: ["backlog"]
 body:
   - type: dropdown
     id: type
