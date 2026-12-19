@@ -126,7 +126,7 @@ export function options(c: Farm): Opportunity[] {
 }
 /** Do one opportunity. Ink changes the farm and returns the words, or nothing if it cannot be done. */
 export function resolve(c: Farm, id: Action, second: boolean): string | null {
-  const text = act<string>(c, "resolve", id, second);
+  const text = act<string>(c, "resolve", id, !!second);
   if (!text) return null;
   c.log.push(text);
   return text;
