@@ -4,7 +4,8 @@
 // is compared: title, each line, its speaker, thought and guidance, the choices.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { freshChapter, scenes, climbAhead } from "../../src/story/story.ts";
+import { freshChapter, scenes, climbAhead, welcomeStart, episode } from "../../src/story/story.ts";
+import { entries } from "../../src/story/script.ts";
 
 // The old code wrote "no guidance" as undefined, which JSON stores as null.
 const trim = (lines) =>
@@ -42,5 +43,16 @@ for (const g of golden.climbs) {
   const first = scenes(c).shore.lines;
   first[0][1] = "changed";
   assert.notEqual(scenes(c).shore.lines[0][1], "changed");
+}
+// Editorial ids are unique, and the gate's bread lines carry them for the story desk.
+{
+  const ids = [
+    ...readFileSync("narrative/homecoming.ink", "utf8").matchAll(/# id:([\w-]+)/g),
+  ].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, "Duplicate editorial ID");
+  for (const guise of ["masked", "bare"]) {
+    const lines = episode(welcomeStart(guise)).lines;
+    assert(lines.every((l) => ids.includes(entries.get(l)?.id)));
+  }
 }
 console.log(golden.cases.length, "beach scenes from Ink match v0.13.3 word for word.");

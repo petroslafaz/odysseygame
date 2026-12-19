@@ -51,10 +51,10 @@ function inkRun() {
 
 // What the player has decided, as the 3D game and the Ink story each record it.
 const shared = [
-  ["bare", (c) => c.guise === "bare", "f_bare"],
-  ["gifts hidden", (c) => c.giftsHidden, "giftsHidden"],
-  ["met Athena", (c) => c.metAthena, "f_athena"],
-  ["suspicion", (c) => c.suspicion, "f_suspicion"],
+  ["bare", (c) => c.guise === "bare", (i) => i.get("guise") === "bare"],
+  ["gifts hidden", (c) => c.giftsHidden, (i) => i.get("giftsHidden")],
+  ["met Athena", (c) => c.metAthena, (i) => i.get("metAthena")],
+  ["suspicion", (c) => c.suspicion, (i) => i.get("suspicion")],
 ];
 const farmShared = [
   "turn",
@@ -68,10 +68,9 @@ const farmShared = [
   "helped",
 ];
 function same(ink, c, where, extra = []) {
-  for (const [name, fromGame, k] of shared)
-    assert.equal(ink.get(k), fromGame(c), `${where}: ${name} (${k})`);
-  for (const k of extra)
-    assert.equal(ink.get("f_" + k), c[k], `${where}: ${k}`);
+  for (const [name, fromGame, fromInk] of shared)
+    assert.equal(fromInk(ink), fromGame(c), `${where}: ${name}`);
+  for (const k of extra) assert.equal(ink.get(k), c[k], `${where}: ${k}`);
 }
 
 // Each route: Ink choices on the beach, and the same decisions in the 3D game.
@@ -147,7 +146,7 @@ for (const [name, route] of Object.entries(routes)) {
       }
       // Book 13 in the comparison view, before the dogs.
       const book13 = account(c)[0];
-      assert.equal(ink.get("f_bare"), c.guise === "bare");
+      assert.equal(ink.get("guise") === "bare", c.guise === "bare");
 
       const crouch = episode(c).choices[0];
       assert.deepEqual(

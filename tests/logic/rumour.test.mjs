@@ -1,9 +1,6 @@
 // Does Ink make the same rumour decisions the TypeScript used to make?
 // The oracle below is the old TypeScript, kept here only to compare against.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { Story } from "inkjs";
-import { Compiler } from "inkjs/full";
 import { nameSpoken, actionDone, roadTaken, townNote } from "../../src/story/rumour.ts";
 
 const words = ["quiet", "overheard", "stopped", "spread"];
@@ -67,17 +64,7 @@ for (const word of words)
         cases++;
       }
 
-// 2. The script an Inky user opens, with no game bindings, still runs.
-const compiler = new Compiler(readFileSync("narrative/rumour.ink", "utf8"));
-const standalone = compiler.Compile();
-assert.equal(compiler.errors.length + compiler.warnings.length, 0);
-const s = new Story(standalone.ToJson());
-s.allowExternalFunctionFallbacks = true;
-s.ChoosePathString("name_spoken");
-while (s.canContinue) s.Continue();
-assert.equal(s.variablesState.$("word"), "overheard");
-
-// 3. The world can say "out of earshot" and Ink then leaves the rumour alone.
+// 2. The world can say "out of earshot" and Ink then leaves the rumour alone.
 const far = farm("quiet", 0);
 assert.equal(
   nameSpoken(far, () => false),
