@@ -156,10 +156,10 @@ Story so far · Eumaeus drove off the dogs.
 
 === shore ===
 13 · Phorcys Bay
-Odysseus thinks · Twenty years away. What has become of my house?
+Odysseus thinks · {journal_note(13, false)}
 + [Ask the shepherd] -> shepherd
-+ [Inspect the skiff]
-    Odysseus thinks · A little fishing boat. The Phaeacian ship is long gone.
++ [{scenery_label("skiff")}]
+    Odysseus thinks · {scenery_text("skiff")}
     -> shore
 + [Climb now · Leave the gifts]
     ~ rushed = true
@@ -280,7 +280,7 @@ Eumaeus’s farm · {3 - turn} {turn == 2:errand|errands} left // principles-ok:
 -> farm
 
 === farm_notes ===
-Odysseus thinks · Who can I trust before nightfall?
+Odysseus thinks · {journal_note(14, true)}
 {suppliedArrival:Story so far · The gifts were hidden. {(welcomeAs == "bare"):Odysseus reached the farm in his own face.|Athena disguised Odysseus before the climb.}{(guise == "late"): You returned for a disguise.}}
 {(welcomeAs == "bare"):Over bread, Eumaeus almost called me by another name.|Eumaeus still sets a place for his absent master.}
 {(welcomeAs == "bare") and not suppliedArrival:You climbed without a disguise. {(guise == "late"):You went back to Athena for one. }{giftsHidden:The gifts are safe.|You left the gifts in sight.}}

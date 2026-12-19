@@ -1,4 +1,4 @@
-import { entries } from "./story/script";
+import { ask, entries } from "./story/script";
 import { storyDesk, wording } from "./ui/desk";
 import { role, dramatis } from "./people/people";
 import { makeAssembly } from "./story/assembly";
@@ -291,23 +291,14 @@ const points: Record<Target, T.Vector3> = {
   visitor: new T.Vector3(3.86, top, -5.44),
 };
 const boat = new T.Vector3(-3.8, 0, -0.38);
-const scenery: [T.Vector3, string, string][] = [
-  [
-    boat,
-    "Inspect the skiff",
-    "A little fishing boat. The Phaeacian ship is long gone.",
-  ],
-  [
-    points.house,
-    "Look inside",
-    "A bed of brushwood. The smoke smells of olive wood.",
-  ],
-  [
-    points.pen,
-    "Watch the pigs",
-    "He keeps the pen in good repair. Whom does he expect to come home?",
-  ],
+// Labels and thoughts come from Ink (scenery_label, scenery_text).
+const scenery: [T.Vector3, string][] = [
+  [boat, "skiff"],
+  [points.house, "house"],
+  [points.pen, "pen"],
 ];
+const sceneryLabel = (id: string) => ask<string>({}, "scenery_label", id);
+const sceneryText = (id: string) => ask<string>({}, "scenery_text", id);
 type Option =
   | Opportunity
   | VillageChoice
@@ -1296,7 +1287,7 @@ function interact() {
     return;
   }
   const item = scenery.find(([p]) => near(p));
-  if (item) speak([thought(item[2])], item[0]);
+  if (item) speak([thought(sceneryText(item[1]))], item[0]);
 }
 function approach() {
   if (script.length || panel.open) return;
@@ -1384,11 +1375,7 @@ function journal() {
     : "Continue to the village ›";
   el("story").textContent = chapter.result
     ? endings[chapter.result][1]
-    : task.book === 13
-      ? "Twenty years away. What has become of my house?"
-      : free()
-        ? "Who can I trust before nightfall?"
-        : "My son’s safety depends on secrecy.";
+    : ask<string>({}, "journal_note", task.book, free());
   if (village) {
     el("episode").textContent = village.arrival
       ? outcomes[village.arrival][0]
@@ -1991,7 +1978,7 @@ function updateUI() {
     ? nearAction()?.name
     : ready()
       ? task.title
-      : scenery.find(([p]) => near(p))?.[1];
+      : sceneryLabel(scenery.find(([p]) => near(p))?.[1] ?? "");
   action.hidden = !label || !!script.length || approaching;
   if (label && action.dataset.label !== label) {
     action.dataset.label = label;

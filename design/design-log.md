@@ -261,3 +261,6 @@ Keep design decisions here. The original tracker remains useful for anonymous se
 For each design discussion or build, add a dated entry above the older ones. Record the player question, what prompted it, what changed or is proposed, what evidence exists and what remains open. Link the playable build and revision when available. Preserve earlier reasoning when a decision changes.
 
 Separate producer observations, scripted checks, AI reviews, blind AI visits and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
+
+### Ink: the last hard-coded beach strings (step 4)
+The skiff label and thought, the other two scenery thoughts and the journal's one-line note lived in `src/main.ts` and were typed again in the standalone story. They now come from `homecoming.ink` (`scenery_label`, `scenery_text`, `journal_note`), and the standalone calls the same functions. Wording is unchanged.
