@@ -1,4 +1,4 @@
-import { entries } from "./story/eumaeus";
+import { entries } from "./story/script";
 import { storyDesk, wording } from "./ui/desk";
 import { role, dramatis } from "./people/people";
 import { makeAssembly } from "./story/assembly";

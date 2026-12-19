@@ -1,4 +1,4 @@
-import { welcome } from "./eumaeus.ts";
+import { scene, climbNote, type Scene } from "./script.ts";
 import { roadTaken } from "./rumour.ts";
 import type { Contest, Place21 } from "./contest.ts";
 import type { Morning, Place20 } from "./morning.ts";
@@ -26,8 +26,6 @@ export const thought = (words: string, guidance?: string): Line => [
   "thought",
   guidance,
 ];
-const greetings = { bare: welcome("bare"), masked: welcome("masked") };
-const dawnThought = greetings.masked[2];
 export type Target =
   | Place
   | Station
@@ -96,117 +94,33 @@ const od = "Odysseus",
 export function scenes(c: Chapter) {
   const bare = c.guise === "bare";
   const both = c.welcomeAs && c.heard && c.weaving;
-  const bread = bare ? greetings.bare : greetings.masked;
+  // Only the stage being played asks Ink. The rest are never read.
+  const ink = (stage: string): Scene =>
+    stage === c.stage ? scene(c, stage) : { title: "", lines: [] };
   return {
-    shore: {
-      book: 13,
-      title: "Ask the shepherd",
-      target: "shepherd",
-      lines: [
-        [
-          od,
-          "The Phaeacians left me sleeping on this shore. Friend, what land is this?",
-        ],
-        [
-          "Shepherd",
-          "You must come from very far away. Even in Troy they know the name of Ithaca.",
-        ],
-        [od, "Ithaca! I heard of it in Crete, before I fled …"],
-      ],
-    },
+    shore: { book: 13, target: "shepherd", ...ink("shore") },
     smile: {
       book: 13,
-      title: "The mist lifts",
       target: "goddess",
       automatic: true,
-      lines: [
-        [at, "A Cretan now? Even at home you can’t resist a good lie."],
-        [od, "Athena! Is it truly home?"],
-        [
-          at,
-          "Look again. The olive tree, the bay of Phorcys, the cave of the Nymphs. Let’s hide your gifts there.",
-        ],
-      ],
+      ...ink("smile"),
     },
-    gifts: {
-      book: 13,
-      title: "Hide the gifts",
-      target: "gifts",
-      lines: [
-        [od, "Every piece of gold, every cloak. The Phaeacians left it all."],
-        [
-          at,
-          "Help me roll the stone across the entrance. No one will find them.",
-        ],
-      ],
-    },
-    disguise: {
-      book: 13,
-      title: "Return to Athena",
-      target: "goddess",
-      lines: [
-        [
-          at,
-          "Suitors feast in your halls. Penelope puts them off, but they’re eating through your wealth.",
-        ],
-        [
-          at,
-          "Go first to your swineherd, Eumaeus. He loves you still. I’ll go to Sparta for your son.",
-        ],
-        [od, "Then give me a face that no one knows."],
-      ],
-    },
+    gifts: { book: 13, target: "gifts", ...ink("gifts") },
+    disguise: { book: 13, target: "goddess", ...ink("disguise") },
     beggar: {
       book: 13,
-      title: "A stranger",
       target: "goddess",
       automatic: true,
       delay: 0.65,
-      lines: [
-        thought(
-          "My hands … an old man’s hands. Even my own son would pass me by.",
-        ),
-      ],
+      ...ink("beggar"),
     },
-    dogs: {
-      book: 14,
-      title: "Climb to the farm",
-      target: "stairs",
-      delay: 0.85,
-      lines: [
-        [
-          "The farm",
-          "Four dogs rush out barking. The swineherd looks up from his work.",
-        ],
-      ],
-      choices: [bare ? "Crouch low" : "Crouch & drop staff", "Call for help"],
-    },
+    dogs: { book: 14, target: "stairs", delay: 0.85, ...ink("dogs") },
     rescue: {
       book: 14,
-      title: "At the gate",
       target: "farmer",
       automatic: true,
       delay: 0.95,
-      lines: c.welcomeAs
-        ? c.suppliedArrival
-          ? bread
-          : [[eu, "Back! Away with you!"], ...bread]
-        : [
-            [eu, "Back! Away with you!"],
-            [
-              eu,
-              c.called
-                ? "I heard you shout just in time. Give them a wide berth."
-                : bare
-                  ? "Quick thinking, stranger. They nearly tore you to pieces."
-                  : "Quick thinking, old man. They nearly tore you to pieces.",
-            ],
-            [
-              eu,
-              "The suitors eat my master’s pigs. Still, there’s bread for you. Zeus watches over strangers.",
-            ],
-            dawnThought,
-          ],
+      ...ink("rescue"),
     },
     farm: { book: 14, title: "Explore the farm", target: "farmer", lines: [] },
     cloak: {
@@ -532,10 +446,7 @@ export function climbAhead(c: Chapter) {
   // Athena never disguises you unasked. Climbing early is climbing as you are.
   c.guise ??= "bare";
   if (!c.giftsHidden) c.suspicion++;
-  c.log.push(
-    "You climbed in your own face." +
-      (c.giftsHidden ? "" : " The gifts still lie on the shore."),
-  );
+  c.log.push(climbNote(c));
 }
 export function takeRoad(c: Chapter) {
   if (!["farm", "cloak", "message", "visit"].includes(c.stage)) return;

@@ -1,19 +1,20 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Story } from "inkjs";
-import compiled from "../../narrative/eumaeus.json" with { type: "json" };
+import compiled from "../../narrative/homecoming.json" with { type: "json" };
 import * as story from "../../src/story/story.ts";
 import * as farm from "../../src/story/farm.ts";
-import { entries } from "../../src/story/eumaeus.ts";
+import { entries } from "../../src/story/script.ts";
 
 const ids = [
-  ...readFileSync("narrative/eumaeus.ink", "utf8").matchAll(/# id:([\w-]+)/g),
+  ...readFileSync("narrative/homecoming.ink", "utf8").matchAll(/# id:([\w-]+)/g),
 ].map((m) => m[1]);
 assert.equal(new Set(ids).size, ids.length, "Duplicate editorial ID");
 function read(s) {
   const lines = [];
   while (s.canContinue) {
-    const words = s.Continue().trim();
+    // Inky shows who speaks. The game gets the same words from a tag.
+    const words = s.Continue().trim().replace(/^(Eumaeus|Odysseus thinks) · /, "");
     if (words) lines.push(words);
   }
   return lines;
@@ -22,6 +23,7 @@ function read(s) {
 for (const [index, guise] of ["masked", "bare", "late"].entries()) {
   for (const choice of [0, 1, 2]) {
     const s = new Story(compiled);
+    s.ChoosePathString("pilot");
     const c = story.welcomeStart(guise === "masked" ? "masked" : "bare");
     read(s);
     s.ChooseChoiceIndex(index);
