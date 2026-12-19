@@ -4,7 +4,7 @@
 
 What the game contains today, by episode, scene and beat. An episode is a chapter named for a Book of the poem. A scene is a staged moment. A beat is an event or choice inside a scene. Each beat is labelled *Homer*, *inference* or *invented* (see the [backbone](homeric-backbone.md)). Update this file when a scene is added, cut or reworked.
 
-**Depth.** Episodes 13 to 16 were read line by line from `src/story/story.ts`, `src/story/farm.ts` and `narrative/Ithaca.ink`. Episodes 17 to 21 were mapped from the Ink structure and scene names only, so their beats are a skeleton and their labels are provisional.
+**Depth.** Episodes 13 to 16 were read line by line from `src/story/story.ts`, `src/story/farm.ts` and `narrative/Ithaca.ink` (since 19 December their words live in `narrative/homecoming.ink`). Episodes 17 to 21 were mapped from the Ink structure and scene names only, so their beats are a skeleton and their labels are provisional.
 
 **Hidden state.** Suspicion, whether the gifts are hidden, whether Odysseus wears his own face, and what the farmhand overheard are never shown to players. They change what characters say and do.
 

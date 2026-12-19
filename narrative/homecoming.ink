@@ -47,7 +47,7 @@ VAR helpedSon = false
 VAR waiting = false
 VAR met = false
 VAR result = ""
-VAR earlyRoad = false     // standalone only: the game keeps this in the chapter
+VAR earlyRoad = false     // the player took the road before the reunion
 
 === function who(name)
 { in_game:
@@ -78,6 +78,26 @@ VAR earlyRoad = false     // standalone only: the game keeps this in the chapter
 - "beggar": ~ return "A stranger"
 - "dogs": ~ return "Climb to the farm"
 - "rescue": ~ return "At the gate"
+- "farm": ~ return "Explore the farm"
+- "cloak": ~ return "Seek shelter at the hut"
+- "voyage": ~ return "The crossing"
+- "welcome": ~ return "Footsteps at dawn"
+- "message": ~ return "Join Telemachus"
+- "bond": ~ return "A confidence"
+- "visit": ~ return "Follow the dogs’ gaze"
+- "missed": ~ return "A missed reunion"
+- "reveal": ~ return "Return to your son"
+- "embrace": ~ return "Father and son"
+- "return":
+    { guise == "bare":
+        ~ return "A beggar’s face"
+    }
+    ~ return "The disguise returns"
+- "end":
+    { result != "":
+        ~ return ending_title(result)
+    }
+    ~ return "Journal"
 }
 ~ return ""
 
@@ -90,6 +110,16 @@ VAR earlyRoad = false     // standalone only: the game keeps this in the chapter
 - "beggar": -> scene_beggar ->
 - "dogs": -> scene_dogs ->
 - "rescue": -> scene_rescue ->
+- "cloak": -> scene_cloak ->
+- "voyage": -> scene_voyage ->
+- "welcome": -> scene_welcome ->
+- "message": -> scene_message ->
+- "bond": -> scene_bond ->
+- "visit": -> scene_visit ->
+- "missed": -> scene_missed ->
+- "reveal": -> scene_reveal ->
+- "embrace": -> scene_embrace ->
+- "return": -> scene_return ->
 }
 -> DONE
 
@@ -773,3 +803,396 @@ Up to three errands before nightfall. Take the east road to leave without him. #
     ~ return "“I’ve heard too many tales of my master.” Eumaeus draws back. No one else heard your name."
 }
 ~ return "“Don’t trade on a dead man’s name.” Eumaeus steps back. “I’ll warn the boy.”"
+
+// ──────────────────── Books 14 to 16 · the night, the crossing and Telemachus ────────────────────
+
+=== scene_cloak ===
+{who("Odysseus")}One cold night outside Troy I had no cloak. Odysseus sent a man off on an errand so I could use the cloak he left behind. # speaker:Odysseus // principles-ok: v0.13.3 wording predates the principles; remove when the farm is reworked
+{who("Eumaeus")}A clever way to ask. Here, take my spare cloak for the night. # speaker:Eumaeus
+->->
+
+=== scene_voyage ===
+{who("At sea")}In Sparta, Athena warned Telemachus of the suitors’ ambush. His ship slips past them in the night. # speaker:At sea
+{who("Telemachus")}Put me ashore here at first light. Take the ship on to town. I’ll go to the swineherd. # speaker:Telemachus
+->->
+
+=== scene_welcome ===
+{who("Odysseus")}Listen. Footsteps, yet not a bark. Look at their tails! A friend is coming. # speaker:Odysseus
+{who("Eumaeus")}Telemachus! My sweet boy, you’re alive. Let me look at you. # speaker:Eumaeus
+->->
+
+=== scene_message ===
+{ wary():
+    {who("Telemachus")}Stay there, stranger. What do you want with me? # speaker:Telemachus
+- else:
+    {who("Telemachus")}Stay seated, stranger. We’ll find room. # speaker:Telemachus
+}
+{ confidant():
+    {who("Eumaeus")}A friend of our house, my boy. You can trust him. # speaker:Eumaeus
+- else:
+    { word == "spread":
+        {who("Eumaeus")}The farmhand’s taken this man’s claim to town. The suitors will hear. # speaker:Eumaeus
+    - else:
+        { suspicion > 0:
+            {who("Eumaeus")}Be careful, my boy. I don’t trust his questions. # speaker:Eumaeus
+        - else:
+            { helped:
+                {who("Eumaeus")}He mended my gate without asking for a thing. # speaker:Eumaeus
+            - else:
+                {who("Eumaeus")}A guest under my roof. I leave him in your care. # speaker:Eumaeus
+            }
+        }
+    }
+}
+{who("Telemachus")}Go quickly, Eumaeus. Tell my mother I’m safe. Tell her alone. # speaker:Telemachus
+->->
+
+=== function both()
+~ return welcomeAs != "" and heard and weaving
+
+=== scene_bond ===
+{ both():
+    {who("Odysseus")}Your mother undid the weaving to protect you. Now the suitors have a ship watching for you. # speaker:Odysseus
+- else:
+    { heard:
+        {who("Odysseus")}Those men at sea will be coming back. Don’t let them catch you on the road. # speaker:Odysseus
+    - else:
+        {who("Odysseus")}Your mother undid the web at night. She’s been protecting your place here. # speaker:Odysseus
+    }
+}
+{who("Telemachus")}You’ve been listening. Perhaps I was too quick to judge you. # speaker:Telemachus
+->->
+
+=== scene_visit ===
+{who("Athena")}Your son can’t see me. But the dogs can. See how they shrink away? # speaker:Athena
+{ suspicion >= 2 and not helpedSon:
+    {who("Athena")}He won’t stay alone with you. You gave him too many reasons for doubt. He’s leaving for town. # speaker:Athena
+- else:
+    { guise == "bare":
+        {who("Athena")}He was a baby when you left. Tell him who you are now, or let him go. # speaker:Athena
+    - else:
+        { wary() and not helpedSon:
+            {who("Athena")}Your son is wary. Show him your face now or he’ll leave without you. # speaker:Athena
+        - else:
+            {who("Athena")}It’s time. Let him see his father. If you wait, he’ll leave for town. # speaker:Athena
+        }
+    }
+}
+->->
+
+=== scene_missed ===
+{who("Telemachus")}Tell Eumaeus I’ve gone ahead. # speaker:Telemachus
+{ guise == "bare":
+    {who("Odysseus")}I watched him go. Athena, give me a beggar’s face. I’ll find my son in the palace. # speaker:Odysseus
+- else:
+    {thinks()}I watched him go. Now I’ll have to find my son in a palace full of enemies. # thought:Odysseus
+}
+->->
+
+=== scene_reveal ===
+{ guise == "bare":
+    {who("Telemachus")}Why do you look at me like that? # speaker:Telemachus
+    {who("Odysseus")}You were small enough to carry in one arm. I’m your father. # speaker:Odysseus
+    {who("Telemachus")}Strangers have promised his return all my life. How can I believe you? # speaker:Telemachus
+    {who("Odysseus")}Look at me, Telemachus. You have my eyes. Your mother always said so. # speaker:Odysseus
+- else:
+    { wary() and not helpedSon:
+        {who("Telemachus")}Eumaeus warned me about you. An old man one moment, a god the next! # speaker:Telemachus
+    - else:
+        {who("Telemachus")}Your clothes, your face … you must be a god! # speaker:Telemachus
+    }
+    {who("Odysseus")}No god. I’m your father, the man you grieve for. # speaker:Odysseus
+    {who("Telemachus")}No mortal could change like this. Some spirit is playing with me. # speaker:Telemachus
+    {who("Odysseus")}Athena made me old and made me young again. After twenty years, my son, I’m home. # speaker:Odysseus
+}
+->->
+
+=== scene_embrace ===
+{who("The farm")}They hold each other and weep. For a long time neither can speak. # speaker:The farm
+{who("Telemachus")}There are more than a hundred of them. How can the two of us stand against so many? # speaker:Telemachus
+{who("Odysseus")}Athena and Zeus stand with us. Go on to the palace tomorrow. I’ll come later, as a beggar. # speaker:Odysseus
+{ ending():
+- "household":
+    {who("Telemachus")}Eumaeus can let you in by the servants’ door. The three of us will keep the secret. # speaker:Telemachus
+- "rumour":
+    {who("Telemachus")}Your name’s already on the road to town. They’ll watch the gate. I’ll look for another way in. # speaker:Telemachus
+- "uneasy":
+    {who("Telemachus")}Father, you risked too much. I won’t bring the servants into this. You’ll have to enter alone. # speaker:Telemachus
+- else:
+    {who("Telemachus")}Even Mother must wait. We’ll keep this between us. # speaker:Telemachus
+}
+->->
+
+=== scene_return ===
+{ guise == "bare":
+    {who("Dusk")}Before Eumaeus returns, Athena gives you a beggar’s face for the road to town. # speaker:Dusk
+- else:
+    {who("Dusk")}Athena makes you old again before Eumaeus returns. # speaker:Dusk
+}
+{who("Eumaeus")}The queen knows you’re safe. I saw another ship coming in. The suitors are back. # speaker:Eumaeus
+{ ending():
+- "household":
+    {who("Telemachus")}Watch the servants’ door for us tomorrow, old friend. # speaker:Telemachus
+- "rumour":
+    {who("Telemachus")}Keep him clear of the main gate. Word travels fast. # speaker:Telemachus
+- "uneasy":
+    {who("Telemachus")}I’ll go ahead. Let the stranger find his own way. # speaker:Telemachus
+- else:
+    {who("Telemachus")}Tomorrow, bring our guest to town. I’ll go ahead. # speaker:Telemachus
+}
+->->
+
+// The choices a scene offers, as two labels. An empty first label means none.
+=== function choice1()
+{ stage:
+- "dogs":
+    { guise == "bare":
+        ~ return "Crouch low"
+    }
+    ~ return "Crouch & drop staff"
+- "message":
+    { not confidence():
+        ~ return ""
+    }
+    { both():
+        ~ return "Tell of loom and ambush"
+    }
+    { heard:
+        ~ return "Warn of the ambush"
+    }
+    ~ return "Speak of the loom"
+- "visit":
+    { suspicion >= 2 and not helpedSon:
+        ~ return ""
+    }
+    { guise == "bare":
+        ~ return "Tell him my name"
+    }
+    ~ return "Show my face"
+}
+~ return ""
+
+=== function choice2()
+{ stage:
+- "dogs":
+    ~ return "Call for help"
+- "message":
+    { confidence():
+        ~ return "Say nothing"
+    }
+- "visit":
+    { suspicion >= 2 and not helpedSon:
+        ~ return ""
+    }
+    { guise == "bare":
+        ~ return "Say nothing"
+    }
+    ~ return "Stay hidden"
+}
+~ return ""
+
+// ─────────────────────────── The ending and the journal ───────────────────────────
+
+=== function ending_title(r)
+{ r:
+- "secret":
+    ~ return "The secret reunion"
+- "household":
+    ~ return "A trusted household"
+- "uneasy":
+    ~ return "An uneasy alliance"
+- "rumour":
+    ~ return "A dangerous rumour"
+- "missed":
+    ~ return "A missed reunion"
+}
+~ return ""
+
+=== function ending_text(r)
+{ r:
+- "secret":
+    ~ return "Your son goes ahead. Eumaeus will escort a stranger through the palace gates. Only Telemachus knows your face."
+- "household":
+    ~ return "Eumaeus and Telemachus both know you. The swineherd will admit you through the servants’ entrance and keep watch."
+- "uneasy":
+    ~ return "Your son believes you but refuses to bring the household into your plans. You must approach the palace without his escort."
+- "rumour":
+    ~ return "A farmhand carried your name to town. The suitors are watching the main gate. Your son must find another way in for you."
+- "missed":
+    ~ return "Telemachus left for town without recognising you. You must find another chance to speak to him in private."
+}
+~ return ""
+
+// What each person thinks of you, for the journal.
+=== function impression_farmer()
+{ confidant():
+    ~ return "He knows your name and has pledged his help."
+}
+{ suspicion > 0:
+    ~ return "He’s wary of you and protective of the prince."
+}
+{ claim == "doubted":
+    ~ return "He doubts your claim but won’t turn you away."
+}
+{ trusted():
+    ~ return "He trusts you as a guest. Your name is still safe."
+}
+~ return "He offers shelter to a stranger. His confidence must be earned."
+
+=== function impression_son()
+{ waiting:
+    ~ return "He left without learning who you are."
+}
+{ met:
+    { ending() == "uneasy":
+        ~ return "He knows you but doubts your judgement."
+    }
+    ~ return "He knows you and will help."
+}
+{ wary():
+    ~ return "Eumaeus fears for his safety. Expect a wary welcome."
+}
+{ guise == "bare":
+    ~ return "He was a baby when you left. Will he know you?"
+}
+~ return "He hasn’t seen through your disguise."
+
+// The comparison with the poem, one entry per book (0 is Book 13).
+=== function account_title(i)
+{ i:
+- 0:
+    ~ return "13 · The mist lifts"
+- 1:
+    ~ return "14 · The swineherd"
+- 2:
+    ~ return "15 · The crossing"
+- 3:
+    ~ return "16 · Father and son"
+}
+~ return ""
+
+=== function account_homer(i)
+{ i:
+- 0:
+    ~ return "Athena appears as a young shepherd. Odysseus invents a Cretan past. They hide his gifts in the cave of the Nymphs before she disguises him."
+- 1:
+    ~ return "Odysseus sits down and drops his stick. Eumaeus drives off four dogs, feeds him and hears a long Cretan tale. He lends him a cloak."
+- 2:
+    ~ return "Athena warns Telemachus in Sparta. He avoids the ambush, lands away from town and sends his ship ahead."
+- 3:
+    ~ return "The dogs welcome Telemachus. He sends Eumaeus to Penelope. Only Odysseus and the dogs see Athena. Father and son reunite and plan in secret."
+}
+~ return ""
+
+=== function account_adaptation(i)
+{ i:
+- 0:
+    { guise != "" and rushed:
+        ~ return "The game lets you climb in your own face and seek Athena’s help later. The farmhand is invented."
+    }
+    ~ return "The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written."
+- 1:
+    { welcomeAs != "":
+        ~ return "The empty stool and the early chance to prove your name are inventions. In Homer, Eumaeus sees the scar in Book 21."
+    }
+    ~ return "The well meeting, farm tasks, farmhand, lookout and deadline are inventions. Argos appears at the palace in Book 17."
+- 2:
+    ~ return "We reuse Phorcys Bay to show a landing elsewhere on Ithaca. The game skips his companions’ stories and the prophet Theoclymenus."
+- 3:
+    ~ return "The farmyard stands in for the hut and its surroundings. The conversation and the suitors’ return are condensed."
+}
+~ return ""
+
+=== function account_journey(i)
+~ temp t = ""
+{ i:
+- 0:
+    { suppliedArrival:
+        ~ t = "Story so far · The gifts were hidden. "
+        { welcomeAs == "bare":
+            ~ t += "Odysseus reached the farm in his own face."
+        - else:
+            ~ t += "Athena disguised Odysseus before the climb."
+        }
+        { guise == "late":
+            ~ t += " You returned for a disguise."
+        }
+        ~ return t
+    }
+    { guise != "" and rushed:
+        ~ t = "You climbed without a disguise. "
+        { guise == "late":
+            ~ t += "You went back to Athena for one. "
+        }
+        { giftsHidden:
+            ~ t += "The gifts are safe."
+        - else:
+            ~ t += "You left the gifts in sight."
+        }
+        ~ return t
+    }
+    { rushed:
+        ~ t = "You climbed straight to the farm. Athena disguised you on the steps. "
+        { rope:
+            ~ t += "You hid the gifts later."
+        - else:
+            ~ t += "Your gifts remained on the shore."
+        }
+        ~ return t
+    }
+    ~ return "You hid the gifts and took the disguise, as in Homer."
+- 1:
+    { suppliedArrival:
+        ~ t = "Story so far · Eumaeus drove off the dogs. "
+    - else:
+        { called:
+            ~ t = "You called for help instead of crouching. "
+        - else:
+            { rushed and guise != "":
+                ~ t = "You crouched without a staff. "
+            - else:
+                ~ t = "You dropped the staff. "
+            }
+        }
+    }
+    { claim != "none":
+        { welcomeAs != "" and word != "quiet" and privateClaim:
+            ~ t += "You gave your name in the yard, then proved it by the well. "
+        - else:
+            { privateClaim:
+                ~ t += "Only Eumaeus heard your claim at the well. "
+            - else:
+                ~ t += "You spoke your name early. "
+            }
+        }
+        ~ t += "In Homer, Eumaeus recognises the scar in Book 21."
+    - else:
+        { tale:
+            ~ t += "You told the Cretan story."
+        - else:
+            ~ t += "You kept your name secret without the Cretan story."
+        }
+    }
+    ~ return t
+- 2:
+    { earlyRoad:
+        ~ return "You took the road alone. Your son made his own way to town."
+    }
+    ~ return "Your son came home under Athena’s guidance. He needed no signal from shore."
+- 3:
+    { earlyRoad:
+        ~ return "You left without telling Telemachus who you are. He still thinks his father is missing."
+    }
+    { result != "":
+        ~ return ending_text(result)
+    }
+}
+~ return ""
+
+// True when the journey left the poem's path.
+=== function account_alternate(i)
+~ return (i == 0 and rushed) or (earlyRoad and i >= 1) or (i == 1 and (called or claim != "none" or not tale)) or (i == 3 and (result != "secret" or helpedSon))
+
+// The log line the game keeps when the player takes the road to town early.
+=== function road_note()
+~ return "You chose the road before the reunion. The weaver in town might help you reach your son."
