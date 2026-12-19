@@ -1,0 +1,53 @@
+name: Work item
+description: Define a piece of work before anyone builds it
+labels: ["backlog"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type of work
+      description: From design/work-types.md. If it fits two, split it into two tickets.
+      options:
+        - Fix
+        - Polish
+        - Episode
+        - Rule change
+        - Tooling (tests, build, pipeline, process)
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: The question or hypothesis
+      description: One sentence. For a design change, write it as "if we change this, players will ... because ...".
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: The checks that must pass, and what Petros will play on a phone, if anything.
+    validations:
+      required: true
+  - type: dropdown
+    id: judge
+    attributes:
+      label: Who judges
+      options:
+        - Petros plays it
+        - CI
+        - AI playtest
+        - Petros reads it
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Out of scope
+      description: What this must not change. A tooling ticket must not change the game's design.
+  - type: checkboxes
+    id: decision
+    attributes:
+      label: Design decision
+      options:
+        - label: This changes how the game plays, so it needs Petros's decision before anyone builds it (add the needs-petros label).
