@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "ink": "node scripts/ink.mjs",
-    "test:ink": "node scripts/ink.mjs --check && node --experimental-strip-types tests/logic/beach.test.mjs && node --experimental-strip-types tests/logic/farm.test.mjs && node --experimental-strip-types tests/logic/rumour.test.mjs",
+    "test:ink": "node scripts/ink.mjs --check && node --experimental-strip-types tests/logic/beach.test.mjs && node --experimental-strip-types tests/logic/farm.test.mjs && node --experimental-strip-types tests/logic/story-ink.test.mjs && node --experimental-strip-types tests/logic/rumour.test.mjs",
     "predev": "npm run ink",
     "prebuild": "npm run ink",
     "dev": "vite",

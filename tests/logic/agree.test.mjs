@@ -211,6 +211,23 @@ for (const [name, route] of Object.entries(routes)) {
           journalChecks++;
         }
       }
+      // Then Telemachus: the same decisions in the game and in Ink must end alike.
+      for (const l of ["Seek shelter at the hut", "The crossing", "Footsteps at dawn", "Join Telemachus"])
+        ink.pick(l);
+      // the son's first question: stay quiet (or simply follow the dogs' gaze)
+      ink.pick(ink.labels().find((l) => l === "Say nothing" || l.startsWith("Follow the dogs")));
+      while (c.stage !== "message") advance(c);
+      assert.equal(c.stage, "message", where + ": game with Telemachus");
+      advance(c, true);
+      assert.equal(c.stage, "visit", where + ": game at the vision of Athena");
+      ink.pick(ink.labels()[0]); // show myself, or stay hidden when doubt forbids it
+      advance(c, false);
+      if (!c.waiting) {
+        ink.pick("Father and son");
+        ink.pick(ink.labels()[0]);
+      }
+      while (c.stage !== "end") advance(c, false);
+      assert.equal(ink.get("result"), c.result, where + ": ending");
       checked++;
     }
   }
@@ -259,5 +276,5 @@ for (const [name, route] of Object.entries(routes)) {
 }
 assert(journalChecks > 0, "the journal line was never compared");
 console.log(
-  `${checked} beach-to-farm routes agree between Ink and the 3D story code. 2 known differences held. Journal "Word in town" compared ${journalChecks} times.`,
+  `${checked} beach-to-ending routes agree between Ink and the 3D story code. 2 known differences held. Journal "Word in town" compared ${journalChecks} times.`,
 );

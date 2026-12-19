@@ -11,28 +11,13 @@ export type Action =
   | "rope"
   | "well";
 export type Outcome = "secret" | "household" | "uneasy" | "rumour" | "missed";
-export const endings: Record<Outcome, [string, string]> = {
-  secret: [
-    "The secret reunion",
-    "Your son goes ahead. Eumaeus will escort a stranger through the palace gates. Only Telemachus knows your face.",
-  ],
-  household: [
-    "A trusted household",
-    "Eumaeus and Telemachus both know you. The swineherd will admit you through the servants’ entrance and keep watch.",
-  ],
-  uneasy: [
-    "An uneasy alliance",
-    "Your son believes you but refuses to bring the household into your plans. You must approach the palace without his escort.",
-  ],
-  rumour: [
-    "A dangerous rumour",
-    "A farmhand carried your name to town. The suitors are watching the main gate. Your son must find another way in for you.",
-  ],
-  missed: [
-    "A missed reunion",
-    "Telemachus left for town without recognising you. You must find another chance to speak to him in private.",
-  ],
-};
+// The ending titles and journal texts are written in homecoming.ink.
+export const endings = Object.fromEntries(
+  (["secret", "household", "uneasy", "rumour", "missed"] as const).map((r) => [
+    r,
+    [ask<string>({}, "ending_title", r), ask<string>({}, "ending_text", r)],
+  ]),
+) as Record<Outcome, [string, string]>;
 export function farmState() {
   return {
     turn: 0,
@@ -134,30 +119,9 @@ export function resolve(c: Farm, id: Action, second: boolean): string | null {
 export const confidence = (c: Farm) => ask<boolean>(c, "confidence");
 export const ending = (c: Farm) => ask<Outcome>(c, "ending");
 export function impressions(c: Farm) {
-  const farmer = confidant(c)
-    ? "He knows your name and has pledged his help."
-    : c.suspicion > 0
-      ? "He’s wary of you and protective of the prince."
-      : c.claim === "doubted"
-        ? "He doubts your claim but won’t turn you away."
-        : trusted(c)
-          ? "He trusts you as a guest. Your name is still safe."
-          : "He offers shelter to a stranger. His confidence must be earned.";
-  const son = c.waiting
-    ? "He left without learning who you are."
-    : c.met
-      ? ending(c) === "uneasy"
-        ? "He knows you but doubts your judgement."
-        : "He knows you and will help."
-      : wary(c)
-        ? "Eumaeus fears for his safety. Expect a wary welcome."
-        : c.guise === "bare"
-          ? "He was a baby when you left. Will he know you?"
-          : "He hasn’t seen through your disguise.";
-  const town = townNote(c);
   return [
-    ["Eumaeus", farmer],
-    ["Telemachus", son],
-    ["Word in town", town],
+    ["Eumaeus", ask<string>(c, "impression_farmer")],
+    ["Telemachus", ask<string>(c, "impression_son")],
+    ["Word in town", townNote(c)],
   ];
 }

@@ -41,6 +41,7 @@ const FIELDS = [
   "met",
   "result",
   "called",
+  "earlyRoad",
 ];
 // Ink has no undefined or null, so an empty string stands for both.
 const EMPTY: Record<string, undefined | null> = {
@@ -72,7 +73,7 @@ const key = (c: Live, stage: string) =>
 
 const answers = new Map<string, unknown>();
 /** Ask an Ink function that changes nothing. The answer is remembered per state. */
-export function ask<T>(c: Live, fn: string, ...args: (string | boolean)[]): T {
+export function ask<T>(c: Live, fn: string, ...args: (string | boolean | number)[]): T {
   const id = fn + "(" + args.join(",") + ")" + key(c, "");
   if (!answers.has(id)) {
     if (answers.size > 20000) answers.clear();
@@ -82,7 +83,7 @@ export function ask<T>(c: Live, fn: string, ...args: (string | boolean)[]): T {
   return answers.get(id) as T;
 }
 /** Run an Ink function that changes the farm. Its changes are copied into c. */
-export function act<T>(c: Live, fn: string, ...args: (string | boolean)[]): T {
+export function act<T>(c: Live, fn: string, ...args: (string | boolean | number)[]): T {
   load(c, "");
   const out = story.EvaluateFunction(fn, args, false) as T;
   store(c);
@@ -99,6 +100,8 @@ export function scene(c: Live, stage: string): Scene {
   if (!found) {
     load(c, stage);
     const title = story.EvaluateFunction("title", [], false) as string;
+    const first = story.EvaluateFunction("choice1", [], false) as string;
+    const second = story.EvaluateFunction("choice2", [], false) as string;
     load(c, stage);
     story.ChoosePathString("scene");
     const lines: Line[] = [];
@@ -122,11 +125,10 @@ export function scene(c: Live, stage: string): Scene {
       else throw Error(`homecoming.ink: no speaker on "${words}" (${stage})`);
       ids.push(entry);
     }
-    const options = story.currentChoices.map((o) => o.text);
     found = {
       title,
       lines,
-      choices: options.length ? (options as [string, string]) : undefined,
+      choices: first ? [first, second] : undefined,
     };
     lines.forEach((l, i) => ids[i] && entries.set(l, ids[i]!));
     cache.set(id, found);

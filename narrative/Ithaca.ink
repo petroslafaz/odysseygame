@@ -99,6 +99,7 @@ These starts supply a previous journey. Begin at the bay to make every choice yo
     -> supplied_farm
 + [15–16 · The crossing and the reunion]
     ~ guise = "masked"
+    ~ welcomeAs = "masked"
     ~ giftsHidden = true
     ~ metAthena = true
     ~ tale = true
@@ -284,8 +285,8 @@ Odysseus thinks · Who can I trust before nightfall?
 {(welcomeAs == "bare"):Over bread, Eumaeus almost called me by another name.|Eumaeus still sets a place for his absent master.}
 {(welcomeAs == "bare") and not suppliedArrival:You climbed without a disguise. {(guise == "late"):You went back to Athena for one. }{giftsHidden:The gifts are safe.|You left the gifts in sight.}}
 {word == "overheard":The farmhand leaves with your name after the next action.|Walk and inspect freely. Each commitment uses one action unless marked free.}
-Eumaeus · {claim == "known":He knows your name and has pledged his help.|{suspicion > 0:He’s wary of you and protective of the prince.|{claim == "doubted":He doubts your claim but won’t turn you away.|{trusted():He trusts you as a guest. Your name is still safe.|He offers shelter to a stranger. His confidence must be earned.}}}}
-Telemachus · {suspicion > 0 or word == "spread":Eumaeus fears for his safety. Expect a wary welcome.|{(guise == "bare"):He was a baby when you left. Will he know you?|He hasn’t seen through your disguise.}}
+Eumaeus · {impression_farmer()}
+Telemachus · {impression_son()}
 Word in town · {town_note()}
 + [Look inside]
     Odysseus thinks · A bed of brushwood. The smoke smells of olive wood.
@@ -298,59 +299,55 @@ Word in town · {town_note()}
 === cloak ===
 Nightfall
 + [Seek shelter at the hut]
-    Odysseus · One cold night outside Troy I had no cloak. Odysseus sent a man off on an errand so I could use the cloak he left behind.
-    Eumaeus · A clever way to ask. Here, take my spare cloak for the night.
+    -> scene_cloak ->
     -> next_sea
 + [Leave for town · Miss the reunion] -> leave_farm
 
 === next_sea ===
 + [The crossing] -> crossing
 + [Homer’s account · Book 14]
-    Odysseus sits down and drops his stick. Eumaeus drives off four dogs, feeds him and hears a long Cretan tale. He lends him a cloak.
-    Your journey · {suppliedArrival:Story so far · Eumaeus drove off the dogs. |{called:You called for help instead of crouching. |{(welcomeAs == "bare"):You crouched without a staff. |You dropped the staff. }}}
-    {claim != "none":{privateClaim:{word != "quiet":You gave your name in the yard, then proved it by the well. |Only Eumaeus heard your claim at the well. }|You spoke your name early. }In Homer, Eumaeus recognises the scar in Book 21.|{tale:You told the Cretan story.|You kept your name secret without the Cretan story.}}
-    Our adaptation · The empty stool and the early chance to prove your name are inventions. In Homer, Eumaeus sees the scar in Book 21.
+    -> account(1)
     -> crossing
+
+// Homer's account of one book, as the game's journal tells it. i = 0 is Book 13.
+=== account(i) ===
+{account_homer(i)}
+Your journey · {account_journey(i)}
+Our adaptation · {account_adaptation(i)}
+->->
 
 // BOOKS 15–16   •   The return of Telemachus
 
 === crossing ===
 15 · The crossing
-At sea · In Sparta, Athena warned Telemachus of the suitors’ ambush. His ship slips past them in the night.
-Telemachus · Put me ashore here at first light. Take the ship on to town. I’ll go to the swineherd.
+-> scene_voyage ->
 + [Footsteps at dawn] -> dawn
 + [Homer’s account · Book 15]
-    Athena warns Telemachus in Sparta. He avoids the ambush, lands away from town and sends his ship ahead.
-    Your journey · Your son came home under Athena’s guidance. He needed no signal from shore.
-    Our adaptation · We reuse Phorcys Bay to show a landing elsewhere on Ithaca. The game skips his companions’ stories and the prophet Theoclymenus.
+    -> account(2)
     -> dawn
 
 === dawn ===
 16 · Footsteps at dawn
-Odysseus · Listen. Footsteps, yet not a bark. Look at their tails! A friend is coming.
-Eumaeus · Telemachus! My sweet boy, you’re alive. Let me look at you.
+-> scene_welcome ->
 + [Join Telemachus] -> message
 + [Leave for town · Miss the reunion] -> leave_farm
 
 === message ===
-Telemachus · {suspicion > 0 or word == "spread":Stay there, stranger. What do you want with me?|Stay seated, stranger. We’ll find room.}
-Eumaeus · {claim == "known":A friend of our house, my boy. You can trust him.|{word == "spread":The farmhand’s taken this man’s claim to town. The suitors will hear.|{suspicion > 0:Be careful, my boy. I don’t trust his questions.|{helped:He mended my gate without asking for a thing.|A guest under my roof. I leave him in your care.}}}}
-Telemachus · Go quickly, Eumaeus. Tell my mother I’m safe. Tell her alone.
-+ {heard or weaving} [{heard and weaving:Tell of loom and ambush|{heard:Warn of the ambush|Speak of the loom}}]
+~ stage = "message"
+-> scene_message ->
++ {choice1() != ""} [{choice1()}]
     ~ helpedSon = true
-    Odysseus · {heard and weaving:Your mother undid the weaving to protect you. Now the suitors have a ship watching for you.|{heard:Those men at sea will be coming back. Don’t let them catch you on the road.|Your mother undid the web at night. She’s been protecting your place here.}}
-    Telemachus · You’ve been listening. Perhaps I was too quick to judge you.
+    -> scene_bond ->
     -> visit
-+ [{heard or weaving:Say nothing|Follow the dogs’ gaze}] -> visit
++ [{confidence():{choice2()}|Follow the dogs’ gaze}] -> visit
 + [Leave for town · Miss the reunion] -> leave_farm
 
 === visit ===
-Athena · Your son can’t see me. But the dogs can. See how they shrink away?
-Athena · {suspicion >= 2 and not helpedSon:He won’t stay alone with you. You gave him too many reasons for doubt. He’s leaving for town.|{(guise == "bare"):He was a baby when you left. Tell him who you are now, or let him go.|{(suspicion > 0 or word == "spread") and not helpedSon:Your son is wary. Show him your face now or he’ll leave without you.|It’s time. Let him see his father. If you wait, he’ll leave for town.}}}
-+ {suspicion < 2 or helpedSon} [{(guise == "bare"):Tell him my name|Show my face}] -> reveal
-+ [{(guise == "bare"):Say nothing|Stay hidden}]
-    Telemachus · Tell Eumaeus I’ve gone ahead.
-    {(guise == "bare"):Odysseus · I watched him go. Athena, give me a beggar’s face. I’ll find my son in the palace.|Odysseus thinks · I watched him go. Now I’ll have to find my son in a palace full of enemies.}
+~ stage = "visit"
+-> scene_visit ->
++ {choice1() != ""} [{choice1()}] -> reveal
++ [{choice2() != "":{choice2()}|Stay hidden}]
+    -> scene_missed ->
     ~ waiting = true
     ~ result = ending()
     -> farm_end
@@ -359,28 +356,13 @@ Athena · {suspicion >= 2 and not helpedSon:He won’t stay alone with you. You 
 === reveal ===
 ~ met = true
 ~ result = ending()
-{(guise == "bare"):
-    Telemachus · Why do you look at me like that?
-    Odysseus · You were small enough to carry in one arm. I’m your father.
-    Telemachus · Strangers have promised his return all my life. How can I believe you?
-    Odysseus · Look at me, Telemachus. You have my eyes. Your mother always said so.
-- else:
-    Telemachus · {(suspicion > 0 or word == "spread") and not helpedSon:Eumaeus warned me about you. An old man one moment, a god the next!|Your clothes, your face … you must be a god!}
-    Odysseus · No god. I’m your father, the man you grieve for.
-    Telemachus · No mortal could change like this. Some spirit is playing with me.
-    Odysseus · Athena made me old and made me young again. After twenty years, my son, I’m home.
-}
+-> scene_reveal ->
 + [Father and son] -> embrace
 
 === embrace ===
-They hold each other and weep. For a long time neither can speak.
-Telemachus · There are more than a hundred of them. How can the two of us stand against so many?
-Odysseus · Athena and Zeus stand with us. Go on to the palace tomorrow. I’ll come later, as a beggar.
-Telemachus · {result == "household":Eumaeus can let you in by the servants’ door. The three of us will keep the secret.|{result == "rumour":Your name’s already on the road to town. They’ll watch the gate. I’ll look for another way in.|{result == "uneasy":Father, you risked too much. I won’t bring the servants into this. You’ll have to enter alone.|Even Mother must wait. We’ll keep this between us.}}}
+-> scene_embrace ->
 + [{(guise == "bare"):A beggar’s face|The disguise returns}]
-    Dusk · {(guise == "bare"):Before Eumaeus returns, Athena gives you a beggar’s face for the road to town.|Athena makes you old again before Eumaeus returns.}
-    Eumaeus · The queen knows you’re safe. I saw another ship coming in. The suitors are back.
-    Telemachus · {result == "household":Watch the servants’ door for us tomorrow, old friend.|{result == "rumour":Keep him clear of the main gate. Word travels fast.|{result == "uneasy":I’ll go ahead. Let the stranger find his own way.|Tomorrow, bring our guest to town. I’ll go ahead.}}}
+    -> scene_return ->
     -> farm_end
 
 === leave_farm ===
@@ -393,32 +375,15 @@ Telemachus · {result == "household":Eumaeus can let you in by the servants’ d
 -> farm_end
 
 === farm_end ===
-{result:
-- "secret":
-    The secret reunion
-    Your son goes ahead. Eumaeus will escort a stranger through the palace gates. Only Telemachus knows your face.
-- "household":
-    A trusted household
-    Eumaeus and Telemachus both know you. The swineherd will admit you through the servants’ entrance and keep watch.
-- "uneasy":
-    An uneasy alliance
-    Your son believes you but refuses to bring the household into your plans. You must approach the palace without his escort.
-- "rumour":
-    A dangerous rumour
-    A farmhand carried your name to town. The suitors are watching the main gate. Your son must find another way in for you.
-- "missed":
-    A missed reunion
-    Telemachus left for town without recognising you. You must find another chance to speak to him in private.
-}
+{ending_title(result)}
+{ending_text(result)}
 + [Take the road to town] -> village
 + [Journal · Your son]
-    {earlyRoad:You chose the road before the reunion. The weaver in town might help you reach your son.}
-    Telemachus · {not met:He left without learning who you are.|{result == "uneasy":He knows you but doubts your judgement.|He knows you and will help.}}
+    {earlyRoad:{road_note()}}
+    Telemachus · {impression_son()}
     -> farm_end
 + {not earlyRoad} [Homer’s account · Book 16]
-    The dogs welcome Telemachus. He sends Eumaeus to Penelope. Only Odysseus and the dogs see Athena. Father and son reunite and plan in secret.
-    {not met:You left without telling Telemachus who you are. He still thinks his father is missing.}
-    Our adaptation · The farmyard stands in for the hut and its surroundings. The conversation and the suitors’ return are condensed.
+    -> account(3)
     -> village
 
 // BOOK 17   •   The road and the market
