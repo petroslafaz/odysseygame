@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node tests/browser/test.mjs",
+    "story": "npm run ink && node scripts/story-files.mjs",
     "standalone": "npm run build && node scripts/standalone.mjs",
     "deploy": "npm run standalone && node scripts/deploy.mjs",
     "test:controls": "node tests/browser/encounter.mjs",

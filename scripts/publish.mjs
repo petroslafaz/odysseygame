@@ -26,6 +26,9 @@ for (let attempt = 1; ; attempt++) {
     const target = join(work, normalize(dest));
     mkdirSync(target, { recursive: true });
     cpSync(source, join(target, "index.html"));
+    // The story-only reader and the single Ink file (npm run story) go beside the game.
+    const story = join(root, "site", "story");
+    if (existsSync(story)) cpSync(story, join(target, "story"), { recursive: true });
     git(work, "add", "-A");
     if (!git(work, "status", "--porcelain")) {
       console.log("Nothing changed in " + dest);

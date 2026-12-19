@@ -36,6 +36,7 @@ jobs:
           npm run check:principles
       - run: npm run build
       - run: npm run standalone
+      - run: npm run story
       - name: Publish the preview
         env:
           BRANCH: ${{ github.ref_name }}
@@ -61,6 +62,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run standalone
+      - run: npm run story
       - name: Publish the main game
         run: |
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"

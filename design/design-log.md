@@ -264,3 +264,6 @@ Separate producer observations, scripted checks, AI reviews, blind AI visits and
 
 ### Ink: the last hard-coded beach strings (step 4)
 The skiff label and thought, the other two scenery thoughts and the journal's one-line note lived in `src/main.ts` and were typed again in the standalone story. They now come from `homecoming.ink` (`scenery_label`, `scenery_text`, `journal_note`), and the standalone calls the same functions. Wording is unchanged.
+
+### Story-only reader and one Ink file
+`npm run story` writes `site/story/`: `Ithaca-single.ink` (one file Inky opens directly) and `index.html` (a browser reader of the same story, no 3D). CI rebuilds both and publishes them beside the game, so they follow `main` and every preview: `<game url>/story/` and `<game url>/story/Ithaca-single.ink`. Raw `homecoming.ink` is a library and shows "End of story" alone in Inky.
