@@ -160,9 +160,6 @@ Odysseus thinks · {journal_note(13, false)}
 + [{scenery_label("skiff")}]
     Odysseus thinks · {scenery_text("skiff")}
     -> shore
-+ [Climb now · Leave the gifts]
-    ~ rushed = true
-    -> climb
 
 === shepherd ===
 -> scene_shore ->
@@ -170,9 +167,6 @@ Odysseus thinks · {journal_note(13, false)}
     ~ metAthena = true
     -> scene_smile ->
     -> cave
-+ [Climb now · Leave the gifts]
-    ~ rushed = true
-    -> climb
 
 === cave ===
 + [Hide the gifts]
@@ -219,9 +213,9 @@ Odysseus thinks · {journal_note(13, false)}
 {(guise == "bare"): {climb_note()}}
 + [Climb to the farm] -> dogs
 + [Homer’s account · Book 13]
-    Athena appears as a young shepherd. Odysseus invents a Cretan past. They hide his gifts in the cave of the Nymphs before she disguises him.
+    {account_homer(0)}
     Your journey · {(guise == "bare"):You climbed without a disguise. {giftsHidden:The gifts are safe.|You left the gifts in sight.}|You hid the gifts and took the disguise, as in Homer.}
-    Our adaptation · {(guise == "bare"):The game lets you climb in your own face and seek Athena’s help later. The farmhand is invented.|The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written.}
+    Our adaptation · {account_adaptation(0)}
     -> to_farm
 
 === to_farm ===
@@ -1543,16 +1537,24 @@ VAR earlyRoad = false     // the player took the road before the reunion
 // BOOK 13 · Phorcys Bay
 
 === scene_shore ===
+{thinks()}Mist on every side. The paths, the long bay, the rocks: nothing is as I remember it. Have the Phaeacians cheated me and left me in a stranger’s land? # thought:Odysseus # id:waking
 {who("Odysseus")}The Phaeacians left me sleeping on this shore. Friend, what land is this? # speaker:Odysseus
 {who("Shepherd")}You must come from very far away. Even in Troy they know the name of Ithaca. # speaker:Shepherd
+{thinks()}Ithaca … home. But I know no one here, so I must not show it. # thought:Odysseus # id:ithaca
 {who("Odysseus")}Ithaca! I heard of it in Crete, before I fled … # speaker:Odysseus
 ->->
 
 === scene_smile ===
 {who("Athena")}A Cretan now? Even at home you can’t resist a good lie. # speaker:Athena
 {who("Odysseus")}Athena! Is it truly home? # speaker:Odysseus
-{who("Athena")}Look again. The olive tree, the bay of Phorcys, the cave of the Nymphs. Let’s hide your gifts there. # speaker:Athena
+{who("Athena")}Look again. # speaker:Athena
+{who("Athena")}I covered the land in mist, so that you couldn’t know it. I needed time to tell you everything. # speaker:Athena # id:mist
+{who("Athena")}The olive tree, the bay of Phorcys, the cave of the Nymphs. Let’s hide your gifts there. # speaker:Athena
 ->->
+
+// The line of scene_smile at which the mist begins to clear: Athena’s "Look again."
+=== function mist_clears_at()
+~ return 2
 
 === scene_gifts ===
 {who("Odysseus")}Every piece of gold, every cloak. The Phaeacians left it all. # speaker:Odysseus
@@ -1561,6 +1563,7 @@ VAR earlyRoad = false     // the player took the road before the reunion
 
 === scene_disguise ===
 {who("Athena")}Suitors feast in your halls. Penelope puts them off, but they’re eating through your wealth. # speaker:Athena
+{who("Athena")}Tell no one who you are. Not your friends, not the town, not even Penelope, until the suitors have paid. # speaker:Athena # id:silence
 {who("Athena")}Go first to your swineherd, Eumaeus. He loves you still. I’ll go to Sparta for your son. # speaker:Athena
 {who("Odysseus")}Then give me a face that no one knows. # speaker:Odysseus
 ->->
@@ -2491,7 +2494,7 @@ Up to three errands before nightfall. Take the east road to leave without him. #
 === function account_homer(i)
 { i:
 - 0:
-    ~ return "Athena appears as a young shepherd. Odysseus invents a Cretan past. They hide his gifts in the cave of the Nymphs before she disguises him."
+    ~ return "Athena veils Ithaca in mist, so that Odysseus does not know his own land and has time to hear her plan. She appears as a young shepherd. Odysseus invents a Cretan past. They hide his gifts in the cave of the Nymphs before she disguises him."
 - 1:
     ~ return "Odysseus sits down and drops his stick. Eumaeus drives off four dogs, feeds him and hears a long Cretan tale. He lends him a cloak."
 - 2:
@@ -2505,9 +2508,9 @@ Up to three errands before nightfall. Take the east road to leave without him. #
 { i:
 - 0:
     { guise != "" and rushed:
-        ~ return "The game lets you climb in your own face and seek Athena’s help later. The farmhand is invented."
+        ~ return "The mist clears when Athena names the island, earlier than in Homer. After that the game lets you climb in your own face and seek her help later. The farmhand is invented."
     }
-    ~ return "The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written."
+    ~ return "The mist clears when Athena names the island, earlier than in Homer, so you can see the cave as she points to it. The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written."
 - 1:
     { welcomeAs != "":
         ~ return "The empty stool and the early chance to prove your name are inventions. In Homer, Eumaeus sees the scar in Book 21."
@@ -2615,6 +2618,16 @@ Up to three errands before nightfall. Take the east road to leave without him. #
 ~ return "You chose the road before the reunion. The weaver in town might help you reach your son."
 
 
+// What the mist does to the beach before Athena names the island.
+=== function place_name()
+{ metAthena:
+    ~ return "Phorcys Bay"
+}
+~ return "An unknown shore"
+
+=== function mist_blocks()
+~ return "You can’t make out the way up in this mist."
+
 // Small story strings the 3D game shows outside a scene: the labels and thoughts
 // for things you can look at, and the journal's one-line note.
 === function scenery_label(id) ===
@@ -2634,6 +2647,9 @@ Up to three errands before nightfall. Take the east road to leave without him. #
 ~ return ""
 
 === function journal_note(book, isFree) ===
+{ book == 13 and not metAthena:
+    ~ return "Where have they left me? I know nothing of this shore."
+}
 { book == 13:
     ~ return "Twenty years away. What has become of my house?"
 }
