@@ -6,6 +6,18 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Orchard olives at Phorcys Bay
+
+**20 December 2026 · Polish · [#43](https://github.com/petroslafaz/odysseygame/issues/43) · Awaiting Petros’s playthrough**
+
+Petros chose Orchard A from the [four olive studies](https://petroslafaz.github.io/odysseygame/h/polish-41-olives/olives/?v=6882532). The old leaf clusters looked busy beside the limestone. Each of the 21 olives now has five to seven boughs, a different lean and a slightly different crown. Its position determines its shape, so it stays familiar on return. The paths, other plants, lighting and story stay the same.
+
+[Play the original](https://petroslafaz.github.io/odysseygame/?arrival=shore) · [Play Orchard](https://petroslafaz.github.io/odysseygame/h/polish-43-orchard/?arrival=shore). After the mist lifts, look from the cave up the stairs to the hut. Do the olives feel at home among the rocks?
+
+| Before | Orchard |
+| --- | --- |
+| ![Old olives beside the stairs](experiments/043/before.jpg) | ![Orchard olives from the same spot](experiments/043/after.jpg) |
+
 ## Episode map
 
 19 December 2026. Petros asked what episodes, scenes and beats exist. Added [episode-map.md](episode-map.md): every scene and beat, labelled Homer, inference or invented. Episodes 13 to 16 are read in full; 17 to 21 are a skeleton to expand when those episodes are reworked.

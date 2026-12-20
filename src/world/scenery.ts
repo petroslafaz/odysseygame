@@ -1,3 +1,4 @@
+import { orchardOlive } from "./orchard";
 import {
   land,
   plants,
@@ -37,83 +38,6 @@ const greens = [
   "#b2bb45",
   "#ccd75a",
 ];
-function olive(x: number, z: number, k = 1, y = top) {
-  const g = group(land, x, y, z),
-    leaves = group(plants, x, y, z);
-  const turn = r(0, tau);
-  g.scale.setScalar(k);
-  leaves.scale.setScalar(k);
-  shade(x, y, z, 1.5 * k, 0.96 * k);
-  solid(x, z, 0.42 * k);
-  stick(g, "#724129", [0, -0.12, 0], [0.16, 0.86, 0.05], 0.39, 0.24);
-  stick(g, "#804028", [0.16, 0.8, 0.05], [-0.05, 1.41, 0], 0.268, 0.21);
-  for (let i = 0; i < 6; i++) {
-    const a = turn + (tau * i) / 6,
-      dx = cos(a),
-      dz = sin(a);
-    stick(
-      g,
-      choose(bark),
-      [0.1, 0.48, 0.04],
-      [dx * 0.75, 0, dz * 0.75],
-      0.19,
-      0.036,
-    );
-    let b: Point = [dx * 0.65 + 0.05, 1.27 + r(0, 0.56), dz * 0.62],
-      h = r(2, 2.64);
-    let end: Point = [dx * 1.21, h, dz * 1.19];
-    stick(g, choose(bark), [0.04, 1.06, 0], b, 0.162, 0.125);
-    stick(g, choose(bark), b, end, 0.146, 0.083);
-    stick(
-      g,
-      choose(bark),
-      b,
-      [dx * 0.83 - dz * 0.45, h + 0.13, dz * 0.88 + dx * 0.48],
-      0.105,
-      0.044,
-    );
-  }
-  for (let i = 0; i < 10; i++) {
-    const a = turn + (tau * i) / 8,
-      dx = cos(a),
-      dz = sin(a),
-      d = i < 8 ? r(0.92, 1.5) : 0.34;
-    const xx = d * dx,
-      zz = d * dz,
-      h = i < 8 ? r(2.28, 2.82) : r(2.86, 3.24),
-      w = r(0.76, 1.17);
-    ball(
-      leaves,
-      choose(greens.slice(0, 4)),
-      xx,
-      h,
-      zz,
-      w,
-      w * 0.72,
-      w * 0.83,
-      a,
-    );
-    for (let j = 0; j < 23; j++) {
-      const b = r(0, tau),
-        v = r(-0.51, 1.3),
-        u = cos(v) * w;
-      const l = ball(
-        leaves,
-        choose(greens.slice(v > 0 ? 1 : 0, v > 0.42 ? 6 : 4)),
-        xx + cos(b) * u,
-        h + sin(v) * 0.72 * w,
-        zz + sin(b) * u * 0.9,
-        r(0.17, 0.38),
-        r(0.065, 0.138),
-        0.13,
-        -b,
-        true,
-      );
-      l.rotation.order = "YXZ";
-      l.rotation.z = r(-0.65, 1.12);
-    }
-  }
-}
 function cypress(x: number, z: number, h: number) {
   const y = top;
   solid(x, z, 0.38);
@@ -210,7 +134,15 @@ export function nature() {
     [27, -18, 1.2],
     [5, -20, 1.2],
   ]) {
-    olive(x, z, k, height(x, z));
+    const y = height(x, z);
+    orchardOlive(x, y, z, k);
+    shade(x, y, z, 1.5 * k, 0.96 * k);
+    solid(x, z, 0.42 * k);
+
+    // Keep the original island seed aligned for the cypresses, grass, rocks
+    // and inhabitants. The old olive drew 37 trunk, 38 crown and 230 × 6
+    // leaf samples. Orchard has a separate stream per tree.
+    for (let i = 0; i < 37 + 38 + 230 * 6; i++) r();
   }
   for (let [x, z, h] of [
     [-2.6, -9.2, 5],
