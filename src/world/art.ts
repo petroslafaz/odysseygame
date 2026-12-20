@@ -6,11 +6,13 @@ export const PI = Math.PI,
   tau = 2 * PI,
   sin = Math.sin,
   cos = Math.cos;
-let seed = 618;
-export const r = (a = 0, b = 1) =>
-  a +
-  (b - a) *
-    ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+export function randomSequence(seed: number) {
+  return (a = 0, b = 1) =>
+    a +
+    (b - a) *
+      ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+export const r = randomSequence(618);
 export const choose = <A>(ar: A[]) => ar[Math.floor(r(0, ar.length))];
 export const clamp = (a: number, b = 0, c = 1) => Math.min(c, Math.max(b, a));
 export const group = (p: Node, x = 0, y = 0, z = 0, ang = 0) => {

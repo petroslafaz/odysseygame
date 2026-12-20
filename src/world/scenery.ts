@@ -1,3 +1,4 @@
+import { olive } from "./olive";
 import {
   land,
   plants,
@@ -6,6 +7,7 @@ import {
   group,
   PI,
   tau,
+  randomSequence,
   sin,
   cos,
   r,
@@ -37,83 +39,6 @@ const greens = [
   "#b2bb45",
   "#ccd75a",
 ];
-function olive(x: number, z: number, k = 1, y = top) {
-  const g = group(land, x, y, z),
-    leaves = group(plants, x, y, z);
-  const turn = r(0, tau);
-  g.scale.setScalar(k);
-  leaves.scale.setScalar(k);
-  shade(x, y, z, 1.5 * k, 0.96 * k);
-  solid(x, z, 0.42 * k);
-  stick(g, "#724129", [0, -0.12, 0], [0.16, 0.86, 0.05], 0.39, 0.24);
-  stick(g, "#804028", [0.16, 0.8, 0.05], [-0.05, 1.41, 0], 0.268, 0.21);
-  for (let i = 0; i < 6; i++) {
-    const a = turn + (tau * i) / 6,
-      dx = cos(a),
-      dz = sin(a);
-    stick(
-      g,
-      choose(bark),
-      [0.1, 0.48, 0.04],
-      [dx * 0.75, 0, dz * 0.75],
-      0.19,
-      0.036,
-    );
-    let b: Point = [dx * 0.65 + 0.05, 1.27 + r(0, 0.56), dz * 0.62],
-      h = r(2, 2.64);
-    let end: Point = [dx * 1.21, h, dz * 1.19];
-    stick(g, choose(bark), [0.04, 1.06, 0], b, 0.162, 0.125);
-    stick(g, choose(bark), b, end, 0.146, 0.083);
-    stick(
-      g,
-      choose(bark),
-      b,
-      [dx * 0.83 - dz * 0.45, h + 0.13, dz * 0.88 + dx * 0.48],
-      0.105,
-      0.044,
-    );
-  }
-  for (let i = 0; i < 10; i++) {
-    const a = turn + (tau * i) / 8,
-      dx = cos(a),
-      dz = sin(a),
-      d = i < 8 ? r(0.92, 1.5) : 0.34;
-    const xx = d * dx,
-      zz = d * dz,
-      h = i < 8 ? r(2.28, 2.82) : r(2.86, 3.24),
-      w = r(0.76, 1.17);
-    ball(
-      leaves,
-      choose(greens.slice(0, 4)),
-      xx,
-      h,
-      zz,
-      w,
-      w * 0.72,
-      w * 0.83,
-      a,
-    );
-    for (let j = 0; j < 23; j++) {
-      const b = r(0, tau),
-        v = r(-0.51, 1.3),
-        u = cos(v) * w;
-      const l = ball(
-        leaves,
-        choose(greens.slice(v > 0 ? 1 : 0, v > 0.42 ? 6 : 4)),
-        xx + cos(b) * u,
-        h + sin(v) * 0.72 * w,
-        zz + sin(b) * u * 0.9,
-        r(0.17, 0.38),
-        r(0.065, 0.138),
-        0.13,
-        -b,
-        true,
-      );
-      l.rotation.order = "YXZ";
-      l.rotation.z = r(-0.65, 1.12);
-    }
-  }
-}
 function cypress(x: number, z: number, h: number) {
   const y = top;
   solid(x, z, 0.38);
@@ -134,7 +59,7 @@ function cypress(x: number, z: number, h: number) {
     );
   }
 }
-function tuft(x: number, y: number, z: number, w: number, flower = false) {
+function tuft(x: number, y: number, z: number, w: number) {
   const color = choose([
     "#d89629",
     "#efbc42",
@@ -143,45 +68,76 @@ function tuft(x: number, y: number, z: number, w: number, flower = false) {
     "#d5bc43",
     "#edc546",
   ]);
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 4; i++) {
     const a = r(0, tau),
       dx = cos(a) * w,
       dz = sin(a) * w;
     const xi = x + dx * 0.45,
       zi = z + dz * 0.45;
     faces(plants, i % 2 ? color : choose(["#ffde64", "#f7cd48", "#afad3b"]), [
-      [xi - dz * 0.22, y, zi + dx * 0.22],
+      [xi - dz * 0.26, y, zi + dx * 0.26],
       [xi + dx * r(0.1, 0.77), y + w * r(0.6, 1.76), zi + dz * 0.5],
-      [xi + dz * 0.22, y, zi - dx * 0.22],
+      [xi + dz * 0.26, y, zi - dx * 0.26],
     ]);
   }
-  if (flower) {
-    const col = choose(["#ff3915", "#e6140b", "#fffbe7", "#f44718", "#fff9c9"]);
-    for (let i = 0; i < 4; i++) {
-      let a = x + r(-0.24, 0.24),
-        b = z + r(-0.24, 0.24),
-        h = r(0.22, 0.5);
-      stick(
-        plants,
-        "#78922d",
-        [a, y, b],
-        [a + 0.04, y + h, b],
-        0.018,
-        0.012,
-        4,
-      );
-      ball(plants, col, a + 0.04, y + h, b, 0.094, 0.085, 0.094, 0, true);
-      ball(
-        plants,
-        col == "#fffbe7" ? "#e5920e" : "#6d2c19",
-        a + 0.04,
-        y + h + 0.074,
-        b,
-        0.038,
-        0.018,
-        0.038,
-        0,
-        true,
+}
+// One wild flower: a thin stem with a small head, leaning its own way.
+function bloom(
+  rand: () => number,
+  x: number,
+  y: number,
+  z: number,
+  col: string,
+) {
+  const h = 0.16 + rand() * 0.3,
+    lean = (rand() - 0.5) * 0.12;
+  stick(plants, "#78922d", [x, y, z], [x + lean, y + h, z], 0.016, 0.011, 4);
+  const s = 0.07 + rand() * 0.04;
+  ball(plants, col, x + lean, y + h, z, s, s * 0.9, s, 0, true);
+  if (col == "#fffbe7")
+    ball(
+      plants,
+      "#e5920e",
+      x + lean,
+      y + h + s * 0.7,
+      z,
+      0.03,
+      0.015,
+      0.03,
+      0,
+      true,
+    );
+}
+// Flowers grow in a few loose drifts of one kind, with a stray or two beyond
+// them, and never close to the stairs or the path. Own random stream, so the
+// rest of the island does not move when this changes.
+function wildflowers() {
+  const rand = randomSequence(2024),
+    kinds = ["#e6140b", "#fffbe7", "#efbc42", "#c9556d"];
+  for (let d = 0; d < 9; d++) {
+    const cx = -4 + rand() * 26,
+      cz = -18 + rand() * 27,
+      kind = kinds[d % kinds.length],
+      n = 3 + Math.floor(rand() * 6);
+    for (let i = 0; i < n; i++) {
+      const a = rand() * tau,
+        dist = Math.pow(rand(), 1.6) * 1.1,
+        x = cx + cos(a) * dist,
+        z = cz + sin(a) * dist;
+      if (
+        x < rim(z) + 0.5 ||
+        step(x, z) ||
+        path(x, z) < 1.6 ||
+        Math.abs(run(x, z)) < 3.4 ||
+        (x > 9.4 && x < 14.6 && z < -6.6 && z > -10.8)
+      )
+        continue;
+      bloom(
+        rand,
+        x,
+        height(x, z),
+        z,
+        rand() < 0.15 ? kinds[(d + 1) % 4] : kind,
       );
     }
   }
@@ -210,7 +166,15 @@ export function nature() {
     [27, -18, 1.2],
     [5, -20, 1.2],
   ]) {
-    olive(x, z, k, height(x, z));
+    const y = height(x, z);
+    olive(x, y, z, k);
+    shade(x, y, z, 1.5 * k, 0.96 * k);
+    solid(x, z, 0.42 * k);
+
+    // Keep the original island seed aligned for the cypresses, grass, rocks
+    // and inhabitants. The old olive drew 37 trunk, 38 crown and 230 × 6
+    // leaf samples. Each olive has its own random stream.
+    for (let i = 0; i < 37 + 38 + 230 * 6; i++) r();
   }
   for (let [x, z, h] of [
     [-2.6, -9.2, 5],
@@ -245,13 +209,13 @@ export function nature() {
     if (i % 6 == 0) {
       let w = r(0.05, 0.23);
       ball(land, choose(rocks), x, y, z, w, w * 0.61, w * 0.8, i, true);
-    } else tuft(x, y, z, r(0.095, 0.32), i % 14 == 0);
+    } else if (i % 9 < 5) tuft(x, y, z, r(0.095, 0.32));
   }
-  for (let i = 0; i < 270; i++) {
+  for (let i = 0; i < 160; i++) {
     let z = r(-5.7, 10),
       x = rim(z) - r(1.06, 2.26);
     if (Math.abs(side(x, z)) < 2 || x < -2.3) continue;
-    tuft(x, 0, z, r(0.11, 0.43), i % 7 == 0);
+    tuft(x, 0, z, r(0.11, 0.43));
   }
   for (let i = 0; i < 280; i++) {
     let x = r(-4, 19),
@@ -271,15 +235,17 @@ export function nature() {
       true,
     );
   }
+  // Beside the stairs only a few stray tufts, no neat rows.
   for (const dir of [-1, 1])
-    for (let i = 0; i < 75; i++) {
+    for (let i = 0; i < 16; i++) {
       const a = r(-4.8, 5.2),
-        b = r(1.98, 2.56) * dir,
+        b = r(2.1, 3.8) * dir,
         x = 2 + (a + b) * 0.707,
         z = -2 + (b - a) * 0.707;
       if (Math.abs(run(x, z)) < 1.48) continue;
-      tuft(x, height(x, z), z, r(0.12, 0.34), i % 8 == 0);
+      tuft(x, height(x, z), z, r(0.12, 0.34));
     }
+  wildflowers();
 }
 export function pot(p: Node, x: number, y: number, z: number, s: number) {
   const g = group(p, x, y, z, r(-0.5, 0.5));
