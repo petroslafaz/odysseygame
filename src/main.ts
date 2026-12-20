@@ -121,7 +121,7 @@ import { offering } from "./story/gifts";
 import { followCamera } from "./camera";
 
 import { evening } from "./lighting";
-import { bark, lyre, bronze, thunder } from "./sound";
+import { bark, lyre, bronze, thunder, divine } from "./sound";
 import { prepare } from "./render";
 import * as T from "three";
 import { scene, land, bake, breeze, sin, cos, time } from "./world/art";
@@ -1243,7 +1243,10 @@ function progress(second?: boolean) {
       return;
     }
     const stage = chapter.stage;
-    if (stage === "smile") gifts.flash(t, points.goddess);
+    if (stage === "smile") {
+      gifts.flash(t, points.goddess);
+      divine();
+    }
     if (stage === "disguise") gifts.flash(t, points.gifts);
     if (
       stage === "beggar" ||
