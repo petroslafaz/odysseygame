@@ -195,3 +195,88 @@ export function thunder() {
   gain.connect(vol);
   src.start();
 }
+
+// Interface cues. Short and quiet, made from the same plucked-string idea as the
+// feast lyre, so a tap, a spoken line and a thought each sound like themselves.
+const scale = [0, 2, 4, 7, 9, 12]; // pentatonic, in semitones above 330 Hz
+let lastCue = 0;
+function pluck(semitone: number, level: number, start = 0) {
+  const t = ctx.currentTime + start,
+    pitch = 330 * 2 ** (semitone / 12);
+  for (const [harmonic, share] of [
+    [1, 1],
+    [2, 0.28],
+  ]) {
+    const string = ctx.createOscillator(),
+      amp = ctx.createGain();
+    string.type = harmonic === 1 ? "triangle" : "sine";
+    string.frequency.value = pitch * harmonic;
+    amp.gain.setValueAtTime(0.00001, t);
+    amp.gain.linearRampToValueAtTime(level * share, t + 0.006);
+    amp.gain.exponentialRampToValueAtTime(0.00001, t + 0.42 / harmonic);
+    string.connect(amp);
+    amp.connect(vol);
+    string.start(t);
+    string.stop(t + 0.45);
+  }
+}
+
+// Any button: one soft note. Rapid taps are thinned so they never pile up.
+export function tap() {
+  if (!enabled || ctx.currentTime - lastCue < 0.05) return;
+  lastCue = ctx.currentTime;
+  pluck(scale[2], 0.035);
+}
+
+// The two answers use different notes of the same scale, so choosing plays a phrase.
+export function choose(second: boolean) {
+  if (!enabled) return;
+  lastCue = ctx.currentTime;
+  pluck(scale[second ? 4 : 3], 0.045);
+}
+
+// A spoken line: a low wooden tap, pitched by who is speaking. Athena is brighter.
+export function speech(speaker: string) {
+  if (!enabled) return;
+  let seed = 0;
+  for (const letter of speaker) seed = (seed * 31 + letter.charCodeAt(0)) % 97;
+  const base = speaker.startsWith("Athena") ? 330 : 118 + (seed % 7) * 12,
+    t = ctx.currentTime + 0.08,
+    knock = ctx.createOscillator(),
+    amp = ctx.createGain();
+  knock.type = "sine";
+  knock.frequency.setValueAtTime(base * 1.5, t);
+  knock.frequency.exponentialRampToValueAtTime(base, t + 0.05);
+  amp.gain.setValueAtTime(0.00001, t);
+  amp.gain.linearRampToValueAtTime(0.07, t + 0.004);
+  amp.gain.exponentialRampToValueAtTime(0.00001, t + 0.16);
+  knock.connect(amp);
+  amp.connect(vol);
+  knock.start(t);
+  knock.stop(t + 0.18);
+}
+
+// An inner thought: a quiet breath, like air across a reed, softer than speech.
+export function thought() {
+  if (!enabled) return;
+  const length = Math.round(ctx.sampleRate * 0.9),
+    noise = ctx.createBuffer(1, length, ctx.sampleRate),
+    samples = noise.getChannelData(0);
+  for (let i = 0; i < length; i++) samples[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(),
+    band = ctx.createBiquadFilter(),
+    amp = ctx.createGain(),
+    t = ctx.currentTime + 0.1;
+  src.buffer = noise;
+  band.type = "bandpass";
+  band.frequency.setValueAtTime(700, t);
+  band.frequency.linearRampToValueAtTime(980, t + 0.55);
+  band.Q.value = 2.2;
+  amp.gain.setValueAtTime(0.00001, t);
+  amp.gain.linearRampToValueAtTime(0.09, t + 0.28);
+  amp.gain.exponentialRampToValueAtTime(0.00001, t + 0.85);
+  src.connect(band);
+  band.connect(amp);
+  amp.connect(vol);
+  src.start(t);
+}

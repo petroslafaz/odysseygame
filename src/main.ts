@@ -173,7 +173,14 @@ hero.root.position.set(-0.68, 0, 2.68);
 hero.root.rotation.y = 0.69;
 import "./style.css";
 import { navigator, dist, pass, pick } from "./world/navigation";
-import { toggle, distanceToSea } from "./sound";
+import {
+  toggle,
+  distanceToSea,
+  tap,
+  choose,
+  speech as speechCue,
+  thought as thoughtCue,
+} from "./sound";
 
 const el = (id: string) => document.getElementById(id)!;
 const frame = frameCounter(el("fpsToggle"), el("fps"));
@@ -974,6 +981,8 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const waiting = () =>
   reflection?.playState === "running" ||
   (active() && t - began < (task.delay ?? 0));
+let cued: Line[] | undefined,
+  cuedAt = -1;
 function paint() {
   reflection?.cancel();
   reflection = undefined;
@@ -1001,6 +1010,12 @@ function paint() {
     el("stranger").textContent = answers[1];
   }
   const [speaker, line] = script[index];
+  if (cued !== script || cuedAt !== index) {
+    cued = script;
+    cuedAt = index;
+    if (inner) thoughtCue();
+    else speechCue(speaker);
+  }
   const cost =
     free() && selected && active()
       ? "cost" in selected
@@ -1312,6 +1327,15 @@ function approach() {
 }
 el("name").onclick = () => progress(false);
 el("stranger").onclick = () => progress(true);
+// One soft note for every button, the two answers excepted, and the Next button,
+// whose new line has its own cue.
+document.addEventListener("click", (e) => {
+  const button = (e.target as Element).closest?.("button");
+  if (!button) return;
+  if (button.id === "name" || button.id === "stranger")
+    choose(button.id === "stranger");
+  else if (button.id !== "next") tap();
+});
 el("next").onclick = el("action").onclick = interact;
 el("marker").onclick = approach;
 el("goal").onclick = () => (free() ? chooseRoute() : approach());
@@ -1664,6 +1688,7 @@ addEventListener("keydown", (e) => {
   if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   const key = e.key.toLowerCase();
   if (!panel.open && choice() && (key === "1" || key === "2")) {
+    choose(key === "2");
     progress(key === "2");
     return;
   }
