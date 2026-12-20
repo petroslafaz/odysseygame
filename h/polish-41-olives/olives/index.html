@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#102a35" />
+    <link rel="icon" href="data:," />
+    <title>Olives of Ithaca · Odyssey</title>
+    <script type="module" crossorigin src="./assets/index-DcL3w6GI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DPq_AEB3.css">
+  </head>
+  <body>
+    <header>
+      <svg
+        viewBox="0 0 50 50"
+        width="48"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <circle cx="25" cy="25" r="24" fill="none" stroke="currentColor" />
+        <path
+          d="M12 39Q22 31 34 15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+        <path
+          d="M18 33Q11 27 15 18Q21 24 18 33M22 28Q19 16 25 11Q28 20 22 28M29 21Q29 12 40 10Q37 18 29 21M24 28Q31 21 41 24Q34 30 24 28M17 34Q25 30 32 36Q23 39 17 34"
+        />
+        <ellipse cx="32" cy="31" rx="3.6" ry="2.2" />
+      </svg>
+      <div>
+        <small>Odyssey · Phorcys Bay</small>
+        <h1>Olives of Ithaca</h1>
+      </div>
+      <button
+        id="light"
+        aria-label="Afternoon light"
+        aria-pressed="false"
+        title="Switch between daylight and late afternoon"
+      >
+        <svg
+          width="20"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="1.6"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="5" />
+          <path
+            d="M12 0v4m0 16v4M0 12h4m16 0h4M3 3l3 3m12 12 3 3M3 21l3-3M18 6l3-3"
+          />
+        </svg>
+        <span>Daylight</span>
+      </button>
+    </header>
+    <main aria-label="Olive comparison" aria-busy="true"></main>
+    <footer>
+      <div id="views" role="group" aria-label="Viewpoint">
+        <button aria-pressed="true">Hut</button
+        ><button aria-pressed="false">Steps</button
+        ><button aria-pressed="false">Bay</button>
+      </div>
+      <div id="focus" role="group" aria-label="Show tree"></div>
+      <span id="hint">Tap a view to enlarge</span>
+    </footer>
+  </body>
+</html>
