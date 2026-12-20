@@ -18,6 +18,12 @@ The old leaf clusters looked busy beside the limestone. Each of the 21 olives no
 | --- | --- |
 | ![Old olives beside the stairs](experiments/043/before.jpg) | ![New olive trees from the same spot](experiments/043/after.jpg) |
 
+**20 December 2026 · Polish · Quieter grass and wild flowers · Awaiting Petros’s playthrough**
+
+Petros found the grass busy beside the rocks, and the flowers along the stairs looked planted. Grass tufts now have four blades instead of seven and about half as many are scattered. The two neat rows beside the stairs are gone, leaving a few stray tufts. Flowers no longer sit in every seventh tuft. They grow in nine loose drifts of one kind, each with a stray or two, and never near the stairs or the path. Olives, paths, lighting and story stay the same. This builds on #43.
+
+![Beach with quieter grass and no flower rows](experiments/044-after.jpg)
+
 ## Episode map
 
 19 December 2026. Petros asked what episodes, scenes and beats exist. Added [episode-map.md](episode-map.md): every scene and beat, labelled Homer, inference or invented. Episodes 13 to 16 are read in full; 17 to 21 are a skeleton to expand when those episodes are reworked.
