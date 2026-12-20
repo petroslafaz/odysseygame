@@ -86,6 +86,33 @@ export function bark() {
   }
 }
 
+// Athena shows herself: a rising run of soft bell tones that rings out.
+export function divine() {
+  if (!enabled) return;
+  const now = ctx.currentTime;
+  [0, 4, 7, 12, 16].forEach((semitone, i) => {
+    const t = now + 0.11 * i,
+      pitch = 523.25 * 2 ** (semitone / 12);
+    for (const [ratio, level] of [
+      [1, 0.05],
+      [2.01, 0.018],
+      [3.99, 0.006],
+    ]) {
+      const bell = ctx.createOscillator(),
+        gain = ctx.createGain();
+      bell.type = "sine";
+      bell.frequency.value = pitch * ratio;
+      gain.gain.setValueAtTime(0.00001, t);
+      gain.gain.linearRampToValueAtTime(level, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.00001, t + 1.9);
+      bell.connect(gain);
+      gain.connect(vol);
+      bell.start(t);
+      bell.stop(t + 2);
+    }
+  });
+}
+
 // A plucked string phrase follows the feast, independent of the action clock.
 let nextNote = 0,
   beat = 0;

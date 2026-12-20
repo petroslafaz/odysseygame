@@ -71,7 +71,17 @@ async function visit(key) {
   );
   console.log(key, res.status(), page.url());
 }
+// The mist hides the way up, so Athena names the island before anyone can climb.
+async function meetAthena() {
+  await tap("#marker");
+  await page.waitForSelector("#speech");
+  for (let i = 0; i < 20 && (await page.locator("#speech").isVisible()); i++) {
+    await tap("#next");
+    await frames(2);
+  }
+}
 async function climb(key) {
+  await meetAthena();
   await tap("#goal");
   await tap("#leave");
   await page.waitForSelector("#choices");

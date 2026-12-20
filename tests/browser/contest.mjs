@@ -123,6 +123,13 @@ try {
     await tap("#close");
     await tap("#pause");
     await tap("#restart");
+    // The mist hides the way up until Athena names the island.
+    await tap("#marker");
+    await page.waitForSelector("#speech");
+    for (let i = 0; i < 20 && (await page.isVisible("#speech")); i++) {
+      await page.waitForSelector("#next:enabled");
+      await tap("#next");
+    }
     await tap("#goal");
     await tap("#leave");
     await tap("#name");

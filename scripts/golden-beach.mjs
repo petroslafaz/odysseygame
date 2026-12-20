@@ -5,7 +5,15 @@
 import { writeFileSync } from "node:fs";
 import { freshChapter, scenes, climbAhead } from "../src/story/story.ts";
 
-const stages = ["shore", "smile", "gifts", "disguise", "beggar", "dogs", "rescue"];
+const stages = [
+  "shore",
+  "smile",
+  "gifts",
+  "disguise",
+  "beggar",
+  "dogs",
+  "rescue",
+];
 const cases = [];
 for (const stage of stages)
   for (const guise of [undefined, "bare", "masked", "late"])
@@ -13,10 +21,22 @@ for (const stage of stages)
       for (const suppliedArrival of [false, true])
         for (const called of [false, true]) {
           const c = freshChapter();
-          Object.assign(c, { stage, guise, welcomeAs, suppliedArrival, called });
+          Object.assign(c, {
+            stage,
+            guise,
+            welcomeAs,
+            suppliedArrival,
+            called,
+          });
           const e = scenes(c)[stage];
           cases.push({
-            state: { stage, guise: guise ?? "", welcomeAs: welcomeAs ?? "", suppliedArrival, called },
+            state: {
+              stage,
+              guise: guise ?? "",
+              welcomeAs: welcomeAs ?? "",
+              suppliedArrival,
+              called,
+            },
             title: e.title,
             lines: e.lines,
             choices: e.choices ?? null,
@@ -26,9 +46,12 @@ const climbs = [];
 for (const giftsHidden of [false, true]) {
   const c = freshChapter();
   c.giftsHidden = giftsHidden;
-  c.stage = "shore";
+  c.stage = "gifts";
   climbAhead(c);
   climbs.push({ giftsHidden, note: c.log.at(-1) });
 }
-writeFileSync("tests/logic/golden/beach.json", JSON.stringify({ cases, climbs }, null, 1) + "\n");
+writeFileSync(
+  "tests/logic/golden/beach.json",
+  JSON.stringify({ cases, climbs }, null, 1) + "\n",
+);
 console.log(cases.length, "beach cases");

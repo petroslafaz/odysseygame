@@ -19,6 +19,7 @@ starts.push(farmAt(now.welcomeStart("masked")));
 starts.push(farmAt(now.welcomeStart("bare")));
 {
   const c = now.freshChapter(true, true);
+  while (c.stage !== "gifts") now.advance(c, false); // nobody climbs in the mist
   now.climbAhead(c);
   starts.push(farmAt(c));
   const e = now.freshChapter(true, true);
@@ -30,7 +31,17 @@ const strip = (c) => {
   return rest;
 };
 const keyOf = (c) => JSON.stringify(strip(c));
-const actions = ["shoreline", "shepherd", "rope", "pen", "grove", "farmer", "well", "hearth", "rest"];
+const actions = [
+  "shoreline",
+  "shepherd",
+  "rope",
+  "pen",
+  "grove",
+  "farmer",
+  "well",
+  "hearth",
+  "rest",
+];
 const seen = new Set();
 const queue = [];
 const push = (c) => {
@@ -38,7 +49,20 @@ const push = (c) => {
   if (!seen.has(k)) (seen.add(k), queue.push(c));
 };
 starts.forEach(push);
-const stages = ["farm", "cloak", "voyage", "welcome", "message", "bond", "visit", "missed", "reveal", "embrace", "return", "end"];
+const stages = [
+  "farm",
+  "cloak",
+  "voyage",
+  "welcome",
+  "message",
+  "bond",
+  "visit",
+  "missed",
+  "reveal",
+  "embrace",
+  "return",
+  "end",
+];
 const trim = (e) => ({
   ...e,
   lines: e.lines.map((l) => {
@@ -69,16 +93,41 @@ while (queue.length) {
     for (const early of [false, true])
       for (const stage of stages) {
         const a = structuredClone(c);
-        Object.assign(a, { helpedSon, stage, waiting: early, earlyRoad: early });
+        Object.assign(a, {
+          helpedSon,
+          stage,
+          waiting: early,
+          earlyRoad: early,
+        });
         a.result = stage === "end" ? oldFarm.ending(a) : null;
         const b = structuredClone(a);
         const where = stage + " " + keyOf(a);
-        assert.deepEqual(trim(now.episode(a)), trim(old.episode(b)), "scene " + where);
-        assert.deepEqual(now.account(a), old.account(b), "journal " + where);
-        assert.deepEqual(nowFarm.impressions(a), oldFarm.impressions(b), "impressions " + where);
+        assert.deepEqual(
+          trim(now.episode(a)),
+          trim(old.episode(b)),
+          "scene " + where,
+        );
+        // Book 13's Homer and adaptation notes mention the mist on purpose (#35).
+        const [mine, theirs] = [now.account(a), old.account(b)];
+        for (const [i, entry] of mine.entries()) {
+          if (i === 0) {
+            assert.match(entry.homer, /mist/, "journal " + where);
+            assert.match(entry.adaptation, /mist/, "journal " + where);
+            for (const k of ["homer", "adaptation"])
+              (delete entry[k], delete theirs[0][k]);
+          }
+        }
+        assert.deepEqual(mine, theirs, "journal " + where);
+        assert.deepEqual(
+          nowFarm.impressions(a),
+          oldFarm.impressions(b),
+          "impressions " + where,
+        );
         compared++;
       }
 }
 for (const r of Object.keys(oldFarm.endings))
   assert.deepEqual(nowFarm.endings[r], oldFarm.endings[r], "ending " + r);
-console.log(`${compared} later scenes, journals and impressions across ${states} nightfall states match the v0.13.3 TypeScript.`);
+console.log(
+  `${compared} later scenes, journals and impressions across ${states} nightfall states match the v0.13.3 TypeScript.`,
+);

@@ -262,6 +262,11 @@ try {
       /Ask the shepherd/i,
     );
     await shot("beach");
+    // The mist hides the way up until Athena names the island.
+    await tap("#marker");
+    await page.waitForSelector("#speech");
+    for (let i = 0; i < 20 && (await page.locator("#speech").isVisible()); i++)
+      await next(1);
     await tap("#goal");
     await tap("#leave");
     await page.waitForSelector("#choices");
