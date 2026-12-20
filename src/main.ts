@@ -2033,14 +2033,19 @@ function updateUI() {
 let mistLevel = 1;
 const mistEnd = ask<number>({}, "mist_clears_at");
 function paintMist(dt: number) {
-  const thick =
-    chapter.stage === "shore" ||
-    (chapter.stage === "smile" && (!script.length || index < mistEnd));
-  mistLevel +=
-    ((thick ? 1 : 0) - mistLevel) * Math.min(1, dt * (thick ? 4 : 1.1));
+  // Thick on the shore. While Athena first shows herself the mist thins so she
+  // and her sparkle can be seen. It clears completely on "Look again".
+  const target =
+    chapter.stage === "shore"
+      ? 1
+      : chapter.stage === "smile" && (!script.length || index < mistEnd)
+        ? 0.35
+        : 0;
+  mistLevel += (target - mistLevel) * Math.min(1, dt * (target ? 8 : 1.1));
   // The bay gets its name as the mist thins, not a scene later.
   if (
-    mistLevel < 0.5 &&
+    target === 0 &&
+    mistLevel < 0.7 &&
     el("place").textContent === ask<string>({}, "place_name")
   )
     el("place").textContent = ask<string>({ metAthena: true }, "place_name");
