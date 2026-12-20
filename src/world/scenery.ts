@@ -1,4 +1,4 @@
-import { orchardOlive } from "./orchard";
+import { olive } from "./olive";
 import {
   land,
   plants,
@@ -135,13 +135,13 @@ export function nature() {
     [5, -20, 1.2],
   ]) {
     const y = height(x, z);
-    orchardOlive(x, y, z, k);
+    olive(x, y, z, k);
     shade(x, y, z, 1.5 * k, 0.96 * k);
     solid(x, z, 0.42 * k);
 
     // Keep the original island seed aligned for the cypresses, grass, rocks
     // and inhabitants. The old olive drew 37 trunk, 38 crown and 230 × 6
-    // leaf samples. Orchard has a separate stream per tree.
+    // leaf samples. Each olive has its own random stream.
     for (let i = 0; i < 37 + 38 + 230 * 6; i++) r();
   }
   for (let [x, z, h] of [

@@ -6,17 +6,17 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
-## Orchard olives at Phorcys Bay
+## Olive trees at Phorcys Bay
 
 **20 December 2026 · Polish · [#43](https://github.com/petroslafaz/odysseygame/issues/43) · Awaiting Petros’s playthrough**
 
-Petros chose Orchard A from the [four olive studies](https://petroslafaz.github.io/odysseygame/h/polish-41-olives/olives/?v=6882532). The old leaf clusters looked busy beside the limestone. Each of the 21 olives now has five to seven boughs, a different lean and a slightly different crown. Its position determines its shape, so it stays familiar on return. The paths, other plants, lighting and story stay the same.
+Athena calls it the olive tree. We use **olive** in the game and its code. “Orchard” was the name of reference A, which Petros chose from the [four olive studies](https://petroslafaz.github.io/odysseygame/h/polish-41-olives/olives/?v=6882532). The old leaf clusters looked busy beside the limestone. Each of the 21 olives now has five to seven boughs, a different lean and a slightly different crown. Its position determines its shape, so it stays familiar on return. The paths, other plants, lighting and story stay the same.
 
-[Play the original](https://petroslafaz.github.io/odysseygame/?arrival=shore) · [Play Orchard](https://petroslafaz.github.io/odysseygame/h/polish-43-orchard/?arrival=shore). After the mist lifts, look from the cave up the stairs to the hut. Do the olives feel at home among the rocks?
+[Play the original](https://petroslafaz.github.io/odysseygame/?arrival=shore) · [Play with the new olives](https://petroslafaz.github.io/odysseygame/h/polish-43-orchard/?arrival=shore). After the mist lifts, look from the cave up the stairs to the hut. Do the olives feel at home among the rocks?
 
-| Before | Orchard |
+| Before | New olive trees |
 | --- | --- |
-| ![Old olives beside the stairs](experiments/043/before.jpg) | ![Orchard olives from the same spot](experiments/043/after.jpg) |
+| ![Old olives beside the stairs](experiments/043/before.jpg) | ![New olive trees from the same spot](experiments/043/after.jpg) |
 
 ## Episode map
 

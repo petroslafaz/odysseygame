@@ -9,7 +9,7 @@ import {
   type Point,
 } from "./art";
 
-// Orchard A from the Phorcys Bay comparison. Each bough runs through
+// Olive tree from study A at Phorcys Bay. Each bough runs through
 // an elbow to the centre of its shaded cluster of leaves.
 type Bough = [
   elbow: Point,
@@ -18,7 +18,7 @@ type Bough = [
   height: number,
   tint: number,
 ];
-const orchard: Bough[] = [
+const oliveBoughs: Bough[] = [
   [[-0.55, 1.69, -0.37], [-1.05, 2.41, -0.47], 1.03, 0.82, 1],
   [[0.22, 1.73, -0.75], [0.51, 2.65, -0.94], 1.16, 0.88, 1],
   [[0.96, 1.81, 0.01], [1.33, 2.32, 0.07], 0.86, 0.68, 0],
@@ -32,7 +32,7 @@ const palettes = [
   ["#627d42", "#879e51", "#abbc60"],
 ];
 
-export function orchardOlive(x: number, y: number, z: number, scale: number) {
+export function olive(x: number, y: number, z: number, scale: number) {
   // Tree identity follows its planting spot, independent of generation order.
   const seed =
     Math.imul(Math.round(x * 100), 73856093) ^
@@ -51,7 +51,7 @@ export function orchardOlive(x: number, y: number, z: number, scale: number) {
   const fork: Point = [sample(0.03, 0.26), 1.41 + lift, sample(-0.16, 0.16)];
   // Keep the high crown. Vary the outer limbs so neighbouring trees
   // have different contours even when seen from the same angle.
-  const boughs = orchard.slice();
+  const boughs = oliveBoughs.slice();
   const shape = sample();
   if (shape < 0.24) boughs.splice(1, 1);
   if (shape > 0.76)
