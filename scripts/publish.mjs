@@ -16,6 +16,10 @@ const source = join(root, "site", "index.html");
 if (!existsSync(source)) throw new Error("Build site/index.html first (npm run standalone).");
 const url = git(root, "remote", "get-url", "origin");
 
+// The study is a sibling of the game on this review branch only.
+const study = dest === "h/polish-41-olives";
+if (study) execFileSync("npm", ["run", "build:olives"], { cwd: root, stdio: "inherit" });
+
 for (let attempt = 1; ; attempt++) {
   const work = mkdtempSync(join(tmpdir(), "pages-"));
   try {
@@ -26,6 +30,7 @@ for (let attempt = 1; ; attempt++) {
     const target = join(work, normalize(dest));
     mkdirSync(target, { recursive: true });
     cpSync(source, join(target, "index.html"));
+    if (study) cpSync(join(root, "site", "olives"), join(target, "olives"), { recursive: true });
     // The story-only reader and the single Ink file (npm run story) go beside the game.
     const story = join(root, "site", "story");
     if (existsSync(story)) cpSync(story, join(target, "story"), { recursive: true });

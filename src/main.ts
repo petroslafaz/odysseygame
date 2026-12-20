@@ -122,38 +122,15 @@ import { followCamera } from "./camera";
 
 import { evening } from "./lighting";
 import { bark, lyre, bronze, thunder, divine } from "./sound";
-import { prepare } from "./render";
+import { createView, prepare } from "./render";
 import * as T from "three";
 import { scene, land, bake, breeze, sin, cos, time } from "./world/art";
 import { terrain, top, height, step } from "./world/island";
 import { nature, farm, skiff } from "./world/scenery";
 import { human, pigs, wildlife, footsteps } from "./people/actors";
 
-const renderer = new T.WebGLRenderer({
-  antialias: true,
-  powerPreference: "high-performance",
-});
+const { renderer, cam, sun } = createView();
 document.body.prepend(renderer.domElement);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = T.PCFShadowMap;
-renderer.shadowMap.autoUpdate = false;
-const cam = new T.OrthographicCamera(-10, 10, 8, -8, 0.1, 110);
-const sun = new T.DirectionalLight(0xffebce, 2.28);
-sun.position.set(-2, 25, 11);
-sun.target.position.set(16, 0, -4);
-Object.assign(sun.shadow.camera, {
-  left: -36,
-  right: 36,
-  top: 25,
-  bottom: -25,
-  far: 82,
-});
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.bias = -0.00024;
-sun.shadow.normalBias = 0.015;
-sun.shadow.radius = 2;
-sun.castShadow = true;
-scene.add(sun, sun.target, new T.HemisphereLight(0xfff7ff, 0xffd0bf, 1.73));
 terrain();
 skiff();
 farm();

@@ -8,6 +8,8 @@
     "predev": "npm run ink",
     "prebuild": "npm run ink",
     "dev": "vite",
+    "build:olives": "vite build olives --base ./ --outDir ../site/olives --emptyOutDir",
+    "test:olives": "node tests/browser/olives.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node tests/browser/test.mjs",

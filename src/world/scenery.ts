@@ -113,6 +113,7 @@ function olive(x: number, z: number, k = 1, y = top) {
       l.rotation.z = r(-0.65, 1.12);
     }
   }
+  return { trunk: g, leaves };
 }
 function cypress(x: number, z: number, h: number) {
   const y = top;
@@ -186,7 +187,7 @@ function tuft(x: number, y: number, z: number, w: number, flower = false) {
     }
   }
 }
-export function nature() {
+export function nature(onOlive?: (tree: ReturnType<typeof olive>) => void) {
   for (const [x, z, k] of [
     [-0.26, -6.64, 0.86],
     [7.96, 2.18, 0.81],
@@ -210,7 +211,8 @@ export function nature() {
     [27, -18, 1.2],
     [5, -20, 1.2],
   ]) {
-    olive(x, z, k, height(x, z));
+    const tree = olive(x, z, k, height(x, z));
+    onOlive?.(tree);
   }
   for (let [x, z, h] of [
     [-2.6, -9.2, 5],

@@ -6,6 +6,16 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Olives of Ithaca
+
+**20 December 2026 · Polish · [#41](https://github.com/petroslafaz/odysseygame/issues/41)** · [Compare on Pages](https://petroslafaz.github.io/odysseygame/h/polish-41-olives/olives/) · [Phone capture](experiments/041/phone.jpg)
+
+Petros liked the sea, stone and hut. The painted olives looked out of place. Which silhouette belongs beside the steps at Phorcys Bay?
+
+Compare the current tree with **A** (compact orchard), **B** (older forked trunk) and **C** (swept inland). Tap a panel and switch trees without moving the camera. Try the bay from farther back and switch to afternoon. Each still uses the game’s Three.js scenery and lighting, with the same placements, frozen wind and no characters. Gameplay and saves stay separate.
+
+**Decision open.** Petros will compare on a phone. The game retains its existing trees.
+
 ## Episode map
 
 19 December 2026. Petros asked what episodes, scenes and beats exist. Added [episode-map.md](episode-map.md): every scene and beat, labelled Homer, inference or invented. Episodes 13 to 16 are read in full; 17 to 21 are a skeleton to expand when those episodes are reworked.
