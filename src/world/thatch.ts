@@ -1,9 +1,4 @@
-import {
-  box,
-  stick,
-  randomSequence,
-  type Node,
-} from "./art";
+import { box, stick, randomSequence, type Node } from "./art";
 
 // Roof comparison for issue #48. The playable roof stays clay tile. A preview
 // can add ?roof=a, b or c to try a thatch variant. Thatch is a visual reading:
@@ -54,6 +49,7 @@ export function thatch(roof: Node, kind: Roof, s: number) {
   const c = look[kind];
   const pick = <A>(a: readonly A[]) => a[Math.floor(q(0, a.length))];
   box(roof, c.base, 0, 0.02, 1.78 * s, 7.5, 0.34, 3.6);
+  if (kind === "c") return reeds(roof, s, q, c);
   const courses = 12;
   for (let j = 0; j < courses; j++) {
     const z = 0.15 + j * 0.28;
@@ -104,6 +100,13 @@ export function thatch(roof: Node, kind: Roof, s: number) {
 export function ridgeSpars(g: Node, kind: Roof) {
   const c = look[kind];
   const q = randomSequence(77 + kind.charCodeAt(0));
+  if (kind === "c") {
+    stick(g, c.straw[3], [-3.8, 4.55, 0], [3.8, 4.55, 0], 0.34, 0.34, 8);
+    // Cord bands wrapped round the ridge bundle.
+    for (let i = 0; i < 6; i++)
+      box(g, c.wood, -3.2 + i * 1.28, 4.55, 0, 0.12, 0.74, 0.78);
+    return;
+  }
   stick(g, c.ridge, [-3.8, 4.45, 0], [3.8, 4.45, 0], 0.2, 0.2, 6);
   // Loose straw along the ridge, so it is not a clean beam.
   for (let i = 0; i < 40; i++) {
@@ -131,6 +134,51 @@ export function ridgeSpars(g: Node, kind: Roof) {
         0.05,
         0.05,
         5,
+      );
+  }
+}
+
+// Tied reeds: long thin stalks laid in parallel bundles from ridge to eave,
+// held down by wooden battens lashed across them. Not overlapping courses.
+function reeds(
+  roof: Node,
+  s: number,
+  q: (a?: number, b?: number) => number,
+  c: (typeof look)[Roof],
+) {
+  const bundles = 21;
+  for (let b = 0; b < bundles; b++) {
+    const x0 = -3.5 + b * (7 / (bundles - 1));
+    const tone = c.straw[b % c.straw.length];
+    for (let k = 0; k < 4; k++) {
+      const x = x0 + (k - 1.5) * 0.085 + q(-0.012, 0.012);
+      const end = 3.3 + q(-0.12, 0.2);
+      stick(
+        roof,
+        k % 2 ? tone : c.straw[(b + k) % c.straw.length],
+        [x, 0.2 + q(0, 0.03), 0.05 * s],
+        [x + q(-0.02, 0.02), 0.17, end * s],
+        0.055,
+        0.05,
+        4,
+      );
+    }
+    // A dark gap between bundles reads as a seam.
+    box(roof, c.edge[0], x0 + 0.17, 0.17, 1.7 * s, 0.025, 0.03, 3.3);
+  }
+  // Battens lashed across, with a dark cord knot where each meets a bundle.
+  for (const z of [0.45, 1.25, 2.05, 2.85]) {
+    stick(roof, c.wood, [-3.7, 0.3, z * s], [3.7, 0.3, z * s], 0.075, 0.075, 5);
+    for (let b = 0; b < bundles; b++)
+      box(
+        roof,
+        "#3b2a1a",
+        -3.5 + b * (7 / (bundles - 1)),
+        0.31,
+        z * s,
+        0.2,
+        0.09,
+        0.1,
       );
   }
 }
