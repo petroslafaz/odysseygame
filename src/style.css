@@ -261,6 +261,7 @@ aside p {
 #next {
   display: block;
   margin-left: auto;
+  flex: none;
 }
 @media (max-width: 720px), (pointer: coarse) {
   .pill .keys,
@@ -615,12 +616,26 @@ details strong {
   color: #e2eef7;
   border-color: #dfecff;
 }
+#foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* The detour is a quiet side option: small, left, beside Continue. */
 #leave {
+  color: #ffdc96b3;
+  margin: 0;
+  font-size: 13px;
+  padding: 6px 0;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: #ffdc9659;
+  text-underline-offset: 3px;
+}
+#leave:hover,
+#leave:focus-visible {
   color: #ffdc96;
-  display: block;
-  margin: 10px auto 0;
-  font-size: 14px;
-  padding: 4px 16px;
 }
 #routes {
   display: grid;
@@ -685,9 +700,6 @@ details strong {
   }
   #warning {
     margin: 7px 0;
-  }
-  #leave {
-    margin: 2px auto 0;
   }
   #plan {
     padding: 0 0 4px;
