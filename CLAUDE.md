@@ -27,6 +27,12 @@ Polish and fixes need no experiment file and no principles reading beyond the he
 - When a design decision or build changes, update [design/design-log.md](design/design-log.md) in the same change. Keep idea IDs.
 - Keep player details private. No tracking, backend, accounts or live AI dialogue without a separate decision from Petros.
 
+## Tracking work
+
+- Every piece of work is a GitHub issue, opened with the Work item form. Its status lives on the repo's Project board: Backlog, Todo, In progress, Done. Move the card when you start and when you open the PR.
+- An issue labelled `needs-petros` is a design decision. Do not build it until Petros has answered on the issue.
+- Open the PR with "Closes #n" so the issue and card close on merge. Name the [type of work](design/work-types.md) in the issue and the PR.
+
 ## Checks
 
 - `npm run check:principles` rejects banned wording in lines you add. CI runs it, and a Claude Code hook runs it before `git commit`. It catches wording only. Judge the design yourself with the tests in the principles file. Use `principles-ok: reason` on a line for a genuine false hit.

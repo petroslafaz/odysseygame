@@ -47,7 +47,7 @@ AI reviews offer hypotheses and can identify contradictions in the rules. Verify
 ## 3 · Play, then compare
 
 1. **Scripted checks** establish which paths work. Exercise branches, saves and reloads. Record the version, entry point and fixed camera captures at two times of day when checking a build. A script can find a broken choice. It cannot tell us whether anyone wanted it.
-2. **Blind AI visits** explore unexpected routes. Run the [five motivations](player-attitudes.md) independently on a phone-sized browser. Use new players for each variant. Record the first action, first hesitation, expectation and visible outcome. Be explicit about menus, hints and screen limitations.
+2. **Blind AI visits** explore unexpected routes. Run the [five motivations](player-attitudes.md) independently on a phone-sized browser, with `scripts/playtest/visit.mjs` as described in `.claude/skills/playtest/SKILL.md`. Use new players for each variant. Record the first action, first hesitation, expectation and visible outcome. Be explicit about menus, hints and screen limitations.
 3. **Human visits** decide the design question. Start with three fresh players per version, one version per person. Let them act before asking what happened. Check a prediction on replay. Record help given. For children, arrange adult supervision and required consent. Keep personal details out of the repository.
 
 For the existing observation sheet, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable after an attempt. Leave unobserved items blank. A deliberate refusal is a choice. Keep it distinct from being stuck. With small samples report the routes and reasons. Human findings take precedence over AI predictions.
