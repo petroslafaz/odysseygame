@@ -96,7 +96,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [logic, palace, night, morning, contest, farm-a, farm-stranger, farm-face, village-controls]
+        suite: [ink, story, palace, night, morning, contest, farm-a, farm-stranger, farm-face, village-controls]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -107,17 +107,20 @@ jobs:
       - run: npm run build
       - run: npm run standalone
       - name: Cache Chromium
+        if: matrix.suite != 'ink' && matrix.suite != 'story'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium
+        if: matrix.suite != 'ink' && matrix.suite != 'story'
         run: npx playwright-core install --with-deps chromium
       - name: Run ${{ matrix.suite }}
         run: |
           export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
           case "${{ matrix.suite }}" in
-            logic) npm run test:story && npm run test:ink && npm run test:agree ;;
+            ink) npm run test:ink ;;
+            story) npm run test:story && npm run test:agree ;;
             palace) npm run test:palace ;;
             night) npm run test:night ;;
             morning) npm run test:morning ;;
