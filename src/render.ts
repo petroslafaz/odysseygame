@@ -2,16 +2,46 @@ import { dusk } from "./lighting";
 import * as T from "three";
 import { scene } from "./world/art";
 
+export function createView() {
+  const renderer = new T.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance",
+  });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const cam = new T.OrthographicCamera(-10, 10, 8, -8, 0.1, 110);
+  const sun = new T.DirectionalLight(0xffebce, 2.28);
+  sun.position.set(-2, 25, 11);
+  sun.target.position.set(16, 0, -4);
+  Object.assign(sun.shadow.camera, {
+    left: -36,
+    right: 36,
+    top: 25,
+    bottom: -25,
+    far: 82,
+  });
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.00024;
+  sun.shadow.normalBias = 0.015;
+  sun.shadow.radius = 2;
+  sun.castShadow = true;
+  scene.add(sun, sun.target, new T.HemisphereLight(0xfff7ff, 0xffd0bf, 1.73));
+  return { renderer, cam, sun };
+}
+
 // The view translates and zooms without rotating. On software WebGL, cache the
 // static scenery once at this angle, retaining the live ocean and actor passes.
 export function prepare(
   renderer: T.WebGLRenderer,
   sun: T.DirectionalLight,
   cam: T.OrthographicCamera,
+  cacheScenery = true,
 ) {
   const gl = renderer.getContext(),
     debug = gl.getExtension("WEBGL_debug_renderer_info");
   const software =
+    cacheScenery &&
     debug &&
     /swiftshader|llvmpipe|software/i.test(
       gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),

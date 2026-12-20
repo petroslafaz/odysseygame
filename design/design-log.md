@@ -6,6 +6,14 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Thatch or clay on Eumaeus’s hut
+
+**20 December 2026 · Polish · [#48](https://github.com/petroslafaz/odysseygame/issues/48) · Awaiting Petros’s review**
+
+Homer (Od. 14) gives the farm’s stone walls, thorn hedge, oak palisade, twelve sties and four dogs, but not the hut’s roof, so any roof is *inference*. Fired clay tiles are rare in Mycenaean Greece and become common only from the seventh century BC, on monumental buildings. A swineherd’s hut is more plausibly thatched. The playable roof stays clay until Petros decides. This build adds a comparison page of the clay roof and three thatch roofs (honey straw, weathered reed, tied reeds), seen from the hut, close to the roof and from the steps, in daylight and afternoon light. The island, story and random sequence are the same in every panel. The pots at the door keep the red. `?roof=a|b|c` on the game shows one variant in a preview.
+
+Open `roofs/` beside the preview link. Which roof says “humble and well kept” and still shows from the bay?
+
 ## Olive trees at Phorcys Bay
 
 **20 December 2026 · Polish · [#43](https://github.com/petroslafaz/odysseygame/issues/43) · Awaiting Petros’s playthrough**

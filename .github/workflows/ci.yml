@@ -37,6 +37,7 @@ jobs:
       - run: npm run build
       - run: npm run standalone
       - run: npm run story
+      - run: npm run build:roofs
       - name: Publish the preview
         env:
           BRANCH: ${{ github.ref_name }}
