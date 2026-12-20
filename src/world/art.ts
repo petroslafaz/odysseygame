@@ -145,7 +145,7 @@ export function bake(g: Node, mat: T.Material = base, shadow = true) {
   return m;
 }
 export const time = { value: 0 };
-export function breeze() {
+export function breeze(layer = plants) {
   const mat = base.clone();
   mat.onBeforeCompile = (s) => {
     s.uniforms.clock = time;
@@ -158,7 +158,7 @@ export function breeze() {
  `,
       );
   };
-  bake(plants, mat);
+  bake(layer, mat);
 }
 const canvas = document.createElement("canvas");
 canvas.width = canvas.height = 64;

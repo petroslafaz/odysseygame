@@ -29,6 +29,9 @@ for (let attempt = 1; ; attempt++) {
     // The story-only reader and the single Ink file (npm run story) go beside the game.
     const story = join(root, "site", "story");
     if (existsSync(story)) cpSync(story, join(target, "story"), { recursive: true });
+    // The thatch roof comparison page (issue #48), when this branch builds it.
+    const roofs = join(root, "site", "roofs");
+    if (existsSync(roofs)) cpSync(roofs, join(target, "roofs"), { recursive: true });
     git(work, "add", "-A");
     if (!git(work, "status", "--porcelain")) {
       console.log("Nothing changed in " + dest);

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { smokePoint } from "./world/scenery";
 import {
   scene,
   group,
@@ -106,7 +107,7 @@ export function evening() {
       new T.DodecahedronGeometry(1),
       new T.MeshBasicMaterial({
         transparent: true,
-        color: "#fff1cf",
+        color: "#d6cfc3",
         depthWrite: false,
       }),
     );
@@ -114,13 +115,13 @@ export function evening() {
     return (t: number) => {
       const f = (t * 0.17 + i / 7) % 1;
       p.position.set(
-        6.68 + f * f * 2 + 0.18 * f * sin(1.7 * t + i),
-        top + 5 + f * 2.87,
-        -10.81 + 0.31 * sin(4 * f),
+        smokePoint.x + f * f * 2 + 0.18 * f * sin(1.7 * t + i),
+        top + smokePoint.y + f * 2.87,
+        smokePoint.z + 0.31 * sin(4 * f),
       );
       p.scale.setScalar(0.15 + 0.65 * f);
       p.rotation.y = f * 3;
-      p.material.opacity = 0.19 * (1 - f) * (1 - f);
+      p.material.opacity = 0.36 * (1 - f) * (1 - f);
     };
   });
   const sparks = Array.from({ length: 64 }, (_, i) => {

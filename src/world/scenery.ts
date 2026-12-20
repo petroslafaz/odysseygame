@@ -1,4 +1,6 @@
+import * as T from "three";
 import { olive } from "./olive";
+import { roofChoice, thatch, ridgeSpars, type Roof } from "./thatch";
 import {
   land,
   plants,
@@ -261,8 +263,24 @@ export function pot(p: Node, x: number, y: number, z: number, s: number) {
     stick(g, "#af4520", [d * 0.413, 0.8, 0], [d * 0.35, 0.57, 0], 0.055);
   }
 }
-export function farm() {
+// The hut. The playable roof is clay tile. Issue #48 compares thatch: with
+// ?roof=a|b|c (a preview only) the game shows one variant, and the roof study
+// page passes a root per roof so each can be baked and shown on its own.
+// Where the hut's smoke leaves: the clay chimney, or the ridge hole in thatch.
+export const smokePoint = { x: 6.68, y: 5, z: -10.81 };
+export function farm(study?: Record<"tile" | Roof, Node>) {
   const g = group(land, 4.68, top, -10.44, -0.124);
+  const roofs: { at: Node; kind: Roof | null }[] = study
+    ? (Object.entries(study) as ["tile" | Roof, Node][]).map(([k, root]) => ({
+        at: group(root, 4.68, top, -10.44, -0.124),
+        kind: k === "tile" ? null : k,
+      }))
+    : [{ at: g, kind: roofChoice() }];
+  if (!study && roofs[0].kind)
+    Object.assign(smokePoint, { x: 6.6, y: 5.05, z: -10.2 });
+  // The tiles are always built, even when nobody sees them, so the seeded
+  // random sequence, and every scene made after the hut, is unchanged.
+  const tiled = roofs.find((x) => !x.kind)?.at ?? new T.Group();
   shade(4.7, top, -10.24, 5.5, 3.86, 0.52);
   box(g, "#ffe4ae", 0, 1.43, 0, 6.1, 2.86, 4.4);
   for (let s of [-1, 1]) {
@@ -276,7 +294,13 @@ export function farm() {
     for (let i = 0; i < 8; i++)
       box(g, choose(rocks), s * 3.06, 0.24, i * 0.55 - 1.94, 0.22, 0.49, 0.54);
     box(g, "#834625", 0, 2.79, 2.24 * s, 6.24, 0.21, 0.19);
-    const roof = group(g, 0, 4.18, 0);
+    for (const { at, kind } of roofs) {
+      if (!kind) continue;
+      const thatched = group(at, 0, 4.18, 0);
+      thatched.rotation.x = s * 0.499;
+      thatch(thatched, kind, s);
+    }
+    const roof = group(tiled, 0, 4.18, 0);
     roof.rotation.x = s * 0.499;
     box(roof, "#9f3921", 0, -0.079, 1.53 * s, 6.94, 0.14, 3.16);
     for (let i = 0; i < 23; i++)
@@ -305,7 +329,7 @@ export function farm() {
   for (let i = 0; i < 12; i++) {
     box(g, choose(rocks), i * 0.51 - 2.79, 0.19, 2.21, 0.5, 0.38, 0.24);
     stick(
-      g,
+      tiled,
       "#ec6123",
       [i * 0.58 - 3.5, 4.27, 0],
       [i * 0.58 - 2.91, 4.27, 0],
@@ -313,6 +337,7 @@ export function farm() {
       0.175,
     );
   }
+  for (const { at, kind } of roofs) if (kind) ridgeSpars(at, kind);
   box(g, "#82442a", -1, 0.99, 2.28, 1.54, 2.27, 0.17);
   box(g, "#381f1e", -1, 0.97, 2.38, 1.21, 1.94, 0.04);
   for (let i = 0; i < 5; i++)
@@ -335,8 +360,17 @@ export function farm() {
       );
   }
   box(g, "#8e542b", 1.35, 0.91, 2.37, 1.42, 0.13, 0.43);
-  box(g, "#ffdfb2", 1.94, 4.01, -0.63, 0.71, 1.74, 0.76);
-  box(g, "#c35025", 1.94, 4.93, -0.63, 0.88, 0.19, 0.91);
+  for (const { at, kind } of roofs) {
+    if (!kind) {
+      box(at, "#ffdfb2", 1.94, 4.01, -0.63, 0.71, 1.74, 0.76);
+      box(at, "#c35025", 1.94, 4.93, -0.63, 0.88, 0.19, 0.91);
+    } else {
+      // Thatch has no stone chimney. Smoke leaves by a timber-framed hole in
+      // the ridge, as it did in a hut of this age.
+      box(at, "#4a2a18", 1.94, 4.78, 0, 0.96, 0.4, 0.96);
+      box(at, "#1a100c", 1.94, 4.99, 0, 0.6, 0.04, 0.6);
+    }
+  }
   for (const x of [-2.52, 0.17]) {
     stick(g, "#734222", [x, 0, 3.59], [x, 2.62, 3.59], 0.112, 0.098);
     box(g, "#8c512c", x, 2.47, 3, 0.18, 0.17, 2);
