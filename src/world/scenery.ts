@@ -1,4 +1,6 @@
+import * as T from "three";
 import { olive } from "./olive";
+import { roofChoice, thatch, ridgeSpars } from "./thatch";
 import {
   land,
   plants,
@@ -247,8 +249,15 @@ export function nature() {
     }
   wildflowers();
 }
-export function pot(p: Node, x: number, y: number, z: number, s: number) {
-  const g = group(p, x, y, z, r(-0.5, 0.5));
+export function pot(
+  p: Node,
+  x: number,
+  y: number,
+  z: number,
+  s: number,
+  turn = r(-0.5, 0.5),
+) {
+  const g = group(p, x, y, z, turn);
   g.scale.setScalar(s);
   ball(g, "#c35a2a", 0, 0.45, 0, 0.4, 0.53, 0.4);
   cyl(g, "#d97939", 0, 0.87, 0, 0.171, 0.24, 0.28);
@@ -263,6 +272,7 @@ export function pot(p: Node, x: number, y: number, z: number, s: number) {
 }
 export function farm() {
   const g = group(land, 4.68, top, -10.44, -0.124);
+  const roofKind = roofChoice();
   shade(4.7, top, -10.24, 5.5, 3.86, 0.52);
   box(g, "#ffe4ae", 0, 1.43, 0, 6.1, 2.86, 4.4);
   for (let s of [-1, 1]) {
@@ -276,8 +286,15 @@ export function farm() {
     for (let i = 0; i < 8; i++)
       box(g, choose(rocks), s * 3.06, 0.24, i * 0.55 - 1.94, 0.22, 0.49, 0.54);
     box(g, "#834625", 0, 2.79, 2.24 * s, 6.24, 0.21, 0.19);
-    const roof = group(g, 0, 4.18, 0);
+    // A thatch variant still builds the tiles, into a group nobody sees, so the
+    // random sequence and everything made after the hut stays the same.
+    const roof = group(roofKind ? new T.Group() : g, 0, 4.18, 0);
     roof.rotation.x = s * 0.499;
+    if (roofKind) {
+      const real = group(g, 0, 4.18, 0);
+      real.rotation.x = s * 0.499;
+      thatch(real, roofKind, s);
+    }
     box(roof, "#9f3921", 0, -0.079, 1.53 * s, 6.94, 0.14, 3.16);
     for (let i = 0; i < 23; i++)
       for (let j = 0; j < 6; j++) {
@@ -304,14 +321,21 @@ export function farm() {
   }
   for (let i = 0; i < 12; i++) {
     box(g, choose(rocks), i * 0.51 - 2.79, 0.19, 2.21, 0.5, 0.38, 0.24);
-    stick(
-      g,
-      "#ec6123",
-      [i * 0.58 - 3.5, 4.27, 0],
-      [i * 0.58 - 2.91, 4.27, 0],
-      0.16,
-      0.175,
-    );
+    if (!roofKind)
+      stick(
+        g,
+        "#ec6123",
+        [i * 0.58 - 3.5, 4.27, 0],
+        [i * 0.58 - 2.91, 4.27, 0],
+        0.16,
+        0.175,
+      );
+  }
+  if (roofKind) {
+    ridgeSpars(g, roofKind);
+    // Red clay moves from the roof to the doorway.
+    pot(g, -2.15, 0, 3.0, 0.75, 0.3);
+    pot(g, 0.1, 0, 2.95, 0.55, -0.4);
   }
   box(g, "#82442a", -1, 0.99, 2.28, 1.54, 2.27, 0.17);
   box(g, "#381f1e", -1, 0.97, 2.38, 1.21, 1.94, 0.04);
