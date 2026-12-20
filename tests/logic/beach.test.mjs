@@ -4,8 +4,14 @@
 // is compared: title, each line, its speaker, thought and guidance, the choices.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { freshChapter, scenes, climbAhead, welcomeStart, episode } from "../../src/story/story.ts";
-import { entries } from "../../src/story/script.ts";
+import {
+  freshChapter,
+  scenes,
+  climbAhead,
+  welcomeStart,
+  episode,
+} from "../../src/story/story.ts";
+import { entries, ask } from "../../src/story/script.ts";
 
 // The old code wrote "no guidance" as undefined, which JSON stores as null.
 const trim = (lines) =>
@@ -14,7 +20,9 @@ const trim = (lines) =>
     while (l.length && l.at(-1) == null) l.pop();
     return l;
   });
-const golden = JSON.parse(readFileSync("tests/logic/golden/beach.json", "utf8"));
+const golden = JSON.parse(
+  readFileSync("tests/logic/golden/beach.json", "utf8"),
+);
 for (const g of golden.cases) {
   const c = freshChapter();
   Object.assign(c, {
@@ -33,9 +41,25 @@ for (const g of golden.cases) {
 for (const g of golden.climbs) {
   const c = freshChapter();
   c.giftsHidden = g.giftsHidden;
-  c.stage = "shore";
+  c.stage = "gifts";
   climbAhead(c);
   assert.equal(c.log.at(-1), g.note);
+}
+// The mist hides the way up until Athena names the island, then it clears on her "Look again."
+{
+  const c = freshChapter();
+  c.stage = "shore";
+  climbAhead(c);
+  assert.equal(c.stage, "shore", "Nobody climbs in the mist");
+  assert.equal(c.rushed, false);
+  c.stage = "smile";
+  climbAhead(c);
+  assert.equal(c.stage, "smile");
+  const lines = scenes(c).smile.lines;
+  assert.equal(lines[ask({}, "mist_clears_at")][1], "Look again.");
+  assert.equal(ask(c, "place_name"), "An unknown shore");
+  c.metAthena = true;
+  assert.equal(ask(c, "place_name"), "Phorcys Bay");
 }
 // Callers may change what they are given without changing the next answer.
 {
@@ -47,7 +71,9 @@ for (const g of golden.climbs) {
 // Editorial ids are unique, and the gate's bread lines carry them for the story desk.
 {
   const ids = [
-    ...readFileSync("narrative/homecoming.ink", "utf8").matchAll(/# id:([\w-]+)/g),
+    ...readFileSync("narrative/homecoming.ink", "utf8").matchAll(
+      /# id:([\w-]+)/g,
+    ),
   ].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length, "Duplicate editorial ID");
   for (const guise of ["masked", "bare"]) {
@@ -55,4 +81,7 @@ for (const g of golden.climbs) {
     assert(lines.every((l) => ids.includes(entries.get(l)?.id)));
   }
 }
-console.log(golden.cases.length, "beach scenes from Ink match v0.13.3 word for word.");
+console.log(
+  golden.cases.length,
+  "beach scenes from Ink match v0.13.3 word for word.",
+);

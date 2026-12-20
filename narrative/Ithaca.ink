@@ -161,9 +161,6 @@ Odysseus thinks · {journal_note(13, false)}
 + [{scenery_label("skiff")}]
     Odysseus thinks · {scenery_text("skiff")}
     -> shore
-+ [Climb now · Leave the gifts]
-    ~ rushed = true
-    -> climb
 
 === shepherd ===
 -> scene_shore ->
@@ -171,9 +168,6 @@ Odysseus thinks · {journal_note(13, false)}
     ~ metAthena = true
     -> scene_smile ->
     -> cave
-+ [Climb now · Leave the gifts]
-    ~ rushed = true
-    -> climb
 
 === cave ===
 + [Hide the gifts]
@@ -220,9 +214,9 @@ Odysseus thinks · {journal_note(13, false)}
 {(guise == "bare"): {climb_note()}}
 + [Climb to the farm] -> dogs
 + [Homer’s account · Book 13]
-    Athena appears as a young shepherd. Odysseus invents a Cretan past. They hide his gifts in the cave of the Nymphs before she disguises him.
+    {account_homer(0)}
     Your journey · {(guise == "bare"):You climbed without a disguise. {giftsHidden:The gifts are safe.|You left the gifts in sight.}|You hid the gifts and took the disguise, as in Homer.}
-    Our adaptation · {(guise == "bare"):The game lets you climb in your own face and seek Athena’s help later. The farmhand is invented.|The game compresses the coastline. Athena’s owl is a visual clue. All dialogue is newly written.}
+    Our adaptation · {account_adaptation(0)}
     -> to_farm
 
 === to_farm ===

@@ -31,6 +31,9 @@ try {
   await shot("beach-final");
   await page.tap("#marker");
   await page.waitForSelector("#speech");
+  assert.equal(await page.textContent("#speaker"), "Odysseus’s thoughts");
+  assert.match(await page.textContent("#line"), /Mist on every side/);
+  await page.tap("#next");
   assert.equal(await page.textContent("#speaker"), "Odysseus");
   await page.tap("#next");
   assert.equal(await page.textContent("#speaker"), "Shepherd");

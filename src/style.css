@@ -520,7 +520,14 @@ dialog {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(#c9eefacc, transparent 54%, #d7fff928);
+  /* Athena's mist: clear near Odysseus, thick beyond a few steps. */
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 55%),
+    #d4eeeb00 0,
+    #d4eeeb00 calc(var(--mr, 140px) * 0.55),
+    #cfe9ea99 var(--mr, 140px),
+    #d9eeeee6 calc(var(--mr, 140px) * 2.4)
+  );
 }
 #notes p {
   font-size: 15px;

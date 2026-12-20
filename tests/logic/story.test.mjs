@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import { account, advance, episode, freshChapter } from "../../src/story/story.ts";
+import {
+  account,
+  advance,
+  episode,
+  freshChapter,
+} from "../../src/story/story.ts";
 import {
   options,
   resolve,
@@ -582,6 +587,8 @@ import {
   account21,
 } from "../../src/story/contest.ts";
 const rushed = freshChapter();
+advance(rushed); // Athena names the island first: nobody climbs in the mist
+advance(rushed);
 climbAhead(rushed);
 assert.equal(rushed.stage, "dogs");
 assert.equal(rushed.suspicion, 1);
@@ -674,7 +681,11 @@ function arrival(route) {
       advance(c);
       advance(c);
     } else climbAhead(c);
-  } else climbAhead(c);
+  } else {
+    advance(c); // the mist hides the way up until Athena names the island
+    advance(c);
+    climbAhead(c);
+  }
   assert.equal(c.stage, "dogs");
   assert.equal(episode(c).choices[0].includes("staff"), route === "masked");
   advance(c, false);

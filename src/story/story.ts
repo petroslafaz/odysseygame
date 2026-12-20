@@ -219,12 +219,8 @@ export function advance(c: Chapter, second?: boolean) {
   }
 }
 export function climbAhead(c: Chapter) {
-  if (
-    c.stage !== "shore" &&
-    c.stage !== "gifts" &&
-    !(c.guise && c.stage === "disguise")
-  )
-    return;
+  // Before Athena names the island, the mist hides the way up: nothing to climb.
+  if (c.stage !== "gifts" && !(c.guise && c.stage === "disguise")) return;
   c.stage = "dogs";
   c.rushed = true;
   // Athena never disguises you unasked. Climbing early is climbing as you are.

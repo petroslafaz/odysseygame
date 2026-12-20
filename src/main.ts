@@ -879,7 +879,7 @@ el("resumeSave").onclick = () => {
 };
 function detour() {
   if (!active() || selected) return;
-  if (chapter.stage === "shore" || chapter.stage === "gifts")
+  if (chapter.stage === "gifts")
     return { text: "Climb now · Leave the gifts", point: points.stairs };
   if (trial && chapter.stage === "disguise")
     return { text: "Climb as I am", point: points.stairs };
@@ -1375,7 +1375,7 @@ function journal() {
     : "Continue to the village ›";
   el("story").textContent = chapter.result
     ? endings[chapter.result][1]
-    : ask<string>({}, "journal_note", task.book, free());
+    : ask<string>(chapter, "journal_note", task.book, free());
   if (village) {
     el("episode").textContent = village.arrival
       ? outcomes[village.arrival][0]
@@ -1819,15 +1819,21 @@ function walk(dt: number) {
     if (!dx && !dz) continue;
     const next = { x: pos.x + dx, z: pos.z + dz };
     if (!pass(pos, next)) continue;
+    if (
+      task.book === 13 &&
+      chapter.stage === "shore" &&
+      height(next.x, next.z) > 0.2
+    ) {
+      // The mist hides the way up until Athena names the island.
+      if (t > noticeUntil) notify(ask<string>({}, "mist_blocks"), 3);
+      continue;
+    }
     if (task.book === 13 && height(next.x, next.z) > 0.2) {
       climbAhead(chapter);
       if (!trial) gifts.flash(t, pos);
       refresh();
       if (!trial)
-        notify(
-          "You climb as you are. Your gold still lies on the beach.",
-          5,
-        );
+        notify("You climb as you are. Your gold still lies on the beach.", 5);
     }
     if (!chapter.village && next.x > 17.94) {
       takeRoad(chapter);
@@ -1919,7 +1925,9 @@ function routeHint() {
   )
     return "Town ahead · Leave now and miss the reunion";
   if (task.book === 13 && step(pos.x, pos.z))
-    return "Climb now and leave your gifts behind";
+    return chapter.stage === "shore"
+      ? ask<string>({}, "mist_blocks")
+      : "Climb now and leave your gifts behind";
   if (chapter.village && !chapter.village.response && pos.x > 20)
     return "Stop at the fountain or walk past the goatherd";
   if (chapter.palace?.stage === "argos" && pos.z < -47)
@@ -2018,9 +2026,42 @@ function updateUI() {
                       : "Eumaeus’s Farm"
                   : pos.y > 0
                     ? "Coastal Steps"
-                    : "Phorcys Bay";
+                    : ask<string>(chapter, "place_name");
   if (el("place").textContent !== place) el("place").textContent = place;
-  el("mist").hidden = chapter.stage !== "shore";
+}
+// Athena’s mist closes in around Odysseus and thins on her "Look again".
+let mistLevel = 1;
+const mistEnd = ask<number>({}, "mist_clears_at");
+function paintMist(dt: number) {
+  const thick =
+    chapter.stage === "shore" ||
+    (chapter.stage === "smile" && (!script.length || index < mistEnd));
+  mistLevel +=
+    ((thick ? 1 : 0) - mistLevel) * Math.min(1, dt * (thick ? 4 : 1.1));
+  // The bay gets its name as the mist thins, not a scene later.
+  if (
+    mistLevel < 0.5 &&
+    el("place").textContent === ask<string>({}, "place_name")
+  )
+    el("place").textContent = ask<string>({ metAthena: true }, "place_name");
+  const mist = el("mist");
+  const on = mistLevel > 0.01;
+  if (mist.hidden === on) mist.hidden = !on;
+  if (!on) return;
+  const p = pos.clone();
+  p.y += 0.9;
+  p.project(cam);
+  const x = (p.x + 1) * innerWidth * 0.5,
+    y = (1 - p.y) * innerHeight * 0.5;
+  mist.style.setProperty("--mx", Math.round(x) + "px");
+  mist.style.setProperty("--my", Math.round(y) + "px");
+  mist.style.setProperty(
+    "--mr",
+    Math.round(
+      Math.min(innerWidth, innerHeight) * (0.2 + 0.22 * (1 - mistLevel)),
+    ) + "px",
+  );
+  mist.style.opacity = String(mistLevel);
 }
 function render(now: number) {
   requestAnimationFrame(render);
@@ -2032,6 +2073,7 @@ function render(now: number) {
   if (panel.open) return;
   t += dt;
   time.value = t;
+  paintMist(dt);
   let moved = 0;
   if (!script.length) {
     for (let d = dt; d > 0 && !script.length; d -= 0.025)

@@ -14,7 +14,12 @@ import {
   account,
   episode,
 } from "../../src/story/story.ts";
-import { options, resolve, discoverWell, impressions } from "../../src/story/farm.ts";
+import {
+  options,
+  resolve,
+  discoverWell,
+  impressions,
+} from "../../src/story/farm.ts";
 
 const json = compileFile("narrative/Ithaca.ink");
 
@@ -77,10 +82,6 @@ function same(ink, c, where, extra = []) {
 // "go" moves the 3D game one scene on, as the player does by finishing it.
 const go = (c) => advance(c);
 const routes = {
-  "climb at once, leave the gifts": {
-    ink: ["Climb now"],
-    game: (c) => climbAhead(c),
-  },
   "meet Athena, then climb with the gifts on the sand": {
     ink: ["Ask the shepherd", "The mist lifts", "Climb now"],
     game: (c) => (go(c), go(c), climbAhead(c)),
@@ -212,10 +213,19 @@ for (const [name, route] of Object.entries(routes)) {
         }
       }
       // Then Telemachus: the same decisions in the game and in Ink must end alike.
-      for (const l of ["Seek shelter at the hut", "The crossing", "Footsteps at dawn", "Join Telemachus"])
+      for (const l of [
+        "Seek shelter at the hut",
+        "The crossing",
+        "Footsteps at dawn",
+        "Join Telemachus",
+      ])
         ink.pick(l);
       // the son's first question: stay quiet (or simply follow the dogs' gaze)
-      ink.pick(ink.labels().find((l) => l === "Say nothing" || l.startsWith("Follow the dogs")));
+      ink.pick(
+        ink
+          .labels()
+          .find((l) => l === "Say nothing" || l.startsWith("Follow the dogs")),
+      );
       while (c.stage !== "message") advance(c);
       assert.equal(c.stage, "message", where + ": game with Telemachus");
       advance(c, true);
@@ -238,6 +248,7 @@ for (const [name, route] of Object.entries(routes)) {
 //    disguise on an early climb. It now climbs in your own face like the rest.
 {
   const c = freshChapter();
+  c.stage = "gifts";
   climbAhead(c);
   assert.equal(c.guise, "bare");
   assert.equal(
@@ -249,6 +260,7 @@ for (const [name, route] of Object.entries(routes)) {
 //    scene ("Quick thinking, stranger"). Ink has only the Face of a King welcome.
 {
   const c = freshChapter(true);
+  c.stage = "gifts";
   climbAhead(c);
   assert.equal(
     c.log.at(-1),
