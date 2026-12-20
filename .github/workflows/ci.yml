@@ -96,7 +96,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [palace, night, morning, contest, farm, village-controls]
+        suite: [logic, palace, night, morning, contest, farm-a, farm-stranger, farm-face, village-controls]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -106,17 +106,25 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run standalone
+      - name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium
         run: npx playwright-core install --with-deps chromium
       - name: Run ${{ matrix.suite }}
         run: |
           export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
           case "${{ matrix.suite }}" in
-            palace) npm run test:story && npm run test:ink && npm run test:agree && npm run test:palace ;;
+            logic) npm run test:story && npm run test:ink && npm run test:agree ;;
+            palace) npm run test:palace ;;
             night) npm run test:night ;;
             morning) npm run test:morning ;;
             contest) npm run test:contest ;;
-            farm) npm run test:farm ;;
+            farm-a) node tests/browser/living-farm.mjs && node tests/browser/desk.mjs ;;
+            farm-stranger) node tests/browser/stranger.mjs ;;
+            farm-face) node tests/browser/face.mjs ;;
             village-controls) npm run test:village && npm run test:controls ;;
           esac
 
