@@ -2290,6 +2290,12 @@ function render(now: number) {
   draw(!!chapter.palace, chapter.stage === "farm");
 }
 requestAnimationFrame(render);
+// Lift the loading screen from index.html once the first frame is queued.
+requestAnimationFrame(() => {
+  const boot = document.getElementById("boot");
+  boot?.classList.add("done");
+  setTimeout(() => boot?.remove(), 700);
+});
 
 // A shareable farm playtest. Reload resumes this experiment only.
 if (farmTest || arrival) {
