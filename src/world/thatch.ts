@@ -1,7 +1,7 @@
 import { box, stick, randomSequence, type Node } from "./art";
 
-// Roof comparison for issue #48. The playable roof stays clay tile. A preview
-// can add ?roof=a, b or c to try a thatch variant. Thatch is a visual reading:
+// Roof comparison for issue #48. The playable roof stays clay tile. The game
+// now uses C; ?roof=tile, a or b shows another. Thatch is a visual reading:
 // Homer (Od. 14) names the walls, thorn hedge, oak palisade, pigsties and dogs
 // but not the roof, so this is inference, not text.
 export type Roof = "a" | "b" | "c";
@@ -12,9 +12,10 @@ export const roofNames: Record<string, string> = {
   c: "Tied reeds",
 };
 export function roofChoice(): Roof | null {
-  if (typeof location === "undefined") return null;
+  // Petros chose tied reeds (C) on 20 December 2026. ?roof=tile brings the clay back.
+  if (typeof location === "undefined") return "c";
   const v = new URLSearchParams(location.search).get("roof");
-  return v === "a" || v === "b" || v === "c" ? v : null;
+  return v === "tile" ? null : v === "a" || v === "b" ? v : "c";
 }
 const look = {
   a: {
