@@ -45,6 +45,28 @@ jobs:
           SLUG=$(echo "$BRANCH" | tr 'A-Z/' 'a-z-' | tr -c 'a-z0-9_\n-' '-' | sed 's/^-*//; s/-*$//' | cut -c1-50)
           node scripts/publish.mjs "h/$SLUG" "Preview $SLUG from ${GITHUB_SHA::7}"
           echo "Preview: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/h/$SLUG/" >> "$GITHUB_STEP_SUMMARY"
+          echo "SLUG=$SLUG" >> "$GITHUB_ENV"
+      # One comment per pull request, updated on every push, so the link is
+      # on the PR and a phone can open it from there.
+      - name: Comment the preview link on the pull request
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" --jq '.[0].number // empty')
+          [ -z "$PR" ] && exit 0
+          URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/h/$SLUG/"
+          BODY="<!-- preview-link -->
+          **Preview:** $URL
+          Built from \`${GITHUB_SHA::7}\`."
+          BODY=$(printf '%s' "$BODY" | sed 's/^          //')
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq '[.[]|select(.body|startswith("<!-- preview-link -->"))][0].id // empty')
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -f body="$BODY" >/dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" >/dev/null
+          fi
 
   # The main game page only changes after every suite has passed.
   publish-main:
