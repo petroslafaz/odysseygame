@@ -1,0 +1,298 @@
+import * as T from "three";
+import {
+  ball,
+  bake,
+  box,
+  breeze,
+  choose,
+  cos,
+  group,
+  land,
+  randomSequence,
+  scene,
+  sin,
+  tau,
+} from "../world/art";
+import { rocks, top } from "../world/island";
+import { moved } from "../world/moved";
+import { olive } from "../world/olive";
+import { farmProps } from "../world/props";
+import { cypress, farm as hut, skiff, tuft } from "../world/scenery";
+import { human, pigs } from "../people/actors";
+import { hounds } from "../people/hounds";
+import { offering } from "../story/gifts";
+import { homecoming } from "../story/return";
+import type { Chapter } from "../story/story";
+import {
+  chestAt,
+  farm,
+  goatPath,
+  ground,
+  headland,
+  hillside,
+  ledge,
+  nearest,
+  pool,
+  road,
+  shipAt,
+  shore,
+  solid,
+  wall,
+} from "./land";
+
+// The game's farm, carried up to its terrace. Add these to a place in the
+// game's yard to find it here.
+export const yard = { x: 13.5, y: farm.y - top, z: -45.5 };
+
+/** How far the chest and the cave were carried from the game's beach. */
+export const giftsMoved = new T.Vector3(
+  chestAt.x - 1.68,
+  0.02,
+  chestAt.z - 3.93,
+);
+
+/** Everything that does not decide anything: the hill, the farm, the sea. */
+export function build() {
+  hillside();
+  moved(skiff, 0.2, 0, 2.6);
+  solid(-4.8, 2.8, 1.5);
+  let gifts!: ReturnType<typeof offering>;
+  moved(() => (gifts = offering()), giftsMoved.x, giftsMoved.y, giftsMoved.z);
+  solid(chestAt.x, chestAt.z, 0.6);
+  solid(chestAt.x + 1.77, chestAt.z + 0.25, 1.15);
+
+  let props!: ReturnType<typeof farmProps>, dogs!: ReturnType<typeof hounds>;
+  const herds: ReturnType<typeof pigs>[] = [];
+  moved(
+    () => {
+      hut();
+      props = farmProps();
+      dogs = hounds();
+      herds.push(pigs());
+    },
+    yard.x,
+    yard.y,
+    yard.z,
+    (o) => o.position.z > -14,
+  );
+  wall(yard.x + 1, yard.z - 14.5, yard.x + 8.55, yard.z - 7.3);
+  wall(yard.x + 9.3, yard.z - 10.85, yard.x + 14.8, yard.z - 6.35);
+  solid(yard.x + 6.36, yard.z - 4.24, 0.4);
+  solid(yard.x + 6.17, yard.z - 6.94, 0.5);
+
+  water();
+  moved(
+    () => herds.push(pigs()),
+    pool.x + 4.6 - 12,
+    pool.y - top,
+    pool.z + 1.2 + 8.3,
+  );
+  const crew = lurkingShip();
+  steps();
+  growth();
+  bake(land);
+  breeze();
+  return {
+    gifts,
+    dogs,
+    update(t: number, placeLaid: boolean) {
+      for (const herd of herds) for (const pig of herd) pig(t);
+      props.update(t, {
+        stage: "farm",
+        welcomeAs: placeLaid ? "masked" : "",
+        rope: true,
+      } as unknown as Chapter);
+      crew(t);
+    },
+  };
+}
+
+// Arethusa's spring: an open pool ringed with stones, under Raven's Rock.
+function water() {
+  const deep = new T.Mesh(
+    new T.PlaneGeometry(11, 11),
+    new T.MeshBasicMaterial({ color: "#0d4c5e" }),
+  );
+  deep.rotation.x = -Math.PI / 2;
+  deep.position.set(pool.x, pool.y - 3.4, pool.z - 2);
+  scene.add(deep);
+  const surface = new T.Mesh(
+    new T.CircleGeometry(pool.r + 0.7, 28),
+    new T.MeshBasicMaterial({
+      color: "#2fb9bd",
+      transparent: true,
+      opacity: 0.4,
+      depthWrite: false,
+    }),
+  );
+  surface.rotation.x = -Math.PI / 2;
+  surface.position.set(pool.x, pool.y - 0.1, pool.z);
+  scene.add(surface);
+  solid(pool.x, pool.z, pool.r);
+  const rand = randomSequence(41);
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * tau,
+      far = pool.r + 0.42 + rand(-0.08, 0.1),
+      // Low on the side he looks from.
+      low = cos(a) < -0.5;
+    ball(
+      land,
+      choose(rocks),
+      pool.x + far * sin(a),
+      pool.y + (low ? -0.06 : 0.04),
+      pool.z + far * cos(a),
+      0.42,
+      low ? 0.12 : rand(0.24, 0.42),
+      0.5,
+      a,
+    );
+  }
+  for (const [x, z, w, h] of [
+    [2.4, -7, 2.9, 4.6],
+    [4.8, -5.2, 2.2, 3.4],
+    [-0.4, -8, 2.3, 3.5],
+    [5.2, -8, 2.8, 5.4],
+    [2.8, -8.6, 2.2, 6.6],
+  ])
+    ball(
+      land,
+      choose(rocks),
+      pool.x + x,
+      pool.y + h * 0.35,
+      pool.z + z,
+      w,
+      h,
+      w,
+      x,
+    );
+  solid(pool.x + 3, pool.z - 7, 3);
+}
+
+// The suitors' ship, waiting for Telemachus with her sail down.
+function lurkingShip() {
+  const before = scene.children.length;
+  homecoming();
+  const [ship, shadow] = scene.children.slice(before);
+  const [, sail, son, arm] = ship.children;
+  for (const part of [sail, son, arm]) part.visible = false;
+  ship.position.set(shipAt.x, 0, shipAt.z);
+  ship.rotation.y = -0.5;
+  ship.scale.setScalar(0.95);
+  shadow.position.set(shipAt.x, 0.03, shipAt.z);
+  const men = [-1.5, -0.1, 1.3].map((x, i) => {
+    const man = human(i === 1 ? "antinous" : "guest");
+    man.root.position.set(
+      shipAt.x + x * cos(0.5),
+      0.32,
+      shipAt.z + x * sin(0.5),
+    );
+    man.root.rotation.y = 0.9 + i * 0.5;
+    man.root.scale.multiplyScalar(0.8);
+    return man;
+  });
+  for (const [x, z, w, h] of [
+    [-4.6, -2.4, 1.9, 2.4],
+    [-3, -4.2, 2.3, 3.4],
+    [0.4, -4.6, 1.7, 2],
+    [-5.6, 0.8, 1.2, 1.1],
+  ])
+    ball(land, choose(rocks), shipAt.x + x, 0.2, shipAt.z + z, w, h, w, x);
+  return (t: number) => {
+    ship.position.y = 0.05 * sin(t * 1.4);
+    men.forEach((man, i) => man.pose(t + i * 2, 0, 0.016));
+  };
+}
+
+// Stone steps on the road wherever it climbs. The goat path stays bare.
+function steps() {
+  const rand = randomSequence(9),
+    length = road.getLength(),
+    n = Math.round(length / 0.46);
+  for (let i = 0; i < n; i++) {
+    const p = road.getPointAt(i / n),
+      t = road.getTangentAt(i / n);
+    if (Math.abs(t.y) < 0.14 || p.y < 0.4) continue;
+    const g = group(land, p.x, p.y - 0.2, p.z, Math.atan2(t.x, t.z)),
+      seam = rand(-0.4, 0.4);
+    for (const s of [-1, 1])
+      box(
+        g,
+        choose(rocks),
+        s * 0.62 + seam / 2,
+        rand(-0.02, 0.02),
+        0,
+        1.2 - s * seam,
+        0.5,
+        0.54,
+        rand(-0.03, 0.03),
+      );
+  }
+  // Loose stones kicked along the goat path.
+  for (let i = 0; i < 90; i++) {
+    const p = goatPath.getPointAt(rand(0.06, 0.97)),
+      x = p.x + rand(-1.3, 1.3),
+      z = p.z + rand(-1.3, 1.3),
+      w = rand(0.05, 0.17);
+    ball(land, choose(rocks), x, ground(x, z), z, w, w * 0.6, w, i, true);
+  }
+}
+
+function growth() {
+  const rand = randomSequence(77);
+  const keep: [number, number, number][] = [
+    [0, 0, 7.5],
+    [pool.x + 1, pool.z - 1, 6.5],
+    [headland.x, headland.z, 3.6],
+    [ledge.x, ledge.z, 3],
+  ];
+  const free = (x: number, z: number, room: number) =>
+    shore(x, z) > 1.8 &&
+    nearest(x, z).distance > room + 1.2 &&
+    !(
+      Math.abs(x - farm.x) < farm.w + room + 0.4 &&
+      Math.abs(z - farm.z) < farm.d + room + 0.4
+    ) &&
+    !keep.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + room);
+  // Leaves toward the camera would hide whoever walks behind them.
+  const hides = (x: number, z: number, tall: number) => {
+    for (let back = 1; back <= tall; back += 1)
+      if (nearest(x, z - back).distance < 1.7) return true;
+    return false;
+  };
+  const trees: [number, number][] = [];
+  const apart = (x: number, z: number, d: number) =>
+    trees.every(([a, b]) => Math.hypot(a - x, b - z) > d);
+  for (let i = 0; i < 1500 && trees.length < 32; i++) {
+    const x = rand(-9, 47),
+      z = rand(-70, 2);
+    if (!free(x, z, 1.3) || hides(x, z, 4) || !apart(x, z, 4.4)) continue;
+    trees.push([x, z]);
+    olive(x, ground(x, z) - 0.05, z, rand(0.85, 1.35));
+    solid(x, z, 0.5);
+  }
+  for (let i = 0, n = 0; i < 1500 && n < 44; i++) {
+    const x = rand(-9, 48),
+      z = rand(-73, 0);
+    if (!free(x, z, 0.8) || hides(x, z, 6) || !apart(x, z, 2)) continue;
+    trees.push([x, z]);
+    cypress(x, z, rand(3, 6.2), ground(x, z) - 0.05);
+    solid(x, z, 0.35);
+    n++;
+  }
+  for (let i = 0; i < 5600; i++) {
+    const x = rand(-16, 50),
+      z = rand(-74, 8);
+    if (shore(x, z) < 0.9) continue;
+    const y = ground(x, z),
+      fall = Math.hypot(
+        ground(x + 0.4, z) - ground(x - 0.4, z),
+        ground(x, z + 0.4) - ground(x, z - 0.4),
+      );
+    if (fall > 0.66) {
+      if (i % 2 || nearest(x, z).distance < 2.6) continue;
+      const w = rand(0.4, 1.05);
+      ball(land, choose(rocks), x, y - 0.1, z, w, w * rand(0.6, 1.1), w, i);
+      solid(x, z, w * 0.7);
+    } else if (y > 0.35 && free(x, z, 0.1)) tuft(x, y, z, rand(0.13, 0.4));
+  }
+}

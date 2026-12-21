@@ -1,0 +1,766 @@
+import * as T from "three";
+import { createView } from "../render";
+import { bake, box, clamp, group, scene, sin, time } from "../world/art";
+import { human } from "../people/actors";
+import { athena } from "../people/athena";
+import * as sound from "../sound";
+import {
+  FACTS,
+  perform,
+  type Beat,
+  type Facts,
+  type SceneName,
+} from "./journey";
+import {
+  chestAt,
+  farm,
+  goatPath,
+  ground,
+  headland,
+  ledge,
+  pass,
+  pool,
+  road,
+  route,
+  shepherdAt,
+  shipAt,
+  shore,
+  start,
+  type Spot,
+} from "./land";
+import { build, giftsMoved, yard } from "./scenery";
+import { top } from "../world/island";
+import "./climb.css";
+
+// Beach to farm: a climb you steer, with nothing interrupting (issue #56).
+// A conversation starts only when he walks up to someone. Anything else he
+// sees or overhears fades by itself and never stops the walk.
+const { renderer, cam, sun } = createView();
+document.body.prepend(renderer.domElement);
+const el = (id: string) => document.getElementById(id)!;
+const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
+
+const set = build();
+const own = human("king"),
+  beggar = human("beggar"),
+  // The same two again, upside down under the spring.
+  images = [human("king"), human("beggar")],
+  shepherd = human("shepherd"),
+  goddess = athena(),
+  swineherd = human("farmer");
+shepherd.root.position.set(
+  shepherdAt.x,
+  ground(shepherdAt.x, shepherdAt.z),
+  shepherdAt.z,
+);
+goddess.root.position.copy(shepherd.root.position);
+for (const image of images) image.root.scale.y = -1;
+// Where Eumaeus feeds the pigs, and where he lays the empty place.
+const atPen = { x: yard.x + 9, z: yard.z - 5.6 },
+  atStool = { x: yard.x + 7.2, z: yard.z - 3.6 };
+swineherd.root.position.set(atPen.x, farm.y, atPen.z);
+const footprint = group(scene);
+box(footprint, "#fff1ce", 0, 0, 0, 0.3, 0.03, 0.3, 0.785);
+bake(footprint, new T.MeshBasicMaterial({ vertexColors: true }), false);
+
+// ───────── What he has done, kept on this phone only
+
+const slot = "ithaca-climb@" + location.pathname;
+let facts: Facts = { ...FACTS },
+  finished = false;
+const pos = new T.Vector3(start.x, 0, start.z);
+function save() {
+  try {
+    localStorage.setItem(
+      slot,
+      JSON.stringify({ facts, x: pos.x, z: pos.z, finished }),
+    );
+  } catch {
+    // Private browsing can refuse. The walk goes on without a save.
+  }
+}
+try {
+  const kept = JSON.parse(localStorage.getItem(slot) ?? "null");
+  if (kept) {
+    facts = { ...FACTS, ...kept.facts };
+    finished = kept.finished;
+    pos.set(kept.x, 0, kept.z);
+    // The dogs and the bread are one meeting. Take it again from the dogs.
+    if (facts.met_dogs && !facts.welcomed) facts.met_dogs = false;
+  }
+} catch {
+  facts = { ...FACTS };
+}
+pos.y = ground(pos.x, pos.z);
+
+// ───────── Conversations and passing words
+
+let t = 0,
+  playing: ReturnType<typeof perform> | undefined,
+  beat: Beat | undefined,
+  saidAt = 0,
+  fadesAt = 0,
+  playingName: SceneName | undefined,
+  after: (() => void) | undefined,
+  partner: T.Vector3 | undefined;
+const talking = () => beat?.kind === "speech";
+function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
+  // Let any words still in the air finish what they set in motion.
+  while (playing && !talking()) forward();
+  playing = perform(name, facts);
+  playingName = name;
+  after = then;
+  partner = who;
+  forward();
+}
+function forward() {
+  beat = playing?.next();
+  saidAt = t;
+  if (!beat) {
+    const then = after;
+    playing = playingName = after = partner = undefined;
+    save();
+    paint();
+    then?.();
+    return;
+  }
+  // Long enough to read twice.
+  fadesAt = t + Math.max(3.4, beat.words.split(" ").length * 0.42);
+  if (beat.reveals) {
+    set.gifts.flash(t, local(shepherd.root.position));
+    sound.divine();
+  } else if (beat.kind === "sight") sound.thought();
+  else sound.speech(beat.who);
+  if (talking()) stop();
+  paint();
+}
+function reply(i: number) {
+  if (!beat?.answers.length) return;
+  sound.choose(!!i);
+  const was = facts.disguised;
+  playing!.answer(i);
+  forward();
+  if (facts.disguised && !was) {
+    set.gifts.flash(t, local(pos));
+    sound.divine();
+  }
+}
+// The chest carries the sparkle, and it was moved from the game's beach.
+const local = (p: T.Vector3) => p.clone().sub(giftsMoved);
+function paint() {
+  const speech = el("speech");
+  speech.hidden = !talking();
+  el("sight").classList.toggle("on", beat?.kind === "sight");
+  el("aside").classList.toggle("on", beat?.kind === "aside");
+  if (!beat) return;
+  if (beat.kind === "sight") el("sight").textContent = beat.words;
+  if (beat.kind === "aside") {
+    el("aside").innerHTML = "<b></b><span></span>";
+    el("aside").children[0].textContent = beat.who;
+    el("aside").children[1].textContent = beat.words;
+  }
+  if (!talking()) return;
+  el("speaker").textContent = beat.who;
+  el("line").textContent = beat.words;
+  el("next").hidden = !!beat.answers.length;
+  el("answers").hidden = !beat.answers.length;
+  el("answers").replaceChildren(
+    ...beat.answers.map((words, i) => {
+      const b = document.createElement("button");
+      b.textContent = words;
+      b.onclick = (e) => {
+        e.stopPropagation();
+        reply(i);
+      };
+      return b;
+    }),
+  );
+}
+el("speech").onclick = () => {
+  // A tap meant for the ground must not skip the first words.
+  if (talking() && !beat!.answers.length && t - saidAt > 0.3) forward();
+};
+
+// ───────── People and things he can go up to
+
+type Goal = {
+  at: T.Vector3;
+  reach: number;
+  label: string;
+  open: () => boolean;
+  begin: () => void;
+};
+const chest = new T.Vector3(chestAt.x, 0.1, chestAt.z);
+const goals: Goal[] = [
+  {
+    at: shepherd.root.position,
+    reach: 1.75,
+    label: "Speak to the shepherd",
+    open: () => !facts.revealed,
+    begin: () => begin("shepherd", shepherd.root.position),
+  },
+  {
+    at: goddess.root.position,
+    reach: 1.75,
+    label: "Speak to Athena",
+    open: () => facts.revealed && !facts.advised && !facts.climbed,
+    begin: () => begin("athena", goddess.root.position),
+  },
+  {
+    at: chest,
+    reach: 1.5,
+    label: "Hide the gifts",
+    open: () => facts.revealed && !facts.gifts_hidden && !triedAlone,
+    begin: () => {
+      begin("gifts");
+      if (facts.climbed) triedAlone = true;
+      else set.gifts.flash(t, local(chest));
+    },
+  },
+];
+let triedAlone = false,
+  heading: Goal | undefined;
+const spare = new T.Vector3();
+function screen(p: T.Vector3, up = 0) {
+  spare.copy(p);
+  spare.y += up;
+  spare.project(cam);
+  return {
+    x: ((spare.x + 1) / 2) * innerWidth,
+    y: ((1 - spare.y) / 2) * innerHeight,
+  };
+}
+
+// ───────── Walking. Tap a place, or hold a thumb down and steer.
+
+const pace = 3.63;
+let path: Spot[] = [],
+  finger: { x: number; y: number; since: number; moved: boolean } | undefined,
+  zoom = 1,
+  span = 0,
+  still = 0,
+  strides = 0;
+const fingers = new Map<number, { x: number; y: number }>(),
+  keys = new Set<string>();
+function stop() {
+  path = [];
+  heading = undefined;
+  finger = undefined;
+  keys.clear();
+}
+const ray = new T.Raycaster(),
+  pointer = new T.Vector2();
+/** The spot of ground under a point on the glass. */
+function under(x: number, y: number) {
+  pointer.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
+  ray.setFromCamera(pointer, cam);
+  const p = ray.ray.origin.clone(),
+    d = ray.ray.direction.clone().multiplyScalar(0.25);
+  for (let i = 0; i < 600; i++) {
+    p.add(d);
+    if (p.y <= Math.max(0, ground(p.x, p.z))) break;
+  }
+  return p;
+}
+const canvas = renderer.domElement;
+const spread = () => {
+  const [a, b] = fingers.values();
+  return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+};
+canvas.onpointerdown = (e) => {
+  if (e.button || talking()) return;
+  canvas.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  span = spread();
+  finger =
+    fingers.size === 1
+      ? { x: e.clientX, y: e.clientY, since: performance.now(), moved: false }
+      : undefined;
+};
+canvas.onpointermove = (e) => {
+  const f = fingers.get(e.pointerId);
+  if (!f) return;
+  if (finger && Math.hypot(e.clientX - f.x, e.clientY - f.y) > 0) {
+    finger.moved ||=
+      Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 12;
+    if (finger.moved) Object.assign(finger, { x: e.clientX, y: e.clientY });
+  }
+  Object.assign(f, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 2) {
+    const now = spread();
+    if (span) zoom = clamp((zoom * now) / span, 0.7, 1.8);
+    span = now;
+  }
+};
+const steering = () =>
+  !!finger && (finger.moved || performance.now() - finger.since > 220);
+canvas.onpointerup = canvas.onpointercancel = (e) => {
+  fingers.delete(e.pointerId);
+  const f = finger;
+  if (f && e.type === "pointerup" && !steering()) tap(f.x, f.y);
+  else if (f) path = [];
+  finger = undefined;
+};
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0012), 0.7, 1.8);
+  },
+  { passive: false },
+);
+function tap(x: number, y: number) {
+  const reach = Math.max(34, innerWidth * 0.08);
+  const goal = goals.find((g) => {
+    if (!g.open()) return false;
+    const s = screen(g.at, g.at === chest ? 0.4 : 1);
+    return Math.hypot(s.x - x, (s.y - y) * 0.7) < reach;
+  });
+  if (goal) approach(goal);
+  else {
+    heading = undefined;
+    const to = under(x, y);
+    // Tapping the water brings him to the side he can see himself from.
+    path = route(
+      pos,
+      far(to, pool) < pool.r + 0.5
+        ? { x: pool.x, z: pool.z - pool.r - 0.35 }
+        : to,
+    );
+  }
+}
+function approach(goal: Goal) {
+  if (far(pos, goal.at) < goal.reach) {
+    goal.begin();
+    return;
+  }
+  heading = goal;
+  path = route(pos, goal.at);
+}
+el("action").onclick = () => {
+  const goal = beside();
+  if (goal && !talking()) goal.begin();
+};
+const beside = () =>
+  goals.find((g) => g.open() && far(pos, g.at) < g.reach + 0.75);
+const arrows: Record<string, [number, number]> = {
+  w: [0, -1],
+  arrowup: [0, -1],
+  s: [0, 1],
+  arrowdown: [0, 1],
+  a: [-1, 0],
+  arrowleft: [-1, 0],
+  d: [1, 0],
+  arrowright: [1, 0],
+};
+addEventListener("keydown", (e) => {
+  const key = e.key.toLowerCase();
+  if (talking()) {
+    if ((key === " " || key === "enter" || key === "e") && !e.repeat)
+      if (!beat!.answers.length && !(e.target instanceof HTMLButtonElement))
+        forward();
+  } else if (key in arrows) {
+    path = [];
+    heading = undefined;
+    keys.add(key);
+  } else if (key === "e") el("action").click();
+});
+addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+addEventListener("blur", () => keys.clear());
+
+let turn = 0;
+/** One stride. He slides along whatever he can't climb. */
+function stride(x: number, z: number, size: number, charted = false) {
+  const angle = Math.atan2(x, z);
+  for (const lean of [0, 0.5, -0.5, 1, -1, 1.35, -1.35]) {
+    const go = size * Math.cos(lean * 0.8),
+      next = {
+        x: pos.x + Math.sin(angle + lean) * go,
+        z: pos.z + Math.cos(angle + lean) * go,
+      };
+    // A charted way was checked whole, so short strides along it are safe.
+    if (!charted && !pass(pos, next)) continue;
+    if (!facts.revealed && outOfBay(next)) {
+      if (!lost && !playing) {
+        lost = true;
+        begin("lost_in_mist");
+      }
+      return 0;
+    }
+    pos.x = next.x;
+    pos.z = next.z;
+    turn = angle + lean;
+    return go;
+  }
+  return 0;
+}
+let lost = false;
+const outOfBay = (p: Spot) => ground(p.x, p.z) > 0.5 || p.z < -5.2;
+function walk(dt: number) {
+  if (talking()) return 0;
+  let x = 0,
+    z = 0;
+  for (const key of keys) {
+    x += arrows[key][0];
+    z += arrows[key][1];
+  }
+  if (steering()) {
+    path = [];
+    heading = undefined;
+    const to = under(finger!.x, finger!.y);
+    x = to.x - pos.x;
+    z = to.z - pos.z;
+    if (Math.hypot(x, z) < 0.35) return 0;
+  }
+  if (x || z) return stride(x, z, pace * dt);
+  if (heading && far(pos, heading.at) < heading.reach) {
+    const goal = heading;
+    stop();
+    goal.begin();
+    return 0;
+  }
+  if (!path.length) {
+    heading = undefined;
+    return 0;
+  }
+  const to = path[0],
+    left = far(pos, to),
+    gone = stride(to.x - pos.x, to.z - pos.z, Math.min(left, pace * dt), true);
+  if (far(pos, to) < 0.05) path.shift();
+  else if (gone < 0.0001) path = [];
+  return gone;
+}
+
+// ───────── Things that happen because of where he is
+
+const above = goatPath.getPointAt(0.74),
+  bend = road.getPointAt(0.72);
+let vanishing = 0,
+  dogsAt = 0,
+  endAt = 0;
+const inYard = () =>
+  pos.x > 12.6 &&
+  Math.abs(pos.x - farm.x) < farm.w &&
+  Math.abs(pos.z - farm.z) < farm.d + 0.4 &&
+  Math.abs(pos.y - farm.y) < 0.4;
+const looking = (p: Spot, near: number) => still > 0.7 && far(pos, p) < near;
+function notice() {
+  if (facts.revealed && !facts.climbed && pos.y > 1) {
+    begin("leave_beach");
+    vanishing = t + (facts.advised ? 0.6 : 4.6);
+  }
+  if (far(pos, above) < 3) facts.way = "goat";
+  if (far(pos, bend) < 3) facts.way = "road";
+  if (!facts.met_dogs && !dogsAt && inYard()) {
+    stop();
+    dogsAt = t + 0.95;
+    sound.bark();
+  }
+  if (dogsAt && t > dogsAt) {
+    dogsAt = 0;
+    begin("dogs", swineherd.root.position, () =>
+      begin("gate", swineherd.root.position, () => (endAt = t + 3)),
+    );
+  }
+  if (endAt && t > endAt) {
+    endAt = 0;
+    finished = true;
+    save();
+    el("end").hidden = false;
+  }
+  if (playing || dogsAt || !facts.climbed) return;
+  // He looks where he has stopped to look, and once is enough.
+  if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)
+    begin("spring");
+  else if (!facts.saw_ship && looking(headland, 2.2)) begin("headland");
+  else if (!facts.watched && !facts.met_dogs && looking(ledge, 1.8))
+    begin("ledge");
+}
+
+// ───────── The others
+
+function step(who: ReturnType<typeof human>, to: Spot, dt: number, face: Spot) {
+  const p = who.root.position,
+    left = far(p, to),
+    gone = left > 0.06 ? Math.min(left, dt * 2.9) : 0;
+  if (gone) {
+    p.x += ((to.x - p.x) / left) * gone;
+    p.z += ((to.z - p.z) / left) * gone;
+  }
+  const toward = gone ? to : face,
+    a = Math.atan2(toward.x - p.x, toward.z - p.z) - who.root.rotation.y;
+  who.root.rotation.y +=
+    Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 9));
+  p.y = ground(p.x, p.z);
+  return gone;
+}
+function others(dt: number) {
+  const speaker = beat && beat.kind !== "sight" ? beat.who : "";
+  shepherd.root.visible = !facts.revealed;
+  shepherd.root.rotation.y = Math.atan2(
+    pos.x - shepherdAt.x,
+    pos.z - shepherdAt.z,
+  );
+  shepherd.pose(t, 0, dt, speaker === "Shepherd");
+  goddess.update(
+    t,
+    pos,
+    speaker === "Athena",
+    !facts.revealed || (facts.climbed && t > vanishing),
+  );
+  // Eumaeus comes out to his dogs, then goes back to work beside his guest.
+  const guest = { x: pos.x + (pos.x > farm.x ? -1.75 : 1.75), z: pos.z - 0.5 };
+  const near = facts.met_dogs && !facts.welcomed && talking(),
+    laying =
+      (playingName === "ledge" && beat?.words.startsWith("There")) ||
+      facts.welcomed;
+  const gone = step(
+    swineherd,
+    near ? guest : laying ? atStool : atPen,
+    dt,
+    near || facts.welcomed
+      ? pos
+      : laying
+        ? { x: yard.x + 6.4, z: yard.z - 4.2 }
+        : { x: yard.x + 12, z: yard.z - 8 },
+  );
+  swineherd.pose(t, gone, dt, speaker === "Eumaeus");
+  // The dogs were made for the game's yard, so tell them where he is in it.
+  const inTheirs = spare.clone().set(pos.x - yard.x, top, pos.z - yard.z);
+  const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
+  for (const dog of set.dogs)
+    dog.update(t, dt, "farm", rush, inTheirs, inTheirs);
+}
+function odysseus(dt: number, gone: number) {
+  const a = turn - own.root.rotation.y;
+  own.root.rotation.y +=
+    Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 14));
+  const speaks = beat?.kind === "speech" && beat.who === "Odysseus",
+    crouch = playingName === "gate" && !facts.called;
+  const atPool = far(pos, pool) < 5.5;
+  [own, beggar].forEach((body, i) => {
+    body.root.visible = facts.disguised === !!i;
+    body.root.position.copy(pos);
+    body.root.rotation.y = own.root.rotation.y;
+    body.pose(t, gone, dt, speaks, false, crouch);
+    const image = images[i];
+    image.root.visible = atPool && body.root.visible;
+    image.root.position.set(pos.x, 2 * (pool.y - 0.1) - pos.y, pos.z);
+    image.root.rotation.y = own.root.rotation.y;
+    image.pose(t, gone, dt);
+  });
+}
+
+// ───────── The camera: the game's angle, a little wider for looking about
+
+const offset = new T.Vector3(0, 28, 31).multiplyScalar(1.6),
+  look = new T.Vector3(),
+  goal = new T.Vector3();
+let mist = facts.revealed ? 0 : 1;
+function resize() {
+  const aspect = innerWidth / innerHeight,
+    h = Math.max(17.5, 11.6 / aspect);
+  cam.top = h / 2;
+  cam.bottom = -cam.top;
+  cam.right = cam.top * aspect;
+  cam.left = -cam.right;
+  cam.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener("resize", resize);
+function follow(dt: number, snap = false) {
+  let framing = zoom;
+  if (talking() && partner) {
+    framing = clamp((cam.right * 1.5) / (far(pos, partner) + 2.4), 1.15, 2.1);
+    goal.copy(pos).lerp(partner, 0.5);
+    // Keep both of them clear of the words below.
+    goal.y += 1 - (cam.top * 0.3) / framing;
+  } else {
+    goal.copy(pos);
+    goal.y += 0.9;
+    goal.z -= 1.6;
+    // On the headland and the ledge there is something further off to see.
+    if (still > 0.35 && far(pos, headland) < 2.4) {
+      goal.lerp(spare.set(shipAt.x, 0, shipAt.z), 0.5);
+      framing *= Math.min(1, (cam.right * 2) / 15.5);
+    } else if (still > 0.35 && far(pos, ledge) < 2 && !facts.welcomed) {
+      goal.lerp(spare.set(atStool.x, farm.y, atStool.z), 0.6);
+      framing *= Math.min(1, (cam.right * 2) / 17.5);
+    }
+  }
+  const ease = snap ? 1 : 1 - Math.exp(-dt * 3.4);
+  look.lerp(goal, ease);
+  cam.position.copy(look).add(offset);
+  cam.lookAt(look);
+  cam.zoom += (framing - cam.zoom) * ease;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld();
+}
+cam.far = 160;
+sun.position.set(-32, 92, 16);
+sun.target.position.set(15, 6, -33);
+Object.assign(sun.shadow.camera, {
+  left: -52,
+  right: 52,
+  top: 52,
+  bottom: -52,
+  near: 1,
+  far: 220,
+});
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.normalBias = 0.04;
+
+// ───────── What the page shows
+
+function placeName() {
+  if (!facts.revealed) return "An unknown shore";
+  if (inYard()) return "Eumaeus’s farm";
+  if (far(pos, pool) < 7) return "Arethusa’s spring";
+  if (far(pos, headland) < 3) return "The headland";
+  return pos.y > 0.9 ? "The hill" : "Phorcys Bay";
+}
+let taught = facts.revealed;
+function labels(dt: number) {
+  const name = placeName();
+  if (el("place").textContent !== name) el("place").textContent = name;
+  const action = el("action"),
+    close = talking() || heading || dogsAt ? undefined : beside();
+  action.hidden = !close;
+  if (close && action.textContent !== close.label)
+    action.textContent = close.label;
+  taught ||= strides > 2.5;
+  el("hint").classList.toggle("on", !taught && !close && t > 0.8);
+  if (beat?.kind === "aside") {
+    const who =
+      beat.who === "Athena" ? goddess.root.position : swineherd.root.position;
+    const s = screen(who, 2.7),
+      bubble = el("aside"),
+      half = bubble.offsetWidth / 2 + 10;
+    bubble.style.left = clamp(s.x, half, innerWidth - half) + "px";
+    bubble.style.top =
+      clamp(s.y, 84 + bubble.offsetHeight, innerHeight - 90) + "px";
+  }
+  mist += ((facts.revealed ? 0 : 1) - mist) * Math.min(1, dt * 1.1);
+  const veil = el("mist");
+  veil.hidden = mist < 0.01;
+  if (!veil.hidden) {
+    const s = screen(pos, 0.9);
+    veil.style.setProperty("--mx", s.x + "px");
+    veil.style.setProperty("--my", s.y + "px");
+    veil.style.setProperty(
+      "--mr",
+      Math.min(innerWidth, innerHeight) * (0.34 + 0.4 * (1 - mist)) + "px",
+    );
+    veil.style.opacity = String(mist);
+  }
+}
+el("audio").onclick = () =>
+  el("audio").setAttribute("aria-pressed", String(sound.toggle()));
+const afresh = () => {
+  try {
+    localStorage.removeItem(slot);
+  } catch {
+    // Nothing was kept.
+  }
+  location.reload();
+};
+let leaving = false;
+el("again").onclick = el("restart").onclick = () => {
+  leaving = true;
+  afresh();
+};
+el("stay").onclick = () => (el("end").hidden = true);
+addEventListener("pagehide", () => !leaving && save());
+
+// ───────── Time
+
+let savedAt = 0;
+function live(dt: number) {
+  t += dt;
+  time.value = t;
+  const gone = walk(dt);
+  strides += gone;
+  still = gone ? 0 : still + dt;
+  const y = ground(pos.x, pos.z);
+  pos.y += (y - pos.y) * Math.min(1, dt * 18);
+  // At the spring he looks down at the water.
+  if (still > 0.4 && far(pos, pool) < 3.4)
+    turn = Math.atan2(pool.x - pos.x, pool.z - pos.z);
+  if (partner && talking())
+    turn = Math.atan2(partner.x - pos.x, partner.z - pos.z);
+  if (playing && !talking()) {
+    // Walking on lets go of a thought. Overheard words carry on.
+    if (beat?.kind === "sight" && gone && t - saidAt > 1.4) fadesAt = t;
+    if (t >= fadesAt) forward();
+  }
+  notice();
+  others(dt);
+  odysseus(dt, gone);
+  set.gifts.update(t, dt, facts.gifts_hidden);
+  set.update(t, facts.watched || facts.welcomed);
+  const end = path[path.length - 1];
+  footprint.visible = !!end && !talking();
+  if (end) {
+    footprint.position.set(end.x, ground(end.x, end.z) + 0.1, end.z);
+    footprint.rotation.y = t;
+    footprint.scale.setScalar(0.8 + 0.15 * sin(t * 6));
+  }
+  sound.distanceToSea(shore(pos.x, pos.z));
+  if (t - savedAt > 3 && gone) {
+    savedAt = t;
+    save();
+  }
+}
+// The scripted check walks for minutes without waiting for the picture. It
+// asks for a frame when it wants to look.
+const checking = new URLSearchParams(location.search).has("check");
+let last = 0,
+  frames = 0;
+function frame(now: number) {
+  const dt = clamp((now - last) / 1000, 0, 0.1);
+  last = now;
+  live(dt);
+  follow(dt, !frames);
+  labels(dt);
+  renderer.shadowMap.needsUpdate = frames++ < 1;
+  renderer.render(scene, cam);
+  if (frames === 2) {
+    document.body.classList.add("ready");
+    if (checking) renderer.setAnimationLoop(null);
+  }
+}
+resize();
+paint();
+el("end").hidden = !finished;
+renderer.setAnimationLoop(frame);
+
+if (checking)
+  Object.assign(window, {
+    climb: {
+      facts: () => ({ ...facts }),
+      at: () => ({ x: pos.x, y: pos.y, z: pos.z }),
+      beat: () => beat && { ...beat },
+      go: (x: number, z: number) => (path = route(pos, { x, z })).length,
+      goal: (i: number) => goals[i].open() && approach(goals[i]),
+      forward: () => talking() && !beat!.answers.length && forward(),
+      reply,
+      draw: () => frame(performance.now()),
+      walking: () => !!path.length,
+      pass: (seconds: number) => {
+        for (let s = 0; s < seconds; s += 0.033) {
+          live(0.033);
+          follow(0.033);
+        }
+      },
+      steer: (x: number, z: number) =>
+        stride(x - pos.x, z - pos.z, Math.min(0.12, far(pos, { x, z }))),
+      way: (name: "road" | "goat") =>
+        (name === "road" ? road : goatPath)
+          .getSpacedPoints(60)
+          .map(({ x, z }) => ({ x, z })),
+      length: (name: "road" | "goat") =>
+        (name === "road" ? road : goatPath).getLength(),
+    },
+  });

@@ -1,0 +1,273 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+
+// The beach-to-farm climb (issue #56), walked both ways at phone size.
+// Serve site/ first, for example: npx vite preview --outDir site --port 3033
+const url = process.env.CLIMB_URL || "http://127.0.0.1:3033/climb/?check";
+const dir = process.env.SHOTS || "dist/climb-captures";
+mkdirSync(dir, { recursive: true });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
+  args: ["--enable-unsafe-swiftshader"],
+});
+
+async function visit() {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const p = await context.newPage();
+  p.setDefaultTimeout(40000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const open = async () => {
+    await p.goto(url);
+    await p.waitForSelector("body.ready");
+  };
+  await open();
+  const facts = () => p.evaluate(() => climb.facts());
+  const beat = () => p.evaluate(() => climb.beat());
+  const at = () => p.evaluate(() => climb.at());
+  const pass = (s) => p.evaluate((s) => climb.pass(s), s);
+  const capture = async (name) => {
+    await p.evaluate(() => climb.draw());
+    await p.screenshot({ path: `${dir}/${name}.jpg`, quality: 88 });
+  };
+  /** Walk there. Returns seconds taken and every box that opened on the way. */
+  const go = (x, z) =>
+    p.evaluate(
+      ([x, z]) => {
+        climb.go(x, z);
+        const seen = [];
+        let time = 0;
+        while (climb.walking() && time < 120) {
+          climb.pass(0.2);
+          time += 0.2;
+          const b = climb.beat();
+          if (b && !seen.includes(b.words)) seen.push(b.words);
+          if (b?.kind === "speech") break;
+        }
+        return { time, seen, at: climb.at(), stopped: climb.beat()?.kind };
+      },
+      [x, z],
+    );
+  /** Follow a path by its middle, as a thumb would. */
+  const follow = (name, from, to) =>
+    p.evaluate(
+      ([name, from, to]) => {
+        const line = climb.way(name).slice(from, to);
+        let steps = 0;
+        for (const { x, z } of line) {
+          for (let i = 0; i < 60; i++) {
+            const a = climb.at();
+            if (Math.hypot(a.x - x, a.z - z) < 0.25) break;
+            climb.steer(x, z);
+            climb.pass(0.033);
+            steps++;
+            if (climb.beat()?.kind === "speech")
+              return { steps, talked: climb.beat().words };
+          }
+          const a = climb.at();
+          const off = Math.hypot(a.x - x, a.z - z);
+          if (off > 0.6) return { steps, stuck: { x, z, off } };
+        }
+        return { steps };
+      },
+      [name, from, to],
+    );
+  /** Tap through a conversation, giving these answers. */
+  const talk = async (...answers) => {
+    let boxes = 0;
+    for (let i = 0; i < 20; i++) {
+      const b = await beat();
+      if (b?.kind !== "speech") break;
+      boxes++;
+      if (b.answers.length)
+        await p.locator("#answers button").nth(answers.shift()).tap();
+      else {
+        await pass(0.5);
+        await p.tap("#speech");
+      }
+    }
+    return boxes;
+  };
+  const meet = async (i) => {
+    await p.evaluate((i) => climb.goal(i), i);
+    await pass(5);
+  };
+  return {
+    p,
+    open,
+    facts,
+    beat,
+    at,
+    pass,
+    capture,
+    go,
+    follow,
+    talk,
+    meet,
+    errors,
+    context,
+  };
+}
+
+// ───────── By the road, disguised, gifts in the cave
+async function byRoad() {
+  const v = await visit();
+  await v.pass(1);
+  await v.capture("1-mist");
+  // The mist keeps him on the beach, and says so once.
+  const lost = await v.go(15, -6.4);
+  assert.ok(lost.at.y < 0.6, "he stays on the beach while the mist holds");
+  assert.deepEqual(lost.seen, ["I can’t make out a way up in this mist."]);
+  await v.pass(6);
+  assert.equal(await v.beat(), undefined, "a thought fades without a tap");
+  // A held thumb steers him.
+  const before = await v.at();
+  const touch = await v.context.newCDPSession(v.p);
+  const finger = (type, x, y) =>
+    touch.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+    });
+  await finger("touchStart", 60, 420);
+  await finger("touchMove", 40, 420);
+  await v.pass(0.7);
+  await finger("touchEnd");
+  const steered = await v.at();
+  assert.ok(steered.x < before.x - 1, "a held thumb steers him west");
+  await v.pass(1);
+  assert.ok(
+    Math.abs((await v.at()).x - steered.x) < 0.6,
+    "letting go stops him",
+  );
+
+  await v.meet(0);
+  let boxes = await v.talk();
+  assert.ok((await v.facts()).revealed);
+  await v.meet(2);
+  assert.ok((await v.facts()).gifts_hidden);
+  await v.pass(5);
+  await v.meet(1);
+  await v.capture("2-athena");
+  boxes += await v.talk(0);
+  await v.pass(1);
+  assert.ok((await v.facts()).disguised);
+  // Nothing on the way up may stop him.
+  await v.go(3, -2);
+  const up = await v.follow("road", 2, 24);
+  assert.ok(!up.talked && !up.stuck, JSON.stringify(up));
+  assert.ok((await v.facts()).climbed);
+  await v.capture("3-road");
+  // Halfway up, the page is closed and opened again.
+  await v.pass(4);
+  const left = await v.at();
+  await v.open();
+  const back = await v.at();
+  assert.ok(Math.hypot(left.x - back.x, left.z - back.z) < 0.5, "same place");
+  const kept = await v.facts();
+  assert.ok(kept.disguised && kept.gifts_hidden && kept.climbed, "same story");
+  await v.p.evaluate(() => climb.goal(1));
+  await v.pass(1);
+  assert.equal(await v.beat(), undefined, "Athena is gone for good");
+
+  await v.go(39, -26);
+  await v.pass(1.5);
+  assert.match((await v.beat()).words, /^An old man/);
+  await v.capture("4-spring");
+  const walk = await v.go(28.4, -18.4);
+  assert.ok(!walk.stopped || walk.stopped !== "speech");
+  const rest = await v.follow("road", 24, 61);
+  assert.ok(!rest.stuck, JSON.stringify(rest));
+  await v.pass(1.5);
+  const f = await v.facts();
+  assert.equal(f.way, "road");
+  assert.ok(f.met_dogs, "the dogs see whoever comes up the road");
+  await v.capture("5-dogs");
+  boxes += await v.talk(0);
+  await v.pass(1);
+  assert.ok((await v.facts()).welcomed);
+  await v.pass(4);
+  await v.capture("6-bread");
+  assert.ok(await v.p.locator("#end").isVisible());
+  assert.ok(boxes <= 12, `${boxes} boxes`);
+  // Start again forgets everything.
+  await v.p.tap("#again");
+  await v.p.waitForSelector("body.ready");
+  assert.equal((await v.facts()).revealed, false);
+  assert.deepEqual(v.errors, []);
+  console.log(`road: ${boxes} boxes`);
+}
+
+// ───────── By the goat path, in his own face, gifts left on the sand
+async function byGoatPath() {
+  const v = await visit();
+  await v.meet(0);
+  let boxes = await v.talk();
+  await v.meet(1);
+  boxes += await v.talk(1);
+  await v.pass(5);
+  await v.go(3, -2);
+  const up = await v.follow("goat", 2, 48);
+  assert.ok(!up.talked && !up.stuck, JSON.stringify(up));
+  let f = await v.facts();
+  assert.ok(f.climbed && !f.disguised && !f.gifts_hidden);
+  await v.capture("7-goat-path");
+  await v.go(-10.4, -19.6);
+  await v.pass(3);
+  assert.match((await v.beat()).words, /^A ship/);
+  await v.capture("8-headland");
+  await v.go(9.2, -51.6);
+  await v.pass(3);
+  f = await v.facts();
+  assert.ok(f.watched && !f.met_dogs, "he can watch before the dogs know");
+  await v.capture("9-ledge");
+  await v.pass(12);
+  assert.equal(await v.beat(), undefined, "overheard words end by themselves");
+  await v.go(17, -46);
+  await v.pass(1.5);
+  f = await v.facts();
+  assert.equal(f.way, "goat");
+  assert.ok(f.met_dogs);
+  boxes += await v.talk(1);
+  await v.pass(1);
+  f = await v.facts();
+  assert.ok(f.welcomed && f.called && !f.disguised);
+  await v.capture("10-own-face");
+  assert.deepEqual(v.errors, []);
+  console.log(`goat path: ${boxes} boxes`);
+}
+
+// ───────── Leaving without her advice, and how long each way takes
+async function straightUp() {
+  const v = await visit();
+  await v.meet(0);
+  await v.talk();
+  const { time, seen } = await v.go(17, -47.5);
+  assert.ok(
+    seen.some((w) => w.includes("Eumaeus")),
+    "she still names him as he goes",
+  );
+  const f = await v.facts();
+  assert.ok(!f.advised && !f.disguised && f.climbed);
+  console.log(`tapping the farm: ${time.toFixed(0)} s`);
+  for (const way of ["road", "goat"])
+    console.log(
+      way,
+      ((await v.p.evaluate((w) => climb.length(w), way)) / 3.63).toFixed(0),
+      "s",
+    );
+  assert.deepEqual(v.errors, []);
+}
+
+try {
+  const done = await Promise.allSettled([byRoad(), byGoatPath(), straightUp()]);
+  for (const d of done) if (d.status === "rejected") console.error(d.reason);
+  assert.ok(done.every((d) => d.status === "fulfilled"));
+} finally {
+  await browser.close();
+}

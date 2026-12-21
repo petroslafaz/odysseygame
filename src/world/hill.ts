@@ -130,29 +130,55 @@ export function ground(x: number, z: number) {
 }
 
 export function hillside() {
-  water();
-  // The game's own sea, with this island's coastline.
-  const sea = scene.children.find((o) => o.name === "sea") as T.Mesh;
-  const flat = scene.children.filter(
-    (o) => o instanceof T.Mesh && o.geometry === sea.geometry,
+  seaAround(
+    `min(40.*(1.-pow(pow(abs(p.x-16.)/40.,2.6)+pow(abs(p.y+50.)/70.,2.6),1./2.6))
+      +1.3*sin(.23*p.x+1.)+1.1*sin(.29*p.y),length(p-vec2(-12.,16.))-14.)`,
+    -50,
   );
-  for (const m of flat) {
+  carve({
+    x: -28,
+    z: -124,
+    wide: 89.6,
+    deep: 147.2,
+    ground,
+    fromPath: (x, z) => nearest(x, z).distance,
+  });
+}
+
+/** The game's own sea, with another coastline. `land` is GLSL for the distance
+ * inland of the spot p, and is negative at sea. */
+export function seaAround(land: string, z: number) {
+  water();
+  const sea = scene.children.find((o) => o.name === "sea") as T.Mesh;
+  for (const m of scene.children.filter(
+    (o) => o instanceof T.Mesh && o.geometry === sea.geometry,
+  )) {
     m.scale.set(6, 6, 1);
-    m.position.z = -50;
+    m.position.z = z;
   }
   const mat = sea.material as T.ShaderMaterial;
   mat.fragmentShader = mat.fragmentShader.replace(
     /float d=[^;]+;/,
-    `float d=-min(40.*(1.-pow(pow(abs(p.x-16.)/40.,2.6)+pow(abs(p.y+50.)/70.,2.6),1./2.6))
-      +1.3*sin(.23*p.x+1.)+1.1*sin(.29*p.y),length(p-vec2(-12.,16.))-14.);`,
+    `float d=-(${land});`,
   );
+}
 
+/** Facets of earth and limestone over any height function. */
+export function carve(area: {
+  x: number;
+  z: number;
+  wide: number;
+  deep: number;
+  ground: (x: number, z: number) => number;
+  fromPath: (x: number, z: number) => number;
+  /** Left open, for water to show through. */
+  hole?: (x: number, z: number) => boolean;
+}) {
+  const { ground, fromPath, x: x0, z: z0 } = area;
   const rand = randomSequence(1312),
     size = 0.8,
-    x0 = -28,
-    z0 = -124,
-    nx = 112,
-    nz = 184;
+    nx = Math.round(area.wide / size),
+    nz = Math.round(area.deep / size);
   const heights: number[][] = [];
   for (let j = 0; j <= nz; j++)
     heights.push(
@@ -186,7 +212,8 @@ export function hillside() {
         t = at(i + 1, j + 1);
       // Sand and shallows belong to the sea's shader.
       if (Math.max(p.y, q.y, s.y, t.y) < 0.06) continue;
-      const way = nearest(p.x, p.z).distance;
+      if (area.hole?.((p.x + t.x) / 2, (p.z + t.z) / 2)) continue;
+      const way = fromPath(p.x, p.z);
       for (const tri of [
         [p, q, s],
         [s, q, t],

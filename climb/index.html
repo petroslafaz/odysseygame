@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#162d37" />
+    <link rel="icon" href="data:," />
+    <title>The climb · Odyssey</title>
+  </head>
+  <body>
+    <div id="wait" role="status">Raising the island…</div>
+    <div id="mist"></div>
+    <header>
+      <h1 id="place"></h1>
+      <button id="audio" aria-pressed="false">Sound</button>
+      <button id="restart">Start again</button>
+    </header>
+    <p id="hint">Hold your thumb where you want to go, or tap a spot.</p>
+    <p id="sight" aria-live="polite"></p>
+    <p id="aside" aria-live="polite"></p>
+    <button id="action" hidden></button>
+    <aside id="speech" hidden>
+      <div aria-live="polite">
+        <b id="speaker"></b>
+        <p id="line"></p>
+      </div>
+      <div id="answers" hidden></div>
+      <button id="next">Continue ›</button>
+    </aside>
+    <section id="end" hidden>
+      <p>
+        This test stops here, at Eumaeus’s bread. There was another way up, and
+        another face to come in.
+      </p>
+      <button id="again">Climb again</button>
+      <button id="stay">Look around</button>
+    </section>
+    <script type="module" src="../src/climb/main.ts"></script>
+  </body>
+</html>

@@ -6,6 +6,20 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## The climb from the beach to the farm
+
+21 December 2026 · Issue #56 · [Experiment 014](experiments/014-the-climb.md) · Rule change, tested apart from the game
+
+**Decision.** Petros chose “Build it, Athena leaves”: the disguise can only be taken on the beach, and she goes to Sparta for good once he climbs. This holds for the test. The live game still has the late disguise (#26).
+
+**What changed.** A separate page at `climb/` in each preview (`src/climb/`, `narrative/climb.ink`). The beach, two ways up, the spring under Raven’s Rock, a headland over the suitors’ ship, and Eumaeus’s farm, ending at the bread. Nobody speaks until he walks up to them, and thoughts fade by themselves.
+
+**Homer, inference, invented.** Labelled scene by scene in the experiment note. The second way up, the ledge, the reflection and the sight of the ship are *invented*.
+
+**Evidence.** Scripted walks at phone size only.
+
+**Open.** Whether it feels free, and whether to keep, revise or discard it.
+
 ## A hilly Ithaca, seen in 3D
 
 21 December 2026 · Issue #54 · Concept only

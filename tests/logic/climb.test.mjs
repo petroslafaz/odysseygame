@@ -1,0 +1,55 @@
+// Plays every route through narrative/climb.ink the way the 3D test does.
+import assert from "node:assert/strict";
+import { FACTS, perform } from "../../src/climb/journey.ts";
+
+const taps = { most: 0, total: 0, routes: 0 };
+for (const hide of [true, false])
+  for (const face of ["disguise", "own", "unasked"])
+    for (const way of ["road", "goat"])
+      for (const look of [true, false])
+        for (const call of [true, false]) {
+          const facts = { ...FACTS };
+          let boxes = 0;
+          const said = [];
+          const play = (name, pick = 0) => {
+            const scene = perform(name, facts);
+            for (let beat; (beat = scene.next());) {
+              said.push(beat.words);
+              if (beat.kind === "speech") boxes++;
+              if (beat.answers.length) scene.answer(pick);
+            }
+          };
+          play("lost_in_mist");
+          assert.equal(facts.revealed, false);
+          play("shepherd");
+          assert.equal(facts.revealed, true);
+          if (hide) play("gifts");
+          if (face !== "unasked") play("athena", face === "own" ? 1 : 0);
+          play("leave_beach");
+          assert.equal(facts.climbed, true);
+          // The disguise is never given unasked.
+          assert.equal(facts.disguised, face === "disguise");
+          // Whichever way he leaves, he has been told where to go.
+          assert.ok(said.some((s) => s.includes("Eumaeus")));
+          if (!hide) {
+            play("gifts");
+            assert.equal(facts.gifts_hidden, false);
+          }
+          facts.way = way;
+          if (look)
+            for (const s of way === "road" ? ["spring"] : ["headland", "ledge"])
+              play(s);
+          // A save is only the facts.
+          Object.assign(facts, JSON.parse(JSON.stringify(facts)));
+          play("dogs", call ? 1 : 0);
+          assert.equal(facts.called, call);
+          play("gate");
+          assert.equal(facts.welcomed, true);
+          const last = said.at(-1);
+          if (!facts.disguised) assert.match(last, /by his name/);
+          else assert.equal(/empty stool/.test(last), facts.watched);
+          assert.ok(boxes <= 12, `${boxes} boxes to tap`);
+          taps.most = Math.max(taps.most, boxes);
+          taps.routes++;
+        }
+console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);

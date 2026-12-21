@@ -1,0 +1,311 @@
+import * as T from "three";
+import { clamp, sin } from "../world/art";
+import { carve, seaAround } from "../world/hill";
+
+// The slope between the bay and Eumaeus's farm, with two ways up it.
+export type Spot = { x: number; z: number };
+export const start = { x: 0.2, z: 1.4 },
+  chestAt = { x: -4.2, z: -2.4 },
+  shepherdAt = { x: 3.6, z: 0.4 },
+  pool = { x: 39, z: -23.4, y: 6.4, r: 2.3 },
+  headland = { x: -10.4, z: -19.6 },
+  ledge = { x: 9.2, z: -51.6 },
+  farm = { x: 21.5, z: -53, y: 13, w: 11, d: 8 },
+  shipAt = { x: -19.4, z: -23 };
+
+const smooth = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const curve = (corners: [number, number, number][]) =>
+  new T.CatmullRomCurve3(
+    corners.map(([x, y, z]) => new T.Vector3(x, y, z)),
+    false,
+    "centripetal",
+  );
+/** The easy road. It winds, and the yard dogs see whoever comes up it. */
+export const road = curve([
+  [3, 0.05, -2],
+  [7, 0.4, -4.6],
+  [15, 1.9, -6.4],
+  [24, 4, -11],
+  [28.4, 6, -18.4],
+  [25, 7.7, -25.6],
+  [16.5, 9.3, -28.6],
+  [10, 10.8, -34],
+  [11, 12.4, -41],
+  [16.5, 13, -45.6],
+  [18, 13, -49],
+]);
+/** Steeper and shorter. It comes out on a ledge over the yard. */
+export const goatPath = curve([
+  [3, 0.05, -2.4],
+  [2.6, 0.9, -6],
+  [0, 3, -11],
+  [-3.4, 5.4, -17],
+  [-1.4, 7.8, -23.4],
+  [-4.4, 10.6, -31],
+  [-2.6, 13.2, -39.6],
+  [3, 15, -47],
+  [9.2, 15.6, -51.6],
+  [11, 14.6, -47.8],
+  [14.5, 13, -46.2],
+]);
+/** Side tracks, worn by pigs and by whoever keeps a lookout. */
+export const tracks = [
+  curve([
+    [28.4, 6, -18.4],
+    [33.5, 6.2, -20.6],
+    [35.8, 6.4, -24.6],
+    [39, 6.4, -26.6],
+  ]),
+  curve([
+    [-3.4, 5.4, -17],
+    [-7, 6, -19],
+    [-10.6, 6.2, -19.6],
+  ]),
+];
+const ways = [road, goatPath, ...tracks].map((c, i) => ({
+  // The road is broad, the others narrow.
+  narrow: i ? 0.5 : 0,
+  marks: c.getSpacedPoints(Math.round(c.getLength() * 1.6)),
+}));
+export function nearest(x: number, z: number) {
+  let distance = Infinity,
+    y = 0;
+  for (const { marks, narrow } of ways)
+    for (const p of marks) {
+      const d = Math.hypot(p.x - x, p.z - z) + narrow;
+      if (d < distance) [distance, y] = [d, p.y];
+    }
+  return { distance, y };
+}
+
+// Distance inland. The sea's shader repeats it.
+const bump = (u: number) => Math.exp(-u * u);
+export const shore = (x: number, z: number) =>
+  Math.min(
+    x +
+      9.4 -
+      2.6 * bump((z - 3) / 8) +
+      4.4 * bump((z + 19.6) / 4.6) +
+      0.7 * sin(0.7 * z),
+    7 + 0.12 * x - z + 0.8 * sin(0.45 * x),
+  );
+const COAST = `min(p.x+9.4-2.6*exp(-pow(abs(p.y-3.)/8.,2.))+4.4*exp(-pow(abs(p.y+19.6)/4.6,2.))+.7*sin(.7*p.y),
+  7.+.12*p.x-p.y+.8*sin(.45*p.x))`;
+
+const slope: [number, number][] = [
+  [6, 0.2],
+  [-5, 1.6],
+  [-12, 4],
+  [-20, 6.6],
+  [-30, 10],
+  [-40, 13],
+  [-52, 15.4],
+  [-80, 22],
+];
+function climb(z: number) {
+  if (z > slope[0][0]) return slope[0][1];
+  for (let i = 1; i < slope.length; i++) {
+    const [a, u] = slope[i - 1],
+      [b, v] = slope[i];
+    if (z >= b) return mix(u, v, (a - z) / (a - b));
+  }
+  return 22;
+}
+const pads = [
+  { x: 0.4, z: -0.6, y: 0.03, w: 5.4, d: 4, soft: 2.4 },
+  { ...farm, soft: 2.2 },
+  { x: pool.x, z: pool.z - 0.8, y: pool.y, w: 4.8, d: 3.8, soft: 2.4 },
+  { ...headland, y: 6.2, w: 1.8, d: 1.8, soft: 1.8 },
+  { ...ledge, y: 15.6, w: 0.9, d: 0.9, soft: 1.2 },
+];
+function rise(x: number, z: number) {
+  let h =
+    climb(z) + 0.8 * sin(x * 0.17 + z * 0.11) + 0.5 * sin(x * 0.37 - z * 0.23);
+  h *= smooth(0.7, 5.5, shore(x, z));
+  const step = 1.5,
+    level = Math.floor(h / step);
+  h = (level + smooth(0.66, 0.95, h / step - level)) * step;
+  for (const p of pads) {
+    const away = Math.hypot(
+      Math.max(0, Math.abs(x - p.x) - p.w),
+      Math.max(0, Math.abs(z - p.z) - p.d),
+    );
+    h = mix(p.y, h, smooth(0.2, p.soft, away));
+  }
+  const way = nearest(x, z);
+  return mix(way.y, h, smooth(1.3, 3.4, way.distance));
+}
+
+// Heights are read many times a frame, so they are worked out once on a grid.
+const pitch = 0.4,
+  west = -18,
+  north = -76,
+  cols = 176,
+  rows = 216;
+const grid = new Float32Array(cols * rows);
+for (let j = 0; j < rows; j++)
+  for (let i = 0; i < cols; i++)
+    grid[j * cols + i] = rise(west + i * pitch, north + j * pitch);
+function at(i: number) {
+  return {
+    x: west + (i % cols) * pitch,
+    z: north + Math.floor(i / cols) * pitch,
+  };
+}
+export function ground(x: number, z: number) {
+  const u = clamp((x - west) / pitch, 0, cols - 1.001),
+    v = clamp((z - north) / pitch, 0, rows - 1.001),
+    i = Math.floor(u),
+    j = Math.floor(v),
+    k = j * cols + i;
+  return mix(
+    mix(grid[k], grid[k + 1], u - i),
+    mix(grid[k + cols], grid[k + cols + 1], u - i),
+    v - j,
+  );
+}
+
+export function hillside() {
+  seaAround(COAST, -30);
+  carve({
+    x: west,
+    z: north,
+    wide: 70,
+    deep: 86,
+    ground,
+    fromPath: (x, z) => nearest(x, z).distance,
+    hole: (x, z) => Math.hypot(x - pool.x, z - pool.z) < pool.r + 0.3,
+  });
+}
+
+// ───────── Where he can walk
+
+const blocks: [number, number, number][] = [],
+  walls: [number, number, number, number][] = [];
+/** Something he has to walk round. */
+export const solid = (x: number, z: number, r: number) => {
+  blocks.push([x, z, r]);
+};
+/** A building or a pen, from one corner to the other. */
+export const wall = (x0: number, z0: number, x1: number, z1: number) => {
+  walls.push([x0, z0, x1, z1]);
+};
+export function clear(x: number, z: number) {
+  return (
+    shore(x, z) > 0.9 &&
+    x > west + 2 &&
+    x < 46 &&
+    z > -66 &&
+    !blocks.some(
+      ([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < (r + 0.25) ** 2,
+    ) &&
+    !walls.some(([a, b, c, d]) => x > a && x < c && z > b && z < d)
+  );
+}
+/** Steeper than this is a scramble he won't make. Worn ways are kinder. */
+const trodden = Uint8Array.from(grid, (_, i) => {
+  const { x, z } = at(i);
+  return Number(nearest(x, z).distance < 2.1);
+});
+const steepest = (x: number, z: number) =>
+  trodden[
+    clamp(Math.round((z - north) / pitch), 0, rows - 1) * cols +
+      clamp(Math.round((x - west) / pitch), 0, cols - 1)
+  ]
+    ? 0.85
+    : 0.42;
+export function pass(a: Spot, b: Spot) {
+  const far = Math.hypot(b.x - a.x, b.z - a.z),
+    n = Math.ceil(far / 0.2) || 1;
+  let y = ground(a.x, a.z);
+  for (let i = 1; i <= n; i++) {
+    const x = mix(a.x, b.x, i / n),
+      z = mix(a.z, b.z, i / n),
+      next = ground(x, z);
+    if (!clear(x, z) || Math.abs(next - y) > (steepest(x, z) * far) / n + 0.002)
+      return false;
+    y = next;
+  }
+  return true;
+}
+
+let links: Int32Array | undefined;
+const around = [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -1 - cols];
+function chart() {
+  // Eight neighbours for each square, -1 where he can't step.
+  const open = Uint8Array.from(grid, (_, i) => {
+    const { x, z } = at(i);
+    return Number(clear(x, z));
+  });
+  const out = new Int32Array(grid.length * 8).fill(-1);
+  for (let i = 0; i < grid.length; i++) {
+    if (!open[i]) continue;
+    around.forEach((d, k) => {
+      const j = i + d;
+      if (
+        open[j] &&
+        Math.abs((j % cols) - (i % cols)) < 2 &&
+        pass(at(i), at(j))
+      )
+        out[i * 8 + k] = j;
+    });
+  }
+  return out;
+}
+/** A walkable way to the place, or to the nearest place to it he can reach. */
+export function route(from: Spot, to: Spot): Spot[] {
+  if (pass(from, to)) return [to];
+  links ??= chart();
+  const near = Math.round((from.x - west) / pitch),
+    deep = Math.round((from.z - north) / pitch);
+  let start = -1,
+    best = Infinity;
+  for (let j = deep - 2; j <= deep + 2; j++)
+    for (let i = near - 2; i <= near + 2; i++) {
+      const k = j * cols + i,
+        s = at(k),
+        d = Math.hypot(s.x - from.x, s.z - from.z);
+      if (d < best && clear(s.x, s.z) && pass(from, s)) [best, start] = [d, k];
+    }
+  if (start < 0) return [];
+  const cost = new Float32Array(grid.length).fill(Infinity),
+    came = new Int32Array(grid.length).fill(-1);
+  // Buckets by distance walked are enough: every step is one of two lengths.
+  const queue: number[][] = [[start]];
+  cost[start] = 0;
+  let end = start,
+    gap = Infinity;
+  for (let b = 0; b < queue.length; b++)
+    for (const i of queue[b] ?? []) {
+      if (Math.floor(cost[i] * 2) < b) continue;
+      const s = at(i),
+        d = Math.hypot(s.x - to.x, s.z - to.z);
+      if (d < gap - 0.01) [gap, end] = [d, i];
+      for (let k = 0; k < 8; k++) {
+        const j = links[i * 8 + k];
+        if (j < 0) continue;
+        const c = cost[i] + (k < 4 ? 1 : 1.414);
+        if (c < cost[j] - 0.001) {
+          cost[j] = c;
+          came[j] = i;
+          (queue[Math.floor(c * 2)] ??= []).push(j);
+        }
+      }
+    }
+  const path: Spot[] = [];
+  for (let i = end; i !== start;) {
+    path.unshift(at(i));
+    // Cut corners wherever the straight line is walkable.
+    let j = came[i];
+    while (j !== start && pass(at(i), at(came[j]))) j = came[j];
+    i = j;
+  }
+  path.unshift(at(start));
+  if (path.length > 1 && pass(from, path[1])) path.shift();
+  if (gap < 1 && pass(path[path.length - 1], to)) path.push(to);
+  return path;
+}

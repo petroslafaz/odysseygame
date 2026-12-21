@@ -14,11 +14,11 @@ import {
   group,
   randomSequence,
   time,
-  type Node,
 } from "../world/art";
 import { rocks, top } from "../world/island";
 import { cypress, farm, skiff, tuft } from "../world/scenery";
 import { olive } from "../world/olive";
+import { moved } from "../world/moved";
 import { square } from "../world/square";
 import {
   bay,
@@ -42,26 +42,6 @@ import "./hillStudy.css";
 // buildings, trees and people. Nothing here changes the playable island.
 const { renderer, cam, sun } = createView();
 const rand = randomSequence(77);
-
-// Build a piece of the game, then carry everything it made to a new place.
-function moved(
-  make: () => void,
-  x: number,
-  y: number,
-  z: number,
-  keep = (_: Node) => true,
-) {
-  const layers = [scene, land, plants],
-    counts = layers.map((l) => l.children.length);
-  make();
-  layers.forEach((layer, i) => {
-    const added = layer.children.slice(counts[i]);
-    if (!added.length) return;
-    layer.remove(...added);
-    const g = group(layer, x, y, z);
-    g.add(...added.filter(keep));
-  });
-}
 
 hillside();
 moved(skiff, 4, 0, 10.4);
