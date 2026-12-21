@@ -41,8 +41,7 @@ const greens = [
   "#b2bb45",
   "#ccd75a",
 ];
-function cypress(x: number, z: number, h: number) {
-  const y = top;
+export function cypress(x: number, z: number, h: number, y = top) {
   solid(x, z, 0.38);
   shade(x, y, z, 0.98);
   stick(land, "#653627", [x, y, z], [x, y + h * 0.75, z], 0.15, 0.067);
@@ -61,7 +60,7 @@ function cypress(x: number, z: number, h: number) {
     );
   }
 }
-function tuft(x: number, y: number, z: number, w: number) {
+export function tuft(x: number, y: number, z: number, w: number) {
   const color = choose([
     "#d89629",
     "#efbc42",

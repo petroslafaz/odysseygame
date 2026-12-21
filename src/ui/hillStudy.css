@@ -1,0 +1,113 @@
+@import "@fontsource/cinzel/latin-600.css";
+@import "@fontsource/dm-sans/latin-600.css";
+* {
+  box-sizing: border-box;
+}
+body {
+  --gold: #ffdb8b;
+  --night: #102a35;
+  margin: 0;
+  background: var(--night);
+  color: #fff7df;
+  font:
+    600 15px "DM Sans",
+    sans-serif;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  overflow: hidden;
+}
+header,
+footer {
+  padding: 12px clamp(12px, 3vw, 32px);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #ffdb8b75;
+}
+small {
+  display: block;
+  color: var(--gold);
+  font-size: 12px;
+}
+h1 {
+  margin: 2px 0 0;
+  font:
+    600 20px Cinzel,
+    serif;
+}
+main {
+  position: relative;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  touch-action: none;
+}
+#wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+}
+.ready #wait {
+  display: none;
+}
+button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #ffdb8b75;
+  border-radius: 22px;
+  background: #102a35;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button[aria-pressed="true"],
+#walk {
+  background: var(--gold);
+  color: var(--night);
+}
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.sign {
+  position: absolute;
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 13px;
+  transform: translate(-50%, -50%);
+  background: #102a35e0;
+}
+.sign[hidden] {
+  display: none;
+}
+#place {
+  margin: 0 0 10px;
+  line-height: 1.35;
+  min-height: 61px;
+}
+#place b {
+  display: block;
+  color: var(--gold);
+}
+nav {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 calc(-1 * clamp(12px, 3vw, 32px));
+  padding: 3px clamp(12px, 3vw, 32px);
+  scrollbar-width: none;
+}
+footer {
+  border-top: 1px solid #ffdb8b75;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}

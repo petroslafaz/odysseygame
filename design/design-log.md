@@ -6,6 +6,22 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## A hilly Ithaca, seen in 3D
+
+21 December 2026 · Issue #54 · Concept only
+
+**Question.** Would the game feel less on rails if the island were a hill the player climbs?
+
+**Prompt.** Petros: too many dialogue pop-ups and thoughts, everything too close together, and flat after the farm. The player should go up to see the town, further up to the palace, and up stairs inside it.
+
+**What changed.** A separate page at `hills/` in each preview (`src/ui/hillStudy.ts`, `src/world/hill.ts`). It uses the game's own hut, houses, spring, palace court, Penelope's room, trees and people on one climbing road, with a short steep stair from the town to the palace. The playable island, story and timing are unchanged.
+
+**Homer, inference, invented.** Rugged Ithaca, the spring on the way to town and the upper rooms are *Homer*. The heights are *inference*. The sites of town and palace, and the steep stair, are *invented*.
+
+**Evidence.** Scripted page check at phone size only. The road is about 178 units, or 49 seconds at the playable walking speed.
+
+**Open.** Petros has not seen it yet. How long the climb should be, what is found along it, and which conversations stay are all undecided.
+
 ## Thatch or clay on Eumaeus’s hut
 
 **20 December 2026 · Polish · [#48](https://github.com/petroslafaz/odysseygame/issues/48) · Decided: tied reeds (C)**

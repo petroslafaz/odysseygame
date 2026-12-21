@@ -32,6 +32,9 @@ for (let attempt = 1; ; attempt++) {
     // The thatch roof comparison page (issue #48), when this branch builds it.
     const roofs = join(root, "site", "roofs");
     if (existsSync(roofs)) cpSync(roofs, join(target, "roofs"), { recursive: true });
+    // The hilly Ithaca concept page, when this branch builds it.
+    const hills = join(root, "site", "hills");
+    if (existsSync(hills)) cpSync(hills, join(target, "hills"), { recursive: true });
     git(work, "add", "-A");
     if (!git(work, "status", "--porcelain")) {
       console.log("Nothing changed in " + dest);

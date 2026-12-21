@@ -121,9 +121,10 @@ function terraces(env: T.Group) {
     );
   }
 }
-function build() {
+// The hill study builds the court without its flat grounds.
+export function build(grounds = true) {
   const env = group(scene, 0, top, 0);
-  terraces(env);
+  if (grounds) terraces(env);
   for (let x = 23; x < 44; x++)
     for (let z = -66; z <= -41; z++) {
       box(

@@ -9,6 +9,8 @@
     "prebuild": "npm run ink",
     "dev": "vite",
     "build:roofs": "vite build roofs --base ./ --outDir ../site/roofs --emptyOutDir",
+    "build:hills": "vite build hills --base ./ --outDir ../site/hills --emptyOutDir",
+    "test:hills": "node tests/browser/hills.mjs",
     "test:roofs": "node tests/browser/roofs.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
