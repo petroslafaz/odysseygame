@@ -17,9 +17,9 @@ const smooth = (a: number, b: number, x: number) => {
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const curve = (points: [number, number, number][]) =>
+const curve = (corners: [number, number, number][]) =>
   new T.CatmullRomCurve3(
-    points.map(([x, y, z]) => new T.Vector3(x, y, z)),
+    corners.map(([x, y, z]) => new T.Vector3(x, y, z)),
     false,
     "centripetal",
   );
