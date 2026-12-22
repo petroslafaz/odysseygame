@@ -849,49 +849,47 @@ function labels() {
     veil.style.opacity = String(mist);
   }
 }
-// The hill is made to be heard, so sound comes on with the first touch, unless
-// he has turned it off here before. An iPhone refuses sound after a drag, and
-// steering is a drag, so every touch asks again until it plays.
-const quiet = slot + ":quiet";
-let audible = false;
-function hearing(on: boolean) {
-  // Like any game: it mixes with his music and obeys the silent switch. As
-  // "playback" it beats the switch, but the iPhone then treats it as a song
-  // and shows it in the Dynamic Island.
-  const session = (navigator as { audioSession?: { type: string } })
-    .audioSession;
-  if (session) session.type = "ambient";
-  if (audible !== on) audible = sound.toggle();
-  if (on) sound.wake();
-}
-el("audio").onclick = () => {
-  const on = !(audible && sound.sounding());
-  hearing(on);
-  try {
-    localStorage.setItem(quiet, String(!on));
-  } catch {
-    // It will come on again next time.
-  }
-};
-let silenced = false;
+// Sound is off until he asks for it, as in the game. Once he has, it plays even
+// on a muted iPhone. The price is an icon in the Dynamic Island while it is on.
+// An iPhone also refuses sound after a drag, and steering is a drag, so when he
+// comes back every touch asks again until it plays.
+const kept = slot + ":sound";
+let audible = false,
+  wanted = false;
 try {
-  silenced = localStorage.getItem(quiet) === "true";
+  wanted = localStorage.getItem(kept) === "true";
 } catch {
   // Nothing was kept.
 }
+function hearing(on: boolean) {
+  const session = (navigator as { audioSession?: { type: string } })
+    .audioSession;
+  if (session) session.type = on ? "playback" : "auto";
+  if (audible !== on) audible = sound.toggle();
+  if (on) sound.wake();
+  // Let it fade, then let go of the phone's speaker and its icon.
+  else setTimeout(() => !audible && sound.rest(true), 900);
+}
+el("audio").onclick = () => {
+  wanted = !(audible && sound.sounding());
+  hearing(wanted);
+  try {
+    localStorage.setItem(kept, String(wanted));
+  } catch {
+    // He will have to ask again next time.
+  }
+};
 function touched(e: Event) {
   // The button speaks for itself.
-  if (el("audio").contains(e.target as Node)) {
-    silenced = true;
-    return;
-  }
+  if (!wanted || el("audio").contains(e.target as Node)) return;
   if (audible) sound.wake();
-  else if (!silenced) hearing(true);
+  else hearing(true);
 }
 for (const type of ["pointerup", "touchend", "click", "keyup"])
   addEventListener(type, touched, true);
-document.addEventListener("visibilitychange", () =>
-  sound.rest(document.hidden),
+document.addEventListener(
+  "visibilitychange",
+  () => audible && sound.rest(document.hidden),
 );
 const afresh = () => {
   try {

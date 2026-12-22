@@ -26,7 +26,7 @@
 
 **The same evening.** “Too many flowers, the path feels off and we are still not there.” The path had no edge and the ground was crumpled everywhere. **Lesson:** charm needs quiet ground. Paths with clear edges, stone steps where it climbs, wide meadows, and only a few drifts of flowers.
 
-**Late evening, 22 December.** Petros chose sound by place and people who answer the face he chose at the beach. A king’s face frightens the people it belongs to, since only suitors look like that now. The goat boy carries it to the farm. This is the gossip idea in #28 and #29, tried small. Sound is on from the first touch in this test only. The live game still starts silent.
+**Late evening, 22 December.** Petros chose sound by place and people who answer the face he chose at the beach. A king’s face frightens the people it belongs to, since only suitors look like that now. The goat boy carries it to the farm. This is the gossip idea in #28 and #29, tried small. Sound waits for the speaker button, and then plays even on a muted iPhone. The live game’s sound still stays silent there.
 
 **Open.** Whether it now has that charm, and whether to keep, revise or discard it.
 

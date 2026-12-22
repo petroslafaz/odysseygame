@@ -345,10 +345,12 @@ async function strictPhone() {
   await p.waitForSelector("body.ready");
   // A click follows its tap a little later, and later still on a slow machine.
   const clicks = () => p.evaluate(() => window.clicks);
-  await p.evaluate(() => {
-    window.clicks = 0;
-    addEventListener("click", () => window.clicks++);
-  });
+  const count = () =>
+    p.evaluate(() => {
+      window.clicks = 0;
+      addEventListener("click", () => window.clicks++);
+    });
+  await count();
   const on = async () => {
     await p.evaluate(() => climb.draw());
     return p.locator("#audio").getAttribute("aria-pressed");
@@ -359,6 +361,22 @@ async function strictPhone() {
     else await p.tap("#audio");
     await p.waitForFunction((n) => window.clicks > n, before);
   };
+  const session = () => p.evaluate(() => navigator.audioSession.type);
+  await tap(200, 420);
+  assert.equal(await on(), "false", "silent until he asks");
+  await tap();
+  assert.equal(await on(), "true");
+  assert.equal(await session(), "playback", "heard on a muted phone");
+  await tap();
+  assert.equal(await on(), "false");
+  assert.equal(await session(), "auto");
+  await tap(200, 420);
+  assert.equal(await on(), "false", "off stays off");
+  await tap();
+  // He comes back, and his first touch is a drag, which the phone refuses.
+  await p.reload();
+  await p.waitForSelector("body.ready");
+  await count();
   const touch = await context.newCDPSession(p);
   for (const [type, x] of [
     ["touchStart", 60],
@@ -376,14 +394,7 @@ async function strictPhone() {
     await p.waitForTimeout(500);
   }
   assert.equal(await clicks(), 1);
-  assert.equal(await on(), "true", "the first tap that lands brings it");
-  assert.equal(await p.evaluate(() => navigator.audioSession.type), "ambient");
-  await tap();
-  assert.equal(await on(), "false");
-  await tap(200, 420);
-  assert.equal(await on(), "false", "off stays off");
-  await tap();
-  assert.equal(await on(), "true");
+  assert.equal(await on(), "true", "the first tap that lands brings it back");
 }
 
 try {
