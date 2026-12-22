@@ -25,6 +25,7 @@ import {
   inYard,
   ledge,
   niche,
+  overlook,
   pass,
   pool,
   road,
@@ -723,7 +724,18 @@ function follow(dt: number, snap = false) {
       framing *= Math.min(1, (cam.right * 2) / 17.5);
     }
   }
-  const ease = snap ? 1 : 1 - Math.exp(-dt * 3.4);
+  // Where the goat path opens, the whole island comes into view: the bay he
+  // woke in, and his own roof. Nobody tells him what it is.
+  let ease = snap ? 1 : 1 - Math.exp(-dt * 3.4);
+  const open = talking()
+    ? 0
+    : clamp((6.5 - far(pos, overlook)) / 4.5) * (still > 0.4 ? 1 : 0.42);
+  if (open) {
+    const wide = Math.min(1, (cam.right * 2) / 40, (cam.top * 2) / 89);
+    goal.lerp(spare.set(3.5, 12, -48), open);
+    framing = framing * Math.pow(wide, open);
+    ease = snap ? 1 : 1 - Math.exp(-dt * 1.5);
+  }
   look.lerp(goal, ease);
   cam.position.copy(look).add(offset);
   cam.lookAt(look);
@@ -904,6 +916,7 @@ if (checking)
       cost: () => ({ ...renderer.info.render }),
       draw: () => frame(performance.now()),
       walking: () => !!path.length,
+      zoom: () => cam.zoom,
       pass: (seconds: number) => {
         for (let s = 0; s < seconds; s += 0.033) {
           live(0.033);

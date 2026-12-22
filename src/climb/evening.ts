@@ -18,9 +18,9 @@ export function daylight(sun: T.DirectionalLight) {
       y = new T.Color(b);
     return (into: T.Color, k: number) => into.copy(x).lerp(y, k);
   };
-  const beam = mix("#ffe9c4", "#ffbd6e"),
-    above = mix("#fff3ff", "#e6cdf6"),
-    below = mix("#ffd0bf", "#eeb196");
+  const beam = mix("#ffe9c4", "#ffd293"),
+    above = mix("#fff3ff", "#efdcf8"),
+    below = mix("#ffd0bf", "#f3bf9f");
   const gold = { value: 0 };
   const sea = (scene.getObjectByName("sea") as T.Mesh)
     .material as T.ShaderMaterial;

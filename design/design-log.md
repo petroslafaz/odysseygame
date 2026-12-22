@@ -22,7 +22,9 @@
 
 **The same night.** Evening light that follows his height, Homer’s olive and cave at the harbour, and a new palette. The palette comes from a painted picture Petros shared as “warm”. It is a guide for colour and light, not for detail: the blocky people and the reed roof stay.
 
-**Open.** Whether it now feels like Ithaca, and whether to keep, revise or discard it.
+**The goal Petros set, 22 December.** The wider world should reach the same charm as the smaller world in the main game. A side by side comparison led to green groves, fewer bare rocks, something handmade on each stretch, and goats, birds and a wordless first view of the palace on the goat path. **Lesson:** the small island is charming because no screen of it is without a tree, a made thing or a living thing. Hold every screen of the wide one to that.
+
+**Open.** Whether it now has that charm, and whether to keep, revise or discard it.
 
 ## A hilly Ithaca, seen in 3D
 

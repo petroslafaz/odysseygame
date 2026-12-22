@@ -38,6 +38,10 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 | The empty place Eumaeus still sets | *Inference* |
 | Sties, a stone wall Eumaeus built himself with wild pear on top, the boars kept outside, men out with the herd, a fat boar sent to the suitors every day | *Homer*, Od. 14 |
 | Vine terraces nobody has mended, meeting the herdsman on the road, the gap in the wall | *Invented* |
+| An altar of the Nymphs above a spring where everyone who passes leaves an offering | *Homer*, Od. 17. He puts it at the spring near the town, so its place here is *invented* |
+| The palace with its courts, wall and gates, known at once among other houses | *Homer*, Od. 17. Its shape here is *inference* and its place on the ridge is *invented* |
+| Smoke over the palace from the suitors’ meals | *Inference* |
+| The well with roses, the herdsman’s awning, the washing, the firewood, the goats and small birds | *Invented* |
 | Two ways up, the ledge over the yard, his reflection, seeing the ship from the headland | *Invented* |
 
 ## Second pass, 22 December
@@ -57,13 +61,20 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 - **The gifts.** He takes up the chest, carries it in and sets it down. Athena shuts the stone when he comes out. If he starts up the hill with it, he leaves it where he stands.
 - **Colour, from the picture.** Golden ground, pale upright limestone blocks, silver-leaved olives, poppies in clumps, violet shadows. The blocky people and the reed roof stay.
 
-Still thin: the goat path (goats, and the first sight of the palace above and the bay below).
+**Fifth pass, 22 December.** “Yes definitely better let’s explore this further. I want to reach the point that this new approach with a wider world has the same charm of the smaller world we have in the main.” The two were compared view by view. The main game had plump green trees around every view, something handmade on every screen, animals close by, calm ground, few rocks and clear light. The climb was orange and rocky, with long stretches of nothing made by hand.
+
+- **Green.** The game’s own olives stand in groves with a silver one among them, and bushes grow where there were bare blocks. Trees may not cover him on the ways or in the yard.
+- **Light and ground.** Paler paths, greener grass, a softer evening.
+- **Something made on each stretch.** A well with roses at the foot of the road, the herdsman’s awning and dinner, the Nymphs’ altar at the spring, and washing, firewood, jars and baskets at the farm.
+- **The goat path.** Goats hop out of his way and small birds go up. Where the path opens over the sea, the camera draws back until the bay he woke in and his own roof are both in view, with the suitors’ smoke over it. Nobody says a word.
 
 ## Scripted evidence
 
 `npm run test:climb` walks the page at phone size: up the road in disguise with the gifts hidden, up the goat path in his own face with the gifts left, and straight up without her advice. It checks that no box opens on the hill, that the mist keeps him on the beach, that a held thumb steers and letting go stops him, and that closing the page halfway up keeps his place and his story. `tests/logic/climb.test.mjs` plays 48 routes through the Ink.
 
-Nobody has played it on a real phone yet. Whether it feels free is for Petros to judge.
+It also checks that the camera draws back at the overlook and that no words appear there. The hill is drawn in squares, so the phone draws only what is in view.
+
+Only Petros has played it on a real phone, before the fifth pass. Whether it has the main game’s charm is for him to judge.
 
 ## Open
 

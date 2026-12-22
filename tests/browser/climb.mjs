@@ -245,6 +245,13 @@ async function byGoatPath() {
   let f = await v.facts();
   assert.ok(f.climbed && !f.disguised && !f.gifts_hidden);
   await v.capture("7-goat-path");
+  // Where the path opens, the camera draws back to his own roof, wordless.
+  const near = await v.p.evaluate(() => climb.zoom());
+  await v.go(-5.6, -31);
+  await v.pass(6);
+  assert.ok((await v.p.evaluate(() => climb.zoom())) < near * 0.5);
+  assert.equal(await v.beat(), undefined, "nobody explains the view");
+  await v.capture("7b-overlook");
   await v.go(-10.4, -19.6);
   await v.pass(3);
   assert.match((await v.beat()).words, /^A ship/);

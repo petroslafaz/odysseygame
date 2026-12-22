@@ -1,6 +1,7 @@
 import * as T from "three";
 import { clamp, sin } from "../world/art";
 import { carve, seaAround } from "../world/hill";
+import { rocks } from "../world/island";
 import { limestone } from "./silver";
 
 // The slope between the bay and Eumaeus's farm, with two ways up it.
@@ -22,6 +23,9 @@ export const start = { x: 0.2, z: 1.4 },
   backGap = { x: 10.8, z: -49 },
   herdAt = { x: 18.4, z: -16, w: 4.6, d: 2.6 },
   townward = { x: 44.4, z: -8.2 },
+  /** Where the goat path opens, and what he sees from there. */
+  overlook = { x: -5.6, z: -31 },
+  home = { x: 6.5, z: -78, y: 24.5 },
   shipAt = { x: -19.4, z: -23 };
 
 /** Round pens, no two alike, tucked in wherever there was room. */
@@ -185,7 +189,9 @@ const slope: [number, number][] = [
   [-30, 10],
   [-40, 13],
   [-52, 15.4],
-  [-80, 22],
+  [-62, 17],
+  [-72, 22.6],
+  [-104, 27],
 ];
 function climb(z: number) {
   if (z > slope[0][0]) return slope[0][1];
@@ -194,12 +200,14 @@ function climb(z: number) {
       [b, v] = slope[i];
     if (z >= b) return mix(u, v, (a - z) / (a - b));
   }
-  return 22;
+  return 27;
 }
 const pads = [
   { x: cave.x, z: cave.z + 0.3, y: 0.04, w: 1.7, d: 2.2, soft: 1.3 },
   { x: 0.4, z: -0.6, y: 0.03, w: 5.4, d: 4, soft: 2.4 },
   { ...farm, soft: 2.2 },
+  { ...home, w: 11.5, d: 7.5, soft: 3.5 },
+  { ...overlook, y: 10.9, w: 1.2, d: 1.2, soft: 1.4 },
   { x: pool.x, z: pool.z - 0.8, y: pool.y, w: 4.8, d: 3.8, soft: 2.4 },
   { ...headland, y: 6.2, w: 1.8, d: 1.8, soft: 1.8 },
   { ...ledge, y: 15.6, w: 0.9, d: 0.9, soft: 1.2 },
@@ -225,9 +233,9 @@ function rise(x: number, z: number) {
 // Heights are read many times a frame, so they are worked out once on a grid.
 const pitch = 0.4,
   west = -18,
-  north = -76,
+  north = -104,
   cols = 176,
-  rows = 216;
+  rows = 286;
 const grid = new Float32Array(cols * rows);
 for (let j = 0; j < rows; j++)
   for (let i = 0; i < cols; i++)
@@ -257,14 +265,14 @@ export function hillside() {
     x: west,
     z: north,
     wide: 70,
-    deep: 86,
+    deep: 114,
     ground,
     fromPath: (x, z) => nearest(x, z).distance,
     tones: {
-      path: "#f6c883",
-      dry: "#eab84a",
-      green: "#d3b04a",
-      rock: limestone,
+      path: "#ffdc9f",
+      dry: "#dcb648",
+      green: "#adae42",
+      rock: [...limestone, ...rocks],
     },
     hole: (x, z) => Math.hypot(x - pool.x, z - pool.z) < pool.r + 0.3,
   });

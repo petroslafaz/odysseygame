@@ -238,7 +238,7 @@ export function carve(area: {
               clamp((way - 3) * 0.2) *
                 clamp(0.35 + 0.5 * sin(p.x * 0.19 + 2 * sin(p.z * 0.11))),
             );
-        c.multiplyScalar(rand(0.94, 1.035));
+        c.multiplyScalar(area.tones ? rand(0.972, 1.018) : rand(0.94, 1.035));
         for (const v of tri) {
           position.push(v.x, v.y, v.z);
           colour.push(c.r, c.g, c.b);

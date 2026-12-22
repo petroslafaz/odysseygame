@@ -9,13 +9,16 @@ import {
   cos,
   group,
   land,
+  plants,
   randomSequence,
   scene,
   sin,
   tau,
   type Node,
 } from "../world/art";
-import { top } from "../world/island";
+import { rocks, top } from "../world/island";
+import { tiled } from "./tiles";
+import { olive } from "../world/olive";
 import { moved } from "../world/moved";
 import { limestone, silverOlive } from "./silver";
 import { farmProps } from "../world/props";
@@ -25,6 +28,8 @@ import { hounds } from "../people/hounds";
 import { offering } from "../story/gifts";
 import { homecoming } from "../story/return";
 import type { Chapter } from "../story/story";
+import { palaceAbove } from "./home";
+import { bush, waysides } from "./wayside";
 import { harbour } from "./harbour";
 import { flowers, homestead, neglected } from "./homestead";
 import {
@@ -36,10 +41,12 @@ import {
   ground,
   headland,
   herdAt,
+  home,
   inYard,
   hillside,
   ledge,
   nearest,
+  overlook,
   pool,
   road,
   shipAt,
@@ -63,7 +70,9 @@ export const giftsMoved = new T.Vector3(
 
 /** Everything that does not decide anything: the hill, the farm, the sea. */
 export function build() {
+  const already = scene.children.length;
   hillside();
+  const hill = scene.children.slice(already);
   moved(skiff, 0.2, 0, 2.6);
   solid(-4.8, 2.8, 1.5);
   let gifts!: ReturnType<typeof offering>;
@@ -111,11 +120,16 @@ export function build() {
     pool.y - top,
     pool.z + 1.2 + 8.3,
   );
-  const crew = lurkingShip();
+  const crew = lurkingShip(),
+    along = waysides(),
+    above = palaceAbove();
   steps();
   growth();
   bake(land);
   breeze();
+  for (const o of [...hill, ...land.children, ...plants.children])
+    if (o instanceof T.Mesh && o.name !== "sea" && o.geometry.attributes.color)
+      tiled(o);
   return {
     gifts,
     nymphs,
@@ -139,6 +153,8 @@ export function build() {
         rope: true,
       } as unknown as Chapter);
       crew(t);
+      along(t, dt, him);
+      above(t);
       wild(t);
     },
   };
@@ -286,6 +302,14 @@ function growth() {
     [pool.x + 1, pool.z - 1, 6.5],
     [headland.x, headland.z, 3.6],
     [ledge.x, ledge.z, 3],
+    [overlook.x, overlook.z, 2.4],
+    // The front of the palace stays open to the view.
+    [home.x - 5, home.z + 12, 5],
+    [home.x + 4, home.z + 12, 5],
+    [home.x, home.z + 3, 12],
+    [19.9, -5.4, 3],
+    [19.9, -1.6, 3.4],
+    [herdAt.x - 5.6, herdAt.z + 0.5, 2],
     [herdAt.x, herdAt.z, herdAt.w],
   ];
   const free = (x: number, z: number, room: number) =>
@@ -305,10 +329,17 @@ function growth() {
         z < at + 1.2 + room,
     ) &&
     !keep.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + room);
-  // Leaves toward the camera would hide whoever walks behind them.
+  // A crown toward the camera must not cover whoever walks behind it. The hill
+  // falls that way, so most trees below the path only frame it.
   const hides = (x: number, z: number, tall: number) => {
-    for (let back = 1; back <= tall; back += 1)
-      if (nearest(x, z - back).distance < 1.7) return true;
+    const crown = ground(x, z) + tall;
+    for (let back = 0.6; back <= tall * 1.3; back += 0.7)
+      if (
+        (nearest(x, z - back).distance < (tall > 3.4 ? 2.2 : 3) ||
+          inYard(x, z - back)) &&
+        crown > ground(x, z - back) + back * 0.9 - 0.3
+      )
+        return true;
     return false;
   };
   flowers(
@@ -318,15 +349,24 @@ function growth() {
       (!inYard(x, z) || z > -46) &&
       Math.hypot(x - pool.x, z - pool.z) > pool.r + 1,
   );
-  // Limestone breaks in upright blocks wherever the hill steps down.
-  for (let z = -73; z < 6; z += 1.05)
-    for (let x = -9; x < 49; x += 1.05) {
-      const px = x + rand(-0.35, 0.35),
-        pz = z + rand(-0.35, 0.35),
-        w = rand(0.62, 1.02);
+  // Limestone shows where the hill steps down, softened by whatever grows there.
+  for (let z = -100; z < 6; z += 1.3)
+    for (let x = -9; x < 49; x += 1.3) {
+      const px = x + rand(-0.5, 0.5),
+        pz = z + rand(-0.5, 0.5),
+        w = rand(0.6, 1.2),
+        kind = rand();
       if (nearest(px, pz).distance < 2.7 || shore(px, pz) < 0.2) continue;
       if (Math.hypot(px - cave.x, pz - cave.z) < 3.4) continue;
-      if (Math.hypot(px - pool.x, pz - pool.z) < pool.r + 1.6) continue;
+      // The well, and the herdsman's awning.
+      if (Math.hypot(px - 19.9, pz + 5.4) < 2.4) continue;
+      if (Math.hypot(px - herdAt.x + 5.6, pz - herdAt.z - 0.5) < 1.8) continue;
+      if (
+        Math.abs(px - herdAt.x) < herdAt.w + 1.2 &&
+        Math.abs(pz - herdAt.z) < herdAt.d + 0.9
+      )
+        continue;
+      if (Math.hypot(px - pool.x, pz - pool.z) < pool.r + 1.8) continue;
       const near = [
         [0, 0],
         [0.6, 0],
@@ -336,23 +376,55 @@ function growth() {
       ].map(([a, b]) => ground(px + a, pz + b));
       const high = Math.max(...near),
         low = Math.min(...near);
-      if (high - low < 0.62) continue;
-      const top = high + rand(-0.28, 0.16),
+      if (high - low < 0.62) {
+        // And a bush at the foot of it.
+        if (high - low > 0.3 && kind < 0.3 && !inYard(px, pz))
+          bush(px, near[0] - 0.1, pz, rand(0.45, 0.8), kind * 20);
+        continue;
+      }
+      if (kind < 0.3) {
+        bush(px, near[0] - 0.05, pz, rand(0.6, 1.05), kind * 20);
+        continue;
+      }
+      const top = high + rand(-0.35, 0.05),
         h = top - low + 0.5,
-        block = cyl(
+        tint = choose(kind < 0.7 ? rocks : limestone);
+      if (kind < 0.62)
+        ball(
           land,
-          choose(limestone),
+          tint,
+          px,
+          top - h * 0.5,
+          pz,
+          w * 1.05,
+          h * 0.62,
+          w,
+          kind * 9,
+        );
+      else
+        cyl(
+          land,
+          tint,
           px,
           top - h / 2,
           pz,
-          w * 0.86,
-          w * 1.04,
+          w * 0.84,
+          w * 1.06,
           h,
-          rand() < 0.5 ? 5 : 6,
-        );
-      block.rotation.set(rand(-0.07, 0.07), rand(0, tau), rand(-0.07, 0.07));
+          kind < 0.8 ? 5 : 6,
+        ).rotation.set(rand(-0.1, 0.1), rand(0, tau), rand(-0.1, 0.1));
       solid(px, pz, w * 0.72);
     }
+  // Caper and ivy hang on the bare faces between one bend and the next.
+  for (let i = 0, n = 0; i < 9000 && n < 150; i++) {
+    const x = rand(-9, 47),
+      z = rand(-60, 3),
+      d = nearest(x, z).distance;
+    if (d < 1.9 || d > 3.4 || shore(x, z) < 2 || !free(x, z, 0.4)) continue;
+    if (Math.abs(ground(x, z - 0.5) - ground(x, z + 0.5)) < 0.7) continue;
+    bush(x, ground(x, z) - 0.12, z, rand(0.28, 0.55), i);
+    n++;
+  }
   // Dry grass leans in over the edges of the ways.
   for (let i = 0; i < 9000; i++) {
     const x = rand(-9, 47),
@@ -366,20 +438,34 @@ function growth() {
   const trees: [number, number][] = [];
   const apart = (x: number, z: number, d: number) =>
     trees.every(([a, b]) => Math.hypot(a - x, b - z) > d);
-  for (let i = 0; i < 1500 && trees.length < 32; i++) {
-    const x = rand(-9, 47),
-      z = rand(-70, 2);
-    if (!free(x, z, 1.3) || hides(x, z, 4) || !apart(x, z, 4.4)) continue;
-    trees.push([x, z]);
-    silverOlive(x, ground(x, z) - 0.05, z, rand(0.85, 1.35));
-    solid(x, z, 0.5);
+  // Groves, not a scatter: plump green olives with a silver one among them, a
+  // cypress or two at the back and bushes round their feet.
+  for (let i = 0; i < 900 && trees.length < 120; i++) {
+    const gx = rand(-9, 48),
+      gz = rand(-76, 4);
+    for (let k = 0; k < 4; k++) {
+      const x = gx + rand(-3.4, 3.4),
+        z = gz + rand(-2.6, 2.6),
+        size = rand(0.75, 1.3);
+      if (!free(x, z, 0.9) || hides(x, z, 3.3 * size) || !apart(x, z, 2.7))
+        continue;
+      trees.push([x, z]);
+      (k === 1 ? silverOlive : olive)(x, ground(x, z) - 0.05, z, size);
+      solid(x, z, 0.5);
+      const bx = x + rand(-1.6, 1.6),
+        bz = z + rand(0.4, 1.4);
+      if (rand() < 0.45 && free(bx, bz, 0.6))
+        bush(bx, ground(bx, bz) - 0.05, bz, rand(0.35, 0.65), i + k);
+    }
   }
-  for (let i = 0, n = 0; i < 1500 && n < 44; i++) {
+  for (let i = 0, n = 0; i < 2500 && n < 74; i++) {
     const x = rand(-9, 48),
-      z = rand(-73, 0);
-    if (!free(x, z, 0.8) || hides(x, z, 6) || !apart(x, z, 2)) continue;
+      z = rand(-98, 0),
+      tall = rand(3, 6.2);
+    if (!free(x, z, 0.8) || hides(x, z, tall) || !apart(x, z, 1.5)) continue;
+    if (Math.abs(x - home.x) < 13 && Math.abs(z - home.z) < 9) continue;
     trees.push([x, z]);
-    cypress(x, z, rand(3, 6.2), ground(x, z) - 0.05);
+    cypress(x, z, tall, ground(x, z) - 0.05);
     solid(x, z, 0.35);
     n++;
   }
