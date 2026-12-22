@@ -41,8 +41,8 @@ for (const hide of [true, false])
           facts.way = way;
           if (look)
             for (const s of way === "road"
-              ? ["town_road", "herdsman", "spring"]
-              : ["headland", "ledge"])
+              ? ["well", "town_road", "herdsman", "spring"]
+              : ["goat_boy", "headland", "ledge"])
               play(s);
           // A save is only the facts.
           Object.assign(facts, JSON.parse(JSON.stringify(facts)));
@@ -50,6 +50,11 @@ for (const hide of [true, false])
           assert.equal(facts.called, call);
           play("gate");
           assert.equal(facts.welcomed, true);
+          // The boy runs ahead only from a man who looks like a lord.
+          assert.equal(
+            said.some((s) => s.startsWith("The goat boy ran in")),
+            facts.met_boy && !facts.disguised,
+          );
           const last = said.at(-1);
           if (!facts.disguised) assert.match(last, /by his name/);
           else assert.equal(/empty stool/.test(last), facts.watched);

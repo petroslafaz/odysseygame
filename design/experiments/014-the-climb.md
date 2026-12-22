@@ -76,13 +76,25 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 - **The frame.** The main game’s soft dark edges, sun badge and icon buttons.
 - **Two people.** A woman drawing water at the well and a boy with the goats. They look up at him and go back to it, and say nothing.
 
+**Seventh pass, 22 December.** “Do 1 & 2”: sound that changes as he climbs, and people who treat him differently.
+
+- **Sound by place.** The surf fades as he climbs and comes back under the headland. Wind on the open heights, a bell for each goat, water at the spring, pigs, and the fire at the farm. His own steps change from sand to earth to stone. At the overlook the wind brings a little of the lyre from the palace. Sound comes on with the first touch, unless he has turned it off before.
+- **The face he chose.** To a beggar the woman at the well holds out a bowl of water, the boy waves and warns him about the brown goat, and the man with the herd lifts a hand. To a man who looks like a lord she draws back with her head down, the man steps between him and the pigs, and the boy shouts and runs off up the path. When he reaches the farm the boy is there, and Eumaeus has heard about him.
+- **No taps.** All of it is overheard in passing. It adds no boxes. One line at the farm changes, and none is added.
+
+| New in this pass | Label |
+| --- | --- |
+| Phemius singing for the suitors, and strangers under Zeus’s care | *Homer*, Od. 1, 14 and 17 |
+| The country people fearing lords because the suitors take what they like | *Inference* |
+| The woman’s and the boy’s words, the boy running to Eumaeus, the lyre heard from so far off | *Invented* |
+
 ## Scripted evidence
 
 `npm run test:climb` walks the page at phone size: up the road in disguise with the gifts hidden, up the goat path in his own face with the gifts left, and straight up without her advice. It checks that no box opens on the hill, that the mist keeps him on the beach, that a held thumb steers and letting go stops him, and that closing the page halfway up keeps his place and his story. `tests/logic/climb.test.mjs` plays 48 routes through the Ink.
 
 It also checks that the camera draws back at the overlook and that no words appear there. The hill is drawn in squares, so the phone draws only what is in view.
 
-Only Petros has played it on a real phone, before the sixth pass. Whether it has the main game’s charm is for him to judge.
+Only Petros has played it on a real phone, before the seventh pass. The sounds have been measured for level and change from place to place, but nobody has listened to them yet. Whether it has the main game’s charm is for him to judge.
 
 ## Open
 

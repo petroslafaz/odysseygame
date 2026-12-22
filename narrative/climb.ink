@@ -12,7 +12,8 @@
 // Homer: Athena's mist, the shepherd, the Cretan lie, the cave, her advice, the
 // dogs, the bread, the spring under Raven's Rock, the ambush. Inference: the
 // swineherd's empty stool. Invented: the goat path, the reflection, seeing the
-// ship from the headland, meeting the herdsman on the road. That a boar goes down
+// ship from the headland, meeting the herdsman on the road, the woman at the well
+// and the goat boy. That a boar goes down
 // to the suitors every day is Homer (Od. 14).
 
 VAR scene = ""            // the 3D test sets this before "play"
@@ -27,6 +28,8 @@ VAR saw_face = false
 VAR saw_ship = false
 VAR saw_town = false
 VAR met_herdsman = false
+VAR met_woman = false
+VAR met_boy = false       // to a man with a king's face he runs off and tells Eumaeus
 VAR watched = false       // he saw Eumaeus lay the empty place
 VAR met_dogs = false
 VAR called = false
@@ -47,6 +50,8 @@ VAR welcomed = false
 - "ledge": -> ledge ->
 - "town_road": -> town_road ->
 - "herdsman": -> herdsman ->
+- "well": -> well ->
+- "goat_boy": -> goat_boy ->
 - "dogs": -> dogs ->
 - "gate": -> gate ->
 }
@@ -141,6 +146,25 @@ That way is the town, and the men in my house. Eumaeus first. # sight
 }
 ->->
 
+// The same two people for both faces. Lords in this country take things.
+=== well ===
+~ met_woman = true
+{ disguised:
+    You’ve come a long way, old man. Drink. Nobody pays for water here. # aside:Woman at the well
+- else:
+    My lord. The jars are empty. Your friends had the last of the oil. # aside:Woman at the well
+}
+->->
+
+=== goat_boy ===
+~ met_boy = true
+{ disguised:
+    Mind the brown one, grandfather. He butts. # aside:Goat boy
+- else:
+    They’re all we have left! You took the others! # aside:Goat boy
+}
+->->
+
 // ───────────── Book 14 · the farm
 
 === dogs ===
@@ -158,7 +182,11 @@ Four dogs rush out barking. # speaker:The farm
 - else:
     Back! Away with you! Quick thinking, {stranger()}. They nearly tore you to pieces. # speaker:Eumaeus
 }
-The suitors eat my master’s pigs. Still, there’s bread for you. Zeus watches over strangers. # speaker:Eumaeus
+{ met_boy and not disguised:
+    The goat boy ran in here shouting that a suitor was coming. You don’t talk like one. There’s bread for you. Zeus watches over strangers. # speaker:Eumaeus
+- else:
+    The suitors eat my master’s pigs. Still, there’s bread for you. Zeus watches over strangers. # speaker:Eumaeus
+}
 {
 - not disguised:
     For a moment there, I nearly called you by his name. # speaker:Eumaeus
@@ -207,6 +235,8 @@ The road bends away to the right. A goat path goes straight up.
 === road ===
 + {not saw_face} [Turn off to the spring]
     -> spring -> road
++ {not met_woman} [Stop at the well]
+    -> well -> road
 + {not met_herdsman} [Speak to the man driving a boar]
     -> herdsman -> road
 + {not saw_town} [Look along the road to town]
@@ -215,6 +245,8 @@ The road bends away to the right. A goat path goes straight up.
     -> farm
 
 === goat_path ===
++ {not met_boy} [Pass the boy with the goats]
+    -> goat_boy -> goat_path
 + {not saw_ship} [Walk out on the headland]
     -> headland -> goat_path
 + {not watched} [Stop on the ledge above the yard]

@@ -32,13 +32,15 @@ import {
   route,
   shepherdAt,
   shipAt,
-  shore,
   start,
   townward,
   type Spot,
 } from "./land";
 import { daylight } from "./evening";
 import { boar } from "./herd";
+import { ambience, levels, pour, type Heard } from "./ambience";
+import { neighbours } from "./neighbours";
+import { flock } from "./wayside";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
@@ -62,12 +64,14 @@ const own = human("king"),
   herdsman = human("hand"),
   // Out all day with the herd on the slope.
   watcher = human("trader"),
+  locals = neighbours(),
   fatted = boar();
 watcher.root.position.set(
   herdAt.x - 4.4,
   ground(herdAt.x - 4.4, herdAt.z + 1.6),
   herdAt.z + 1.6,
 );
+const post = { x: watcher.root.position.x, z: watcher.root.position.z };
 shepherd.root.position.set(
   shepherdAt.x,
   ground(shepherdAt.x, shepherdAt.z),
@@ -80,7 +84,9 @@ const atPen = { x: yard.x + 9, z: yard.z - 5.6 },
   atStool = { x: yard.x + 7.2, z: yard.z - 3.6 };
 swineherd.root.position.set(atPen.x, farm.y, atPen.z);
 // Shadows are drawn once, so whoever walks off must not leave one behind.
-for (const o of [own, beggar, swineherd, herdsman].map((who) => who.root))
+for (const o of [own, beggar, swineherd, herdsman, watcher].map(
+  (who) => who.root,
+))
   o.traverse((part) => (part.castShadow = false));
 fatted.mesh.castShadow = false;
 const footprint = group(scene);
@@ -485,6 +491,8 @@ function walk(dt: number) {
 
 const above = goatPath.getPointAt(0.74),
   bend = road.getPointAt(0.72);
+// A long time ago, if he had already run when the page was closed.
+let shouted = -1000;
 let vanishing = 0,
   dogsAt = 0,
   endAt = 0;
@@ -550,7 +558,14 @@ function notice() {
   if (!playing && !facts.saw_cave && inCave() && still > 0.9) begin("cave");
   if (playing || dogsAt || !facts.climbed) return;
   // He looks where he has stopped to look, and once is enough.
-  if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)
+  // The boy calls out as he passes. The woman speaks if he comes to the well.
+  if (!facts.met_boy && far(pos, locals.boy) < 3.3) {
+    shouted = t;
+    begin("goat_boy");
+  } else if (!facts.met_woman && looking(locals.woman, 2.9)) {
+    begin("well");
+    if (facts.disguised) pour();
+  } else if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)
     begin("spring");
   else if (!facts.saw_ship && looking(headland, 2.2)) begin("headland");
   else if (!facts.saw_town && far(pos, townward) < 2.6) begin("town_road");
@@ -583,6 +598,14 @@ function step(
 }
 function others(dt: number) {
   const speaker = beat && beat.kind !== "sight" ? beat.who : "";
+  locals.update(
+    t,
+    dt,
+    pos,
+    facts.disguised,
+    !facts.disguised && facts.met_boy && t - shouted,
+    speaker,
+  );
   shepherd.root.visible = !facts.revealed;
   shepherd.root.rotation.y = Math.atan2(
     pos.x - shepherdAt.x,
@@ -657,14 +680,22 @@ function drive(dt: number) {
       Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 8));
   }
   herdsman.pose(t, gone, dt, beat?.who === "Herdsman");
-  const w = watcher.root;
-  // He looks round at whoever comes by.
-  const a =
-    (far(pos, w.position) < 6
-      ? Math.atan2(pos.x - w.position.x, pos.z - w.position.z)
-      : 1.3) - w.rotation.y;
-  w.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 3);
-  watcher.pose(t, 0, dt);
+  // The man with the herd lifts a hand to a beggar. He puts himself between a
+  // lord and the pigs, and says nothing.
+  const close = facts.climbed && far(pos, post) < 6.5,
+    guarding = close && !facts.disguised;
+  const beyond = far(pos, herdAt) || 1,
+    between = (from: number, to: number) =>
+      from + ((to - from) / beyond) * Math.min(1.9, beyond * 0.6);
+  const stepped = step(
+    watcher,
+    guarding
+      ? { x: between(pos.x, herdAt.x), z: between(pos.z, herdAt.z) }
+      : post,
+    dt,
+    close ? pos : { x: post.x + 4, z: post.z - 0.4 },
+  );
+  watcher.pose(t, stepped, dt, false, close && facts.disguised);
 }
 function odysseus(dt: number, gone: number) {
   const a = turn - own.root.rotation.y;
@@ -784,13 +815,22 @@ function labels() {
   el("hint").classList.toggle("on", !taught && !close && t > 0.8);
   if (beat?.kind === "aside") {
     const who =
-      beat.who === "Athena" ? goddess.root.position : swineherd.root.position;
+      {
+        Athena: goddess.root.position,
+        "Woman at the well": locals.woman,
+        "Goat boy": locals.boy,
+      }[beat.who] ?? swineherd.root.position;
     const s = screen(who, 2.7),
       bubble = el("aside"),
       half = bubble.offsetWidth / 2 + 10;
     bubble.style.left = clamp(s.x, half, innerWidth - half) + "px";
-    bubble.style.top =
-      clamp(s.y, 84 + bubble.offsetHeight, innerHeight - 90) + "px";
+    let top = clamp(s.y, 84 + bubble.offsetHeight, innerHeight - 90);
+    // Never over Odysseus himself. Then it goes below the speaker instead.
+    const his = screen(pos, 2.4).y,
+      feet = screen(pos).y;
+    if (top > his && top - bubble.offsetHeight < feet)
+      top = Math.max(feet, screen(who).y) + bubble.offsetHeight + 14;
+    bubble.style.top = top + "px";
   }
   const veil = el("mist");
   veil.hidden = mist < 0.01;
@@ -805,8 +845,42 @@ function labels() {
     veil.style.opacity = String(mist);
   }
 }
-el("audio").onclick = () =>
-  el("audio").setAttribute("aria-pressed", String(sound.toggle()));
+// The hill is made to be heard, so sound comes on with the first touch, unless
+// he has turned it off here before.
+const quiet = slot + ":quiet";
+let audible = false;
+function toggleSound() {
+  audible = sound.toggle();
+  el("audio").setAttribute("aria-pressed", String(audible));
+}
+el("audio").onclick = () => {
+  toggleSound();
+  try {
+    localStorage.setItem(quiet, String(!audible));
+  } catch {
+    // It will come on again next time.
+  }
+};
+function firstTouch(e: Event) {
+  if (el("audio").contains(e.target as Node)) return done();
+  let silent = false;
+  try {
+    silent = localStorage.getItem(quiet) === "true";
+  } catch {
+    // Nothing was kept.
+  }
+  if (!silent && !audible) toggleSound();
+  done();
+}
+function done() {
+  removeEventListener("pointerup", firstTouch, true);
+  removeEventListener("keyup", firstTouch, true);
+}
+addEventListener("pointerup", firstTouch, true);
+addEventListener("keyup", firstTouch, true);
+document.addEventListener("visibilitychange", () =>
+  sound.rest(document.hidden),
+);
 const afresh = () => {
   try {
     localStorage.removeItem(slot);
@@ -825,6 +899,17 @@ addEventListener("pagehide", () => !leaving && save());
 
 // ───────── Time
 
+const hear = ambience(),
+  hearth = { x: yard.x + 6.17, z: yard.z - 6.94 };
+const heard = (gone: number): Heard => ({
+  him: pos,
+  t,
+  gone,
+  still,
+  indoors: inCave(),
+  hearth,
+  goats: flock,
+});
 let savedAt = 0,
   // The sun has moved, so the shadows need drawing again.
   turned = false;
@@ -868,7 +953,7 @@ function live(dt: number) {
     footprint.rotation.y = t;
     footprint.scale.setScalar(0.8 + 0.15 * sin(t * 6));
   }
-  sound.distanceToSea(shore(pos.x, pos.z));
+  hear(heard(gone));
   if (t - savedAt > 3 && gone) {
     savedAt = t;
     save();
@@ -917,6 +1002,8 @@ if (checking)
       draw: () => frame(performance.now()),
       walking: () => !!path.length,
       zoom: () => cam.zoom,
+      hears: () => levels(heard(0)),
+      boy: () => locals.boyAt(),
       pass: (seconds: number) => {
         for (let s = 0; s < seconds; s += 0.033) {
           live(0.033);

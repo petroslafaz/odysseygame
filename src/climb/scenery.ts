@@ -452,11 +452,12 @@ function growth() {
         low = Math.min(...near);
       if (high - low < 0.62) {
         // And a bush at the foot of it.
-        if (high - low > 0.3 && kind < 0.3 && !inYard(px, pz))
+        if (high - low > 0.3 && kind < 0.3 && low > 0.4 && !inYard(px, pz))
           bush(px, near[0] - 0.1, pz, rand(0.45, 0.8), kind * 20);
         continue;
       }
       if (kind < 0.3) {
+        if (low < 0.25) continue;
         bush(px, near[0] - 0.05, pz, rand(0.6, 1.05), kind * 20);
         continue;
       }

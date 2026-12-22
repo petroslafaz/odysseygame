@@ -16,10 +16,10 @@ import {
   stick,
   tau,
 } from "../world/art";
-import { human } from "../people/actors";
 import { rocks, top } from "../world/island";
 import { pot } from "../world/scenery";
 import { goat } from "../world/square";
+import { flutter } from "./ambience";
 import { clear, farm, ground, herdAt, pool, solid, type Spot } from "./land";
 
 // Every stretch of the way has something somebody made, or somebody alive.
@@ -334,6 +334,8 @@ function household() {
   }
 }
 
+/** Where the goats are now, for their bells. */
+export const flock: { x: number; z: number; startled: boolean }[] = [];
 // Goats on the goat path. They get out of his way, uphill.
 function goats() {
   const each = [
@@ -350,6 +352,7 @@ function goats() {
     holder.add(...parts);
     return { x, z, dx: 0, dz: 0, hop: 0, turn: i * 1.9, pose, parts, holder };
   });
+  each.forEach((g) => flock.push({ x: g.x, z: g.z, startled: false }));
   return (t: number, dt: number, him: Spot) =>
     each.forEach((g, i) => {
       const ax = g.x + g.dx - him.x,
@@ -369,6 +372,7 @@ function goats() {
       g.hop += (Number(away) - g.hop) * Math.min(1, dt * 7);
       const x = g.x + g.dx,
         z = g.z + g.dz;
+      Object.assign(flock[i], { x, z, startled: away });
       g.pose(t, x, z, away, d < 30);
       g.parts[0].rotation.y = g.turn;
       g.holder.position.y =
@@ -418,7 +422,10 @@ function birds() {
   return (t: number, dt: number, him: Spot) => {
     for (const f of flocks) {
       const d = Math.hypot(f.x - him.x, f.z - him.z);
-      if (d < 3.3) f.flying = true;
+      if (d < 3.3) {
+        if (!f.flying) flutter(d, f.x - him.x);
+        f.flying = true;
+      }
       if (d > 14) f.flying = false;
       f.up += ((f.flying ? 1 : 0) - f.up) * Math.min(1, dt * 0.75);
       f.birds.forEach((b, i) => {
@@ -437,41 +444,11 @@ function birds() {
   };
 }
 
-// Two people with their own day to get on with. Both are invented. They look up
-// at him, and go back to it. Neither has a word to say.
-function neighbours() {
-  const woman = human("maid"),
-    boy = human("goatherd");
-  const spot = { x: 21.1, z: -4.2 },
-    rock = { x: -4.7, z: -20.9 };
-  boy.root.scale.multiplyScalar(0.78);
-  woman.root.position.set(spot.x, ground(spot.x, spot.z), spot.z);
-  boy.root.position.set(rock.x, ground(rock.x, rock.z), rock.z);
-  solid(spot.x, spot.z, 0.45);
-  solid(rock.x, rock.z, 0.4);
-  return (t: number, dt: number, him: Spot) => {
-    for (const [who, own, i] of [
-      [woman, -1.9, 0],
-      [boy, 0.5 + 0.7 * sin(t * 0.23), 1],
-    ] as const) {
-      const p = who.root.position,
-        near = Math.hypot(him.x - p.x, him.z - p.z) < 4.6,
-        a =
-          (near ? Math.atan2(him.x - p.x, him.z - p.z) : own) -
-          who.root.rotation.y;
-      who.root.rotation.y += Math.atan2(sin(a), cos(a)) * Math.min(1, dt * 2.6);
-      // She leans to the rope, hand over hand.
-      who.root.rotation.x = i || near ? 0 : 0.09 + 0.09 * sin(t * 2.2);
-      who.pose(t + i * 3, 0, dt);
-    }
-  };
-}
-
 export function waysides() {
   well(19.9, -4.9);
   camp();
   household();
-  const live = [springSide(), goats(), birds(), neighbours()];
+  const live = [springSide(), goats(), birds()];
   return (t: number, dt: number, him: Spot) => {
     for (const update of live) update(t, dt, him);
   };

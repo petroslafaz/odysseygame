@@ -178,6 +178,11 @@ async function byRoad() {
   assert.ok(!up.talked && !up.stuck, JSON.stringify(up));
   assert.ok((await v.facts()).climbed);
   await v.capture("3-road");
+  // The woman at the well sees an old man, and gives him water.
+  await v.go(20.6, -2.2);
+  await v.pass(1.5);
+  assert.match((await v.beat()).words, /^You’ve come a long way, old man/);
+  await v.capture("3b-well");
   // Halfway up, the page is closed and opened again.
   await v.pass(4);
   const left = await v.at();
@@ -244,6 +249,10 @@ async function byGoatPath() {
   assert.ok(!up.talked && !up.stuck, JSON.stringify(up));
   let f = await v.facts();
   assert.ok(f.climbed && !f.disguised && !f.gifts_hidden);
+  // The boy took him for a suitor, and ran to tell Eumaeus.
+  assert.ok(f.met_boy, "the boy calls out as he passes");
+  const boy = await v.p.evaluate(() => climb.boy());
+  assert.ok(Math.hypot(boy.x + 4.7, boy.z + 20.9) > 15, JSON.stringify(boy));
   await v.capture("7-goat-path");
   // Where the path opens, the camera draws back to his own roof, wordless.
   const near = await v.p.evaluate(() => climb.zoom());
@@ -256,6 +265,7 @@ async function byGoatPath() {
   await v.pass(3);
   assert.match((await v.beat()).words, /^A ship/);
   await v.capture("8-headland");
+  const cliff = await v.p.evaluate(() => climb.hears());
   await v.go(9.2, -51.6);
   await v.pass(3);
   f = await v.facts();
@@ -273,6 +283,10 @@ async function byGoatPath() {
   f = await v.facts();
   assert.ok(f.welcomed && f.called && !f.disguised);
   await v.capture("10-own-face");
+  // The sea and the wind are left behind, and the fire is close.
+  const yard = await v.p.evaluate(() => climb.hears());
+  assert.ok(cliff.sea > 5 * yard.sea && cliff.wind > yard.wind);
+  assert.ok(yard.fire > 5 * cliff.fire);
   assert.deepEqual(v.errors, []);
   console.log(`goat path: ${boxes} boxes`);
 }

@@ -16,6 +16,8 @@ export const FACTS = {
   saw_ship: false,
   saw_town: false,
   met_herdsman: false,
+  met_woman: false,
+  met_boy: false,
   watched: false,
   met_dogs: false,
   called: false,
@@ -34,6 +36,8 @@ export type SceneName =
   | "ledge"
   | "town_road"
   | "herdsman"
+  | "well"
+  | "goat_boy"
   | "dogs"
   | "gate";
 export type Beat = {

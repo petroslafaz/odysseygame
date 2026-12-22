@@ -186,6 +186,16 @@ export function nearest(x: number, z: number) {
     }
   return { distance, y };
 }
+/** Is there a stone step underfoot? */
+export function flagged(x: number, z: number) {
+  const { marks } = ways[0];
+  return marks.some(
+    (p, i) =>
+      i > 0 &&
+      Math.hypot(p.x - x, p.z - z) < 1.3 &&
+      Math.abs(p.y - marks[i - 1].y) > 0.13 * p.distanceTo(marks[i - 1]),
+  );
+}
 /** The height of the ways round about, for the banks between them. */
 function between(x: number, z: number, closest: number) {
   let sum = 0,

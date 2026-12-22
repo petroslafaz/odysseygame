@@ -58,6 +58,17 @@ export function toggle() {
   vol.gain.setTargetAtTime(enabled ? 0.8 : 0, ctx.currentTime, 0.18);
   return enabled;
 }
+/** Where to plug in more sounds, or nothing while the sound is off. */
+export const mixer = () => (enabled ? { ctx, out: vol } : undefined);
+/** Sleeps with the page and wakes with it. */
+export function rest(asleep: boolean) {
+  if (!ctx) return;
+  if (asleep) ctx.suspend();
+  else ctx.resume();
+}
+export function seaLevel(level: number) {
+  if (ctx && enabled) sea.gain.setTargetAtTime(level, ctx.currentTime, 0.3);
+}
 export function distanceToSea(x: number) {
   if (ctx && enabled)
     sea.gain.setTargetAtTime(
@@ -144,7 +155,7 @@ export function divine() {
 let nextNote = 0,
   beat = 0;
 const melody = [0, 7, 12, 14, 15, 14, 12, 7, 5, 7, 10, 7, 5, 3, 2, 0];
-export function lyre(playing: boolean) {
+export function lyre(playing: boolean, level = 1) {
   if (!playing || !enabled) {
     beat = 0;
     nextNote = 0;
@@ -161,7 +172,7 @@ export function lyre(playing: boolean) {
     string.frequency.value = pitch * harmonic;
     envelope.gain.setValueAtTime(0.00001, now);
     envelope.gain.linearRampToValueAtTime(
-      0.058 / (harmonic * harmonic),
+      (0.058 * level) / (harmonic * harmonic),
       now + 0.012,
     );
     envelope.gain.exponentialRampToValueAtTime(0.00001, now + 1.6 / harmonic);
