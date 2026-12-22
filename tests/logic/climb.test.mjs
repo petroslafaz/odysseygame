@@ -23,7 +23,10 @@ for (const hide of [true, false])
           assert.equal(facts.revealed, false);
           play("shepherd");
           assert.equal(facts.revealed, true);
-          if (hide) play("gifts");
+          if (hide) {
+            play("cave");
+            play("gifts");
+          }
           if (face !== "unasked") play("athena", face === "own" ? 1 : 0);
           play("leave_beach");
           assert.equal(facts.climbed, true);

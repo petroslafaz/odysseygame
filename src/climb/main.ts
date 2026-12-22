@@ -12,7 +12,9 @@ import {
   type SceneName,
 } from "./journey";
 import {
+  cave,
   chestAt,
+  cork,
   droving,
   farm,
   gate,
@@ -22,6 +24,7 @@ import {
   herdAt,
   inYard,
   ledge,
+  niche,
   pass,
   pool,
   road,
@@ -33,6 +36,7 @@ import {
   townward,
   type Spot,
 } from "./land";
+import { daylight } from "./evening";
 import { boar } from "./herd";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
@@ -230,12 +234,18 @@ const goals: Goal[] = [
   {
     at: chest,
     reach: 1.5,
-    label: "Hide the gifts",
-    open: () => facts.revealed && !facts.gifts_hidden && !triedAlone,
+    label: "Take up the gifts",
+    open: () =>
+      facts.revealed &&
+      !facts.gifts_hidden &&
+      !triedAlone &&
+      !carried &&
+      !stowed,
     begin: () => {
-      begin("gifts");
-      if (facts.climbed) triedAlone = true;
-      else set.gifts.flash(t, local(chest));
+      if (facts.climbed) {
+        begin("gifts");
+        triedAlone = true;
+      } else carried = true;
     },
   },
 ];
@@ -248,6 +258,9 @@ const herdsmanGoal: Goal = {
 };
 goals.push(herdsmanGoal);
 let triedAlone = false,
+  // In his arms, then on the floor of the cave until he comes out.
+  carried = false,
+  stowed = false,
   heading: Goal | undefined;
 const spare = new T.Vector3();
 function screen(p: T.Vector3, up = 0) {
@@ -262,7 +275,9 @@ function screen(p: T.Vector3, up = 0) {
 
 // ───────── Walking. Tap a place, or hold a thumb down and steer.
 
-const pace = 3.63;
+const pace = 3.63,
+  // A chest of gold is heavy.
+  stepping = () => (carried ? pace * 0.72 : pace);
 let path: Spot[] = [],
   finger: { x: number; y: number; since: number; moved: boolean } | undefined,
   zoom = 1,
@@ -441,7 +456,7 @@ function walk(dt: number) {
     z = to.z - pos.z;
     if (Math.hypot(x, z) < 0.35) return 0;
   }
-  if (x || z) return stride(x, z, pace * dt);
+  if (x || z) return stride(x, z, stepping() * dt);
   if (heading && far(pos, heading.at) < heading.reach) {
     const goal = heading;
     stop();
@@ -454,7 +469,12 @@ function walk(dt: number) {
   }
   const to = path[0],
     left = far(pos, to),
-    gone = stride(to.x - pos.x, to.z - pos.z, Math.min(left, pace * dt), true);
+    gone = stride(
+      to.x - pos.x,
+      to.z - pos.z,
+      Math.min(left, stepping() * dt),
+      true,
+    );
   if (far(pos, to) < 0.05) path.shift();
   else if (gone < 0.0001) path = [];
   return gone;
@@ -472,7 +492,37 @@ let vanishing = 0,
 const scented = () =>
   inYard(pos.x, pos.z) && pos.x > 12 && pos.z < gate.z - 2.6;
 const looking = (p: Spot, near: number) => still > 0.7 && far(pos, p) < near;
+const inCave = () =>
+  !facts.gifts_hidden && far(pos, cave) < 2.6 && pos.z < cork.shut.z;
+function gifts() {
+  if (carried && far(pos, niche) < 1.25) {
+    carried = false;
+    stowed = true;
+    chest.set(niche.x, 0.1, niche.z - 0.55);
+    sound.bronze();
+  }
+  // He won't climb with a chest in his arms. He leaves it where he stands.
+  if (carried && pos.y > 0.85) {
+    carried = false;
+    chest.copy(pos);
+  }
+  // She shuts it behind him.
+  if (stowed && !playing && pos.z > cork.shut.z + 1.5) {
+    stowed = false;
+    set.nymphs.seal();
+    begin("gifts");
+  }
+  if (carried) {
+    chest.set(
+      pos.x + 0.62 * sin(own.root.rotation.y),
+      pos.y + 0.62,
+      pos.z + 0.62 * Math.cos(own.root.rotation.y),
+    );
+    set.place(chest, own.root.rotation.y, true);
+  } else set.place(chest, stowed ? 0.1 : -0.4, false);
+}
 function notice() {
+  gifts();
   if (facts.revealed && !facts.climbed && pos.y > 1) {
     begin("leave_beach");
     vanishing = t + (facts.advised ? 0.6 : 4.6);
@@ -496,6 +546,7 @@ function notice() {
     save();
     el("end").hidden = false;
   }
+  if (!playing && !facts.saw_cave && inCave() && still > 0.9) begin("cave");
   if (playing || dogsAt || !facts.climbed) return;
   // He looks where he has stopped to look, and once is enough.
   if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)
@@ -694,11 +745,14 @@ Object.assign(sun.shadow.camera, {
 sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.normalBias = 0.04;
+const day = daylight(sun);
+if (facts.gifts_hidden) set.nymphs.seal(1);
 
 // ───────── What the page shows
 
 function placeName() {
   if (!facts.revealed) return "An unknown shore";
+  if (inCave()) return "The cave of the Nymphs";
   if (inYard(pos.x, pos.z)) return "Eumaeus’s farm";
   if (far(pos, townward) < 5) return "The road to town";
   if (far(pos, pool) < 7) return "Arethusa’s spring";
@@ -706,7 +760,7 @@ function placeName() {
   return pos.y > 0.9 ? "The hill" : "Phorcys Bay";
 }
 let taught = facts.revealed;
-function labels(dt: number) {
+function labels() {
   const name = placeName();
   if (el("place").textContent !== name) el("place").textContent = name;
   const action = el("action"),
@@ -726,7 +780,6 @@ function labels(dt: number) {
     bubble.style.top =
       clamp(s.y, 84 + bubble.offsetHeight, innerHeight - 90) + "px";
   }
-  mist += ((facts.revealed ? 0 : 1) - mist) * Math.min(1, dt * 1.1);
   const veil = el("mist");
   veil.hidden = mist < 0.01;
   if (!veil.hidden) {
@@ -760,10 +813,14 @@ addEventListener("pagehide", () => !leaving && save());
 
 // ───────── Time
 
-let savedAt = 0;
+let savedAt = 0,
+  // The sun has moved, so the shadows need drawing again.
+  turned = false;
 function live(dt: number) {
   t += dt;
   time.value = t;
+  mist += ((facts.revealed ? 0 : 1) - mist) * Math.min(1, dt * 1.1);
+  turned = day(dt, pos.y) || turned;
   const gone = walk(dt);
   strides += gone;
   still = gone ? 0 : still + dt;
@@ -784,6 +841,7 @@ function live(dt: number) {
   drive(dt);
   odysseus(dt, gone);
   set.gifts.update(t, dt, facts.gifts_hidden);
+  set.nymphs.update(t, dt, inCave());
   set.update(t, dt, pos, facts.watched || facts.welcomed);
   sound.pigsNearby(
     Math.min(
@@ -814,8 +872,9 @@ function frame(now: number) {
   last = now;
   live(dt);
   follow(dt, !frames);
-  labels(dt);
-  renderer.shadowMap.needsUpdate = frames++ < 1;
+  labels();
+  renderer.shadowMap.needsUpdate = frames++ < 1 || turned;
+  turned = false;
   renderer.render(scene, cam);
   if (frames === 2) {
     document.body.classList.add("ready");
@@ -842,6 +901,7 @@ if (checking)
       goal: (i: number) => goals[i].open() && approach(goals[i]),
       forward: () => talking() && !beat!.answers.length && forward(),
       reply,
+      cost: () => ({ ...renderer.info.render }),
       draw: () => frame(performance.now()),
       walking: () => !!path.length,
       pass: (seconds: number) => {

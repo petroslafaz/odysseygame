@@ -5,6 +5,7 @@ import {
   box,
   breeze,
   choose,
+  cyl,
   cos,
   group,
   land,
@@ -12,19 +13,22 @@ import {
   scene,
   sin,
   tau,
+  type Node,
 } from "../world/art";
-import { rocks, top } from "../world/island";
+import { top } from "../world/island";
 import { moved } from "../world/moved";
-import { olive } from "../world/olive";
+import { limestone, silverOlive } from "./silver";
 import { farmProps } from "../world/props";
 import { cypress, farm as hut, skiff, tuft } from "../world/scenery";
-import { human, pigs } from "../people/actors";
+import { human, pigs, wildlife } from "../people/actors";
 import { hounds } from "../people/hounds";
 import { offering } from "../story/gifts";
 import { homecoming } from "../story/return";
 import type { Chapter } from "../story/story";
+import { harbour } from "./harbour";
 import { flowers, homestead, neglected } from "./homestead";
 import {
+  cave,
   chestAt,
   farm,
   gate,
@@ -63,9 +67,21 @@ export function build() {
   moved(skiff, 0.2, 0, 2.6);
   solid(-4.8, 2.8, 1.5);
   let gifts!: ReturnType<typeof offering>;
-  moved(() => (gifts = offering()), giftsMoved.x, giftsMoved.y, giftsMoved.z);
-  solid(chestAt.x, chestAt.z, 0.6);
-  solid(chestAt.x + 1.77, chestAt.z + 0.25, 1.15);
+  // Only the chest. The game's small arch gives way to the real cave.
+  let arch!: Node, chest!: Node, chestShade!: Node;
+  moved(
+    () => {
+      const before = scene.children.length;
+      gifts = offering();
+      [arch, chest, chestShade] = scene.children.slice(before);
+    },
+    giftsMoved.x,
+    giftsMoved.y,
+    giftsMoved.z,
+    (o) => o !== arch,
+  );
+  const nymphs = harbour(),
+    wild = wildlife();
 
   let props!: ReturnType<typeof farmProps>, dogs!: ReturnType<typeof hounds>;
   const herds: ReturnType<typeof pigs>[] = [];
@@ -102,6 +118,17 @@ export function build() {
   breeze();
   return {
     gifts,
+    nymphs,
+    /** Put the chest somewhere: in his arms, or down again. */
+    place(p: T.Vector3, angle: number, held: boolean) {
+      chest.position.copy(p).sub(giftsMoved);
+      chest.rotation.y = angle;
+      chestShade.position.set(
+        chest.position.x,
+        held ? -5 : 0.02,
+        chest.position.z,
+      );
+    },
     dogs,
     update(t: number, dt: number, him: Spot, placeLaid: boolean) {
       homely(t, dt, him);
@@ -112,6 +139,7 @@ export function build() {
         rope: true,
       } as unknown as Chapter);
       crew(t);
+      wild(t);
     },
   };
 }
@@ -146,7 +174,7 @@ function water() {
       low = cos(a) < -0.5;
     ball(
       land,
-      choose(rocks),
+      choose(limestone),
       pool.x + far * sin(a),
       pool.y + (low ? -0.06 : 0.04),
       pool.z + far * cos(a),
@@ -165,7 +193,7 @@ function water() {
   ])
     ball(
       land,
-      choose(rocks),
+      choose(limestone),
       pool.x + x,
       pool.y + h * 0.35,
       pool.z + z,
@@ -205,7 +233,7 @@ function lurkingShip() {
     [0.4, -4.6, 1.7, 2],
     [-5.6, 0.8, 1.2, 1.1],
   ])
-    ball(land, choose(rocks), shipAt.x + x, 0.2, shipAt.z + z, w, h, w, x);
+    ball(land, choose(limestone), shipAt.x + x, 0.2, shipAt.z + z, w, h, w, x);
   return (t: number) => {
     ship.position.y = 0.05 * sin(t * 1.4);
     men.forEach((man, i) => man.pose(t + i * 2, 0, 0.016));
@@ -229,7 +257,7 @@ function steps() {
         w = rand(0.34, 0.52);
       ball(
         land,
-        choose(rocks),
+        choose(limestone),
         x,
         ground(x, z) + 0.01,
         z,
@@ -246,7 +274,7 @@ function steps() {
       x = p.x + rand(-1.3, 1.3),
       z = p.z + rand(-1.3, 1.3),
       w = rand(0.05, 0.17);
-    ball(land, choose(rocks), x, ground(x, z), z, w, w * 0.6, w, i, true);
+    ball(land, choose(limestone), x, ground(x, z), z, w, w * 0.6, w, i, true);
   }
 }
 
@@ -254,6 +282,7 @@ function growth() {
   const rand = randomSequence(77);
   const keep: [number, number, number][] = [
     [0, 0, 7.5],
+    [cave.x, cave.z - 0.5, 4],
     [pool.x + 1, pool.z - 1, 6.5],
     [headland.x, headland.z, 3.6],
     [ledge.x, ledge.z, 3],
@@ -289,6 +318,51 @@ function growth() {
       (!inYard(x, z) || z > -46) &&
       Math.hypot(x - pool.x, z - pool.z) > pool.r + 1,
   );
+  // Limestone breaks in upright blocks wherever the hill steps down.
+  for (let z = -73; z < 6; z += 1.05)
+    for (let x = -9; x < 49; x += 1.05) {
+      const px = x + rand(-0.35, 0.35),
+        pz = z + rand(-0.35, 0.35),
+        w = rand(0.62, 1.02);
+      if (nearest(px, pz).distance < 2.7 || shore(px, pz) < 0.2) continue;
+      if (Math.hypot(px - cave.x, pz - cave.z) < 3.4) continue;
+      if (Math.hypot(px - pool.x, pz - pool.z) < pool.r + 1.6) continue;
+      const near = [
+        [0, 0],
+        [0.6, 0],
+        [-0.6, 0],
+        [0, 0.6],
+        [0, -0.6],
+      ].map(([a, b]) => ground(px + a, pz + b));
+      const high = Math.max(...near),
+        low = Math.min(...near);
+      if (high - low < 0.62) continue;
+      const top = high + rand(-0.28, 0.16),
+        h = top - low + 0.5,
+        block = cyl(
+          land,
+          choose(limestone),
+          px,
+          top - h / 2,
+          pz,
+          w * 0.86,
+          w * 1.04,
+          h,
+          rand() < 0.5 ? 5 : 6,
+        );
+      block.rotation.set(rand(-0.07, 0.07), rand(0, tau), rand(-0.07, 0.07));
+      solid(px, pz, w * 0.72);
+    }
+  // Dry grass leans in over the edges of the ways.
+  for (let i = 0; i < 9000; i++) {
+    const x = rand(-9, 47),
+      z = rand(-60, -1),
+      d = nearest(x, z).distance;
+    if (d < 1.55 || d > 2.7 || inYard(x, z)) continue;
+    if (Math.hypot(x - pool.x, z - pool.z) < pool.r + 0.9) continue;
+    if (Math.hypot(x - cave.x, z - cave.z) < 3.2) continue;
+    tuft(x, ground(x, z), z, rand(0.2, 0.42));
+  }
   const trees: [number, number][] = [];
   const apart = (x: number, z: number, d: number) =>
     trees.every(([a, b]) => Math.hypot(a - x, b - z) > d);
@@ -297,7 +371,7 @@ function growth() {
       z = rand(-70, 2);
     if (!free(x, z, 1.3) || hides(x, z, 4) || !apart(x, z, 4.4)) continue;
     trees.push([x, z]);
-    olive(x, ground(x, z) - 0.05, z, rand(0.85, 1.35));
+    silverOlive(x, ground(x, z) - 0.05, z, rand(0.85, 1.35));
     solid(x, z, 0.5);
   }
   for (let i = 0, n = 0; i < 1500 && n < 44; i++) {
@@ -318,12 +392,8 @@ function growth() {
         ground(x + 0.4, z) - ground(x - 0.4, z),
         ground(x, z + 0.4) - ground(x, z - 0.4),
       );
-    if (fall > 0.66) {
-      if (i % 2 || nearest(x, z).distance < 2.6) continue;
-      const w = rand(0.4, 1.05);
-      ball(land, choose(rocks), x, y - 0.1, z, w, w * rand(0.6, 1.1), w, i);
-      solid(x, z, w * 0.7);
-    } else if (y > 0.35 && free(x, z, 0.1) && (!inYard(x, z) || i % 3 === 0))
+    if (fall > 0.66) continue;
+    if (y > 0.35 && free(x, z, 0.1) && (!inYard(x, z) || i % 3 === 0))
       tuft(x, y, z, rand(0.13, 0.4));
   }
 }

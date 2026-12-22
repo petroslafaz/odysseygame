@@ -12,8 +12,7 @@ import {
   stick,
   tau,
 } from "../world/art";
-import { rocks } from "../world/island";
-import { olive } from "../world/olive";
+import { limestone, silverOlive } from "./silver";
 import { smokePoint } from "../world/scenery";
 import { herd, type Pig } from "./herd";
 import {
@@ -56,7 +55,7 @@ function stones(
         const r = rand(0.12, 0.28),
           x = p.x + rand(-0.8, 0.8),
           z = p.z + rand(-0.2, 1.2);
-        ball(land, choose(rocks), x, ground(x, z), z, r, r * 0.7, r, s);
+        ball(land, choose(limestone), x, ground(x, z), z, r, r * 0.7, r, s);
       }
       continue;
     }
@@ -64,7 +63,7 @@ function stones(
       const h = rand(0.24, 0.4);
       ball(
         land,
-        choose(rocks),
+        choose(limestone),
         p.x + rand(-0.07, 0.07),
         ground(p.x, p.z) + y + h * 0.36,
         p.z + rand(-0.07, 0.07),
@@ -197,7 +196,7 @@ export function homestead() {
   });
   // One sow has the shade, with her litter round her.
   solid(shadeTree.x, shadeTree.z, 0.65);
-  olive(shadeTree.x, farm.y - 0.05, shadeTree.z, 1.4);
+  silverOlive(shadeTree.x, farm.y - 0.05, shadeTree.z, 1.4);
   const mother = { x: shadeTree.x - 1.5, z: shadeTree.z + 1.3 };
   sows.push({ ...mother, size: 0.9, shy: true });
   for (let i = 0; i < 5; i++)
@@ -235,20 +234,20 @@ export function homestead() {
 /** Poppies and daisies in drifts, thickest beside the paths. */
 export function flowers(free: (x: number, z: number) => boolean) {
   const rand = randomSequence(58),
-    kinds = ["#e8432f", "#fff3dc", "#f2b632", "#b46bb0"];
-  for (let i = 0; i < 130; i++) {
+    kinds = ["#e23a26", "#e23a26", "#fff6e2", "#e8512f"];
+  for (let i = 0; i < 210; i++) {
     const cx = rand(-8, 44),
       cz = rand(-62, -3),
       kind = kinds[Math.floor(rand(0, 4))];
     if (!free(cx, cz)) continue;
     for (let j = 0; j < 7; j++) {
-      const x = cx + rand(-0.9, 0.9),
-        z = cz + rand(-0.7, 0.7);
+      const x = cx + rand(-0.42, 0.42),
+        z = cz + rand(-0.32, 0.32);
       if (!free(x, z)) continue;
       const y = ground(x, z),
         h = rand(0.18, 0.34);
       stick(plants, "#7d9440", [x, y, z], [x, y + h, z], 0.018, 0.012, 3);
-      ball(plants, kind, x, y + h, z, 0.075, 0.05, 0.075, j);
+      ball(plants, kind, x, y + h, z, 0.115, 0.075, 0.115, j);
     }
   }
 }

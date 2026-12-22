@@ -7,6 +7,7 @@ import script from "../../narrative/climb.json" with { type: "json" };
 export const FACTS = {
   revealed: false,
   gifts_hidden: false,
+  saw_cave: false,
   advised: false,
   disguised: false,
   climbed: false,
@@ -24,6 +25,7 @@ export type Facts = typeof FACTS;
 export type SceneName =
   | "shepherd"
   | "gifts"
+  | "cave"
   | "athena"
   | "leave_beach"
   | "lost_in_mist"

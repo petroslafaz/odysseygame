@@ -173,6 +173,8 @@ export function carve(area: {
   fromPath: (x: number, z: number) => number;
   /** Left open, for water to show through. */
   hole?: (x: number, z: number) => boolean;
+  /** Other colours for the path, the dry grass, the green and the rock. */
+  tones?: { path: string; dry: string; green: string; rock: string[] };
 }) {
   const { ground, fromPath, x: x0, z: z0 } = area;
   const rand = randomSequence(1312),
@@ -188,9 +190,15 @@ export function carve(area: {
     );
   const position: number[] = [],
     colour: number[] = [];
-  const pale = new T.Color("#ffda99"),
-    gold = new T.Color("#d2ad44"),
-    green = new T.Color("#a8a83f"),
+  const tones = area.tones ?? {
+    path: "#ffda99",
+    dry: "#d2ad44",
+    green: "#a8a83f",
+    rock: rocks,
+  };
+  const pale = new T.Color(tones.path),
+    gold = new T.Color(tones.dry),
+    green = new T.Color(tones.green),
     c = new T.Color(),
     a = new T.Vector3(),
     b = new T.Vector3(),
@@ -220,7 +228,8 @@ export function carve(area: {
       ]) {
         [a, b, d].forEach((v, k) => v.copy(tri[k]));
         normal.copy(b).sub(a).cross(d.clone().sub(a)).normalize();
-        if (normal.y < 0.74) c.set(rocks[Math.floor(rand(0, rocks.length))]);
+        if (normal.y < 0.74)
+          c.set(tones.rock[Math.floor(rand(0, tones.rock.length))]);
         else
           c.copy(pale)
             .lerp(gold, clamp((way - 1.5 + rand(-0.5, 0.5)) * 0.4))

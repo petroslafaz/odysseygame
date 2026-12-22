@@ -18,6 +18,7 @@
 VAR scene = ""            // the 3D test sets this before "play"
 VAR revealed = false      // Athena has named Ithaca and the mist is gone
 VAR gifts_hidden = false
+VAR saw_cave = false
 VAR advised = false       // Athena has given her advice
 VAR disguised = false
 VAR climbed = false       // he has left the beach, so Athena is on her way to Sparta
@@ -37,6 +38,7 @@ VAR welcomed = false
 { scene:
 - "shepherd": -> shepherd ->
 - "gifts": -> gifts ->
+- "cave": -> cave ->
 - "athena": -> athena ->
 - "leave_beach": -> leave_beach ->
 - "lost_in_mist": -> lost_in_mist ->
@@ -68,6 +70,12 @@ I covered the land in mist, so that you couldn’t know it. Now hide your gifts 
 }
 ~ gifts_hidden = true
 The stone will hold. No one will find them. # aside:Athena
+->->
+
+// Homer: he made offerings to the Nymphs here, before Troy (Od. 13).
+=== cave ===
+~ saw_cave = true
+I burned offerings to the Nymphs in here, before Troy. The bees never left. # sight
 ->->
 
 === athena ===
@@ -180,6 +188,8 @@ You wake beside a chest of gold. Mist on every side. A shepherd stands near the 
 === beach ===
 + {not gifts_hidden} [Carry the gifts to the cave]
     -> gifts -> beach
++ {not saw_cave} [Look round the cave]
+    -> cave -> beach
 + {not advised} [Go to Athena]
     -> athena -> beach
 + [Climb]

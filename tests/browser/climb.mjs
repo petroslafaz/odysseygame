@@ -149,8 +149,23 @@ async function byRoad() {
   await v.meet(0);
   let boxes = await v.talk();
   assert.ok((await v.facts()).revealed);
+  // Under the olive, into the cave, and she shuts it after him.
   await v.meet(2);
+  await v.capture("2a-carried");
+  assert.ok(!(await v.facts()).gifts_hidden);
+  await v.go(-2.4, -7.3);
+  await v.pass(1.5);
+  assert.match((await v.beat()).words, /offerings to the Nymphs/);
+  await v.capture("2b-cave");
+  await v.go(-2.4, -2.4);
+  await v.pass(2);
   assert.ok((await v.facts()).gifts_hidden);
+  await v.capture("2c-sealed");
+  const shut = await v.go(-2.4, -7.3);
+  assert.ok(
+    Math.hypot(shut.at.x + 2.4, shut.at.z + 7.1) > 2.4,
+    "the stone stays shut",
+  );
   await v.pass(5);
   await v.meet(1);
   await v.capture("2-athena");

@@ -1,11 +1,17 @@
 import * as T from "three";
 import { clamp, sin } from "../world/art";
 import { carve, seaAround } from "../world/hill";
+import { limestone } from "./silver";
 
 // The slope between the bay and Eumaeus's farm, with two ways up it.
 export type Spot = { x: number; z: number };
 export const start = { x: 0.2, z: 1.4 },
-  chestAt = { x: -4.2, z: -2.4 },
+  olivePlace = { x: -6.3, z: -0.9 },
+  chestAt = { x: -3.7, z: 0 },
+  cave = { x: -2.4, z: -7.1 },
+  /** Where he can set the gifts down, and the stone that shuts them in. */
+  niche = { x: -2.4, z: -7.7 },
+  cork = { open: { x: 0.75, z: -4.7 }, shut: { x: -2.4, z: -4.95 } },
   shepherdAt = { x: 3.6, z: 0.4 },
   pool = { x: 39, z: -23.4, y: 6.4, r: 2.3 },
   headland = { x: -10.4, z: -19.6 },
@@ -115,8 +121,8 @@ export const droving = curve([...winding.slice(3, 14).reverse(), ...toTown]);
 /** Steeper and shorter. It comes out on a ledge over the yard. */
 export const goatPath = curve([
   [3, 0.05, -2.4],
-  [2.6, 0.9, -6],
-  [0, 3, -11],
+  [4.1, 0.9, -6.4],
+  [2, 3, -11.4],
   [-3.4, 5.4, -17],
   [-1.4, 7.8, -23.4],
   [-4.4, 10.6, -31],
@@ -191,6 +197,7 @@ function climb(z: number) {
   return 22;
 }
 const pads = [
+  { x: cave.x, z: cave.z + 0.3, y: 0.04, w: 1.7, d: 2.2, soft: 1.3 },
   { x: 0.4, z: -0.6, y: 0.03, w: 5.4, d: 4, soft: 2.4 },
   { ...farm, soft: 2.2 },
   { x: pool.x, z: pool.z - 0.8, y: pool.y, w: 4.8, d: 3.8, soft: 2.4 },
@@ -253,6 +260,12 @@ export function hillside() {
     deep: 86,
     ground,
     fromPath: (x, z) => nearest(x, z).distance,
+    tones: {
+      path: "#f6c883",
+      dry: "#eab84a",
+      green: "#d3b04a",
+      rock: limestone,
+    },
     hole: (x, z) => Math.hypot(x - pool.x, z - pool.z) < pool.r + 0.3,
   });
 }
@@ -265,6 +278,15 @@ const blocks: [number, number, number][] = [],
 export const solid = (x: number, z: number, r: number) => {
   blocks.push([x, z, r]);
 };
+/** Something he has to walk round until it is moved. */
+export function movable(x: number, z: number, r: number) {
+  const block: [number, number, number] = [x, z, r];
+  blocks.push(block);
+  return (...to: [number, number, number]) => {
+    block.splice(0, 3, ...to);
+    links = undefined;
+  };
+}
 /** A building or a pen, from one corner to the other. */
 export const wall = (x0: number, z0: number, x1: number, z1: number) => {
   sheds.push([x0, z0, x1, z1]);

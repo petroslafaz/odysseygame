@@ -22,7 +22,7 @@ Does the walk from the beach to Eumaeus’s farm feel free when the player choos
 - Conversations start only when he walks up to someone. The dogs, and Eumaeus calling them off, are the one exception.
 - Thoughts appear only when he stops to look. They fade without a tap, and walking on lets go of them.
 - There are 11 boxes to tap from the shore to the bread, against 23 for the same stretch in the game.
-- Athena leaves for good once he climbs. Her disguise can only be taken on the beach, and only by asking for it. Gifts can only be hidden before he climbs.
+- Athena leaves for good once he climbs. Her disguise can only be taken on the beach, and only by asking for it. Gifts can only be hidden before he climbs, by carrying them into the cave.
 
 What Athena and Eumaeus tell him, and who knows what, is unchanged. The live game and `narrative/homecoming.ink` are untouched.
 
@@ -32,6 +32,7 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 | --- | --- |
 | The mist, the shepherd, the Cretan lie, the cave, Athena’s advice and her leaving for Sparta | *Homer*, Od. 13 |
 | A rough path up from the harbour, the dogs, the bread | *Homer*, Od. 14 |
+| The great olive, the cave with looms, jars, bees and two ways in, his old offerings there, the rug and sheet, the gifts by the olive | *Homer*, Od. 13 |
 | The spring Arethusa and the pigs under Raven’s Rock | *Homer*, Od. 13 |
 | The suitors’ ship lying in wait | *Homer*, Od. 4. Their island Asteris is moved in close to the shore, which is *invented* |
 | The empty place Eumaeus still sets | *Inference* |
@@ -49,7 +50,14 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 
 **Third pass, the same night.** Petros on the second pass: “It feels industrial it lost the charm.” Two straight rows of twelve identical pens, a rectangular wall and brick-like paving had made a factory. The yard is now small and crooked: a fieldstone wall with pear blossom, five round pens of different sizes, a sow with her litter under a tree. The road is worn earth with odd flagstones. Homer’s twelve sties and hundreds of pigs are not counted out, on purpose: the farm should feel like one man’s home before it feels large.
 
-Still thin: the beach (the olive and a real cave of the Nymphs) and the goat path (goats, a view of the palace). They wait for his answer on this pass.
+**Fourth pass, 22 December.** “Slowly getting there what else can we do.” He said yes to evening light and the beach, then shared a warm painted picture of the farm as the feel he likes.
+
+- **Light.** Noon on the sand, late gold at the farm, with the hearth lit and sparks in the air. It follows how high he stands, never a clock.
+- **Beach.** The great olive leans over the water with the gifts at its foot, and the Phaeacians’ rug and sheet lie where he woke. The cave of the Nymphs can be entered: stone looms with purple cloth, honey jars, bees, a spring, and light from the gods’ way in.
+- **The gifts.** He takes up the chest, carries it in and sets it down. Athena shuts the stone when he comes out. If he starts up the hill with it, he leaves it where he stands.
+- **Colour, from the picture.** Golden ground, pale upright limestone blocks, silver-leaved olives, poppies in clumps, violet shadows. The blocky people and the reed roof stay.
+
+Still thin: the goat path (goats, and the first sight of the palace above and the bay below).
 
 ## Scripted evidence
 

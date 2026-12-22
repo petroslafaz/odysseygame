@@ -20,6 +20,8 @@
 
 **After Petros played it, 22 December.** “Very generic and empty.” The road and the farm were revised first: Homer’s walled yard and twelve sties, the herd outside, the day’s boar going down to the suitors, and terraces gone to ruin. The beach and the goat path are unchanged. He then found it “industrial”, without charm, so the twelve matching sties became five crooked round ones and the paving became worn earth. **Lesson:** accuracy in numbers can cost charm. Handmade, uneven and few comes first.
 
+**The same night.** Evening light that follows his height, Homer’s olive and cave at the harbour, and a new palette. The palette comes from a painted picture Petros shared as “warm”. It is a guide for colour and light, not for detail: the blocky people and the reed roof stay.
+
 **Open.** Whether it now feels like Ithaca, and whether to keep, revise or discard it.
 
 ## A hilly Ithaca, seen in 3D
