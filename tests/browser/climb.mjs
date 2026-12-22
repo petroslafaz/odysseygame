@@ -318,8 +318,64 @@ async function straightUp() {
   assert.deepEqual(v.errors, []);
 }
 
+// ───────── Sound on a phone that refuses it after a drag, as an iPhone does
+async function strictPhone() {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await context.addInitScript(() => {
+    const Real = window.AudioContext;
+    navigator.audioSession = { type: "auto" };
+    window.AudioContext = class extends Real {
+      #allowed = false;
+      get state() {
+        return this.#allowed ? "running" : "suspended";
+      }
+      async resume() {
+        if (window.event?.type !== "click") return;
+        this.#allowed = true;
+        return super.resume();
+      }
+    };
+  });
+  const p = await context.newPage();
+  await p.goto(url);
+  await p.waitForSelector("body.ready");
+  const on = async () => {
+    await p.evaluate(() => climb.draw());
+    return p.locator("#audio").getAttribute("aria-pressed");
+  };
+  const touch = await context.newCDPSession(p);
+  for (const [type, x] of [
+    ["touchStart", 60],
+    ["touchMove", 120],
+    ["touchEnd"],
+  ])
+    await touch.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: x ? [{ x, y: 420 }] : [],
+    });
+  assert.equal(await on(), "false", "the button admits there is no sound yet");
+  await p.touchscreen.tap(200, 420);
+  assert.equal(await on(), "true", "the next tap brings it");
+  assert.equal(await p.evaluate(() => navigator.audioSession.type), "playback");
+  await p.tap("#audio");
+  assert.equal(await on(), "false");
+  await p.touchscreen.tap(200, 420);
+  assert.equal(await on(), "false", "off stays off");
+  await p.tap("#audio");
+  assert.equal(await on(), "true");
+}
+
 try {
-  const done = await Promise.allSettled([byRoad(), byGoatPath(), straightUp()]);
+  const done = await Promise.allSettled([
+    byRoad(),
+    byGoatPath(),
+    straightUp(),
+    strictPhone(),
+  ]);
   for (const d of done) if (d.status === "rejected") console.error(d.reason);
   assert.ok(done.every((d) => d.status === "fulfilled"));
 } finally {

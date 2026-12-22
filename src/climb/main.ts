@@ -806,6 +806,9 @@ let taught = facts.revealed;
 function labels() {
   const name = placeName();
   if (el("place").textContent !== name) el("place").textContent = name;
+  // The button shows what he hears, not what was asked for.
+  const on = String(sound.sounding());
+  if (el("audio").ariaPressed !== on) el("audio").ariaPressed = on;
   const action = el("action"),
     close = talking() || heading || dogsAt ? undefined : beside();
   action.hidden = !close;
@@ -846,38 +849,44 @@ function labels() {
   }
 }
 // The hill is made to be heard, so sound comes on with the first touch, unless
-// he has turned it off here before.
+// he has turned it off here before. An iPhone refuses sound after a drag, and
+// steering is a drag, so every touch asks again until it plays.
 const quiet = slot + ":quiet";
 let audible = false;
-function toggleSound() {
-  audible = sound.toggle();
-  el("audio").setAttribute("aria-pressed", String(audible));
+function hearing(on: boolean) {
+  // Without this an iPhone's silent switch silences the page (iOS 17 and on).
+  const session = (navigator as { audioSession?: { type: string } })
+    .audioSession;
+  if (session) session.type = on ? "playback" : "auto";
+  if (audible !== on) audible = sound.toggle();
+  if (on) sound.wake();
 }
 el("audio").onclick = () => {
-  toggleSound();
+  const on = !(audible && sound.sounding());
+  hearing(on);
   try {
-    localStorage.setItem(quiet, String(!audible));
+    localStorage.setItem(quiet, String(!on));
   } catch {
     // It will come on again next time.
   }
 };
-function firstTouch(e: Event) {
-  if (el("audio").contains(e.target as Node)) return done();
-  let silent = false;
-  try {
-    silent = localStorage.getItem(quiet) === "true";
-  } catch {
-    // Nothing was kept.
+let silenced = false;
+try {
+  silenced = localStorage.getItem(quiet) === "true";
+} catch {
+  // Nothing was kept.
+}
+function touched(e: Event) {
+  // The button speaks for itself.
+  if (el("audio").contains(e.target as Node)) {
+    silenced = true;
+    return;
   }
-  if (!silent && !audible) toggleSound();
-  done();
+  if (audible) sound.wake();
+  else if (!silenced) hearing(true);
 }
-function done() {
-  removeEventListener("pointerup", firstTouch, true);
-  removeEventListener("keyup", firstTouch, true);
-}
-addEventListener("pointerup", firstTouch, true);
-addEventListener("keyup", firstTouch, true);
+for (const type of ["pointerup", "touchend", "click", "keyup"])
+  addEventListener(type, touched, true);
 document.addEventListener("visibilitychange", () =>
   sound.rest(document.hidden),
 );

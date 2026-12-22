@@ -59,7 +59,13 @@ export function toggle() {
   return enabled;
 }
 /** Where to plug in more sounds, or nothing while the sound is off. */
-export const mixer = () => (enabled ? { ctx, out: vol } : undefined);
+export const mixer = () => (sounding() ? { ctx, out: vol } : undefined);
+/** Asked for, and really playing. A phone can refuse the first request. */
+export const sounding = () => enabled && ctx.state === "running";
+/** Ask again. Only a touch the phone accepts will be answered. */
+export function wake() {
+  if (enabled && !sounding()) ctx.resume().catch(() => {});
+}
 /** Sleeps with the page and wakes with it. */
 export function rest(asleep: boolean) {
   if (!ctx) return;

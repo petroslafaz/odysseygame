@@ -78,7 +78,7 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 
 **Seventh pass, 22 December.** “Do 1 & 2”: sound that changes as he climbs, and people who treat him differently.
 
-- **Sound by place.** The surf fades as he climbs and comes back under the headland. Wind on the open heights, a bell for each goat, water at the spring, pigs, and the fire at the farm. His own steps change from sand to earth to stone. At the overlook the wind brings a little of the lyre from the palace. Sound comes on with the first touch, unless he has turned it off before.
+- **Sound by place.** The surf fades as he climbs and comes back under the headland. Wind on the open heights, a bell for each goat, water at the spring, pigs, and the fire at the farm. His own steps change from sand to earth to stone. At the overlook the wind brings a little of the lyre from the palace. Sound comes on with the first touch, unless he has turned it off before. On an iPhone it first stayed silent: Safari refuses to start sound after a drag, and the silent switch mutes web pages. Each touch now asks again until it plays, and the page asks to be heard with the switch on (iOS 17 and later).
 - **The face he chose.** To a beggar the woman at the well holds out a bowl of water, the boy waves and warns him about the brown goat, and the man with the herd lifts a hand. To a man who looks like a lord she draws back with her head down, the man steps between him and the pigs, and the boy shouts and runs off up the path. When he reaches the farm the boy is there, and Eumaeus has heard about him.
 - **No taps.** All of it is overheard in passing. It adds no boxes. One line at the farm changes, and none is added.
 
