@@ -343,9 +343,21 @@ async function strictPhone() {
   const p = await context.newPage();
   await p.goto(url);
   await p.waitForSelector("body.ready");
+  // A click follows its tap a little later, and later still on a slow machine.
+  const clicks = () => p.evaluate(() => window.clicks);
+  await p.evaluate(() => {
+    window.clicks = 0;
+    addEventListener("click", () => window.clicks++);
+  });
   const on = async () => {
     await p.evaluate(() => climb.draw());
     return p.locator("#audio").getAttribute("aria-pressed");
+  };
+  const tap = async (...where) => {
+    const before = await clicks();
+    if (where.length) await p.touchscreen.tap(...where);
+    else await p.tap("#audio");
+    await p.waitForFunction((n) => window.clicks > n, before);
   };
   const touch = await context.newCDPSession(p);
   for (const [type, x] of [
@@ -358,14 +370,19 @@ async function strictPhone() {
       touchPoints: x ? [{ x, y: 420 }] : [],
     });
   assert.equal(await on(), "false", "the button admits there is no sound yet");
-  await p.touchscreen.tap(200, 420);
-  assert.equal(await on(), "true", "the next tap brings it");
+  // The browser may swallow the tap that follows a swipe, so tap until one lands.
+  for (let i = 0; i < 4 && !(await clicks()); i++) {
+    await p.touchscreen.tap(200, 420);
+    await p.waitForTimeout(500);
+  }
+  assert.equal(await clicks(), 1);
+  assert.equal(await on(), "true", "the first tap that lands brings it");
   assert.equal(await p.evaluate(() => navigator.audioSession.type), "playback");
-  await p.tap("#audio");
+  await tap();
   assert.equal(await on(), "false");
-  await p.touchscreen.tap(200, 420);
+  await tap(200, 420);
   assert.equal(await on(), "false", "off stays off");
-  await p.tap("#audio");
+  await tap();
   assert.equal(await on(), "true");
 }
 
