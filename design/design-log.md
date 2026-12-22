@@ -18,7 +18,9 @@
 
 **Evidence.** Scripted walks at phone size only.
 
-**Open.** Whether it feels free, and whether to keep, revise or discard it.
+**After Petros played it, 22 December.** “Very generic and empty.” The road and the farm were revised first: Homer’s walled yard and twelve sties, the herd outside, the day’s boar going down to the suitors, and terraces gone to ruin. The beach and the goat path are unchanged.
+
+**Open.** Whether it now feels like Ithaca, and whether to keep, revise or discard it.
 
 ## A hilly Ithaca, seen in 3D
 

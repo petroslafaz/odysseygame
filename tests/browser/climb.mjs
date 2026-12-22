@@ -179,8 +179,21 @@ async function byRoad() {
   await v.pass(1.5);
   assert.match((await v.beat()).words, /^An old man/);
   await v.capture("4-spring");
-  const walk = await v.go(28.4, -18.4);
-  assert.ok(!walk.stopped || walk.stopped !== "speech");
+  // Eumaeus's man comes down with the boar, and says nothing unless asked.
+  const turnoff = await v.p.evaluate(() => climb.way("road")[24]);
+  const walk = await v.go(turnoff.x, turnoff.z);
+  assert.notEqual(walk.stopped, "speech");
+  await v.p.evaluate(() => {
+    for (let i = 0; i < 60 && !climb.beat(); i++) {
+      climb.goal(3);
+      climb.pass(0.5);
+    }
+  });
+  assert.equal((await v.beat()).who, "Herdsman");
+  await v.capture("4b-herdsman");
+  assert.equal(await v.talk(), 2);
+  assert.ok((await v.facts()).met_herdsman);
+  await v.go(turnoff.x, turnoff.z);
   const rest = await v.follow("road", 24, 61);
   assert.ok(!rest.stuck, JSON.stringify(rest));
   await v.pass(1.5);
@@ -228,7 +241,7 @@ async function byGoatPath() {
   await v.capture("9-ledge");
   await v.pass(12);
   assert.equal(await v.beat(), undefined, "overheard words end by themselves");
-  await v.go(17, -46);
+  await v.go(17, -47);
   await v.pass(1.5);
   f = await v.facts();
   assert.equal(f.way, "goat");
@@ -247,9 +260,14 @@ async function straightUp() {
   const v = await visit();
   await v.meet(0);
   await v.talk();
-  const { time, seen } = await v.go(17, -47.5);
+  // The way to town ends where the test does, and he says why.
+  const first = await v.go(44.4, -8.2);
+  await v.pass(1);
+  assert.match((await v.beat()).words, /^That way is the town/);
+  await v.go(3, -4);
+  const { time } = await v.go(17, -47.5);
   assert.ok(
-    seen.some((w) => w.includes("Eumaeus")),
+    first.seen.some((w) => w.includes("Eumaeus")),
     "she still names him as he goes",
   );
   const f = await v.facts();

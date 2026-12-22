@@ -13,10 +13,13 @@ import {
 } from "./journey";
 import {
   chestAt,
+  droving,
   farm,
+  gate,
   goatPath,
   ground,
   headland,
+  herdAt,
   ledge,
   pass,
   pool,
@@ -26,8 +29,10 @@ import {
   shipAt,
   shore,
   start,
+  townward,
   type Spot,
 } from "./land";
+import { boar } from "./herd";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
@@ -47,7 +52,16 @@ const own = human("king"),
   images = [human("king"), human("beggar")],
   shepherd = human("shepherd"),
   goddess = athena(),
-  swineherd = human("farmer");
+  swineherd = human("farmer"),
+  herdsman = human("hand"),
+  // Out all day with the herd on the slope.
+  watcher = human("trader"),
+  fatted = boar();
+watcher.root.position.set(
+  herdAt.x - 4.4,
+  ground(herdAt.x - 4.4, herdAt.z + 1.6),
+  herdAt.z + 1.6,
+);
 shepherd.root.position.set(
   shepherdAt.x,
   ground(shepherdAt.x, shepherdAt.z),
@@ -59,6 +73,10 @@ for (const image of images) image.root.scale.y = -1;
 const atPen = { x: yard.x + 9, z: yard.z - 5.6 },
   atStool = { x: yard.x + 7.2, z: yard.z - 3.6 };
 swineherd.root.position.set(atPen.x, farm.y, atPen.z);
+// Shadows are drawn once, so whoever walks off must not leave one behind.
+for (const o of [own, beggar, swineherd, herdsman].map((who) => who.root))
+  o.traverse((part) => (part.castShadow = false));
+fatted.mesh.castShadow = false;
 const footprint = group(scene);
 box(footprint, "#fff1ce", 0, 0, 0, 0.3, 0.03, 0.3, 0.785);
 bake(footprint, new T.MeshBasicMaterial({ vertexColors: true }), false);
@@ -67,13 +85,14 @@ bake(footprint, new T.MeshBasicMaterial({ vertexColors: true }), false);
 
 const slot = "ithaca-climb@" + location.pathname;
 let facts: Facts = { ...FACTS },
-  finished = false;
+  finished = false,
+  drivenBefore = 0;
 const pos = new T.Vector3(start.x, 0, start.z);
 function save() {
   try {
     localStorage.setItem(
       slot,
-      JSON.stringify({ facts, x: pos.x, z: pos.z, finished }),
+      JSON.stringify({ facts, x: pos.x, z: pos.z, finished, driven }),
     );
   } catch {
     // Private browsing can refuse. The walk goes on without a save.
@@ -84,6 +103,7 @@ try {
   if (kept) {
     facts = { ...FACTS, ...kept.facts };
     finished = kept.finished;
+    drivenBefore = kept.driven ?? 0;
     pos.set(kept.x, 0, kept.z);
     // The dogs and the bread are one meeting. Take it again from the dogs.
     if (facts.met_dogs && !facts.welcomed) facts.met_dogs = false;
@@ -218,6 +238,14 @@ const goals: Goal[] = [
     },
   },
 ];
+const herdsmanGoal: Goal = {
+  at: herdsman.root.position,
+  reach: 2,
+  label: "Speak to the herdsman",
+  open: () => facts.climbed && !facts.met_herdsman && herdsman.root.visible,
+  begin: () => begin("herdsman", herdsman.root.position),
+};
+goals.push(herdsmanGoal);
 let triedAlone = false,
   heading: Goal | undefined;
 const spare = new T.Vector3();
@@ -439,10 +467,12 @@ let vanishing = 0,
   dogsAt = 0,
   endAt = 0;
 const inYard = () =>
-  pos.x > 12.6 &&
-  Math.abs(pos.x - farm.x) < farm.w &&
-  Math.abs(pos.z - farm.z) < farm.d + 0.4 &&
-  Math.abs(pos.y - farm.y) < 0.4;
+  pos.x > farm.x - farm.w &&
+  pos.x < farm.x + farm.w &&
+  Math.abs(pos.z - farm.z) < farm.d &&
+  Math.abs(pos.y - farm.y) < 0.5;
+// From the gate he can pass the first sties before the dogs have him.
+const scented = () => inYard() && pos.x > 12.4 && pos.z < gate.z - 7.5;
 const looking = (p: Spot, near: number) => still > 0.7 && far(pos, p) < near;
 function notice() {
   if (facts.revealed && !facts.climbed && pos.y > 1) {
@@ -451,7 +481,7 @@ function notice() {
   }
   if (far(pos, above) < 3) facts.way = "goat";
   if (far(pos, bend) < 3) facts.way = "road";
-  if (!facts.met_dogs && !dogsAt && inYard()) {
+  if (!facts.met_dogs && !dogsAt && scented()) {
     stop();
     dogsAt = t + 0.95;
     sound.bark();
@@ -473,16 +503,23 @@ function notice() {
   if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)
     begin("spring");
   else if (!facts.saw_ship && looking(headland, 2.2)) begin("headland");
+  else if (!facts.saw_town && far(pos, townward) < 2.6) begin("town_road");
   else if (!facts.watched && !facts.met_dogs && looking(ledge, 1.8))
     begin("ledge");
 }
 
 // ───────── The others
 
-function step(who: ReturnType<typeof human>, to: Spot, dt: number, face: Spot) {
+function step(
+  who: ReturnType<typeof human>,
+  to: Spot,
+  dt: number,
+  face: Spot,
+  pace = 2.9,
+) {
   const p = who.root.position,
     left = far(p, to),
-    gone = left > 0.06 ? Math.min(left, dt * 2.9) : 0;
+    gone = left > 0.06 ? Math.min(left, dt * pace) : 0;
   if (gone) {
     p.x += ((to.x - p.x) / left) * gone;
     p.z += ((to.z - p.z) / left) * gone;
@@ -523,6 +560,7 @@ function others(dt: number) {
       : laying
         ? { x: yard.x + 6.4, z: yard.z - 4.2 }
         : { x: yard.x + 12, z: yard.z - 8 },
+    near ? 6 : 2.9,
   );
   swineherd.pose(t, gone, dt, speaker === "Eumaeus");
   // The dogs were made for the game's yard, so tell them where he is in it.
@@ -530,6 +568,53 @@ function others(dt: number) {
   const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
   for (const dog of set.dogs)
     dog.update(t, dt, "farm", rush, inTheirs, inTheirs);
+}
+// The day's boar goes down to the suitors, whether or not anyone is looking.
+const wayDown = droving.getLength(),
+  spot = new T.Vector3();
+let driven = drivenBefore,
+  stared = 0;
+function drive(dt: number) {
+  const man = herdsman.root,
+    seen = facts.climbed && driven < wayDown;
+  man.visible = fatted.mesh.visible = fatted.shadow.visible = seen;
+  const beside = far(pos, man.position),
+    talks = partner === man.position && !!playing;
+  let gone = 0;
+  if (seen) {
+    // A beggar is nothing to stop for. A lord on this road is.
+    const stares = !facts.disguised && beside < 5 && stared < 3.4;
+    if (stares) stared += dt;
+    if (!talks && !stares && heading !== herdsmanGoal) gone = dt * 1.5;
+    driven += gone;
+    const along = (s: number) => droving.getPointAt(clamp(s / wayDown), spot);
+    const lead = along(driven + 1.9),
+      hog = fatted.mesh;
+    hog.rotation.y = Math.atan2(
+      lead.x - hog.position.x || 0.01,
+      lead.z - hog.position.z || 0.01,
+    );
+    hog.position.set(lead.x, ground(lead.x, lead.z), lead.z);
+    hog.position.y += gone ? 0.05 * Math.abs(sin(t * 9)) : 0;
+    hog.rotation.z = gone ? 0.05 * sin(t * 9) : 0;
+    fatted.shadow.position.set(lead.x, hog.position.y + 0.05, lead.z);
+    const p = along(driven),
+      ahead = Math.atan2(hog.position.x - p.x, hog.position.z - p.z),
+      wants = stares || talks ? Math.atan2(pos.x - p.x, pos.z - p.z) : ahead,
+      a = wants - man.rotation.y;
+    man.position.set(p.x, ground(p.x, p.z), p.z);
+    man.rotation.y +=
+      Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 8));
+  }
+  herdsman.pose(t, gone, dt, beat?.who === "Herdsman");
+  const w = watcher.root;
+  // He looks round at whoever comes by.
+  const a =
+    (far(pos, w.position) < 6
+      ? Math.atan2(pos.x - w.position.x, pos.z - w.position.z)
+      : 1.3) - w.rotation.y;
+  w.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 3);
+  watcher.pose(t, 0, dt);
 }
 function odysseus(dt: number, gone: number) {
   const a = turn - own.root.rotation.y;
@@ -617,6 +702,7 @@ sun.shadow.normalBias = 0.04;
 function placeName() {
   if (!facts.revealed) return "An unknown shore";
   if (inYard()) return "Eumaeus’s farm";
+  if (far(pos, townward) < 5) return "The road to town";
   if (far(pos, pool) < 7) return "Arethusa’s spring";
   if (far(pos, headland) < 3) return "The headland";
   return pos.y > 0.9 ? "The hill" : "Phorcys Bay";
@@ -697,9 +783,16 @@ function live(dt: number) {
   }
   notice();
   others(dt);
+  drive(dt);
   odysseus(dt, gone);
   set.gifts.update(t, dt, facts.gifts_hidden);
-  set.update(t, facts.watched || facts.welcomed);
+  set.update(t, dt, pos, facts.watched || facts.welcomed);
+  sound.pigsNearby(
+    Math.min(
+      far(pos, herdAt) - 3,
+      Math.max(0, far(pos, { x: gate.x, z: gate.z - 8 }) - 7),
+    ),
+  );
   const end = path[path.length - 1];
   footprint.visible = !!end && !talking();
   if (end) {
@@ -743,6 +836,11 @@ if (checking)
       at: () => ({ x: pos.x, y: pos.y, z: pos.z }),
       beat: () => beat && { ...beat },
       go: (x: number, z: number) => (path = route(pos, { x, z })).length,
+      herdsman: () => ({
+        x: herdsman.root.position.x,
+        z: herdsman.root.position.z,
+        visible: herdsman.root.visible,
+      }),
       goal: (i: number) => goals[i].open() && approach(goals[i]),
       forward: () => talking() && !beat!.answers.length && forward(),
       reply,

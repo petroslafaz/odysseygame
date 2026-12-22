@@ -18,7 +18,7 @@ Does the walk from the beach to Eumaeus’s farm feel free when the player choos
 
 ## What changed from the game
 
-- The island rises from the shore to the farm, 13 units up. The road is about 76 units, 21 seconds of steady walking. The concept in #54 had about 30.
+- The island rises from the shore to the farm, 13 units up. The road is about 90 units, 25 seconds of steady walking. The concept in #54 had about 30.
 - Conversations start only when he walks up to someone. The dogs, and Eumaeus calling them off, are the one exception.
 - Thoughts appear only when he stops to look. They fade without a tap, and walking on lets go of them.
 - There are 11 boxes to tap from the shore to the bread, against 23 for the same stretch in the game.
@@ -35,7 +35,19 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 | The spring Arethusa and the pigs under Raven’s Rock | *Homer*, Od. 13 |
 | The suitors’ ship lying in wait | *Homer*, Od. 4. Their island Asteris is moved in close to the shore, which is *invented* |
 | The empty place Eumaeus still sets | *Inference* |
+| Twelve sties, a stone wall topped with thorn, split-oak stakes, the boars kept outside, men out with the herd, a fat boar sent to the suitors every day | *Homer*, Od. 14 |
+| Vine terraces nobody has mended, meeting the herdsman on the road, the gap in the wall | *Invented* |
 | Two ways up, the ledge over the yard, his reflection, seeing the ship from the headland | *Invented* |
+
+## Second pass, 22 December
+
+**Petros, after playing:** “It feels very generic and empty.” He agreed the cause was that nothing on the way belonged to Ithaca, and to fix the road and the farm first.
+
+- **The road.** One of Eumaeus’s men drives the day’s boar down to the suitors, whether or not anyone is there. A beggar he walks past. At a man with a king’s face he stops and stares. He speaks only if spoken to, in two boxes that are extra to the 11.
+- **Beside it.** Boars root on the slope with a man watching them, and scatter when he walks among them. Three broken terrace walls stand with dead vines on them. A road goes off to the town, where the test ends.
+- **The farm.** Homer’s yard, with twelve sties either side of the way in. Its smoke shows from below. With sound on, the pigs are heard before they are seen.
+
+Still thin: the beach (the olive and a real cave of the Nymphs) and the goat path (goats, a view of the palace). They wait for his answer on this pass.
 
 ## Scripted evidence
 

@@ -10,8 +10,27 @@ export const start = { x: 0.2, z: 1.4 },
   pool = { x: 39, z: -23.4, y: 6.4, r: 2.3 },
   headland = { x: -10.4, z: -19.6 },
   ledge = { x: 9.2, z: -51.6 },
-  farm = { x: 21.5, z: -53, y: 13, w: 11, d: 8 },
+  farm = { x: 20, z: -45.75, y: 13, w: 9.5, d: 15.2 },
+  gate = { x: 18.2, z: -30.75, r: 1.7 },
+  // The goat path comes in where the wall has a gap.
+  backGap = { x: 10.7, z: -49, r: 1.5 },
+  herdAt = { x: 18.6, z: -16.2, w: 5, d: 2.7 },
+  townward = { x: 44.4, z: -8.2 },
   shipAt = { x: -19.4, z: -23 };
+
+/** Twelve, as in Homer, six each side of the way in. */
+export const sties = Array.from({ length: 12 }, (_, i) => ({
+  x: i % 2 ? 22.8 : 13.8,
+  z: -33.3 - Math.floor(i / 2) * 2.4,
+  w: 3.4,
+  d: 2.4,
+  side: i % 2 ? -1 : 1,
+}));
+export const terraces = [
+  { x0: 5.4, x1: 13.4, z: -10.2, gap: 0.62 },
+  { x0: 4.8, x1: 12.4, z: -13.8, gap: 0.3 },
+  { x0: 5.6, x1: 11.8, z: -17.2, gap: 0.7 },
+];
 
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
@@ -25,19 +44,29 @@ const curve = (corners: [number, number, number][]) =>
     "centripetal",
   );
 /** The easy road. It winds, and the yard dogs see whoever comes up it. */
-export const road = curve([
+const winding: [number, number, number][] = [
   [3, 0.05, -2],
   [7, 0.4, -4.6],
   [15, 1.9, -6.4],
   [24, 4, -11],
   [28.4, 6, -18.4],
-  [25, 7.7, -25.6],
-  [16.5, 9.3, -28.6],
-  [10, 10.8, -34],
-  [11, 12.4, -41],
-  [16.5, 13, -45.6],
-  [18, 13, -49],
-]);
+  [25, 7.9, -24.2],
+  [17, 9.6, -22.8],
+  [9.6, 11.2, -21.4],
+  [7.4, 12.4, -26],
+  [12.4, 13, -28],
+  [18.2, 13, -30.75],
+  [18.2, 13, -40],
+  [18.2, 13, -49],
+];
+const toTown: [number, number, number][] = [
+  [31, 3.8, -8.8],
+  [39, 3.5, -8],
+  [50, 3.3, -8.4],
+];
+export const road = curve(winding);
+/** Eumaeus's man takes the day's boar down it and off to town. */
+export const droving = curve([...winding.slice(3, 12).reverse(), ...toTown]);
 /** Steeper and shorter. It comes out on a ledge over the yard. */
 export const goatPath = curve([
   [3, 0.05, -2.4],
@@ -49,11 +78,12 @@ export const goatPath = curve([
   [-2.6, 13.2, -39.6],
   [3, 15, -47],
   [9.2, 15.6, -51.6],
-  [11, 14.6, -47.8],
-  [14.5, 13, -46.2],
+  [11.6, 13.9, -49],
+  [15.4, 13, -48.4],
 ]);
 /** Side tracks, worn by pigs and by whoever keeps a lookout. */
 export const tracks = [
+  curve([[24, 4, -11], ...toTown]),
   curve([
     [28.4, 6, -18.4],
     [33.5, 6.2, -20.6],

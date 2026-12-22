@@ -86,6 +86,33 @@ export function bark() {
   }
 }
 
+// The pigs, heard before they are seen. Nearer means louder and more of them.
+let nextGrunt = 0;
+export function pigsNearby(distance: number) {
+  if (!enabled || ctx.currentTime < nextGrunt || distance > 30) return;
+  const near = Math.exp(-distance / 9),
+    t = ctx.currentTime + 0.01;
+  nextGrunt = t + 0.12 + Math.random() * (0.35 + 1.6 * (1 - near));
+  const o = ctx.createOscillator(),
+    low = ctx.createBiquadFilter(),
+    gain = ctx.createGain(),
+    pitch = 62 + Math.random() * 55,
+    long = 0.09 + Math.random() * 0.14;
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(pitch * 1.3, t);
+  o.frequency.exponentialRampToValueAtTime(pitch, t + long);
+  low.type = "lowpass";
+  low.frequency.value = 300 + 500 * near;
+  gain.gain.setValueAtTime(0.00001, t);
+  gain.gain.linearRampToValueAtTime(0.012 + 0.05 * near, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.00001, t + long);
+  o.connect(low);
+  low.connect(gain);
+  gain.connect(vol);
+  o.start(t);
+  o.stop(t + long + 0.02);
+}
+
 // Athena shows herself: a rising run of soft bell tones that rings out.
 export function divine() {
   if (!enabled) return;

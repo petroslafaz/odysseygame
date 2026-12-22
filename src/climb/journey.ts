@@ -13,6 +13,8 @@ export const FACTS = {
   way: "",
   saw_face: false,
   saw_ship: false,
+  saw_town: false,
+  met_herdsman: false,
   watched: false,
   met_dogs: false,
   called: false,
@@ -28,6 +30,8 @@ export type SceneName =
   | "spring"
   | "headland"
   | "ledge"
+  | "town_road"
+  | "herdsman"
   | "dogs"
   | "gate";
 export type Beat = {

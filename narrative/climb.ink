@@ -12,7 +12,8 @@
 // Homer: Athena's mist, the shepherd, the Cretan lie, the cave, her advice, the
 // dogs, the bread, the spring under Raven's Rock, the ambush. Inference: the
 // swineherd's empty stool. Invented: the goat path, the reflection, seeing the
-// ship from the headland.
+// ship from the headland, meeting the herdsman on the road. That a boar goes down
+// to the suitors every day is Homer (Od. 14).
 
 VAR scene = ""            // the 3D test sets this before "play"
 VAR revealed = false      // Athena has named Ithaca and the mist is gone
@@ -23,6 +24,8 @@ VAR climbed = false       // he has left the beach, so Athena is on her way to S
 VAR way = ""              // "road" or "goat": how he reached the farm
 VAR saw_face = false
 VAR saw_ship = false
+VAR saw_town = false
+VAR met_herdsman = false
 VAR watched = false       // he saw Eumaeus lay the empty place
 VAR met_dogs = false
 VAR called = false
@@ -40,6 +43,8 @@ VAR welcomed = false
 - "spring": -> spring ->
 - "headland": -> headland ->
 - "ledge": -> ledge ->
+- "town_road": -> town_road ->
+- "herdsman": -> herdsman ->
 - "dogs": -> dogs ->
 - "gate": -> gate ->
 }
@@ -111,6 +116,23 @@ Eat, my beauties. Better you grow fat than those men in his hall. # aside:Eumaeu
 There. Your place, master, same as every day. # aside:Eumaeus
 ->->
 
+=== town_road ===
+~ saw_town = true
+That way is the town, and the men in my house. Eumaeus first. # sight
+->->
+
+// He is driving the day's boar down. He says nothing unless he is spoken to.
+=== herdsman ===
+~ met_herdsman = true
+{ disguised:
+    Mind the boar, old man. He’s our fattest, so he’s for the suitors. They want another every day. # speaker:Herdsman
+    Go on up to Eumaeus. He’s never turned a hungry man away. # speaker:Herdsman
+- else:
+    My lord! I took you for one of the suitors. This boar’s for them. They want our fattest, every day. # speaker:Herdsman
+    You’re not one of them, are you? Then go up to Eumaeus. If they ask me, I met no one. # speaker:Herdsman
+}
+->->
+
 // ───────────── Book 14 · the farm
 
 === dogs ===
@@ -175,6 +197,10 @@ The road bends away to the right. A goat path goes straight up.
 === road ===
 + {not saw_face} [Turn off to the spring]
     -> spring -> road
++ {not met_herdsman} [Speak to the man driving a boar]
+    -> herdsman -> road
++ {not saw_town} [Look along the road to town]
+    -> town_road -> road
 + [Go on to the farm]
     -> farm
 

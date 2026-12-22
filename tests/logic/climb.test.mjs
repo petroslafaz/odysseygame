@@ -15,7 +15,7 @@ for (const hide of [true, false])
             const scene = perform(name, facts);
             for (let beat; (beat = scene.next());) {
               said.push(beat.words);
-              if (beat.kind === "speech") boxes++;
+              if (beat.kind === "speech" && name !== "herdsman") boxes++;
               if (beat.answers.length) scene.answer(pick);
             }
           };
@@ -37,7 +37,9 @@ for (const hide of [true, false])
           }
           facts.way = way;
           if (look)
-            for (const s of way === "road" ? ["spring"] : ["headland", "ledge"])
+            for (const s of way === "road"
+              ? ["town_road", "herdsman", "spring"]
+              : ["headland", "ledge"])
               play(s);
           // A save is only the facts.
           Object.assign(facts, JSON.parse(JSON.stringify(facts)));

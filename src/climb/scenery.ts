@@ -23,12 +23,14 @@ import { hounds } from "../people/hounds";
 import { offering } from "../story/gifts";
 import { homecoming } from "../story/return";
 import type { Chapter } from "../story/story";
+import { homestead, neglected } from "./homestead";
 import {
   chestAt,
   farm,
   goatPath,
   ground,
   headland,
+  herdAt,
   hillside,
   ledge,
   nearest,
@@ -37,7 +39,9 @@ import {
   shipAt,
   shore,
   solid,
+  terraces,
   wall,
+  type Spot,
 } from "./land";
 
 // The game's farm, carried up to its terrace. Add these to a place in the
@@ -80,6 +84,8 @@ export function build() {
   solid(yard.x + 6.36, yard.z - 4.24, 0.4);
   solid(yard.x + 6.17, yard.z - 6.94, 0.5);
 
+  const homely = homestead();
+  neglected();
   water();
   moved(
     () => herds.push(pigs()),
@@ -95,7 +101,8 @@ export function build() {
   return {
     gifts,
     dogs,
-    update(t: number, placeLaid: boolean) {
+    update(t: number, dt: number, him: Spot, placeLaid: boolean) {
+      homely(t, dt, him);
       for (const herd of herds) for (const pig of herd) pig(t);
       props.update(t, {
         stage: "farm",
@@ -244,6 +251,7 @@ function growth() {
     [pool.x + 1, pool.z - 1, 6.5],
     [headland.x, headland.z, 3.6],
     [ledge.x, ledge.z, 3],
+    [herdAt.x, herdAt.z, herdAt.w],
   ];
   const free = (x: number, z: number, room: number) =>
     shore(x, z) > 1.8 &&
@@ -251,6 +259,13 @@ function growth() {
     !(
       Math.abs(x - farm.x) < farm.w + room + 0.4 &&
       Math.abs(z - farm.z) < farm.d + room + 0.4
+    ) &&
+    !terraces.some(
+      ({ x0, x1, z: at }) =>
+        x > x0 - room - 0.6 &&
+        x < x1 + room + 0.6 &&
+        z > at - 2.4 - room &&
+        z < at + 1.2 + room,
     ) &&
     !keep.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + room);
   // Leaves toward the camera would hide whoever walks behind them.
