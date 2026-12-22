@@ -55,6 +55,15 @@ p {
     #d9eeeef2 calc(var(--mr, 140px) * 2.2)
   );
 }
+/* The same soft dark frame as the game. */
+#vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 49% 44%, transparent 54%, #24172e20 100%),
+    linear-gradient(#12213059, transparent 19%, transparent 80%, #10243540);
+}
 header {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
@@ -88,9 +97,31 @@ button {
   touch-action: manipulation;
 }
 header button {
-  min-height: 40px;
-  padding: 0 13px;
-  font-size: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  box-shadow:
+    0 3px 9px #20162a36,
+    inset 0 0 0 3px #1024347a,
+    inset 0 0 0 4px #ffdf941c;
+}
+header svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#badge {
+  width: 44px;
+  color: var(--gold);
+  filter: drop-shadow(0 3px 5px #0004);
+}
+[aria-pressed="true"] .off,
+[aria-pressed="false"] .on {
+  display: none;
 }
 button[aria-pressed="true"],
 #again {

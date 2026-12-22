@@ -16,10 +16,11 @@ import {
   stick,
   tau,
 } from "../world/art";
+import { human } from "../people/actors";
 import { rocks, top } from "../world/island";
 import { pot } from "../world/scenery";
 import { goat } from "../world/square";
-import { farm, ground, herdAt, pool, solid, type Spot } from "./land";
+import { clear, farm, ground, herdAt, pool, solid, type Spot } from "./land";
 
 // Every stretch of the way has something somebody made, or somebody alive.
 // That is what the smaller island does well.
@@ -115,10 +116,28 @@ function well(x: number, z: number) {
         0.42,
         i * 0.05,
       );
-  for (let i = 0; i < 7; i++) {
-    const bx = x - 1.7 + i * 0.6;
-    bush(bx, y + 0.35, z - 1.9, 0.34, i);
-    blossoms(bx, y + 0.95, z - 1.72, 0.3, ["#d8416d", "#ef7f97"], 4);
+  // Roses, thick at one end and gone at the other.
+  for (const [dx, dy, size, n] of [
+    [-1.75, 0.2, 0.42, 3],
+    [-1.25, 0.42, 0.38, 4],
+    [-0.7, 0.35, 0.3, 2],
+    [0.55, 0.38, 0.27, 1],
+    [1.5, 0.15, 0.4, 3],
+  ]) {
+    bush(x + dx, y + dy, z - 1.85, size, dx * 7);
+    for (let k = 0; k < n; k++)
+      ball(
+        plants,
+        k % 2 ? "#ef7f97" : "#d8416d",
+        x + dx + 0.34 * sin(k * 2.3 + dx * 5),
+        y + dy + size * (0.75 + 0.35 * cos(k * 1.9 + dx)),
+        z - 1.6,
+        0.1,
+        0.09,
+        0.1,
+        k,
+        true,
+      );
   }
   pot(g, 1.35, 0, 0.35, 0.72);
   pot(g, 1.62, 0, -0.3, 0.52);
@@ -145,7 +164,7 @@ function springSide() {
   ] as const)
     ball(g, c, x, 1.02, z, 0.1);
   solid(a.x, a.z, 0.7);
-  blossoms(a.x - 0.1, y + 0.12, a.z + 0.75, 0.45, ["#fff6e2", "#e23a26"], 9);
+  blossoms(a.x - 0.1, y + 0.12, a.z + 0.75, 0.3, ["#fff6e2"], 4);
   pot(land, a.x - 0.95, y, a.z + 0.25, 0.62);
   for (const [x, z, s] of [
     [-4.4, -3.2, 0.7],
@@ -311,18 +330,18 @@ function household() {
     [27.9, -50.6],
   ]) {
     bush(x, y, z, 0.42, x);
-    blossoms(x, y + 0.62, z + 0.12, 0.3, ["#fff6e2", "#d8416d"], 5);
+    if (x < 15) blossoms(x, y + 0.62, z + 0.12, 0.25, ["#fff6e2"], 3);
   }
 }
 
 // Goats on the goat path. They get out of his way, uphill.
 function goats() {
   const each = [
-    [1.6, -19.6],
-    [2.9, -22.4],
-    [-5.2, -24.8],
-    [1.2, -26.2],
-    [-5.6, -21.6],
+    [1.3, -20],
+    [2.3, -21.6],
+    [-4.4, -24],
+    [-6.2, -22.8],
+    [-6.4, -20.6],
   ].map(([x, z], i) => {
     const before = scene.children.length,
       pose = goat(i % 3),
@@ -338,8 +357,10 @@ function goats() {
         d = Math.hypot(ax, az) || 1,
         away = d < 3 && Math.hypot(g.dx, g.dz) < 6;
       if (away) {
-        g.dx += (ax / d) * dt * 4.4;
-        g.dz += ((az - 0.8) / d) * dt * 4.4;
+        const dx = g.dx + (ax / d) * dt * 4.4,
+          dz = g.dz + ((az - 0.8) / d) * dt * 4.4;
+        // Sure-footed, but never off the edge or into a tree.
+        if (clear(g.x + dx, g.z + dz)) [g.dx, g.dz] = [dx, dz];
         g.turn = Math.atan2(ax, az - 0.8);
       } else if (d > 9) {
         g.dx *= 1 - dt * 0.3;
@@ -416,11 +437,41 @@ function birds() {
   };
 }
 
+// Two people with their own day to get on with. Both are invented. They look up
+// at him, and go back to it. Neither has a word to say.
+function neighbours() {
+  const woman = human("maid"),
+    boy = human("goatherd");
+  const spot = { x: 21.1, z: -4.2 },
+    rock = { x: -4.7, z: -20.9 };
+  boy.root.scale.multiplyScalar(0.78);
+  woman.root.position.set(spot.x, ground(spot.x, spot.z), spot.z);
+  boy.root.position.set(rock.x, ground(rock.x, rock.z), rock.z);
+  solid(spot.x, spot.z, 0.45);
+  solid(rock.x, rock.z, 0.4);
+  return (t: number, dt: number, him: Spot) => {
+    for (const [who, own, i] of [
+      [woman, -1.9, 0],
+      [boy, 0.5 + 0.7 * sin(t * 0.23), 1],
+    ] as const) {
+      const p = who.root.position,
+        near = Math.hypot(him.x - p.x, him.z - p.z) < 4.6,
+        a =
+          (near ? Math.atan2(him.x - p.x, him.z - p.z) : own) -
+          who.root.rotation.y;
+      who.root.rotation.y += Math.atan2(sin(a), cos(a)) * Math.min(1, dt * 2.6);
+      // She leans to the rope, hand over hand.
+      who.root.rotation.x = i || near ? 0 : 0.09 + 0.09 * sin(t * 2.2);
+      who.pose(t + i * 3, 0, dt);
+    }
+  };
+}
+
 export function waysides() {
   well(19.9, -4.9);
   camp();
   household();
-  const live = [springSide(), goats(), birds()];
+  const live = [springSide(), goats(), birds(), neighbours()];
   return (t: number, dt: number, him: Spot) => {
     for (const update of live) update(t, dt, him);
   };

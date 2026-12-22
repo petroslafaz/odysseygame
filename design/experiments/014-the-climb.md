@@ -41,7 +41,7 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 | An altar of the Nymphs above a spring where everyone who passes leaves an offering | *Homer*, Od. 17. He puts it at the spring near the town, so its place here is *invented* |
 | The palace with its courts, wall and gates, known at once among other houses | *Homer*, Od. 17. Its shape here is *inference* and its place on the ridge is *invented* |
 | Smoke over the palace from the suitors’ meals | *Inference* |
-| The well with roses, the herdsman’s awning, the washing, the firewood, the goats and small birds | *Invented* |
+| The well with roses, the herdsman’s awning, the washing, the firewood, the goats and small birds, the woman at the well, the goat boy, the stone steps on the road | *Invented* |
 | Two ways up, the ledge over the yard, his reflection, seeing the ship from the headland | *Invented* |
 
 ## Second pass, 22 December
@@ -68,13 +68,21 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 - **Something made on each stretch.** A well with roses at the foot of the road, the herdsman’s awning and dinner, the Nymphs’ altar at the spring, and washing, firewood, jars and baskets at the farm.
 - **The goat path.** Goats hop out of his way and small birds go up. Where the path opens over the sea, the camera draws back until the bay he woke in and his own roof are both in view, with the suitors’ smoke over it. Nobody says a word.
 
+**Sixth pass, 22 December.** “Better, think too many flowers the path feels off and we are still not there.” Again measured against the main game.
+
+- **Flowers.** Six loose drifts on the whole hill, where there were about two hundred clumps. A few roses stay at the well, and the wild pear on the farm wall.
+- **The path.** It had no edge: pale earth faded into pale grass, with stones strewn over it. It is now narrow with a clear edge. Where the road climbs it has broad stone steps with a kerb, made like the stairs at the beach, with level ground between. The goat path stays rough earth, as in Homer (Od. 14).
+- **The ground.** Fewer, taller cliffs with quiet meadows between them, in the main game’s own colours.
+- **The frame.** The main game’s soft dark edges, sun badge and icon buttons.
+- **Two people.** A woman drawing water at the well and a boy with the goats. They look up at him and go back to it, and say nothing.
+
 ## Scripted evidence
 
 `npm run test:climb` walks the page at phone size: up the road in disguise with the gifts hidden, up the goat path in his own face with the gifts left, and straight up without her advice. It checks that no box opens on the hill, that the mist keeps him on the beach, that a held thumb steers and letting go stops him, and that closing the page halfway up keeps his place and his story. `tests/logic/climb.test.mjs` plays 48 routes through the Ink.
 
 It also checks that the camera draws back at the overlook and that no words appear there. The hill is drawn in squares, so the phone draws only what is in view.
 
-Only Petros has played it on a real phone, before the fifth pass. Whether it has the main game’s charm is for him to judge.
+Only Petros has played it on a real phone, before the sixth pass. Whether it has the main game’s charm is for him to judge.
 
 ## Open
 

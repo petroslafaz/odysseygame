@@ -15,6 +15,7 @@ import {
   sin,
   tau,
   type Node,
+  clamp,
 } from "../world/art";
 import { rocks, top } from "../world/island";
 import { tiled } from "./tiles";
@@ -256,42 +257,112 @@ function lurkingShip() {
   };
 }
 
-// Worn earth, with flagstones set into the steep parts where feet slipped.
+// The road, made the way the stairs at the beach are: broad stone steps with a
+// low kerb where it climbs, beaten earth where it is level.
 function steps() {
   const rand = randomSequence(9),
-    length = road.getLength();
-  for (let s = 1; s < length - 14; s += rand(0.6, 0.95)) {
-    const p = road.getPointAt(s / length),
-      t = road.getTangentAt(s / length);
-    if (Math.abs(t.y) < 0.1 && rand() < 0.75) continue;
-    const across = Math.atan2(t.x, t.z);
-    for (let k = rand() < 0.5 ? 2 : 1, i = 0; i < k; i++) {
-      const off =
-          k > 1 ? (i ? 0.5 : -0.5) + rand(-0.14, 0.14) : rand(-0.4, 0.4),
-        x = p.x + off * cos(across) + rand(-0.1, 0.1),
-        z = p.z - off * sin(across) + rand(-0.1, 0.1),
-        w = rand(0.34, 0.52);
-      ball(
-        land,
-        choose(limestone),
-        x,
-        ground(x, z) + 0.01,
-        z,
-        k > 1 ? w : w * 1.25,
-        0.09,
-        w * 0.72,
-        across + rand(-0.4, 0.4),
+    length = road.getLength(),
+    slab = ["#ffe1b0", "#ffe6bc", "#ffedca"],
+    rise = (s: number) => road.getTangentAt(clamp(s / length)).y;
+  const at = (s: number, off: number) => {
+    const p = road.getPointAt(clamp(s / length)),
+      t = road.getTangentAt(clamp(s / length)),
+      a = Math.atan2(t.x, t.z);
+    return { x: p.x + off * cos(a), y: p.y, z: p.z - off * sin(a), a };
+  };
+  let climbing = false,
+    turns = 0;
+  for (let s = 0.4, i = 0; s < length - 6; s += 0.45, i++) {
+    const steep = rise(s) > 0.13;
+    // A block ends the kerb. Here and there one still holds a lamp bowl.
+    if (steep !== climbing) {
+      turns++;
+      for (const side of [-1, 1]) {
+        const p = at(s, side * 1.42);
+        ball(land, choose(rocks), p.x, p.y, p.z, 0.42, 0.42, 0.4, i);
+        if (turns % 4 !== 1) continue;
+        cyl(land, "#7c3a26", p.x, p.y + 0.5, p.z, 0.17, 0.1, 0.17);
+        cyl(land, "#35202a", p.x, p.y + 0.59, p.z, 0.12, 0.12, 0.02);
+      }
+    }
+    climbing = steep;
+    if (!steep) continue;
+    const p = at(s, 0),
+      g = group(land, p.x, p.y, p.z, p.a),
+      seam = rand(-0.7, 0.7);
+    box(g, choose(rocks), 0, -0.36, 0, 2.5, 0.66, 0.5);
+    for (const side of [-1, 1]) {
+      box(
+        g,
+        choose(slab),
+        (side * 1.25 + seam) / 2,
+        0.0,
+        0,
+        1.24 - seam * side,
+        0.12,
+        0.47,
+        rand(-0.012, 0.012),
+      );
+      if (i % 2) continue;
+      box(
+        g,
+        choose(rocks),
+        side * 1.42,
+        -0.12,
+        0.1,
+        0.42,
+        rand(0.62, 0.76),
+        0.88,
+        rand(-0.06, 0.06),
       );
     }
   }
-  // Loose stones kicked along the goat path.
-  for (let i = 0; i < 90; i++) {
-    const p = goatPath.getPointAt(rand(0.06, 0.97)),
-      x = p.x + rand(-1.3, 1.3),
-      z = p.z + rand(-1.3, 1.3),
-      w = rand(0.05, 0.17);
-    ball(land, choose(limestone), x, ground(x, z), z, w, w * 0.6, w, i, true);
+  // Two short stretches somebody paved: by the well, and up to the gate.
+  for (let s = 0; s < length - 8; s += 0.56) {
+    const { x, z } = at(s, 0);
+    if (rise(s) > 0.1 || !((x > 14 && z > -9) || (z < -31 && z > -38)))
+      continue;
+    for (const side of [-1, 1]) {
+      if (rand() < 0.16) continue;
+      const p = at(s + (side > 0 ? 0.24 : 0), side * 0.36 + rand(-0.05, 0.05));
+      box(
+        land,
+        choose(rocks),
+        p.x,
+        ground(p.x, p.z) + 0.01,
+        p.z,
+        rand(0.6, 0.7),
+        0.09,
+        rand(0.46, 0.52),
+        p.a + rand(-0.05, 0.05),
+      );
+    }
   }
+  // Flat pebbles trodden into the earth, and a few loose ones on the goat path.
+  for (const [way, n, wide] of [
+    [road, 210, 1.2],
+    [goatPath, 190, 0.9],
+  ] as const)
+    for (let i = 0; i < n; i++) {
+      const u = rand(0.02, 0.97),
+        p = way.getPointAt(u);
+      if (way === road && rise(u * length) > 0.1) continue;
+      const x = p.x + rand(-wide, wide),
+        z = p.z + rand(-wide, wide),
+        w = rand(0.04, 0.17);
+      ball(
+        land,
+        choose(["#ffe9b8", "#edb571", "#ffefbc"]),
+        x,
+        ground(x, z) + 0.01,
+        z,
+        w,
+        way === road ? 0.014 : w * rand(0.1, 0.5),
+        w * 0.6,
+        i,
+        true,
+      );
+    }
 }
 
 function growth() {
@@ -303,6 +374,9 @@ function growth() {
     [headland.x, headland.z, 3.6],
     [ledge.x, ledge.z, 3],
     [overlook.x, overlook.z, 2.4],
+    // Room for the goats and the boy who minds them.
+    [-5, -22.4, 2.4],
+    [1.6, -20.8, 1.8],
     // The front of the palace stays open to the view.
     [home.x - 5, home.z + 12, 5],
     [home.x + 4, home.z + 12, 5],
@@ -389,7 +463,7 @@ function growth() {
       const top = high + rand(-0.35, 0.05),
         h = top - low + 0.5,
         tint = choose(kind < 0.7 ? rocks : limestone);
-      if (kind < 0.62)
+      if (kind < 0.9)
         ball(
           land,
           tint,
@@ -411,12 +485,12 @@ function growth() {
           w * 0.84,
           w * 1.06,
           h,
-          kind < 0.8 ? 5 : 6,
+          kind < 0.95 ? 5 : 6,
         ).rotation.set(rand(-0.1, 0.1), rand(0, tau), rand(-0.1, 0.1));
       solid(px, pz, w * 0.72);
     }
   // Caper and ivy hang on the bare faces between one bend and the next.
-  for (let i = 0, n = 0; i < 9000 && n < 150; i++) {
+  for (let i = 0, n = 0; i < 9000 && n < 60; i++) {
     const x = rand(-9, 47),
       z = rand(-60, 3),
       d = nearest(x, z).distance;
@@ -426,14 +500,14 @@ function growth() {
     n++;
   }
   // Dry grass leans in over the edges of the ways.
-  for (let i = 0; i < 9000; i++) {
+  for (let i = 0; i < 7000; i++) {
     const x = rand(-9, 47),
       z = rand(-60, -1),
       d = nearest(x, z).distance;
-    if (d < 1.55 || d > 2.7 || inYard(x, z)) continue;
+    if (d < rand(1.5, 2.1) || d > rand(2, 6) || inYard(x, z)) continue;
     if (Math.hypot(x - pool.x, z - pool.z) < pool.r + 0.9) continue;
     if (Math.hypot(x - cave.x, z - cave.z) < 3.2) continue;
-    tuft(x, ground(x, z), z, rand(0.2, 0.42));
+    tuft(x, ground(x, z), z, rand(0.12, 0.34));
   }
   const trees: [number, number][] = [];
   const apart = (x: number, z: number, d: number) =>

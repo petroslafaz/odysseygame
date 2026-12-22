@@ -231,25 +231,32 @@ export function homestead() {
   };
 }
 
-/** Poppies and daisies in drifts, thickest beside the paths. */
+/** A handful of loose drifts, each of one kind and each somewhere he would
+ * look. Everywhere else is grass, so that these are noticed. */
 export function flowers(free: (x: number, z: number) => boolean) {
   const rand = randomSequence(58),
-    kinds = ["#e23a26", "#e23a26", "#fff6e2", "#e8512f"];
-  for (let i = 0; i < 210; i++) {
-    const cx = rand(-8, 44),
-      cz = rand(-62, -3),
-      kind = kinds[Math.floor(rand(0, 4))];
-    if (!free(cx, cz)) continue;
-    for (let j = 0; j < 7; j++) {
-      const x = cx + rand(-0.42, 0.42),
-        z = cz + rand(-0.32, 0.32);
+    red = "#e23a26",
+    white = "#fff6e2";
+  for (const [cx, cz, kind, n] of [
+    [22.6, -8.6, red, 9],
+    [31.4, -14.8, white, 7],
+    [6, -23.6, red, 8],
+    [-3.2, -13.2, white, 8],
+    [-7, -28.6, red, 7],
+    [25.4, -37.4, red, 6],
+  ] as [number, number, string, number][])
+    for (let j = 0; j < n; j++) {
+      const a = rand(0, tau),
+        far = 1.3 * rand() ** 1.4,
+        x = cx + far * cos(a),
+        z = cz + far * sin(a);
       if (!free(x, z)) continue;
       const y = ground(x, z),
-        h = rand(0.18, 0.34);
+        h = rand(0.2, 0.42),
+        size = rand(0.075, 0.115);
       stick(plants, "#7d9440", [x, y, z], [x, y + h, z], 0.018, 0.012, 3);
-      ball(plants, kind, x, y + h, z, 0.115, 0.075, 0.115, j);
+      ball(plants, kind, x, y + h, z, size, size * 0.8, size, j);
     }
-  }
 }
 
 // Eumaeus's fire. It shows where he lives from a long way down the hill.

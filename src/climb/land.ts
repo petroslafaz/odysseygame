@@ -96,6 +96,26 @@ const curve = (corners: [number, number, number][]) =>
     false,
     "centripetal",
   );
+// Between one bend and the next it climbs by a flight of steps, with level
+// ground at either end to stand and look from.
+const GRADE = 0.36;
+const flighted = (corners: [number, number, number][]) => {
+  const plan = curve(corners),
+    last = corners.length - 1,
+    fine = 12;
+  return curve(
+    Array.from({ length: last * fine + 1 }, (_, i) => {
+      const k = Math.min(last - 1, Math.floor(i / fine)),
+        u = i / fine - k,
+        p = plan.getPoint(i / (last * fine)),
+        [a, b] = [corners[k], corners[k + 1]],
+        up = b[1] - a[1],
+        long = Math.hypot(b[0] - a[0], b[2] - a[2]),
+        part = up > 0.9 ? clamp(up / GRADE / long, 0.3, 1) : 1;
+      return [p.x, mix(a[1], b[1], clamp((u - 0.5) / part + 0.5)), p.z];
+    }),
+  );
+};
 /** The easy road. It winds, and the yard dogs see whoever comes up it. */
 const winding: [number, number, number][] = [
   [3, 0.05, -2],
@@ -119,7 +139,7 @@ const toTown: [number, number, number][] = [
   [39, 3.5, -8],
   [50, 3.3, -8.4],
 ];
-export const road = curve(winding);
+export const road = flighted(winding);
 /** Eumaeus's man takes the day's boar down it and off to town. */
 export const droving = curve([...winding.slice(3, 14).reverse(), ...toTown]);
 /** Steeper and shorter. It comes out on a ledge over the yard. */
@@ -153,7 +173,7 @@ export const tracks = [
 ];
 const ways = [road, goatPath, ...tracks].map((c, i) => ({
   // The road is broad, the others narrow.
-  narrow: i ? 0.5 : 0,
+  narrow: i ? 0.65 : 0,
   marks: c.getSpacedPoints(Math.round(c.getLength() * 1.6)),
 }));
 export function nearest(x: number, z: number) {
@@ -165,6 +185,20 @@ export function nearest(x: number, z: number) {
       if (d < distance) [distance, y] = [d, p.y];
     }
   return { distance, y };
+}
+/** The height of the ways round about, for the banks between them. */
+function between(x: number, z: number, closest: number) {
+  let sum = 0,
+    weight = 0;
+  for (const { marks, narrow } of ways)
+    for (const p of marks) {
+      const d = Math.hypot(p.x - x, p.z - z) + narrow - closest;
+      if (d > 3) continue;
+      const w = Math.exp(-3 * d);
+      sum += w * p.y;
+      weight += w;
+    }
+  return sum / weight;
 }
 
 // Distance inland. The sea's shader repeats it.
@@ -206,6 +240,9 @@ const pads = [
   { x: cave.x, z: cave.z + 0.3, y: 0.04, w: 1.7, d: 2.2, soft: 1.3 },
   { x: 0.4, z: -0.6, y: 0.03, w: 5.4, d: 4, soft: 2.4 },
   { ...farm, soft: 2.2 },
+  // The well, and the slope where the herd roots.
+  { x: 20, z: -4.6, y: 2.4, w: 2.4, d: 1.5, soft: 2 },
+  { ...herdAt, y: 5.5, w: herdAt.w + 0.8, soft: 2.4 },
   { ...home, w: 11.5, d: 7.5, soft: 3.5 },
   { ...overlook, y: 10.9, w: 1.2, d: 1.2, soft: 1.4 },
   { x: pool.x, z: pool.z - 0.8, y: pool.y, w: 4.8, d: 3.8, soft: 2.4 },
@@ -216,9 +253,10 @@ function rise(x: number, z: number) {
   let h =
     climb(z) + 0.8 * sin(x * 0.17 + z * 0.11) + 0.5 * sin(x * 0.37 - z * 0.23);
   h *= smooth(0.7, 5.5, shore(x, z));
-  const step = 1.5,
+  // Few steps and tall ones: wide meadows with a clear cliff between them.
+  const step = 3,
     level = Math.floor(h / step);
-  h = (level + smooth(0.66, 0.95, h / step - level)) * step;
+  h = (level + smooth(0.76, 0.96, h / step - level)) * step;
   for (const p of pads) {
     const away = Math.hypot(
       Math.max(0, Math.abs(x - p.x) - p.w),
@@ -226,8 +264,12 @@ function rise(x: number, z: number) {
     );
     h = mix(p.y, h, smooth(0.2, p.soft, away));
   }
-  const way = nearest(x, z);
-  return mix(way.y, h, smooth(1.3, 3.4, way.distance));
+  const { y, distance: d } = nearest(x, z);
+  return mix(
+    d > 1.4 && d < 5.5 ? mix(y, between(x, z, d), smooth(1.4, 2, d)) : y,
+    h,
+    smooth(1.5, 5, d),
+  );
 }
 
 // Heights are read many times a frame, so they are worked out once on a grid.
@@ -269,11 +311,12 @@ export function hillside() {
     ground,
     fromPath: (x, z) => nearest(x, z).distance,
     tones: {
-      path: "#ffdc9f",
-      dry: "#dcb648",
-      green: "#adae42",
+      path: "#ffdfa6",
+      dry: "#cfab45",
+      green: "#a3a43f",
       rock: [...limestone, ...rocks],
     },
+    calm: true,
     hole: (x, z) => Math.hypot(x - pool.x, z - pool.z) < pool.r + 0.3,
   });
 }

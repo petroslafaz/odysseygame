@@ -24,6 +24,8 @@
 
 **The goal Petros set, 22 December.** The wider world should reach the same charm as the smaller world in the main game. A side by side comparison led to green groves, fewer bare rocks, something handmade on each stretch, and goats, birds and a wordless first view of the palace on the goat path. **Lesson:** the small island is charming because no screen of it is without a tree, a made thing or a living thing. Hold every screen of the wide one to that.
 
+**The same evening.** “Too many flowers, the path feels off and we are still not there.” The path had no edge and the ground was crumpled everywhere. **Lesson:** charm needs quiet ground. Paths with clear edges, stone steps where it climbs, wide meadows, and only a few drifts of flowers.
+
 **Open.** Whether it now has that charm, and whether to keep, revise or discard it.
 
 ## A hilly Ithaca, seen in 3D

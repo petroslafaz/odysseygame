@@ -175,10 +175,13 @@ export function carve(area: {
   hole?: (x: number, z: number) => boolean;
   /** Other colours for the path, the dry grass, the green and the rock. */
   tones?: { path: string; dry: string; green: string; rock: string[] };
+  /** Smaller facets, a path with a clear edge, and grass lit as if it lay
+   * flat, so the ground is quiet and only the rock is broken. */
+  calm?: boolean;
 }) {
   const { ground, fromPath, x: x0, z: z0 } = area;
   const rand = randomSequence(1312),
-    size = 0.8,
+    size = area.calm ? 0.5 : 0.8,
     nx = Math.round(area.wide / size),
     nz = Math.round(area.deep / size);
   const heights: number[][] = [];
@@ -189,6 +192,7 @@ export function carve(area: {
       ),
     );
   const position: number[] = [],
+    facing: number[] = [],
     colour: number[] = [];
   const tones = area.tones ?? {
     path: "#ffda99",
@@ -203,10 +207,11 @@ export function carve(area: {
     a = new T.Vector3(),
     b = new T.Vector3(),
     d = new T.Vector3(),
+    up = new T.Vector3(0, 1, 0),
     normal = new T.Vector3();
   // Nudge each corner off the grid so the facets fall like broken stone.
   const nudge = heights.map((row) =>
-    row.map(() => [rand(-0.24, 0.24), rand(-0.24, 0.24)]),
+    row.map(() => [rand(-0.3, 0.3) * size, rand(-0.3, 0.3) * size]),
   );
   const at = (i: number, j: number) => {
     const [u, v] = nudge[j][i];
@@ -221,15 +226,33 @@ export function carve(area: {
       // Sand and shallows belong to the sea's shader.
       if (Math.max(p.y, q.y, s.y, t.y) < 0.06) continue;
       if (area.hole?.((p.x + t.x) / 2, (p.z + t.z) / 2)) continue;
-      const way = fromPath(p.x, p.z);
+      const corner = area.calm ? 0 : fromPath(p.x, p.z);
       for (const tri of [
         [p, q, s],
         [s, q, t],
       ]) {
         [a, b, d].forEach((v, k) => v.copy(tri[k]));
+        // Each small facet is judged by its own middle, so the edge runs true.
+        const way = area.calm
+          ? fromPath((a.x + b.x + d.x) / 3, (a.z + b.z + d.z) / 3)
+          : corner;
         normal.copy(b).sub(a).cross(d.clone().sub(a)).normalize();
         if (normal.y < 0.74)
           c.set(tones.rock[Math.floor(rand(0, tones.rock.length))]);
+        else if (area.calm)
+          c.copy(pale)
+            .lerp(
+              gold,
+              // Grass thins out into the sand.
+              clamp((way - 1.2 + rand(-0.12, 0.12)) * 2) *
+                clamp((a.y - 0.05) * 1.6),
+            )
+            .lerp(
+              green,
+              clamp((way - 2.4) * 0.35) *
+                clamp((a.y - 0.4) * 1.6) *
+                clamp(0.45 + 0.5 * sin(p.x * 0.19 + 2 * sin(p.z * 0.11))),
+            );
         else
           c.copy(pale)
             .lerp(gold, clamp((way - 1.5 + rand(-0.5, 0.5)) * 0.4))
@@ -238,21 +261,24 @@ export function carve(area: {
               clamp((way - 3) * 0.2) *
                 clamp(0.35 + 0.5 * sin(p.x * 0.19 + 2 * sin(p.z * 0.11))),
             );
-        c.multiplyScalar(area.tones ? rand(0.972, 1.018) : rand(0.94, 1.035));
+        c.multiplyScalar(area.calm ? rand(0.965, 1.02) : rand(0.94, 1.035));
+        if (area.calm && normal.y >= 0.74) normal.lerp(up, 0.75).normalize();
         for (const v of tri) {
           position.push(v.x, v.y, v.z);
           colour.push(c.r, c.g, c.b);
+          facing.push(normal.x, normal.y, normal.z);
         }
       }
     }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(position, 3));
   geometry.setAttribute("color", new T.Float32BufferAttribute(colour, 3));
+  geometry.setAttribute("normal", new T.Float32BufferAttribute(facing, 3));
   const mesh = new T.Mesh(
     geometry,
     new T.MeshStandardMaterial({
       vertexColors: true,
-      flatShading: true,
+      flatShading: !area.calm,
       roughness: 1,
       side: T.DoubleSide,
     }),
