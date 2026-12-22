@@ -20,6 +20,7 @@ import {
   ground,
   headland,
   herdAt,
+  inYard,
   ledge,
   pass,
   pool,
@@ -466,13 +467,10 @@ const above = goatPath.getPointAt(0.74),
 let vanishing = 0,
   dogsAt = 0,
   endAt = 0;
-const inYard = () =>
-  pos.x > farm.x - farm.w &&
-  pos.x < farm.x + farm.w &&
-  Math.abs(pos.z - farm.z) < farm.d &&
-  Math.abs(pos.y - farm.y) < 0.5;
-// From the gate he can pass the first sties before the dogs have him.
-const scented = () => inYard() && pos.x > 12.4 && pos.z < gate.z - 7.5;
+
+// He gets a few steps past the gate before the dogs have him.
+const scented = () =>
+  inYard(pos.x, pos.z) && pos.x > 12 && pos.z < gate.z - 2.6;
 const looking = (p: Spot, near: number) => still > 0.7 && far(pos, p) < near;
 function notice() {
   if (facts.revealed && !facts.climbed && pos.y > 1) {
@@ -701,7 +699,7 @@ sun.shadow.normalBias = 0.04;
 
 function placeName() {
   if (!facts.revealed) return "An unknown shore";
-  if (inYard()) return "Eumaeus’s farm";
+  if (inYard(pos.x, pos.z)) return "Eumaeus’s farm";
   if (far(pos, townward) < 5) return "The road to town";
   if (far(pos, pool) < 7) return "Arethusa’s spring";
   if (far(pos, headland) < 3) return "The headland";
@@ -790,7 +788,7 @@ function live(dt: number) {
   sound.pigsNearby(
     Math.min(
       far(pos, herdAt) - 3,
-      Math.max(0, far(pos, { x: gate.x, z: gate.z - 8 }) - 7),
+      Math.max(0, far(pos, { x: gate.x, z: gate.z - 6 }) - 6),
     ),
   );
   const end = path[path.length - 1];

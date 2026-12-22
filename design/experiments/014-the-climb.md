@@ -35,7 +35,7 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 | The spring Arethusa and the pigs under Raven’s Rock | *Homer*, Od. 13 |
 | The suitors’ ship lying in wait | *Homer*, Od. 4. Their island Asteris is moved in close to the shore, which is *invented* |
 | The empty place Eumaeus still sets | *Inference* |
-| Twelve sties, a stone wall topped with thorn, split-oak stakes, the boars kept outside, men out with the herd, a fat boar sent to the suitors every day | *Homer*, Od. 14 |
+| Sties, a stone wall Eumaeus built himself with wild pear on top, the boars kept outside, men out with the herd, a fat boar sent to the suitors every day | *Homer*, Od. 14 |
 | Vine terraces nobody has mended, meeting the herdsman on the road, the gap in the wall | *Invented* |
 | Two ways up, the ledge over the yard, his reflection, seeing the ship from the headland | *Invented* |
 
@@ -45,7 +45,9 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 
 - **The road.** One of Eumaeus’s men drives the day’s boar down to the suitors, whether or not anyone is there. A beggar he walks past. At a man with a king’s face he stops and stares. He speaks only if spoken to, in two boxes that are extra to the 11.
 - **Beside it.** Boars root on the slope with a man watching them, and scatter when he walks among them. Three broken terrace walls stand with dead vines on them. A road goes off to the town, where the test ends.
-- **The farm.** Homer’s yard, with twelve sties either side of the way in. Its smoke shows from below. With sound on, the pigs are heard before they are seen.
+- **The farm.** Homer’s yard, with twelve sties either side of the way in (changed in the third pass). Its smoke shows from below. With sound on, the pigs are heard before they are seen.
+
+**Third pass, the same night.** Petros on the second pass: “It feels industrial it lost the charm.” Two straight rows of twelve identical pens, a rectangular wall and brick-like paving had made a factory. The yard is now small and crooked: a fieldstone wall with pear blossom, five round pens of different sizes, a sow with her litter under a tree. The road is worn earth with odd flagstones. Homer’s twelve sties and hundreds of pigs are not counted out, on purpose: the farm should feel like one man’s home before it feels large.
 
 Still thin: the beach (the olive and a real cave of the Nymphs) and the goat path (goats, a view of the palace). They wait for his answer on this pass.
 

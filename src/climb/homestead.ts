@@ -1,7 +1,6 @@
 import * as T from "three";
 import {
   ball,
-  box,
   choose,
   cos,
   group,
@@ -14,243 +13,216 @@ import {
   tau,
 } from "../world/art";
 import { rocks } from "../world/island";
+import { olive } from "../world/olive";
 import { smokePoint } from "../world/scenery";
 import { herd, type Pig } from "./herd";
 import {
-  backGap,
   farm,
   gate,
   ground,
   herdAt,
+  shadeTree,
   solid,
   sties,
   terraces,
   wall,
+  walls,
   type Spot,
 } from "./land";
 
-const thorn = ["#4f5d2c", "#66702f", "#3f4d2a", "#7a7a3a"],
-  oak = ["#4a2f22", "#5b3a27", "#3c2720"],
-  reed = ["#c79a4c", "#b5873f", "#d8b063"];
+const hedge = ["#5f7a35", "#7d9440", "#4c6530", "#94a550"],
+  reed = ["#c79a4c", "#b5873f", "#d8b063", "#e2c07a"];
 
-/** A run of rough stones from one spot to another. */
+/** Fieldstones laid by hand along a line: no two the same, never level. */
 function stones(
-  a: Spot,
-  b: Spot,
+  line: T.Curve<T.Vector3>,
   high: number,
   thick: number,
-  rand: ReturnType<typeof randomSequence>,
+  rand: Rand,
   /** Where along it the stones have come down, 0 whole to 1 gone. */
   fallen = (_: number) => 0,
 ) {
-  const long = Math.hypot(b.x - a.x, b.z - a.z),
-    turn = Math.atan2(b.x - a.x, b.z - a.z),
-    n = Math.max(1, Math.round(long / 0.52));
-  for (let i = 0; i < n; i++) {
-    const u = (i + 0.5) / n,
-      x = a.x + (b.x - a.x) * u,
-      z = a.z + (b.z - a.z) * u,
-      left = high * (1 - fallen(u));
-    if (left < 0.12) {
-      if (rand() < 0.6) {
-        const s = rand(0.12, 0.3),
-          fx = x + rand(-0.9, 0.9),
-          fz = z + rand(-0.2, 1.3);
-        ball(land, choose(rocks), fx, ground(fx, fz), fz, s, s * 0.7, s, i);
+  const long = line.getLength();
+  for (let s = 0; s < long;) {
+    const w = rand(0.36, 0.66),
+      u = Math.min(1, (s + w / 2) / long),
+      p = line.getPointAt(u),
+      t = line.getTangentAt(u),
+      turn = Math.atan2(-t.z, t.x),
+      left = high * (1 - fallen(u)) * (0.9 + 0.13 * sin(s * 1.3));
+    s += w * 0.86;
+    if (left < 0.15) {
+      if (rand() < 0.55) {
+        const r = rand(0.12, 0.28),
+          x = p.x + rand(-0.8, 0.8),
+          z = p.z + rand(-0.2, 1.2);
+        ball(land, choose(rocks), x, ground(x, z), z, r, r * 0.7, r, s);
       }
       continue;
     }
-    const y = ground(x, z),
-      rows = Math.max(1, Math.round(left / 0.36));
-    for (let j = 0; j < rows; j++)
-      box(
+    for (let y = 0; y < left;) {
+      const h = rand(0.24, 0.4);
+      ball(
         land,
         choose(rocks),
-        x + rand(-0.04, 0.04),
-        y - 0.08 + (j + 0.5) * (left / rows),
-        z + rand(-0.04, 0.04),
-        thick * rand(0.86, 1.08),
-        (left / rows) * 1.02,
-        0.62,
-        turn + rand(-0.09, 0.09),
+        p.x + rand(-0.07, 0.07),
+        ground(p.x, p.z) + y + h * 0.36,
+        p.z + rand(-0.07, 0.07),
+        w * 0.64,
+        h * 0.66,
+        thick * rand(0.5, 0.64),
+        turn + rand(-0.25, 0.25),
       );
+      y += h * 0.82;
+    }
   }
 }
+type Rand = ReturnType<typeof randomSequence>;
+const line = (a: Spot, b: Spot) =>
+  new T.LineCurve3(new T.Vector3(a.x, 0, a.z), new T.Vector3(b.x, 0, b.z));
+const ring = (x: number, z: number, r: number, wobble: number) =>
+  new T.CatmullRomCurve3(
+    Array.from({ length: 9 }, (_, i) => {
+      const a = (i / 9) * tau,
+        far = r * (1 + 0.09 * sin(i * 2.4 + wobble));
+      return new T.Vector3(x + far * cos(a), 0, z + far * sin(a));
+    }),
+    true,
+  );
 
-/** Homer's yard (Od. 14): a high wall topped with thorn, stakes of split oak
- *  outside it, twelve sties within, and the boars left to sleep outside. */
+/** Eumaeus's yard (Od. 14): a wall he built himself, topped with wild pear.
+ *  Homer counts twelve sties and hundreds of pigs. This is the homely corner. */
 export function homestead() {
   const rand = randomSequence(1412);
-  const x0 = farm.x - farm.w + 0.2,
-    x1 = farm.x + farm.w - 0.2,
-    z0 = farm.z - farm.d + 0.2,
-    z1 = farm.z + farm.d - 0.2;
-  const runs: [Spot, Spot][] = [
-    [
-      { x: x0, z: z1 },
-      { x: gate.x - gate.r, z: z1 },
-    ],
-    [
-      { x: gate.x + gate.r, z: z1 },
-      { x: x1, z: z1 },
-    ],
-    [
-      { x: x1, z: z1 },
-      { x: x1, z: z0 },
-    ],
-    [
-      { x: x0, z: z0 },
-      { x: x0, z: backGap.z - backGap.r },
-    ],
-    [
-      { x: x0, z: backGap.z + backGap.r },
-      { x: x0, z: z1 },
-    ],
-  ];
-  for (const [a, b] of runs) {
-    stones(a, b, 1.35, 0.7, rand);
-    wall(
-      Math.min(a.x, b.x) - 0.45,
-      Math.min(a.z, b.z) - 0.45,
-      Math.max(a.x, b.x) + 0.45,
-      Math.max(a.z, b.z) + 0.45,
-    );
-    const long = Math.hypot(b.x - a.x, b.z - a.z),
-      across = a.z === b.z;
-    for (let i = 0; i < long * 2.6; i++) {
-      const u = rand(),
-        x = a.x + (b.x - a.x) * u,
-        z = a.z + (b.z - a.z) * u;
-      ball(
-        plants,
-        choose(thorn),
-        x + rand(-0.2, 0.2),
-        ground(x, z) + 1.38 + rand(0, 0.16),
-        z + rand(-0.2, 0.2),
-        rand(0.22, 0.42),
-        rand(0.16, 0.28),
-        rand(0.22, 0.4),
-        i,
-        true,
-      );
+  for (const w of walls) {
+    stones(w, 1.02, 0.62, rand);
+    const long = w.getLength();
+    for (let s = 0.2; s < long; s += 0.45) {
+      const p = w.getPointAt(s / long);
+      solid(p.x, p.z, 0.36);
     }
-    // Split oak, close together, along the front and the west side.
-    if (a.x === x1) continue;
-    for (let i = 0; i < long / 0.42; i++) {
-      const u = (i + 0.5) / (long / 0.42),
-        x = a.x + (b.x - a.x) * u - (across ? 0 : 0.62),
-        z = a.z + (b.z - a.z) * u + (across ? 0.62 : 0),
-        y = ground(x, z),
-        h = rand(0.75, 1.15);
-      stick(
-        land,
-        choose(oak),
-        [x, y - 0.1, z],
-        [x + rand(-0.06, 0.06), y + h, z + rand(-0.06, 0.06)],
-        0.1,
-        0.05,
-        5,
-      );
+    // Wild pear has seeded along the top, thick in places, and it's in flower.
+    for (let s = 0; s < long; s += 0.24) {
+      if (sin(s * 0.8 + long) + 0.6 * sin(s * 2.1) < -0.1) continue;
+      const p = w.getPointAt(s / long),
+        x = p.x + rand(-0.2, 0.2),
+        z = p.z + rand(-0.2, 0.2),
+        y = ground(p.x, p.z) + rand(0.95, 1.3),
+        r = rand(0.2, 0.4);
+      ball(plants, choose(hedge), x, y, z, r, r * 0.75, r, s, true);
+      if (rand() < 0.5)
+        ball(
+          plants,
+          "#fff6e6",
+          x + rand(-0.2, 0.2),
+          y + r * 0.6,
+          z + rand(0, 0.25),
+          0.075,
+          0.06,
+          0.075,
+          s,
+        );
     }
   }
+  // The gate: two crooked posts and a boar's skull he is proud of.
   for (const s of [-1, 1]) {
-    const x = gate.x + s * gate.r,
-      y = ground(x, z1);
-    box(land, "#6d4129", x, y + 1.05, z1, 0.3, 2.2, 0.34);
-    ball(land, "#f1dfbd", x, y + 2.3, z1, 0.26, 0.2, 0.22, s);
-    for (const t of [-1, 1])
-      stick(
-        land,
-        "#fff3d6",
-        [x + t * 0.1, y + 2.24, z1 + 0.14],
-        [x + t * 0.26, y + 2.42, z1 + 0.3],
-        0.045,
-        0.012,
-        5,
-      );
+    const x = gate.x + s * (gate.r - 0.05),
+      y = ground(x, gate.z);
+    stick(
+      land,
+      "#7a4a2c",
+      [x, y - 0.1, gate.z],
+      [x + s * 0.12, y + 1.75 + s * 0.12, gate.z + 0.05],
+      0.15,
+      0.11,
+    );
   }
+  const skull = { x: gate.x + 1.65, y: farm.y + 1.95, z: gate.z + 0.08 };
+  ball(land, "#f1dfbd", skull.x, skull.y, skull.z, 0.2, 0.17, 0.24);
+  for (const t of [-1, 1])
+    stick(
+      land,
+      "#fff3d6",
+      [skull.x + t * 0.08, skull.y - 0.04, skull.z + 0.18],
+      [skull.x + t * 0.2, skull.y + 0.12, skull.z + 0.3],
+      0.04,
+      0.012,
+      5,
+    );
 
-  const sows: Pig[] = [];
-  for (const { x, z, w, d, side } of sties) {
-    const back = x - side * (w / 2),
-      front = x + side * (w / 2);
-    stones(
-      { x: back, z: z - d / 2 },
-      { x: front, z: z - d / 2 },
-      0.62,
-      0.34,
-      rand,
-    );
-    stones(
-      { x: back, z: z + d / 2 },
-      { x: front, z: z + d / 2 },
-      0.62,
-      0.34,
-      rand,
-    );
-    // The front is low enough to look over.
-    stones(
-      { x: front, z: z - d / 2 },
-      { x: front, z: z + d / 2 },
-      0.46,
-      0.34,
-      rand,
-    );
-    wall(x - w / 2 - 0.3, z - d / 2 - 0.3, x + w / 2 + 0.3, z + d / 2 + 0.3);
-    // A reed lean-to over the back, where they lie down.
-    const roof = group(land, back + side * 0.55, ground(x, z) + 1.16, z);
-    roof.rotation.z = side * -0.3;
-    for (let i = 0; i < 7; i++)
-      box(
-        roof,
-        choose(reed),
-        0,
-        rand(-0.02, 0.03),
-        (i - 3) * (d / 7),
-        1.5,
-        0.13,
-        d / 7 + 0.03,
-        rand(-0.03, 0.03),
-      );
-    for (const s of [-1, 1])
-      stick(
-        land,
-        "#6d4129",
-        [back + side * 1.1, ground(x, z), z + s * (d / 2 - 0.12)],
-        [back + side * 1.1, ground(x, z) + 1, z + s * (d / 2 - 0.12)],
-        0.07,
-      );
-    for (let i = 0; i < 9; i++)
+  const sows: Pig[] = [],
+    young: Pig[] = [];
+  sties.forEach(({ x, z, r, sows: n }, k) => {
+    stones(ring(x, z, r, k), 0.42, 0.4, rand);
+    solid(x, z, r + 0.2);
+    const y = ground(x, z);
+    // A reed roof on three sticks, propped where the sun is worst.
+    if (k % 2 === 0) {
+      const a = 3.6 + k * 0.7,
+        hx = x + r * 0.5 * cos(a),
+        hz = z + r * 0.5 * sin(a);
+      const roof = group(land, hx, y + 1.15, hz, k * 1.3);
+      roof.rotation.z = 0.12;
+      for (let i = 0; i < 9; i++) {
+        const b = (i / 9) * tau;
+        stick(
+          roof,
+          choose(reed),
+          [0, 0.34, 0],
+          [0.88 * cos(b), rand(-0.16, -0.06), 0.88 * sin(b)],
+          0.13,
+          0.3,
+          5,
+        );
+      }
+      for (const b of [0.4, 2.5, 4.6])
+        stick(
+          land,
+          "#7a4a2c",
+          [hx + 0.6 * cos(b), y, hz + 0.6 * sin(b)],
+          [hx + 0.5 * cos(b), y + 1.15, hz + 0.5 * sin(b)],
+          0.055,
+        );
+    }
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * tau + k,
+        far = n > 1 ? r * 0.42 : 0;
       sows.push({
-        x: x + side * (-0.95 + (i % 3) * 0.95) + rand(-0.12, 0.12),
-        z: z + (Math.floor(i / 3) - 1) * (d / 3.6) + rand(-0.1, 0.1),
-        size: rand(0.66, 0.86),
+        x: x + far * cos(a),
+        z: z + 0.15 + far * sin(a),
+        size: rand(0.68, 0.84),
         shy: false,
       });
-  }
-  // The youngest get under the walls and have the run of the yard.
-  const young: Pig[] = Array.from({ length: 9 }, () => ({
-    x: gate.x + rand(-1.7, 1.7),
-    z: rand(-46, -35.5),
-    size: rand(0.36, 0.46),
-    shy: true,
-  }));
-  const boars: Pig[] = [];
-  for (let i = 0; i < 46; i++) {
-    const a = rand(0, tau),
-      far = Math.sqrt(rand());
-    boars.push({
-      x: herdAt.x + far * herdAt.w * cos(a),
-      z: herdAt.z + far * herdAt.d * sin(a),
-      size: rand(0.72, 1.02),
+    }
+  });
+  // One sow has the shade, with her litter round her.
+  solid(shadeTree.x, shadeTree.z, 0.65);
+  olive(shadeTree.x, farm.y - 0.05, shadeTree.z, 1.4);
+  const mother = { x: shadeTree.x - 1.5, z: shadeTree.z + 1.3 };
+  sows.push({ ...mother, size: 0.9, shy: true });
+  for (let i = 0; i < 5; i++)
+    young.push({
+      x: mother.x + 0.95 * cos(i * 1.3 + 0.4),
+      z: mother.z + 0.8 * sin(i * 1.3 + 0.4),
+      size: rand(0.34, 0.42),
       shy: true,
     });
+
+  // Out on the slope: a few here, a few there, room between them.
+  const boars: Pig[] = [];
+  for (let i = 0; i < 400 && boars.length < 11; i++) {
+    const a = rand(0, tau),
+      far = Math.sqrt(rand()),
+      x = herdAt.x + far * herdAt.w * cos(a),
+      z = herdAt.z + far * herdAt.d * sin(a);
+    if (boars.some((b) => Math.hypot(b.x - x, b.z - z) < 1.7)) continue;
+    boars.push({ x, z, size: rand(0.7, 1), shy: true });
   }
   const herds = [
     herd(sows, "#fc9a7c"),
     herd(young, "#ffb294"),
-    herd(boars.slice(0, 26), "#a9694f", "#4d2f2c"),
-    herd(boars.slice(26), "#e58d6c", "#7a4536"),
+    herd(boars.slice(0, 5), "#a9694f", "#4d2f2c"),
+    herd(boars.slice(5), "#fc9a7c", "#8b4c3c"),
   ];
 
   const smoke = rising();
@@ -258,6 +230,27 @@ export function homestead() {
     for (const update of herds) update(t, dt, him);
     smoke(t);
   };
+}
+
+/** Poppies and daisies in drifts, thickest beside the paths. */
+export function flowers(free: (x: number, z: number) => boolean) {
+  const rand = randomSequence(58),
+    kinds = ["#e8432f", "#fff3dc", "#f2b632", "#b46bb0"];
+  for (let i = 0; i < 130; i++) {
+    const cx = rand(-8, 44),
+      cz = rand(-62, -3),
+      kind = kinds[Math.floor(rand(0, 4))];
+    if (!free(cx, cz)) continue;
+    for (let j = 0; j < 7; j++) {
+      const x = cx + rand(-0.9, 0.9),
+        z = cz + rand(-0.7, 0.7);
+      if (!free(x, z)) continue;
+      const y = ground(x, z),
+        h = rand(0.18, 0.34);
+      stick(plants, "#7d9440", [x, y, z], [x, y + h, z], 0.018, 0.012, 3);
+      ball(plants, kind, x, y + h, z, 0.075, 0.05, 0.075, j);
+    }
+  }
 }
 
 // Eumaeus's fire. It shows where he lives from a long way down the hill.
@@ -293,11 +286,9 @@ function rising() {
 export function neglected() {
   const rand = randomSequence(20);
   for (const { x0, x1, z, gap } of terraces) {
-    const a = { x: x0, z },
-      b = { x: x1, z: z + 0.5 };
     const hole = (u: number) =>
       Math.max(0, 1.15 - Math.abs(u - gap) * 7) + 0.22 * sin(u * 23) ** 2;
-    stones(a, b, 0.95, 0.55, rand, hole);
+    stones(line({ x: x0, z }, { x: x1, z: z + 0.5 }), 0.8, 0.6, rand, hole);
     const long = x1 - x0,
       edge = 1.15 / 7;
     // He can step through where it has come down.

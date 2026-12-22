@@ -11,26 +11,69 @@ export const start = { x: 0.2, z: 1.4 },
   headland = { x: -10.4, z: -19.6 },
   ledge = { x: 9.2, z: -51.6 },
   farm = { x: 20, z: -45.75, y: 13, w: 9.5, d: 15.2 },
-  gate = { x: 18.2, z: -30.75, r: 1.7 },
+  gate = { x: 19.5, z: -38.2, r: 1.6 },
   // The goat path comes in where the wall has a gap.
-  backGap = { x: 10.7, z: -49, r: 1.5 },
-  herdAt = { x: 18.6, z: -16.2, w: 5, d: 2.7 },
+  backGap = { x: 10.8, z: -49 },
+  herdAt = { x: 18.4, z: -16, w: 4.6, d: 2.6 },
   townward = { x: 44.4, z: -8.2 },
   shipAt = { x: -19.4, z: -23 };
 
-/** Twelve, as in Homer, six each side of the way in. */
-export const sties = Array.from({ length: 12 }, (_, i) => ({
-  x: i % 2 ? 22.8 : 13.8,
-  z: -33.3 - Math.floor(i / 2) * 2.4,
-  w: 3.4,
-  d: 2.4,
-  side: i % 2 ? -1 : 1,
-}));
+/** Round pens, no two alike, tucked in wherever there was room. */
+export const sties = [
+  { x: 13.9, z: -44.4, r: 1.45, sows: 3 },
+  { x: 15.7, z: -41, r: 1.05, sows: 1 },
+  { x: 23.9, z: -41.8, r: 1.35, sows: 2 },
+  { x: 26.6, z: -45.3, r: 1.6, sows: 3 },
+  { x: 12.7, z: -55.6, r: 1.1, sows: 2 },
+];
+/** The big tree in the yard, and the shade under it. */
+export const shadeTree = { x: 25.7, z: -49.2 };
 export const terraces = [
   { x0: 5.4, x1: 13.4, z: -10.2, gap: 0.62 },
   { x0: 4.8, x1: 12.4, z: -13.8, gap: 0.3 },
   { x0: 5.6, x1: 11.8, z: -17.2, gap: 0.7 },
 ];
+
+// Eumaeus built his wall as he found the stones, from the gate round to the
+// gap where the goat path comes in, and on to the gate again.
+const wallOf = (corners: [number, number][]) =>
+  new T.CatmullRomCurve3(corners.map(([x, z]) => new T.Vector3(x, 0, z)));
+export const walls = [
+  wallOf([
+    [21.1, -38.2],
+    [24.6, -38.9],
+    [28, -41.8],
+    [29, -46.6],
+    [28.8, -52],
+    [29.2, -57.4],
+    [25, -60.6],
+    [18, -61],
+    [12.6, -59.4],
+    [10.9, -55.4],
+    [10.6, -50.7],
+  ]),
+  wallOf([
+    [10.9, -47.4],
+    [11.4, -43.6],
+    [13, -40],
+    [15.4, -38.4],
+    [17.9, -38.2],
+  ]),
+];
+const outline = walls.flatMap((c) => c.getSpacedPoints(24));
+export function inYard(x: number, z: number) {
+  let inside = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const a = outline[i],
+      b = outline[j];
+    if (
+      a.z > z !== b.z > z &&
+      x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x
+    )
+      inside = !inside;
+  }
+  return inside;
+}
 
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
@@ -55,9 +98,11 @@ const winding: [number, number, number][] = [
   [9.6, 11.2, -21.4],
   [7.4, 12.4, -26],
   [12.4, 13, -28],
-  [18.2, 13, -30.75],
-  [18.2, 13, -40],
-  [18.2, 13, -49],
+  [17.4, 13, -30.6],
+  [20.2, 13, -34.4],
+  [19.5, 13, -38.6],
+  [18, 13, -43.4],
+  [18.6, 13, -48.6],
 ];
 const toTown: [number, number, number][] = [
   [31, 3.8, -8.8],
@@ -66,7 +111,7 @@ const toTown: [number, number, number][] = [
 ];
 export const road = curve(winding);
 /** Eumaeus's man takes the day's boar down it and off to town. */
-export const droving = curve([...winding.slice(3, 12).reverse(), ...toTown]);
+export const droving = curve([...winding.slice(3, 14).reverse(), ...toTown]);
 /** Steeper and shorter. It comes out on a ledge over the yard. */
 export const goatPath = curve([
   [3, 0.05, -2.4],
@@ -215,14 +260,14 @@ export function hillside() {
 // ───────── Where he can walk
 
 const blocks: [number, number, number][] = [],
-  walls: [number, number, number, number][] = [];
+  sheds: [number, number, number, number][] = [];
 /** Something he has to walk round. */
 export const solid = (x: number, z: number, r: number) => {
   blocks.push([x, z, r]);
 };
 /** A building or a pen, from one corner to the other. */
 export const wall = (x0: number, z0: number, x1: number, z1: number) => {
-  walls.push([x0, z0, x1, z1]);
+  sheds.push([x0, z0, x1, z1]);
 };
 export function clear(x: number, z: number) {
   return (
@@ -233,7 +278,7 @@ export function clear(x: number, z: number) {
     !blocks.some(
       ([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < (r + 0.25) ** 2,
     ) &&
-    !walls.some(([a, b, c, d]) => x > a && x < c && z > b && z < d)
+    !sheds.some(([a, b, c, d]) => x > a && x < c && z > b && z < d)
   );
 }
 /** Steeper than this is a scramble he won't make. Worn ways are kinder. */

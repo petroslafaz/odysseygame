@@ -23,14 +23,16 @@ import { hounds } from "../people/hounds";
 import { offering } from "../story/gifts";
 import { homecoming } from "../story/return";
 import type { Chapter } from "../story/story";
-import { homestead, neglected } from "./homestead";
+import { flowers, homestead, neglected } from "./homestead";
 import {
   chestAt,
   farm,
+  gate,
   goatPath,
   ground,
   headland,
   herdAt,
+  inYard,
   hillside,
   ledge,
   nearest,
@@ -210,29 +212,33 @@ function lurkingShip() {
   };
 }
 
-// Stone steps on the road wherever it climbs. The goat path stays bare.
+// Worn earth, with flagstones set into the steep parts where feet slipped.
 function steps() {
   const rand = randomSequence(9),
-    length = road.getLength(),
-    n = Math.round(length / 0.46);
-  for (let i = 0; i < n; i++) {
-    const p = road.getPointAt(i / n),
-      t = road.getTangentAt(i / n);
-    if (Math.abs(t.y) < 0.14 || p.y < 0.4) continue;
-    const g = group(land, p.x, p.y - 0.2, p.z, Math.atan2(t.x, t.z)),
-      seam = rand(-0.4, 0.4);
-    for (const s of [-1, 1])
-      box(
-        g,
+    length = road.getLength();
+  for (let s = 1; s < length - 14; s += rand(0.6, 0.95)) {
+    const p = road.getPointAt(s / length),
+      t = road.getTangentAt(s / length);
+    if (Math.abs(t.y) < 0.1 && rand() < 0.75) continue;
+    const across = Math.atan2(t.x, t.z);
+    for (let k = rand() < 0.5 ? 2 : 1, i = 0; i < k; i++) {
+      const off =
+          k > 1 ? (i ? 0.5 : -0.5) + rand(-0.14, 0.14) : rand(-0.4, 0.4),
+        x = p.x + off * cos(across) + rand(-0.1, 0.1),
+        z = p.z - off * sin(across) + rand(-0.1, 0.1),
+        w = rand(0.34, 0.52);
+      ball(
+        land,
         choose(rocks),
-        s * 0.62 + seam / 2,
-        rand(-0.02, 0.02),
-        0,
-        1.2 - s * seam,
-        0.5,
-        0.54,
-        rand(-0.03, 0.03),
+        x,
+        ground(x, z) + 0.01,
+        z,
+        k > 1 ? w : w * 1.25,
+        0.09,
+        w * 0.72,
+        across + rand(-0.4, 0.4),
       );
+    }
   }
   // Loose stones kicked along the goat path.
   for (let i = 0; i < 90; i++) {
@@ -257,8 +263,10 @@ function growth() {
     shore(x, z) > 1.8 &&
     nearest(x, z).distance > room + 1.2 &&
     !(
+      room > 0.5 &&
       Math.abs(x - farm.x) < farm.w + room + 0.4 &&
-      Math.abs(z - farm.z) < farm.d + room + 0.4
+      z > farm.z - farm.d - room &&
+      z < gate.z + 1.4 + room
     ) &&
     !terraces.some(
       ({ x0, x1, z: at }) =>
@@ -274,6 +282,13 @@ function growth() {
       if (nearest(x, z - back).distance < 1.7) return true;
     return false;
   };
+  flowers(
+    (x, z) =>
+      shore(x, z) > 3 &&
+      nearest(x, z).distance > 1.5 &&
+      (!inYard(x, z) || z > -46) &&
+      Math.hypot(x - pool.x, z - pool.z) > pool.r + 1,
+  );
   const trees: [number, number][] = [];
   const apart = (x: number, z: number, d: number) =>
     trees.every(([a, b]) => Math.hypot(a - x, b - z) > d);
@@ -308,6 +323,7 @@ function growth() {
       const w = rand(0.4, 1.05);
       ball(land, choose(rocks), x, y - 0.1, z, w, w * rand(0.6, 1.1), w, i);
       solid(x, z, w * 0.7);
-    } else if (y > 0.35 && free(x, z, 0.1)) tuft(x, y, z, rand(0.13, 0.4));
+    } else if (y > 0.35 && free(x, z, 0.1) && (!inYard(x, z) || i % 3 === 0))
+      tuft(x, y, z, rand(0.13, 0.4));
   }
 }
