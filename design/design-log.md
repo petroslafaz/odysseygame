@@ -28,6 +28,8 @@
 
 **Late evening, 22 December.** Petros chose sound by place and people who answer the face he chose at the beach. A king’s face frightens the people it belongs to, since only suitors look like that now. The goat boy carries it to the farm. This is the gossip idea in #28 and #29, tried small. Sound waits for the speaker button, and then plays even on a muted iPhone. The live game’s sound still stays silent there.
 
+**The eighth pass.** Petros put the two beaches side by side and found the main one cosier. It is a small room: rock, steps, boat and water close on every side, and somebody’s roof at the top. The climb’s beach is now a cove like that, with a fisherman’s hut (*invented*) where the two ways part. **Lesson to test:** a wide world needs small sheltered places with open hillside between them.
+
 **Open.** Whether it now has that charm, and whether to keep, revise or discard it.
 
 ## A hilly Ithaca, seen in 3D

@@ -12,6 +12,7 @@ import {
   plants,
   randomSequence,
   scene,
+  shade,
   sin,
   tau,
   type Node,
@@ -32,6 +33,7 @@ import { homecoming } from "../story/return";
 import type { Chapter } from "../story/story";
 import { palaceAbove } from "./home";
 import { bush, waysides } from "./wayside";
+import { cove } from "./cove";
 import { harbour } from "./harbour";
 import { flowers, homestead, neglected } from "./homestead";
 import {
@@ -46,11 +48,13 @@ import {
   home,
   inYard,
   hillside,
+  hutAt,
   ledge,
   nearest,
   overlook,
   pool,
   road,
+  sand,
   shipAt,
   shore,
   solid,
@@ -77,6 +81,7 @@ export function build() {
   const hill = scene.children.slice(already);
   moved(skiff, 0.2, 0, 2.6);
   solid(-4.8, 2.8, 1.5);
+  shade(chestAt.x, 0.03, chestAt.z, 1.5, 1, 0.3);
   let gifts!: ReturnType<typeof offering>;
   // Only the chest. The game's small arch gives way to the real cave.
   let arch!: Node, chest!: Node, chestShade!: Node;
@@ -91,6 +96,7 @@ export function build() {
     giftsMoved.z,
     (o) => o !== arch,
   );
+  cove();
   const nymphs = harbour(),
     wild = wildlife();
 
@@ -274,16 +280,19 @@ function steps() {
     return { x: p.x + off * cos(a), y: p.y, z: p.z - off * sin(a), a };
   };
   let climbing = false,
-    turns = 0;
+    turns = 0,
+    wide = 1;
   for (let s = 0.4, i = 0; s < length - 6; s += 0.45, i++) {
     const steep = rise(s) > 0.13;
     // A block ends the kerb. Here and there one still holds a lamp bowl.
     if (steep !== climbing) {
       turns++;
+      // The flight up from the sand is as broad as the one in the game.
+      wide = turns < 3 ? 1.25 : 1;
       for (const side of [-1, 1]) {
-        const p = at(s, side * 1.42);
+        const p = at(s, side * (wide > 1 ? 1.72 : 1.42));
         ball(land, choose(rocks), p.x, p.y, p.z, 0.42, 0.42, 0.4, i);
-        if (turns % 4 !== 1) continue;
+        if (turns > 2 && turns % 4 !== 1) continue;
         cyl(land, "#7c3a26", p.x, p.y + 0.5, p.z, 0.17, 0.1, 0.17);
         cyl(land, "#35202a", p.x, p.y + 0.59, p.z, 0.12, 0.12, 0.02);
       }
@@ -293,15 +302,16 @@ function steps() {
     const p = at(s, 0),
       g = group(land, p.x, p.y, p.z, p.a),
       seam = rand(-0.7, 0.7);
-    box(g, choose(rocks), 0, -0.36, 0, 2.5, 0.66, 0.5);
+    const deep = wide > 1 ? p.y + 0.3 : 0.66;
+    box(g, choose(rocks), 0, -0.03 - deep / 2, 0, 2.5 * wide, deep, 0.5);
     for (const side of [-1, 1]) {
       box(
         g,
         choose(slab),
-        (side * 1.25 + seam) / 2,
+        (side * 1.25 * wide + seam) / 2,
         0.0,
         0,
-        1.24 - seam * side,
+        1.24 * wide - seam * side,
         0.12,
         0.47,
         rand(-0.012, 0.012),
@@ -310,11 +320,11 @@ function steps() {
       box(
         g,
         choose(rocks),
-        side * 1.42,
-        -0.12,
+        side * (wide > 1 ? 1.72 : 1.42),
+        wide > 1 ? 0.2 - deep / 2 : -0.12,
         0.1,
-        0.42,
-        rand(0.62, 0.76),
+        0.44,
+        wide > 1 ? deep + 0.36 : rand(0.62, 0.76),
         0.88,
         rand(-0.06, 0.06),
       );
@@ -371,7 +381,9 @@ function steps() {
 function growth() {
   const rand = randomSequence(77);
   const keep: [number, number, number][] = [
-    [0, 0, 7.5],
+    [hutAt.x, hutAt.z + 1, 3.4],
+    [7.4, 1.2, 2.6],
+    [2.6, -7, 1.6],
     [cave.x, cave.z - 0.5, 4],
     [pool.x + 1, pool.z - 1, 6.5],
     [headland.x, headland.z, 3.6],
@@ -391,6 +403,7 @@ function growth() {
   ];
   const free = (x: number, z: number, room: number) =>
     shore(x, z) > 1.8 &&
+    !sand(x, z) &&
     nearest(x, z).distance > room + 1.2 &&
     !(
       room > 0.5 &&
@@ -413,7 +426,8 @@ function growth() {
     for (let back = 0.6; back <= tall * 1.3; back += 0.7)
       if (
         (nearest(x, z - back).distance < (tall > 3.4 ? 2.2 : 3) ||
-          inYard(x, z - back)) &&
+          inYard(x, z - back) ||
+          sand(x, z - back)) &&
         crown > ground(x, z - back) + back * 0.9 - 0.3
       )
         return true;
@@ -427,7 +441,7 @@ function growth() {
       Math.hypot(x - pool.x, z - pool.z) > pool.r + 1,
   );
   // Limestone shows where the hill steps down, softened by whatever grows there.
-  for (let z = -100; z < 6; z += 1.3)
+  for (let z = -100; z < 13; z += 1.3)
     for (let x = -9; x < 49; x += 1.3) {
       const px = x + rand(-0.5, 0.5),
         pz = z + rand(-0.5, 0.5),
@@ -435,6 +449,8 @@ function growth() {
         kind = rand();
       if (nearest(px, pz).distance < 2.7 || shore(px, pz) < 0.2) continue;
       if (Math.hypot(px - cave.x, pz - cave.z) < 3.4) continue;
+      // The cove has its own rock.
+      if (px < 8.4 && pz > -7) continue;
       // The well, and the herdsman's awning.
       if (Math.hypot(px - 19.9, pz + 5.4) < 2.4) continue;
       if (Math.hypot(px - herdAt.x + 5.6, pz - herdAt.z - 0.5) < 1.8) continue;

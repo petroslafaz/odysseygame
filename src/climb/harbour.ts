@@ -15,7 +15,8 @@ import {
   stick,
   tau,
 } from "../world/art";
-import { limestone, silverOlive } from "./silver";
+import { rocks } from "../world/island";
+import { silverOlive } from "./silver";
 import { cave, cork, movable, olivePlace, solid, start } from "./land";
 
 // Homer's harbour (Od. 13): a long-leaved olive at its head, and near it a
@@ -41,17 +42,7 @@ export function harbour() {
     [2.35, 1.75, 1.0, 2.0, 0],
   ]) {
     const [px, pz] = at(x, z);
-    ball(
-      land,
-      choose(limestone),
-      px,
-      h * 0.45,
-      pz,
-      w,
-      h * 0.75,
-      w * 0.95,
-      x * 3,
-    );
+    ball(land, choose(rocks), px, h * 0.45, pz, w, h * 0.75, w * 0.95, x * 3);
     if (inside)
       ball(
         land,
@@ -66,9 +57,24 @@ export function harbour() {
       );
     solid(px, pz, w * 0.86);
   }
+  // Dim at the back, and sand again by the way in.
+  const dim = document.createElement("canvas");
+  dim.width = dim.height = 64;
+  const pen = dim.getContext("2d")!,
+    dusk = pen.createRadialGradient(32, 26, 0, 32, 32, 32);
+  dusk.addColorStop(0, "#6b5670");
+  dusk.addColorStop(0.6, "#8a7283e0");
+  dusk.addColorStop(1, "#b08a7800");
+  pen.fillStyle = dusk;
+  pen.fillRect(0, 0, 64, 64);
   const floor = new T.Mesh(
-    new T.CircleGeometry(2.5, 18),
-    new T.MeshStandardMaterial({ color: "#b09aa6", roughness: 1 }),
+    new T.CircleGeometry(3, 24),
+    new T.MeshStandardMaterial({
+      map: new T.CanvasTexture(dim),
+      roughness: 1,
+      transparent: true,
+      depthWrite: false,
+    }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(cave.x, 0.09, cave.z - 0.4);
@@ -138,6 +144,8 @@ export function harbour() {
   scene.add(spring);
   solid(sx, sz, 0.45);
 
+  ball(land, choose(rocks), cave.x + 2.8, 2.2, cave.z - 0.5, 0.62, 0.5, 0.6);
+
   // The roof lifts away when he goes in, so we can see him.
   const over = group(scene);
   for (const [x, y, z, w, h, d] of [
@@ -148,17 +156,7 @@ export function harbour() {
     [0.9, 3.05, -1.3, 1.85, 1.05, 1.6],
     [-0.2, 3.1, -2.6, 1.7, 1, 1.2],
   ])
-    ball(
-      over,
-      choose(limestone),
-      cave.x + x,
-      y,
-      cave.z + z,
-      w,
-      h,
-      d,
-      x * 2 + z,
-    );
+    ball(over, choose(rocks), cave.x + x, y, cave.z + z, w, h, d, x * 2 + z);
   // Ivy and a tuft or two over the way in.
   for (let i = 0; i < 26; i++) {
     const x = rand(-2.1, 2.1),

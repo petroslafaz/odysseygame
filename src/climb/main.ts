@@ -726,7 +726,7 @@ const offset = new T.Vector3(0, 28, 31).multiplyScalar(1.6),
 let mist = facts.revealed ? 0 : 1;
 function resize() {
   const aspect = innerWidth / innerHeight,
-    h = Math.max(17.5, 11.6 / aspect);
+    h = Math.max(16.95, 10.3 / aspect);
   cam.top = h / 2;
   cam.bottom = -cam.top;
   cam.right = cam.top * aspect;
@@ -736,7 +736,17 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener("resize", resize);
+// Close in where the land closes in, and further off out on the hill.
+const rooms: [Spot, number][] = [
+  [{ x: 1, z: -1 }, 9.5],
+  [{ x: 19.9, z: -4 }, 4.5],
+  [pool, 5],
+  [farm, 14],
+];
+let closeness = 1;
 function follow(dt: number, snap = false) {
+  const open = rooms.some(([p, near]) => far(pos, p) < near) ? 1 : 0.87;
+  closeness += (open - closeness) * (snap ? 1 : 1 - Math.exp(-dt * 0.9));
   let framing = zoom;
   if (talking() && partner) {
     framing = clamp((cam.right * 1.5) / (far(pos, partner) + 2.4), 1.15, 2.1);
@@ -745,8 +755,11 @@ function follow(dt: number, snap = false) {
     goal.y += 1 - (cam.top * 0.3) / framing;
   } else {
     goal.copy(pos);
+    goal.x += 0.6;
     goal.y += 0.9;
-    goal.z -= 1.6;
+    // On the sand he looks up the steps, as he does in the game.
+    goal.z -= 1.9 + (pos.y < 2.4 ? 2.3 * clamp(1 - (2.7 - pos.z) * 0.21) : 0);
+    framing *= closeness;
     // On the headland and the ledge there is something further off to see.
     if (still > 0.35 && far(pos, headland) < 2.4) {
       goal.lerp(spare.set(shipAt.x, 0, shipAt.z), 0.5);
@@ -759,13 +772,13 @@ function follow(dt: number, snap = false) {
   // Where the goat path opens, the whole island comes into view: the bay he
   // woke in, and his own roof. Nobody tells him what it is.
   let ease = snap ? 1 : 1 - Math.exp(-dt * 3.4);
-  const open = talking()
+  const wideOpen = talking()
     ? 0
     : clamp((6.5 - far(pos, overlook)) / 4.5) * (still > 0.4 ? 1 : 0.42);
-  if (open) {
+  if (wideOpen) {
     const wide = Math.min(1, (cam.right * 2) / 40, (cam.top * 2) / 89);
-    goal.lerp(spare.set(3.5, 12, -48), open);
-    framing = framing * Math.pow(wide, open);
+    goal.lerp(spare.set(3.5, 12, -48), wideOpen);
+    framing = framing * Math.pow(wide, wideOpen);
     ease = snap ? 1 : 1 - Math.exp(-dt * 1.5);
   }
   look.lerp(goal, ease);

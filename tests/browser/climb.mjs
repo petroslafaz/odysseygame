@@ -173,7 +173,7 @@ async function byRoad() {
   await v.pass(1);
   assert.ok((await v.facts()).disguised);
   // Nothing on the way up may stop him.
-  await v.go(3, -2);
+  await v.go(1, 0.6);
   const up = await v.follow("road", 2, 24);
   assert.ok(!up.talked && !up.stuck, JSON.stringify(up));
   assert.ok((await v.facts()).climbed);
@@ -244,7 +244,7 @@ async function byGoatPath() {
   await v.meet(1);
   boxes += await v.talk(1);
   await v.pass(5);
-  await v.go(3, -2);
+  await v.go(6.3, -5.3);
   const up = await v.follow("goat", 2, 48);
   assert.ok(!up.talked && !up.stuck, JSON.stringify(up));
   let f = await v.facts();
@@ -300,7 +300,7 @@ async function straightUp() {
   const first = await v.go(44.4, -8.2);
   await v.pass(1);
   assert.match((await v.beat()).words, /^That way is the town/);
-  await v.go(3, -4);
+  await v.go(1, 0.6);
   const { time } = await v.go(17, -47.5);
   assert.ok(
     first.seen.some((w) => w.includes("Eumaeus")),

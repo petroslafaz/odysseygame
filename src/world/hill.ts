@@ -163,6 +163,21 @@ export function seaAround(land: string, z: number) {
   );
 }
 
+/** One facet as four, still lying flat. */
+function quarters([a, b, c]: T.Vector3[]) {
+  const [x, y, z] = [
+    [a, b],
+    [b, c],
+    [c, a],
+  ].map(([u, v]) => u.clone().lerp(v, 0.5));
+  return [
+    [a, x, z],
+    [x, b, y],
+    [z, y, c],
+    [x, y, z],
+  ];
+}
+
 /** Facets of earth and limestone over any height function. */
 export function carve(area: {
   x: number;
@@ -227,10 +242,17 @@ export function carve(area: {
       if (Math.max(p.y, q.y, s.y, t.y) < 0.06) continue;
       if (area.hole?.((p.x + t.x) / 2, (p.z + t.z) / 2)) continue;
       const corner = area.calm ? 0 : fromPath(p.x, p.z);
-      for (const tri of [
+      const halves = [
         [p, q, s],
         [s, q, t],
-      ]) {
+      ];
+      // Along the edge of a path the facets are finer, so it bends, not steps.
+      const beside = area.calm ? fromPath((p.x + t.x) / 2, (p.z + t.z) / 2) : 0;
+      const pieces =
+        beside > 0.7 && beside < 2.1
+          ? halves.flatMap(quarters).flatMap(quarters)
+          : halves;
+      for (const tri of pieces) {
         [a, b, d].forEach((v, k) => v.copy(tri[k]));
         // Each small facet is judged by its own middle, so the edge runs true.
         const way = area.calm

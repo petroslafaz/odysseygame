@@ -88,6 +88,17 @@ What Athena and Eumaeus tell him, and who knows what, is unchanged. The live gam
 | The country people fearing lords because the suitors take what they like | *Inference* |
 | The woman’s and the boy’s words, the boy running to Eumaeus, the lyre heard from so far off | *Invented* |
 
+**Eighth pass, 22 December.** Petros sent the two beaches side by side: “I think we are getting close. I still feel the first one feels cosier I like being there more.” The main game’s beach is a small room. This one was an open field with things placed on it.
+
+- **A cove.** Rock closes the sand off from the cave round to the water, with the boat, chest, jar and rug all within a few steps. The shore and the steps cross the screen at a slant.
+- **Somewhere to go.** The steps from the main game’s beach lead up from the sand. At the top is a fisherman’s hut, shut up for the day, with a vine over the door, jars, a bench and a net. The road and the goat path part in front of it.
+- **Closer.** The camera is as near as the main game’s where the land closes in (cove, well, spring, farm), and draws back a little on the open hill.
+- **Edges.** Paths have a fine worn edge, where they had a jagged one. The rock at the beach has the main game’s warm colours.
+
+The hut is *invented*: Homer leaves the harbour empty. Nobody speaks of it and nothing happens there. No words, choices or consequences changed.
+
+**Lesson to test:** a wide world needs small sheltered places with open hillside between them. If Petros agrees, the well, the spring and the farm are next.
+
 ## Scripted evidence
 
 `npm run test:climb` walks the page at phone size: up the road in disguise with the gifts hidden, up the goat path in his own face with the gifts left, and straight up without her advice. It checks that no box opens on the hill, that the mist keeps him on the beach, that a held thumb steers and letting go stops him, and that closing the page halfway up keeps his place and his story. `tests/logic/climb.test.mjs` plays 48 routes through the Ink.

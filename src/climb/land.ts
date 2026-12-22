@@ -6,14 +6,16 @@ import { limestone } from "./silver";
 
 // The slope between the bay and Eumaeus's farm, with two ways up it.
 export type Spot = { x: number; z: number };
-export const start = { x: 0.2, z: 1.4 },
-  olivePlace = { x: -6.3, z: -0.9 },
-  chestAt = { x: -3.7, z: 0 },
+export const start = { x: 0.9, z: 2.7 },
+  olivePlace = { x: -5.8, z: -2.3 },
+  chestAt = { x: -2.7, z: -0.5 },
   cave = { x: -2.4, z: -7.1 },
   /** Where he can set the gifts down, and the stone that shuts them in. */
   niche = { x: -2.4, z: -7.7 },
   cork = { open: { x: 0.75, z: -4.7 }, shut: { x: -2.4, z: -4.95 } },
-  shepherdAt = { x: 3.6, z: 0.4 },
+  shepherdAt = { x: 3.9, z: 2.6 },
+  /** The fisherman's hut, where the two ways part. */
+  hutAt = { x: 5.4, z: -9.3 },
   pool = { x: 39, z: -23.4, y: 6.4, r: 2.3 },
   headland = { x: -10.4, z: -19.6 },
   ledge = { x: 9.2, z: -51.6 },
@@ -39,7 +41,7 @@ export const sties = [
 /** The big tree in the yard, and the shade under it. */
 export const shadeTree = { x: 25.7, z: -49.2 };
 export const terraces = [
-  { x0: 5.4, x1: 13.4, z: -10.2, gap: 0.62 },
+  { x0: 10.2, x1: 14.6, z: -10.2, gap: 0.62 },
   { x0: 4.8, x1: 12.4, z: -13.8, gap: 0.3 },
   { x0: 5.6, x1: 11.8, z: -17.2, gap: 0.7 },
 ];
@@ -71,19 +73,20 @@ export const walls = [
   ]),
 ];
 const outline = walls.flatMap((c) => c.getSpacedPoints(24));
-export function inYard(x: number, z: number) {
-  let inside = false;
-  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-    const a = outline[i],
-      b = outline[j];
+function inside(shape: T.Vector3[], x: number, z: number) {
+  let within = false;
+  for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+    const a = shape[i],
+      b = shape[j];
     if (
       a.z > z !== b.z > z &&
       x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x
     )
-      inside = !inside;
+      within = !within;
   }
-  return inside;
+  return within;
 }
+export const inYard = (x: number, z: number) => inside(outline, x, z);
 
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
@@ -116,11 +119,12 @@ const flighted = (corners: [number, number, number][]) => {
     }),
   );
 };
-/** The easy road. It winds, and the yard dogs see whoever comes up it. */
+/** Steps up from the sand, then the easy road. It winds, and the yard dogs see whoever comes up it. */
 const winding: [number, number, number][] = [
-  [3, 0.05, -2],
-  [7, 0.4, -4.6],
-  [15, 1.9, -6.4],
+  [1, 0.05, 0.6],
+  [6.7, 2.55, -5.1],
+  [10.6, 2.6, -6.2],
+  [15, 2.65, -6.6],
   [24, 4, -11],
   [28.4, 6, -18.4],
   [25, 7.9, -24.2],
@@ -141,12 +145,13 @@ const toTown: [number, number, number][] = [
 ];
 export const road = flighted(winding);
 /** Eumaeus's man takes the day's boar down it and off to town. */
-export const droving = curve([...winding.slice(3, 14).reverse(), ...toTown]);
+export const droving = curve([...winding.slice(4, 15).reverse(), ...toTown]);
 /** Steeper and shorter. It comes out on a ledge over the yard. */
 export const goatPath = curve([
-  [3, 0.05, -2.4],
-  [4.1, 0.9, -6.4],
-  [2, 3, -11.4],
+  [6.3, 2.5, -5.3],
+  [3.1, 2.6, -6.3],
+  [2, 2.8, -8.6],
+  [1.8, 3.2, -11.6],
   [-3.4, 5.4, -17],
   [-1.4, 7.8, -23.4],
   [-4.4, 10.6, -31],
@@ -176,14 +181,39 @@ const ways = [road, goatPath, ...tracks].map((c, i) => ({
   narrow: i ? 0.65 : 0,
   marks: c.getSpacedPoints(Math.round(c.getLength() * 1.6)),
 }));
+// The marks in short runs, each with a circle round it, so that whole runs too
+// far off to matter are passed over. This is asked a great many times.
+const runs = ways.flatMap(({ marks, narrow }) =>
+  Array.from({ length: Math.ceil(marks.length / 8) }, (_, i) => {
+    const part = marks.slice(i * 8, i * 8 + 8),
+      { x, z } = part[part.length >> 1];
+    return {
+      part,
+      narrow,
+      x,
+      z,
+      r: Math.max(...part.map((p) => Math.hypot(p.x - x, p.z - z))),
+    };
+  }),
+);
 export function nearest(x: number, z: number) {
   let distance = Infinity,
     y = 0;
-  for (const { marks, narrow } of ways)
-    for (const p of marks) {
-      const d = Math.hypot(p.x - x, p.z - z) + narrow;
-      if (d < distance) [distance, y] = [d, p.y];
+  for (const run of runs) {
+    const spare = distance - run.narrow + run.r,
+      a = run.x - x,
+      b = run.z - z;
+    if (spare < 0 || a * a + b * b > spare * spare) continue;
+    for (const p of run.part) {
+      const u = p.x - x,
+        v = p.z - z,
+        d = Math.sqrt(u * u + v * v) + run.narrow;
+      if (d < distance) {
+        distance = d;
+        y = p.y;
+      }
     }
+  }
   return { distance, y };
 }
 /** Is there a stone step underfoot? */
@@ -217,13 +247,43 @@ export const shore = (x: number, z: number) =>
   Math.min(
     x +
       9.4 -
-      2.6 * bump((z - 3) / 8) +
+      4.9 * bump((z - 3) / 6) +
       4.4 * bump((z + 19.6) / 4.6) +
       0.7 * sin(0.7 * z),
-    7 + 0.12 * x - z + 0.8 * sin(0.45 * x),
+    5.7 + 0.12 * x - z + 0.8 * sin(0.45 * x),
   );
-const COAST = `min(p.x+9.4-2.6*exp(-pow(abs(p.y-3.)/8.,2.))+4.4*exp(-pow(abs(p.y+19.6)/4.6,2.))+.7*sin(.7*p.y),
-  7.+.12*p.x-p.y+.8*sin(.45*p.x))`;
+const COAST = `min(p.x+9.4-4.9*exp(-pow(abs(p.y-3.)/6.,2.))+4.4*exp(-pow(abs(p.y+19.6)/4.6,2.))+.7*sin(.7*p.y),
+  5.7+.12*p.x-p.y+.8*sin(.45*p.x))`;
+
+// The sand is a pocket in the coast. Rock closes it off from the cave round to
+// the water on the other side, and only the steps go up through it.
+export const cliff = new T.CatmullRomCurve3(
+  [
+    [-10.5, -4.4],
+    [-7.4, -4.9],
+    [-5, -5.6],
+    [-2.4, -5.9],
+    [0.4, -5.4],
+    [3.9, -2.3],
+    [6.3, -0.3],
+    [7, 2.2],
+    [6, 4.6],
+    [5.4, 7.6],
+  ].map(([x, z]) => new T.Vector3(x, 0, z)),
+);
+const rim = cliff.getSpacedPoints(90);
+const cove = [
+  ...rim,
+  ...[
+    [5.4, 30],
+    [-40, 30],
+    [-40, -4.4],
+  ].map(([x, z]) => new T.Vector3(x, 0, z)),
+];
+/** Is this the sand of the bay, or the water off it? */
+export const sand = (x: number, z: number) => inside(cove, x, z);
+const beyondSand = (x: number, z: number) =>
+  sand(x, z) ? 0 : Math.min(...rim.map((p) => Math.hypot(p.x - x, p.z - z)));
 
 const slope: [number, number][] = [
   [6, 0.2],
@@ -247,8 +307,8 @@ function climb(z: number) {
   return 27;
 }
 const pads = [
-  { x: cave.x, z: cave.z + 0.3, y: 0.04, w: 1.7, d: 2.2, soft: 1.3 },
-  { x: 0.4, z: -0.6, y: 0.03, w: 5.4, d: 4, soft: 2.4 },
+  { x: cave.x, z: cave.z + 0.3, y: 0.04, w: 2.9, d: 2.6, soft: 0.8 },
+  { ...hutAt, y: 2.55, w: 2.2, d: 2, soft: 1.6 },
   { ...farm, soft: 2.2 },
   // The well, and the slope where the herd roots.
   { x: 20, z: -4.6, y: 2.4, w: 2.4, d: 1.5, soft: 2 },
@@ -267,6 +327,9 @@ function rise(x: number, z: number) {
   const step = 3,
     level = Math.floor(h / step);
   h = (level + smooth(0.76, 0.96, h / step - level)) * step;
+  // The land stands a man and a half above the sea, all along this side.
+  h = Math.max(h, 2.5 * smooth(0.2, 1.5, shore(x, z)));
+  h = mix(0.03, h, smooth(0, 0.9, beyondSand(x, z)));
   for (const p of pads) {
     const away = Math.hypot(
       Math.max(0, Math.abs(x - p.x) - p.w),
@@ -278,7 +341,10 @@ function rise(x: number, z: number) {
   return mix(
     d > 1.4 && d < 5.5 ? mix(y, between(x, z, d), smooth(1.4, 2, d)) : y,
     h,
-    smooth(1.5, 5, d),
+    // The steps and the cave stand clear of the rock beside them.
+    (x < 8 && z > -4.4) || (x < 1.4 && z > -10)
+      ? smooth(1.25, 1.75, d)
+      : smooth(1.5, 5, d),
   );
 }
 
@@ -318,7 +384,8 @@ export function hillside() {
     z: north,
     wide: 70,
     deep: 114,
-    ground,
+    // Earth lies under the stone steps, never through them.
+    ground: (x, z) => ground(x, z) - (flagged(x, z) ? 0.22 : 0),
     fromPath: (x, z) => nearest(x, z).distance,
     tones: {
       path: "#ffdfa6",
@@ -435,13 +502,17 @@ export function route(from: Spot, to: Spot): Spot[] {
   // Buckets by distance walked are enough: every step is one of two lengths.
   const queue: number[][] = [[start]];
   cost[start] = 0;
+  const aim = ground(to.x, to.z);
   let end = start,
     gap = Infinity;
   for (let b = 0; b < queue.length; b++)
     for (const i of queue[b] ?? []) {
       if (Math.floor(cost[i] * 2) < b) continue;
       const s = at(i),
-        d = Math.hypot(s.x - to.x, s.z - to.z);
+        // The top of a rock is not near its foot.
+        d =
+          Math.hypot(s.x - to.x, s.z - to.z) +
+          Math.max(0, Math.abs(grid[i] - aim) - 0.6);
       if (d < gap - 0.01) [gap, end] = [d, i];
       for (let k = 0; k < 8; k++) {
         const j = links[i * 8 + k];
