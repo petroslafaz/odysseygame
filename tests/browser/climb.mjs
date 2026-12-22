@@ -377,7 +377,7 @@ async function strictPhone() {
   }
   assert.equal(await clicks(), 1);
   assert.equal(await on(), "true", "the first tap that lands brings it");
-  assert.equal(await p.evaluate(() => navigator.audioSession.type), "playback");
+  assert.equal(await p.evaluate(() => navigator.audioSession.type), "ambient");
   await tap();
   assert.equal(await on(), "false");
   await tap(200, 420);

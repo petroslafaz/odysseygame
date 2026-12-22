@@ -41,6 +41,7 @@ import { boar } from "./herd";
 import { ambience, levels, pour, type Heard } from "./ambience";
 import { neighbours } from "./neighbours";
 import { flock } from "./wayside";
+import { followHim } from "./seen";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
@@ -854,10 +855,12 @@ function labels() {
 const quiet = slot + ":quiet";
 let audible = false;
 function hearing(on: boolean) {
-  // Without this an iPhone's silent switch silences the page (iOS 17 and on).
+  // Like any game: it mixes with his music and obeys the silent switch. As
+  // "playback" it beats the switch, but the iPhone then treats it as a song
+  // and shows it in the Dynamic Island.
   const session = (navigator as { audioSession?: { type: string } })
     .audioSession;
-  if (session) session.type = on ? "playback" : "auto";
+  if (session) session.type = "ambient";
   if (audible !== on) audible = sound.toggle();
   if (on) sound.wake();
 }
@@ -946,6 +949,7 @@ function live(dt: number) {
   others(dt);
   drive(dt);
   odysseus(dt, gone);
+  followHim(pos);
   set.gifts.update(t, dt, facts.gifts_hidden);
   set.nymphs.update(t, dt, inCave());
   set.update(t, dt, pos, facts.watched || facts.welcomed);

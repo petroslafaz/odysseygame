@@ -18,6 +18,7 @@ import {
   clamp,
 } from "../world/art";
 import { rocks, top } from "../world/island";
+import { thinning } from "./seen";
 import { tiled } from "./tiles";
 import { olive } from "../world/olive";
 import { moved } from "../world/moved";
@@ -128,6 +129,8 @@ export function build() {
   growth();
   bake(land);
   breeze();
+  for (const o of plants.children)
+    if (o instanceof T.Mesh) thinning(o.material as T.Material);
   for (const o of [...hill, ...land.children, ...plants.children])
     if (o instanceof T.Mesh && o.name !== "sea" && o.geometry.attributes.color)
       tiled(o);
