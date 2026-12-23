@@ -43,6 +43,10 @@ If the player sees the ship come in, and then has the length of the road to wait
 
 Going to town alone, or letting him leave, also ends in *A missed reunion*.
 
+## Playing one part again
+
+Add `?from=hill`, `?from=farm`, `?from=ship` or `?from=reunion` to the climb’s address to start there. A link keeps its own save, so the player’s journey is left alone. The moments are in `src/climb/from.ts`.
+
 ## Scripted evidence
 
 `tests/logic/climb.test.mjs` plays every meeting after every possible night, reaches all five endings, and checks that the day before still decides which. `npm run test:climb` plays three of them at phone size: the beggar who gets his face back, the stranger met on the road and doubted, and the road to town.

@@ -57,6 +57,7 @@ import { boar } from "./herd";
 import { ambience, levels, pour, type Heard } from "./ambience";
 import { neighbours } from "./neighbours";
 import { flock } from "./wayside";
+import { saveSlot } from "./from";
 import { followHim } from "./seen";
 import { doorway, smooth, telemachus, type Coming } from "./telemachus";
 import { build, giftsMoved, yard } from "./scenery";
@@ -122,7 +123,8 @@ bake(footprint, new T.MeshBasicMaterial({ vertexColors: true }), false);
 
 // ───────── What he has done, kept on this phone only
 
-const slot = "ithaca-climb@" + location.pathname;
+const usual = "ithaca-climb@" + location.pathname,
+  slot = saveSlot(usual);
 let facts: Facts = { ...FACTS },
   finished = false,
   drivenBefore = 0,
@@ -1284,7 +1286,7 @@ function labels() {
 // on a muted iPhone. The price is an icon in the Dynamic Island while it is on.
 // An iPhone also refuses sound after a drag, and steering is a drag, so when he
 // comes back every touch asks again until it plays.
-const kept = slot + ":sound";
+const kept = usual + ":sound";
 let audible = false,
   wanted = false;
 try {

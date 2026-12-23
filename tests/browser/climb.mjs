@@ -30,8 +30,8 @@ async function visit(kept) {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  const open = async () => {
-    await p.goto(url);
+  const open = async (from) => {
+    await p.goto(from ? `${url}&from=${from}` : url);
     await p.waitForSelector("body.ready");
   };
   await open();
@@ -750,6 +750,35 @@ async function roadToTown() {
   assert.deepEqual(v.errors, []);
 }
 
+/** A link opens the climb partway, and leaves his own journey alone. */
+async function links() {
+  const v = await visit({ facts: fed, x: 19, z: -44 });
+  const own = () =>
+    v.p.evaluate(() => localStorage["ithaca-climb@" + location.pathname]);
+  await v.open("hill");
+  // Closing the page kept his journey. Nothing after that may touch it.
+  const before = await own();
+  assert.ok((await v.at()).y < 1 && (await v.facts()).climbed);
+  await v.open("farm");
+  await v.seek("Speak to Eumaeus", 8);
+  assert.equal((await v.beat()).who, "Eumaeus");
+  await v.open("ship");
+  await v.dawn();
+  // Going back to a moment stays in the visit the link began.
+  await v.p.tap("#pause");
+  await v.p.tap("#marks button");
+  await v.reopen("#yes");
+  assert.equal((await v.facts()).son, "ashore");
+  await v.open("reunion");
+  await v.until("Athena", "climb.farm().athena", 20);
+  await v.seek("Speak to Athena", 5);
+  assert.match((await v.beat()).words, /can’t see me/);
+  assert.equal(await own(), before);
+  await v.open();
+  assert.equal((await v.facts()).son, "");
+  assert.deepEqual(v.errors, []);
+}
+
 // ───────── The journal and the pause menu, and a journey kept before they existed
 async function pages() {
   const v = await visit();
@@ -842,6 +871,7 @@ try {
     fatherAndSon,
     strangerToHisSon,
     roadToTown,
+    links,
     straightUp,
     sureFooted,
     strictPhone,
