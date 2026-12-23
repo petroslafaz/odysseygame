@@ -1222,7 +1222,7 @@ if (facts.gifts_hidden) set.nymphs.seal(1);
 // ───────── What the page shows
 
 function placeName() {
-  if (leg === 0) return "At sea";
+  if (leg === 0 && t > sailedAt + 3) return "At sea";
   if (leg === 1) return "Phorcys Bay";
   if (!facts.revealed) return "An unknown shore";
   if (inCave()) return "The cave of the Nymphs";
