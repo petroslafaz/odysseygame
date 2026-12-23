@@ -105,8 +105,9 @@ VAR ended = ""            // secret, household, rumour, uneasy or missed
 The Phaeacians left me sleeping on this shore. Friend, what land is this? # speaker:Odysseus
 You must come from very far away. Even in Troy they know the name of Ithaca. # speaker:Shepherd
 Ithaca! I heard of it in Crete, before I fled … # speaker:Odysseus
-A Cretan now? Even at home you can’t resist a good lie. Look again. # speaker:Athena # reveal
+// Before her line, not after it: the light, the sound and her true shape come together.
 ~ revealed = true
+A Cretan now? Even at home you can’t resist a good lie. Look again. # speaker:Athena # reveal
 I covered the land in mist, so that you couldn’t know it. Now hide your gifts in the cave of the Nymphs, and come to me. # speaker:Athena
 ->->
 

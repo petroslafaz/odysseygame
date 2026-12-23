@@ -20,6 +20,8 @@ for (const hide of [true, false])
             const scene = perform(name, facts);
             for (let beat; (beat = scene.next());) {
               said.push(beat.words);
+              // Her light and sound begin on this line, so she changes on it.
+              if (beat.reveals) assert.ok(facts.revealed, "seen as she is");
               if (beat.kind === "speech" && name !== "herdsman") boxes++;
               if (beat.answers.length) scene.answer(pick);
             }
