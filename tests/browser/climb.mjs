@@ -764,6 +764,24 @@ async function pages() {
   await p.keyboard.press("j");
   assert.ok(await p.locator("#notes").isVisible());
   await p.tap("#close");
+  // The frame rate shows if he asks for it, and is still there next time.
+  assert.ok(await p.locator("#fps").isHidden());
+  await p.tap("#pause");
+  await p.tap("#fpsToggle");
+  assert.match(await p.textContent("#fpsToggle"), /On/);
+  await p.tap("#close");
+  await v.open();
+  assert.ok(await p.locator("#fps").isVisible());
+  await p.evaluate(async () => {
+    for (let i = 0; i < 6; i++) {
+      climb.draw();
+      await new Promise((later) => setTimeout(later, 150));
+    }
+  });
+  assert.match(await p.textContent("#fps"), /^[1-9]\d* FPS$/);
+  await v.capture("19-frame-rate");
+  await p.keyboard.press("f");
+  assert.ok(await p.locator("#fps").isHidden());
   // An older save has no list of scenes and no moments to go back to.
   await p.addInitScript(
     (old) =>

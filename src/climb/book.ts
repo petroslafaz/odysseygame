@@ -125,6 +125,7 @@ export function book(
       e.preventDefault();
       pause();
     } else if (e.key.toLowerCase() === "j") notes();
+    else if (e.key.toLowerCase() === "f") el("fpsToggle").click();
   });
   return { restart };
 }

@@ -22,6 +22,7 @@ import {
   step,
   type Moment,
 } from "./farmday";
+import { frameCounter } from "../ui/framerate";
 import { book, reading, type Mark } from "./book";
 import {
   cave,
@@ -1386,7 +1387,9 @@ function live(dt: number) {
 const checking = new URLSearchParams(location.search).has("check");
 let last = 0,
   frames = 0;
+const count = frameCounter(el("fpsToggle"), el("fps"));
 function frame(now: number) {
+  count(now, reading());
   const dt = clamp((now - last) / 1000, 0, 0.1);
   last = now;
   // Time stands still while he reads.

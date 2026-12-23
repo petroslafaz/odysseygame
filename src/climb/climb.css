@@ -115,6 +115,19 @@ header svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* The same small display as the game's, under the buttons. */
+#fps {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: #102434e8;
+  color: var(--gold);
+  font-size: 12px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
 #badge {
   width: 44px;
   color: var(--gold);

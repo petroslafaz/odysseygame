@@ -14,7 +14,9 @@
 
 **Athena.** She left for good when Odysseus climbed (#56). Homer brings her back here, so she returns for this one scene and gives him his own face before he goes to his son.
 
-**Open.** Petros has not played it.
+**After Petros played, 23 December.** Athena now changes shape on the line that brings her light and sound. The pause menu can show the frame rate, as in the main game. Shadows are redrawn about half as often on the way up.
+
+**Open.** Petros has not said how the reunion landed.
 
 ## A day at the farm
 

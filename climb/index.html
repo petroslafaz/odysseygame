@@ -108,6 +108,7 @@
           <path stroke-width="3.6" d="M8 5v14M16 5v14" />
         </svg>
       </button>
+      <span id="fps" aria-label="Frames per second" hidden></span>
     </header>
     <p id="hint">Hold your thumb where you want to go, or tap a spot.</p>
     <p id="sight" aria-live="polite"></p>
@@ -151,6 +152,9 @@
           closer. With a keyboard, walk with the arrow keys, press E to speak
           and J for the journal.
         </p>
+        <button id="fpsToggle" aria-pressed="false" title="Frame rate (F)">
+          Show frame rate · Off
+        </button>
         <div id="back">
           <h3>Go back to an earlier moment</h3>
           <div id="marks"></div>

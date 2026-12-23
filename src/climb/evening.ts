@@ -124,7 +124,9 @@ export function daylight(sun: T.DirectionalLight) {
     pane.material.opacity = 0.6 * dim;
     warmth.intensity = (11 + 9 * n) * dim * flicker;
     for (const s of sparks) s(t, risen ? 0 : clamp((k - 0.8) / 0.2));
-    if (Math.abs(k - cast) < 0.02 && !turned) return false;
+    // Drawing every shadow on the island costs more than two frames, and he
+    // passes through all of k in ten seconds of walking.
+    if (Math.abs(k - cast) < 0.04 && !turned) return false;
     cast = k;
     sun.position.copy(middle).add(from);
     return true;
