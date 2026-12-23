@@ -18,7 +18,17 @@ import { rocks } from "../world/island";
 import { olive } from "../world/olive";
 import { cypress, pot, tuft } from "../world/scenery";
 import { ridgeSpars, thatch } from "../world/thatch";
-import { cave, cliff, ground, hutAt, road, sand, shore, solid } from "./land";
+import {
+  cave,
+  cliff,
+  ground,
+  grows,
+  hutAt,
+  road,
+  sand,
+  shore,
+  solid,
+} from "./land";
 import { bush } from "./wayside";
 
 // The first place he sees is a small one: rock, steps, boat and water close
@@ -38,7 +48,7 @@ export function cove() {
     [10.4, -3.1, 1.1],
   ]) {
     olive(x, ground(x, z) - 0.05, z, k);
-    solid(x, z, 0.5);
+    grows(x, z, k, 0.5);
   }
   for (const [x, z, h] of [
     [9.4, -11.6, 4.8],

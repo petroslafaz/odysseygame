@@ -318,6 +318,63 @@ async function straightUp() {
   assert.deepEqual(v.errors, []);
 }
 
+// ───────── He walks straight, keeps to a path, and goes round what grows
+async function sureFooted() {
+  const v = await visit();
+  await v.meet(0);
+  await v.talk();
+  const walked = await v.p.evaluate(() => {
+    const canvas = document.querySelector("canvas");
+    canvas.setPointerCapture = () => {};
+    const thumb = (type, clientX, clientY) =>
+      canvas.dispatchEvent(
+        new PointerEvent(type, { pointerId: 7, clientX, clientY }),
+      );
+    const headings = (from, dx, dy, steps) => {
+      climb.put(from.x, from.z);
+      climb.pass(1.5);
+      thumb("pointerdown", 195, 370);
+      thumb("pointermove", 195 + dx, 370 + dy);
+      const out = [];
+      let last = climb.at();
+      for (let i = 0; i < steps; i++) {
+        climb.pass(0.1);
+        const now = climb.at();
+        out.push(Math.atan2(now.x - last.x, now.z - last.z));
+        last = now;
+      }
+      thumb("pointerup", 195 + dx, 370 + dy);
+      return out;
+    };
+    // Over the open meadow south of the well.
+    const open = headings({ x: 16, z: -1 }, -120, 90, 10);
+    const road = climb.way("road"),
+      goat = climb.way("goat");
+    const reach = (p, way) =>
+      Math.min(...way.map((q) => Math.hypot(q.x - p.x, q.z - p.z)));
+    let brushed = 0,
+      strayed = 0;
+    for (const way of [road, goat])
+      for (let i = 3; i + 6 < 54; i += 5) {
+        climb.put(way[i].x, way[i].z);
+        climb.go(way[i + 6].x, way[i + 6].z);
+        for (let k = 0; k < 90 && climb.walking(); k++) {
+          climb.pass(0.1);
+          const p = climb.at();
+          if (climb.beat()?.kind === "speech") return { talked: p };
+          if (Math.min(reach(p, road), reach(p, goat)) > 2.2) strayed++;
+          for (const [x, z, r] of climb.growing())
+            if (Math.hypot(x - p.x, z - p.z) < r * 0.6) brushed++;
+        }
+      }
+    return { bend: Math.max(...open) - Math.min(...open), brushed, strayed };
+  });
+  assert.ok(walked.bend < 0.09, JSON.stringify(walked));
+  assert.equal(walked.brushed, 0, "he walks round trees and bushes");
+  assert.equal(walked.strayed, 0, "a tap along a path keeps him on it");
+  assert.deepEqual(v.errors, []);
+}
+
 // ───────── Sound on a phone that refuses it after a drag, as an iPhone does
 async function strictPhone() {
   const context = await browser.newContext({
@@ -402,6 +459,7 @@ try {
     byRoad(),
     byGoatPath(),
     straightUp(),
+    sureFooted(),
     strictPhone(),
   ]);
   for (const d of done) if (d.status === "rejected") console.error(d.reason);

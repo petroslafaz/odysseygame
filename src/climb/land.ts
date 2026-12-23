@@ -400,18 +400,46 @@ export function hillside() {
 
 // ───────── Where he can walk
 
-const blocks: [number, number, number][] = [],
+type Block = [number, number, number];
+const blocks: Block[] = [],
   sheds: [number, number, number, number][] = [];
+// Sorted into squares of ground, so that only what is close by is asked.
+let squares = new Map<number, Block[]>();
+const square = (x: number, z: number) =>
+  Math.floor(x / 2) * 1000 + Math.floor(z / 2);
+function sort(block: Block) {
+  const [x, z, r] = block,
+    far = r + 0.25;
+  for (let i = Math.floor((x - far) / 2); i <= (x + far) / 2; i++)
+    for (let j = Math.floor((z - far) / 2); j <= (z + far) / 2; j++) {
+      const list = squares.get(i * 1000 + j);
+      if (list) list.push(block);
+      else squares.set(i * 1000 + j, [block]);
+    }
+}
+function put(block: Block) {
+  blocks.push(block);
+  sort(block);
+}
 /** Something he has to walk round. */
-export const solid = (x: number, z: number, r: number) => {
-  blocks.push([x, z, r]);
-};
+export const solid = (x: number, z: number, r: number) => put([x, z, r]);
+/** What grows, and how wide it is where he would brush against it. */
+export const growing: Block[] = [];
+/** A tree or a bush. He walks round all of it, not only the trunk, but it
+ * never closes a path that it leans over. */
+export function grows(x: number, z: number, r: number, trunk = 0) {
+  growing.push([x, z, r]);
+  const room = Math.max(trunk, Math.min(r, nearest(x, z).distance - 1.5));
+  if (room > 0.15) solid(x, z, room);
+}
 /** Something he has to walk round until it is moved. */
 export function movable(x: number, z: number, r: number) {
-  const block: [number, number, number] = [x, z, r];
-  blocks.push(block);
+  const block: Block = [x, z, r];
+  put(block);
   return (...to: [number, number, number]) => {
     block.splice(0, 3, ...to);
+    squares = new Map();
+    blocks.forEach(sort);
     links = undefined;
   };
 }
@@ -425,17 +453,81 @@ export function clear(x: number, z: number) {
     x > west + 2 &&
     x < 46 &&
     z > -66 &&
-    !blocks.some(
-      ([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < (r + 0.25) ** 2,
-    ) &&
+    !squares
+      .get(square(x, z))
+      ?.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < (r + 0.25) ** 2) &&
     !sheds.some(([a, b, c, d]) => x > a && x < c && z > b && z < d)
   );
+}
+/** The nearest open ground, for a journey kept from before a tree grew. */
+export function free(p: Spot): Spot {
+  for (let r = 0; r < 6; r += 0.2)
+    for (let a = 0; a < (r ? 16 : 1); a++) {
+      const x = p.x + r * Math.cos((a * Math.PI) / 8),
+        z = p.z + r * Math.sin((a * Math.PI) / 8);
+      if (clear(x, z) && Math.abs(ground(x, z) - ground(p.x, p.z)) < 1)
+        return { x, z };
+    }
+  return p;
 }
 /** Steeper than this is a scramble he won't make. Worn ways are kinder. */
 const trodden = Uint8Array.from(grid, (_, i) => {
   const { x, z } = at(i);
   return Number(nearest(x, z).distance < 2.1);
 });
+// Beaten ground. A walker keeps to it unless leaving it saves a good deal.
+const worn = Uint8Array.from(grid, (_, i) => {
+  const { x, z } = at(i);
+  return Number(nearest(x, z).distance < 1.3);
+});
+const ROUGH = 1.6;
+const isWorn = (x: number, z: number) =>
+  !!worn[
+    clamp(Math.round((z - north) / pitch), 0, rows - 1) * cols +
+      clamp(Math.round((x - west) / pitch), 0, cols - 1)
+  ];
+/** How long a straight line feels, in squares of the grid. */
+function toil(a: Spot, b: Spot) {
+  const far = Math.hypot(b.x - a.x, b.z - a.z),
+    n = Math.ceil(far / 0.3) || 1;
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n;
+    sum += isWorn(mix(a.x, b.x, u), mix(a.z, b.z, u)) ? 1 : ROUGH;
+  }
+  return ((sum / n) * far) / pitch;
+}
+const beaten = ways.map(({ narrow }, i) => {
+  const c = [road, goatPath, ...tracks][i];
+  return {
+    half: narrow ? 0.95 : 1.35,
+    marks: c.getSpacedPoints(Math.round(c.getLength() * 3)),
+  };
+});
+/** If he is on a path and means to go along it, the next bit of that path. */
+export function onward(p: Spot, x: number, z: number): Spot | undefined {
+  const long = Math.hypot(x, z) || 1;
+  let best = 0.6,
+    ahead: Spot | undefined;
+  for (const { half, marks } of beaten) {
+    let k = -1,
+      near = half;
+    marks.forEach((m, i) => {
+      const d = Math.hypot(m.x - p.x, m.z - p.z);
+      if (d < near) [near, k] = [d, i];
+    });
+    if (k < 0) continue;
+    for (const way of [5, -5]) {
+      const to = marks[k + way];
+      if (!to) continue;
+      const u = to.x - marks[k].x,
+        v = to.z - marks[k].z,
+        along = (u * x + v * z) / (Math.hypot(u, v) * long);
+      if (along > best) [best, ahead] = [along, to];
+    }
+  }
+  return ahead;
+}
 const steepest = (x: number, z: number) =>
   trodden[
     clamp(Math.round((z - north) / pitch), 0, rows - 1) * cols +
@@ -483,7 +575,14 @@ function chart() {
 }
 /** A walkable way to the place, or to the nearest place to it he can reach. */
 export function route(from: Spot, to: Spot): Spot[] {
-  if (pass(from, to)) return [to];
+  // Straight there, unless both ends are on a path and the line leaves it.
+  if (
+    pass(from, to) &&
+    (!isWorn(from.x, from.z) ||
+      !isWorn(to.x, to.z) ||
+      toil(from, to) < (Math.hypot(to.x - from.x, to.z - from.z) / pitch) * 1.1)
+  )
+    return [to];
   links ??= chart();
   const near = Math.round((from.x - west) / pitch),
     deep = Math.round((from.z - north) / pitch);
@@ -517,7 +616,7 @@ export function route(from: Spot, to: Spot): Spot[] {
       for (let k = 0; k < 8; k++) {
         const j = links[i * 8 + k];
         if (j < 0) continue;
-        const c = cost[i] + (k < 4 ? 1 : 1.414);
+        const c = cost[i] + (k < 4 ? 1 : 1.414) * (worn[j] ? 1 : ROUGH);
         if (c < cost[j] - 0.001) {
           cost[j] = c;
           came[j] = i;
@@ -528,9 +627,14 @@ export function route(from: Spot, to: Spot): Spot[] {
   const path: Spot[] = [];
   for (let i = end; i !== start;) {
     path.unshift(at(i));
-    // Cut corners wherever the straight line is walkable.
+    // Cut corners wherever the straight line is walkable and no harder going.
     let j = came[i];
-    while (j !== start && pass(at(i), at(came[j]))) j = came[j];
+    while (
+      j !== start &&
+      pass(at(i), at(came[j])) &&
+      toil(at(i), at(came[j])) < cost[i] - cost[came[j]] + 0.4
+    )
+      j = came[j];
     i = j;
   }
   path.unshift(at(start));

@@ -99,6 +99,16 @@ The hut is *invented*: Homer leaves the harbour empty. Nobody speaks of it and n
 
 **Lesson to test:** a wide world needs small sheltered places with open hillside between them. If Petros agrees, the well, the spring and the farm are next.
 
+## Tested with people, 23 December
+
+Petros had people play the live game and this one. **The climb won.** They liked the feeling of space, preferred the exploration, and found the look comparable if not better. Three things bothered them:
+
+- **Walking.** He curves instead of going straight, walks through trees, and leaves the path. Fixed the same day, see below.
+- **Things out of their time.** Some of the design felt anachronistic. Petros parked the look until the rest is in place.
+- He plans to borrow from Uberto Pasolini’s film *The Return* (2024). Parked with the look.
+
+**What was wrong with the walking.** A held thumb aimed at the ground under it, and that ground rose and fell as he climbed, so his line bent. Only the trunk of a tree stopped him and bushes did not stop him at all. A tap took the shortest way, on or off the path. Now the thumb sets a direction and he holds it, he goes round the whole of a tree or bush, and on a path he follows it until the thumb clearly points away.
+
 ## Scripted evidence
 
 `npm run test:climb` walks the page at phone size: up the road in disguise with the gifts hidden, up the goat path in his own face with the gifts left, and straight up without her advice. It checks that no box opens on the hill, that the mist keeps him on the beach, that a held thumb steers and letting go stops him, and that closing the page halfway up keeps his place and his story. `tests/logic/climb.test.mjs` plays 48 routes through the Ink.
@@ -114,4 +124,4 @@ Only Petros has played it on a real phone, before the seventh pass. The sounds h
 
 ## Decision
 
-Keep, revise or discard: waiting for Petros.
+**Keep.** Petros, 23 December, after testing it with people: “the new version is the winner.”

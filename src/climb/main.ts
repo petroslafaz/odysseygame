@@ -17,14 +17,17 @@ import {
   cork,
   droving,
   farm,
+  free,
   gate,
   goatPath,
   ground,
+  growing,
   headland,
   herdAt,
   inYard,
   ledge,
   niche,
+  onward,
   overlook,
   pass,
   pool,
@@ -124,6 +127,7 @@ try {
 } catch {
   facts = { ...FACTS };
 }
+Object.assign(pos, free(pos));
 pos.y = ground(pos.x, pos.z);
 
 // ───────── Conversations and passing words
@@ -420,11 +424,18 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
 addEventListener("blur", () => keys.clear());
 
-let turn = 0;
+// How much the camera flattens the ground.
+const slant = 28 / Math.hypot(28, 31);
+let turn = 0,
+  side = 1;
 /** One stride. He slides along whatever he can't climb. */
 function stride(x: number, z: number, size: number, charted = false) {
   const angle = Math.atan2(x, z);
-  for (const lean of [0, 0.5, -0.5, 1, -1, 1.35, -1.35]) {
+  // He keeps going round the same side, so that he doesn't dither.
+  for (const by of [
+    0, 0.25, 0.5, 0.8, 1.1, 1.4, -0.25, -0.5, -0.8, -1.1, -1.4,
+  ]) {
+    const lean = by * side;
     const go = size * Math.cos(lean * 0.8),
       next = {
         x: pos.x + Math.sin(angle + lean) * go,
@@ -442,6 +453,7 @@ function stride(x: number, z: number, size: number, charted = false) {
     pos.x = next.x;
     pos.z = next.z;
     turn = angle + lean;
+    if (by < 0) side = -side;
     return go;
   }
   return 0;
@@ -459,12 +471,21 @@ function walk(dt: number) {
   if (steering()) {
     path = [];
     heading = undefined;
-    const to = under(finger!.x, finger!.y);
-    x = to.x - pos.x;
-    z = to.z - pos.z;
-    if (Math.hypot(x, z) < 0.35) return 0;
+    // The way his thumb lies from his feet on the glass. The ground under the
+    // thumb would rise and fall as he walked, and bend his line.
+    // Measured from where he stands once the camera has caught up with him.
+    const feet = screen(spare.copy(pos).sub(goal).add(look), 0.3);
+    x = finger!.x - feet.x;
+    z = (finger!.y - feet.y) / slant;
+    if (Math.hypot(x, z) < 16) return 0;
   }
-  if (x || z) return stride(x, z, stepping() * dt);
+  if (x || z) {
+    // On a path he follows it, until he plainly means to leave it.
+    const next = onward(pos, x, z);
+    return next
+      ? stride(next.x - pos.x, next.z - pos.z, stepping() * dt)
+      : stride(x, z, stepping() * dt);
+  }
   if (heading && far(pos, heading.at) < heading.reach) {
     const goal = heading;
     stop();
@@ -1022,6 +1043,11 @@ if (checking)
       goal: (i: number) => goals[i].open() && approach(goals[i]),
       forward: () => talking() && !beat!.answers.length && forward(),
       reply,
+      put: (x: number, z: number) => {
+        path = [];
+        pos.set(x, ground(x, z), z);
+      },
+      growing: () => growing,
       cost: () => ({ ...renderer.info.render }),
       draw: () => frame(performance.now()),
       walking: () => !!path.length,

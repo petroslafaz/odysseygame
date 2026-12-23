@@ -20,7 +20,16 @@ import { rocks, top } from "../world/island";
 import { pot } from "../world/scenery";
 import { goat } from "../world/square";
 import { flutter } from "./ambience";
-import { clear, farm, ground, herdAt, pool, solid, type Spot } from "./land";
+import {
+  clear,
+  farm,
+  ground,
+  grows,
+  herdAt,
+  pool,
+  solid,
+  type Spot,
+} from "./land";
 
 // Every stretch of the way has something somebody made, or somebody alive.
 // That is what the smaller island does well.
@@ -30,6 +39,7 @@ const greens = ["#7f9a3a", "#96ad45", "#6b8834", "#abbd52"],
 
 /** A round, leafy bush, in flower now and then. */
 export function bush(x: number, y: number, z: number, size: number, turn = 0) {
+  grows(x, z, size * 0.8);
   const tint = Math.floor(Math.abs(sin(x * 12.9 + z * 78.2)) * 4);
   for (let i = 0; i < 4; i++) {
     const a = turn + i * 1.7,

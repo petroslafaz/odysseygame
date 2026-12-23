@@ -43,6 +43,7 @@ import {
   gate,
   goatPath,
   ground,
+  grows,
   headland,
   herdAt,
   home,
@@ -507,7 +508,7 @@ function growth() {
           h,
           kind < 0.95 ? 5 : 6,
         ).rotation.set(rand(-0.1, 0.1), rand(0, tau), rand(-0.1, 0.1));
-      solid(px, pz, w * 0.72);
+      solid(px, pz, w * 0.88);
     }
   // Caper and ivy hang on the bare faces between one bend and the next.
   for (let i = 0, n = 0; i < 9000 && n < 60; i++) {
@@ -545,7 +546,7 @@ function growth() {
         continue;
       trees.push([x, z]);
       (k === 1 ? silverOlive : olive)(x, ground(x, z) - 0.05, z, size);
-      solid(x, z, 0.5);
+      grows(x, z, size, 0.5);
       const bx = x + rand(-1.6, 1.6),
         bz = z + rand(0.4, 1.4);
       if (rand() < 0.45 && free(bx, bz, 0.6))
@@ -560,7 +561,7 @@ function growth() {
     if (Math.abs(x - home.x) < 13 && Math.abs(z - home.z) < 9) continue;
     trees.push([x, z]);
     cypress(x, z, tall, ground(x, z) - 0.05);
-    solid(x, z, 0.35);
+    grows(x, z, tall * 0.14, 0.35);
     n++;
   }
   for (let i = 0; i < 5600; i++) {
