@@ -109,6 +109,16 @@ Petros had people play the live game and this one. **The climb won.** They liked
 
 **What was wrong with the walking.** A held thumb aimed at the ground under it, and that ground rose and fell as he climbed, so his line bent. Only the trunk of a tree stopped him and bushes did not stop him at all. A tap took the shortest way, on or off the path. Now the thumb sets a direction and he holds it, he goes round the whole of a tree or bush, and on a path he follows it until the thumb clearly points away.
 
+## The pages around the game, 23 December (#58)
+
+The climb now has the main game’s loading screen, a journal and a pause menu. This is polish: no scene, choice or consequence changed.
+
+- **Journal.** Where he is, whose face he wears, one present thought, his journey so far in plain sentences, the people he has met or heard of, and each book beside the poem once he has lived through it. It only holds what has happened. It never says what to do next, and before the mist lifts it calls the place “an unknown shore”.
+- **Pause.** How to move, three moments he can go back to (when the mist lifted, the foot of the hill, outside the gate), and starting again. Going back and starting again both ask first. The restart button is gone from the top of the screen, where one stray tap ended a journey.
+- **Time stands still** while either is open. Journeys kept before this change still open, but have no earlier moments to go back to.
+
+The words are in `narrative/climb.ink`. The Homer column was checked against `design/homeric-backbone.md` and the older journal in `homecoming.ink`.
+
 ## Scripted evidence
 
 `npm run test:climb` walks the page at phone size: up the road in disguise with the gifts hidden, up the goat path in his own face with the gifts left, and straight up without her advice. It checks that no box opens on the hill, that the mist keeps him on the beach, that a held thumb steers and letting go stops him, and that closing the page halfway up keeps his place and his story. `tests/logic/climb.test.mjs` plays 48 routes through the Ink.

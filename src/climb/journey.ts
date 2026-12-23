@@ -50,6 +50,37 @@ export type Beat = {
   answers: string[];
 };
 
+/** Asks climb.ink for a line of the journal, given what he has done. */
+export function recall(facts: Facts) {
+  const story = new Story(script);
+  for (const [key, value] of Object.entries(facts))
+    story.variablesState.$(key, value);
+  return (name: string, ...about: (string | number)[]) =>
+    String(story.EvaluateFunction(name, about) ?? "");
+}
+/** Journeys kept before the journal existed have only their facts. */
+export const livedThrough = (f: Facts) =>
+  (
+    [
+      ["shepherd", f.revealed],
+      ["cave", f.saw_cave],
+      ["gifts", f.gifts_hidden],
+      ["athena", f.advised],
+      ["leave_beach", f.climbed],
+      ["well", f.met_woman],
+      ["town_road", f.saw_town],
+      ["herdsman", f.met_herdsman],
+      ["spring", f.saw_face],
+      ["goat_boy", f.met_boy],
+      ["headland", f.saw_ship],
+      ["ledge", f.watched],
+      ["dogs", f.met_dogs],
+      ["gate", f.welcomed],
+    ] as [SceneName, boolean][]
+  )
+    .filter(([, done]) => done)
+    .map(([name]) => name);
+
 /** Runs one scene. Facts change as its lines are reached. */
 export function perform(name: SceneName, facts: Facts) {
   const story = new Story(script);

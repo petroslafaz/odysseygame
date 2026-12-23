@@ -1,6 +1,11 @@
 // Plays every route through narrative/climb.ink the way the 3D test does.
 import assert from "node:assert/strict";
-import { FACTS, perform } from "../../src/climb/journey.ts";
+import {
+  FACTS,
+  livedThrough,
+  perform,
+  recall,
+} from "../../src/climb/journey.ts";
 
 const taps = { most: 0, total: 0, routes: 0 };
 for (const hide of [true, false])
@@ -21,6 +26,7 @@ for (const hide of [true, false])
           };
           play("lost_in_mist");
           assert.equal(facts.revealed, false);
+          assert.equal(recall(facts)("journal_book", 0), "");
           play("shepherd");
           assert.equal(facts.revealed, true);
           if (hide) {
@@ -61,5 +67,28 @@ for (const hide of [true, false])
           assert.ok(boxes <= 12, `${boxes} boxes to tap`);
           taps.most = Math.max(taps.most, boxes);
           taps.routes++;
+          // The journal tells this journey back, and only this one.
+          const ask = recall(facts);
+          const past = livedThrough(facts).map((s) => ask("journal_line", s));
+          assert.equal(
+            past.some((s) => s.includes("she made you an old beggar")),
+            facts.disguised,
+          );
+          assert.equal(
+            past.some((s) => s.includes("left the bay")),
+            !hide,
+          );
+          assert.equal(
+            past.some((s) => s.includes("called for help")),
+            call,
+          );
+          for (const i of [0, 1])
+            assert.equal(ask("journal_book", i).split(" / ").length, 4);
+          for (const [i, met] of [
+            [5, facts.met_woman],
+            [6, facts.met_boy],
+            [7, facts.met_herdsman],
+          ])
+            assert.equal(!!ask("journal_person", i), met);
         }
 console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);

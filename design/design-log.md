@@ -32,6 +32,8 @@
 
 **Tested with people, 23 December.** Petros had people play both. The climb is the winner: they liked the space and the exploration, and found the look as good or better. Walking felt wrong at times (fixed the same day) and some things looked out of their time. **Decided:** the climb becomes the way forward, Books 13 to 16 first, ending with the reunion (#57 to #61). The town, palace and bow are a later tranche. The look stays as it is until those are in place (#62).
 
+**The pages around it (#58, polish).** The climb has the main game’s loading screen, a journal and a pause menu. The journal holds only what has happened, so it never reads as a list of tasks. From the pause menu he can go back to three earlier moments or start again, and both ask first. The restart button left the top of the screen, where a stray tap could end a journey.
+
 **Open.** Which things looked out of their time, and what to borrow from the film *The Return*.
 
 ## A hilly Ithaca, seen in 3D

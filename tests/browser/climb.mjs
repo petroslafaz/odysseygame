@@ -98,7 +98,16 @@ async function visit() {
     await p.evaluate((i) => climb.goal(i), i);
     await pass(5);
   };
+  /** Press something that opens the page afresh, and wait for the new one. */
+  const reopen = async (selector) => {
+    await p.evaluate(() => (window.old = true));
+    await p.tap(selector);
+    await p.waitForFunction(
+      () => !window.old && document.body?.classList.contains("ready"),
+    );
+  };
   return {
+    reopen,
     p,
     open,
     facts,
@@ -228,9 +237,38 @@ async function byRoad() {
   await v.capture("6-bread");
   assert.ok(await v.p.locator("#end").isVisible());
   assert.ok(boxes <= 12, `${boxes} boxes`);
-  // Start again forgets everything.
-  await v.p.tap("#again");
-  await v.p.waitForSelector("body.ready");
+  // The journal has the whole journey, and both books beside the poem.
+  await v.p.tap("#journal");
+  assert.equal(await v.p.locator("#past p").count(), 9);
+  assert.equal(await v.p.locator("#books details").count(), 2);
+  await v.p.tap("#books details:last-child summary");
+  const poem = v.p.locator("#books details:last-child p").first();
+  await poem.waitFor();
+  await poem.scrollIntoViewIfNeeded();
+  await v.p.screenshot({ path: `${dir}/7-journal.jpg`, quality: 88 });
+  await v.p.tap("#close");
+  // He goes back to the foot of the hill, to take the other way up.
+  await v.p.tap("#pause");
+  assert.deepEqual(await v.p.locator("#marks button").allTextContents(), [
+    "Outside Eumaeus’s gate",
+    "At the foot of the hill",
+    "When the mist lifted",
+  ]);
+  await v.p.screenshot({ path: `${dir}/8-pause.jpg`, quality: 88 });
+  await v.p.tap("#marks button:nth-child(2)");
+  await v.reopen("#yes");
+  const again = await v.facts();
+  assert.ok(again.disguised && again.gifts_hidden, "what came before stays");
+  assert.ok(!again.climbed && !again.met_woman, "what came after is gone");
+  assert.ok((await v.at()).y < 1, "he stands at the foot of the steps");
+  // Starting again asks first, and then forgets everything.
+  await v.p.tap("#pause");
+  assert.equal(await v.p.locator("#marks button").count(), 2);
+  await v.p.tap("#restart");
+  await v.p.tap("#no");
+  assert.ok((await v.facts()).revealed, "nothing is lost by asking");
+  await v.p.tap("#restart");
+  await v.reopen("#yes");
   assert.equal((await v.facts()).revealed, false);
   assert.deepEqual(v.errors, []);
   console.log(`road: ${boxes} boxes`);
@@ -454,14 +492,77 @@ async function strictPhone() {
   assert.equal(await on(), "true", "the first tap that lands brings it back");
 }
 
-try {
-  const done = await Promise.allSettled([
-    byRoad(),
-    byGoatPath(),
-    straightUp(),
-    sureFooted(),
-    strictPhone(),
+// ───────── The journal and the pause menu, and a journey kept before they existed
+async function pages() {
+  const v = await visit();
+  const { p } = v;
+  const names = () => p.locator("#names strong").allTextContents();
+  // On the unknown shore it gives nothing away.
+  await p.tap("#journal");
+  assert.equal(await p.textContent("#where"), "An unknown shore");
+  assert.deepEqual(await names(), ["Penelope", "Telemachus"]);
+  assert.ok(!(await p.locator("#books details").count()));
+  assert.ok(await p.locator("#lived").isHidden());
+  await p.tap("#close");
+  // Time stands still while he reads.
+  await p.keyboard.press("Escape");
+  assert.ok(await p.locator("#resume").isVisible());
+  assert.ok(await p.locator("#back").isHidden(), "nowhere to go back to yet");
+  const before = await v.at();
+  await p.keyboard.down("ArrowRight");
+  await p.waitForTimeout(500);
+  assert.deepEqual(await v.at(), before);
+  await p.keyboard.up("ArrowRight");
+  await p.keyboard.press("Escape");
+  assert.ok(await p.locator("#panel").isHidden());
+  await p.keyboard.press("j");
+  assert.ok(await p.locator("#notes").isVisible());
+  await p.tap("#close");
+  // An older save has no list of scenes and no moments to go back to.
+  await p.addInitScript(
+    (old) =>
+      localStorage.setItem(
+        "ithaca-climb@" + location.pathname,
+        JSON.stringify(old),
+      ),
+    {
+      facts: {
+        revealed: true,
+        advised: true,
+        climbed: true,
+        met_boy: true,
+        way: "goat",
+      },
+      x: 20,
+      z: -35,
+      finished: false,
+      driven: 0,
+    },
+  );
+  await v.open();
+  await p.tap("#journal");
+  const past = await p.locator("#past p").allTextContents();
+  assert.equal(past.length, 4);
+  assert.match(past[2], /gifts still lying on the sand/);
+  assert.match(past[3], /took you for a suitor/);
+  assert.deepEqual(await names(), [
+    "Penelope",
+    "Telemachus",
+    "Athena",
+    "Eumaeus",
+    "The suitors",
+    "The goat boy",
   ]);
+  assert.deepEqual(v.errors, []);
+}
+
+try {
+  // Name one to run it alone: npm run test:climb -- byRoad
+  const all = [byRoad, byGoatPath, straightUp, sureFooted, strictPhone, pages];
+  const only = process.argv.slice(2);
+  const run = all.filter((t) => !only.length || only.includes(t.name));
+  assert.ok(run.length, "no such test");
+  const done = await Promise.allSettled(run.map((t) => t()));
   for (const d of done) if (d.status === "rejected") console.error(d.reason);
   assert.ok(done.every((d) => d.status === "fulfilled"));
 } finally {

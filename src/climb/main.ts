@@ -8,9 +8,11 @@ import {
   FACTS,
   perform,
   type Beat,
+  livedThrough,
   type Facts,
   type SceneName,
 } from "./journey";
+import { book, reading, type Mark } from "./book";
 import {
   cave,
   chestAt,
@@ -102,13 +104,24 @@ bake(footprint, new T.MeshBasicMaterial({ vertexColors: true }), false);
 const slot = "ithaca-climb@" + location.pathname;
 let facts: Facts = { ...FACTS },
   finished = false,
-  drivenBefore = 0;
+  drivenBefore = 0,
+  // The scenes he has lived through, in order, and moments to go back to.
+  lived: SceneName[] = [],
+  marks: Mark[] = [];
 const pos = new T.Vector3(start.x, 0, start.z);
 function save() {
   try {
     localStorage.setItem(
       slot,
-      JSON.stringify({ facts, x: pos.x, z: pos.z, finished, driven }),
+      JSON.stringify({
+        facts,
+        x: pos.x,
+        z: pos.z,
+        finished,
+        driven,
+        lived,
+        marks,
+      }),
     );
   } catch {
     // Private browsing can refuse. The walk goes on without a save.
@@ -123,6 +136,10 @@ try {
     pos.set(kept.x, 0, kept.z);
     // The dogs and the bread are one meeting. Take it again from the dogs.
     if (facts.met_dogs && !facts.welcomed) facts.met_dogs = false;
+    marks = kept.marks ?? [];
+    lived = (kept.lived ?? livedThrough(facts)).filter(
+      (name: SceneName) => name !== "dogs" || facts.met_dogs,
+    );
   }
 } catch {
   facts = { ...FACTS };
@@ -146,15 +163,22 @@ function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
   while (playing && !talking()) forward();
   playing = perform(name, facts);
   playingName = name;
+  if (name !== "lost_in_mist" && !lived.includes(name)) lived.push(name);
   after = then;
   partner = who;
   forward();
+}
+/** Keep this moment, so that he can come back to it. */
+function remember(name: Mark["name"], { x, z }: Spot) {
+  marks = marks.filter((mark) => mark.name !== name);
+  marks.push({ name, facts: { ...facts }, x, z, driven, lived: [...lived] });
 }
 function forward() {
   beat = playing?.next();
   saidAt = t;
   if (!beat) {
     const then = after;
+    if (playingName === "shepherd") remember("mist", pos);
     playing = playingName = after = partner = undefined;
     save();
     paint();
@@ -411,6 +435,7 @@ const arrows: Record<string, [number, number]> = {
 };
 addEventListener("keydown", (e) => {
   const key = e.key.toLowerCase();
+  if (reading()) return;
   if (talking()) {
     if ((key === " " || key === "enter" || key === "e") && !e.repeat)
       if (!beat!.answers.length && !(e.target instanceof HTMLButtonElement))
@@ -522,6 +547,8 @@ let vanishing = 0,
 // He gets a few steps past the gate before the dogs have him.
 const scented = () =>
   inYard(pos.x, pos.z) && pos.x > 12 && pos.z < gate.z - 2.6;
+// Where he last stood before he came into the yard.
+const outside: Spot = { x: gate.x, z: gate.z + 2 };
 const looking = (p: Spot, near: number) => still > 0.7 && far(pos, p) < near;
 const inCave = () =>
   !facts.gifts_hidden && far(pos, cave) < 2.6 && pos.z < cork.shut.z;
@@ -554,7 +581,9 @@ function gifts() {
 }
 function notice() {
   gifts();
+  if (!inYard(pos.x, pos.z)) Object.assign(outside, { x: pos.x, z: pos.z });
   if (facts.revealed && !facts.climbed && pos.y > 1) {
+    remember("hill", { x: 1, z: 0.6 });
     begin("leave_beach");
     vanishing = t + (facts.advised ? 0.6 : 4.6);
   }
@@ -567,6 +596,7 @@ function notice() {
   }
   if (dogsAt && t > dogsAt) {
     dogsAt = 0;
+    remember("gate", outside);
     begin("dogs", swineherd.root.position, () =>
       begin("gate", swineherd.root.position, () => (endAt = t + 3)),
     );
@@ -925,19 +955,31 @@ document.addEventListener(
   "visibilitychange",
   () => audible && sound.rest(document.hidden),
 );
-const afresh = () => {
+let leaving = false;
+function reopen(kept?: object) {
+  leaving = true;
   try {
-    localStorage.removeItem(slot);
+    if (kept) localStorage.setItem(slot, JSON.stringify(kept));
+    else localStorage.removeItem(slot);
   } catch {
     // Nothing was kept.
   }
   location.reload();
-};
-let leaving = false;
-el("again").onclick = el("restart").onclick = () => {
-  leaving = true;
-  afresh();
-};
+}
+const pages = book(() => ({ facts, lived, marks }), {
+  back: (mark) =>
+    reopen({
+      ...mark,
+      finished: false,
+      marks: marks.slice(0, marks.indexOf(mark) + 1),
+    }),
+  afresh: () => reopen(),
+  opened: () => {
+    stop();
+    save();
+  },
+});
+el("again").onclick = pages.restart;
 el("stay").onclick = () => (el("end").hidden = true);
 addEventListener("pagehide", () => !leaving && save());
 
@@ -1012,14 +1054,18 @@ let last = 0,
 function frame(now: number) {
   const dt = clamp((now - last) / 1000, 0, 0.1);
   last = now;
-  live(dt);
-  follow(dt, !frames);
+  // Time stands still while he reads.
+  if (!reading()) {
+    live(dt);
+    follow(dt, !frames);
+  }
   labels();
   renderer.shadowMap.needsUpdate = frames++ < 1 || turned;
   turned = false;
   renderer.render(scene, cam);
   if (frames === 2) {
     document.body.classList.add("ready");
+    el("boot").classList.add("done");
     if (checking) renderer.setAnimationLoop(null);
   }
 }

@@ -30,21 +30,10 @@ canvas {
 p {
   margin: 0;
 }
-#wait,
 #mist {
   position: fixed;
   inset: 0;
   pointer-events: none;
-}
-#wait {
-  z-index: 9;
-  display: grid;
-  place-items: center;
-  background: #102536;
-  color: var(--gold);
-}
-.ready #wait {
-  display: none;
 }
 #mist {
   background: radial-gradient(
@@ -220,6 +209,88 @@ button:focus-visible {
 }
 #end button {
   margin: 14px 8px 0 0;
+}
+/* The journal and the pause menu. */
+dialog {
+  width: min(520px, calc(100vw - 28px));
+  max-height: min(86dvh, 760px);
+  padding: 0 22px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border: 1px solid #e7be72;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #173847, #101d2c);
+  color: inherit;
+  box-shadow: 0 16px 52px #0b112886;
+}
+dialog::backdrop {
+  background: #0d1c2899;
+}
+dialog h2,
+dialog h3 {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font:
+    600 24px/1.25 Cinzel,
+    serif;
+}
+/* The title stays put, so the words never slide under the button. */
+dialog h2 {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin: 0 -22px;
+  padding: 20px 22px 12px;
+  background: #173847;
+}
+dialog h3 {
+  margin-top: 22px;
+  font-size: 16px;
+}
+dialog p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+#thought {
+  font-style: italic;
+  color: #abebde;
+}
+dialog strong {
+  display: block;
+  font-size: 14px;
+  color: #abebde;
+}
+details {
+  border-bottom: 1px solid #d1ad6252;
+}
+summary {
+  padding: 13px 0;
+  color: var(--gold);
+  cursor: pointer;
+}
+dialog section > button,
+#marks button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  text-align: left;
+}
+#close {
+  position: sticky;
+  z-index: 2;
+  top: 12px;
+  margin-top: 12px;
+  float: right;
+  width: 44px;
+  padding: 0;
+  font-size: 22px;
+}
+#resume,
+#no {
+  background: var(--gold);
+  color: #112636;
 }
 @media (prefers-reduced-motion: reduce) {
   #sight,

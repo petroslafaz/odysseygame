@@ -256,3 +256,147 @@ The road bends away to the right. A goat path goes straight up.
 
 === farm ===
 -> dogs -> gate -> END
+
+// ───────────── The journal
+// It keeps what has happened and whom he has met. It never says what to do.
+// The game asks for one line at a time. An empty line means there is nothing yet.
+
+=== function journal_place()
+{
+- welcomed: ~ return "At Eumaeus’s farm"
+- climbed: ~ return "On the hill"
+- revealed: ~ return "Phorcys Bay"
+}
+~ return "An unknown shore"
+
+=== function journal_face()
+{
+- disguised: ~ return "Odysseus, with an old beggar’s face"
+- climbed: ~ return "Odysseus, in his own face"
+}
+~ return "Odysseus, King of Ithaca"
+
+=== function journal_thought()
+{
+- welcomed and disguised: ~ return "He feeds a beggar better than they feed on me."
+- welcomed: ~ return "He nearly said my name. How long before someone does?"
+- climbed: ~ return "Twenty years. The hill is steeper than I remember."
+- advised: ~ return "Not even Penelope may know."
+- revealed: ~ return "Twenty years away. What has become of my house?"
+}
+~ return "Where have they left me? I know nothing of this shore."
+
+// What the journal says about a scene he has lived through.
+=== function journal_line(name)
+{ name:
+- "shepherd": ~ return "You woke on a shore you didn’t know. A young shepherd told you it was Ithaca. You told him you were a Cretan, and he turned out to be Athena."
+- "cave": ~ return "You stood in the cave where you once burned offerings to the Nymphs."
+- "gifts":
+    { gifts_hidden:
+        ~ return "You carried the Phaeacians’ gifts into the cave. Athena shut it with a stone."
+    }
+    ~ return ""
+- "athena":
+    { disguised:
+        ~ return "Athena told you about the suitors in your house. You asked her for a face no one knows, and she made you an old beggar. Then she went to Sparta for your son."
+    }
+    ~ return "Athena told you about the suitors in your house. You chose to go in your own face. Then she went to Sparta for your son."
+- "leave_beach":
+    { not gifts_hidden:
+        ~ return "You left the bay with the gifts still lying on the sand."
+    }
+    ~ return ""
+- "well":
+    { disguised:
+        ~ return "A woman at the well gave you water, and asked for nothing."
+    }
+    ~ return "A woman at the well took you for one of the suitors’ friends."
+- "goat_boy":
+    { disguised:
+        ~ return "A boy with goats warned you about the brown one."
+    }
+    ~ return "A boy with goats took you for a suitor and ran."
+- "herdsman": ~ return "One of Eumaeus’s men was driving a boar to the suitors. They want the fattest every day."
+- "spring":
+    { disguised:
+        ~ return "You saw your new face in the spring."
+    }
+    ~ return "You saw your face in the spring, twenty years older."
+- "headland": ~ return "A ship lay close in under the headland with her sail down."
+- "town_road": ~ return "You looked along the road to town, and turned back."
+- "ledge": ~ return "From the ledge you watched Eumaeus lay a place for a man who wasn’t there."
+- "dogs":
+    { called:
+        ~ return "Four dogs rushed you at the farm. You called for help."
+    }
+    ~ return "Four dogs rushed you at the farm. You crouched, and they held off."
+- "gate": ~ return "Eumaeus drove the dogs away and gave you bread. He does not know who you are."
+}
+~ return ""
+
+// People, in the order he hears of them: "Name / who they are to him".
+=== function journal_person(i)
+{ i:
+- 0: ~ return "Penelope / Your wife, Queen of Ithaca"
+- 1: ~ return "Telemachus / Your son. He was a baby when you left."
+- 2:
+    { revealed:
+        ~ return "Athena / The goddess who looks after you"
+    }
+- 3:
+    { advised or climbed:
+        ~ return "Eumaeus / Your swineherd. He lives up the hill."
+    }
+- 4:
+    { advised or climbed:
+        ~ return "The suitors / Men who want to marry Penelope. They live off your house while you are away."
+    }
+- 5:
+    { met_woman:
+        ~ return "The woman at the well / She draws water by the road."
+    }
+- 6:
+    { met_boy:
+        ~ return "The goat boy / He minds the last of the goats."
+    }
+- 7:
+    { met_herdsman:
+        ~ return "The herdsman / One of Eumaeus’s men"
+    }
+}
+~ return ""
+
+// Each book beside the poem, once he has lived through it.
+// "Title / In the poem / What we changed / Your journey"
+=== function journal_book(i)
+{ i:
+- 0:
+    { climbed:
+        ~ return "13 · The mist lifts / Athena hides Ithaca in mist so that Odysseus does not know his own land. She comes to him as a young shepherd, and he tells her he is a Cretan. They hide his gifts in the cave of the Nymphs. Then she makes him an old beggar and leaves for Sparta. / The mist lifts sooner here. You can climb in your own face, or leave the gifts behind. The fisherman’s hut is invented. / " + book_thirteen()
+    }
+- 1:
+    { welcomed:
+        ~ return "14 · The swineherd / Odysseus takes a rough path up through the woods. Four dogs rush him. He sits down and lets go of his stick, and Eumaeus drives them off. Eumaeus feeds him and speaks of the master he misses. / The choice of two ways, the woman at the well, the goat boy and the empty stool are invented. The daily boar for the suitors is Homer’s. / " + book_fourteen()
+    }
+}
+~ return ""
+
+=== function book_thirteen()
+{
+- gifts_hidden and disguised: ~ return "You hid the gifts and took the beggar’s face, as in Homer."
+- gifts_hidden: ~ return "You hid the gifts, as in Homer, but kept your own face."
+- disguised: ~ return "You took the beggar’s face, as in Homer, but left the gifts on the sand."
+}
+~ return "You kept your own face and left the gifts on the sand. Homer’s Odysseus does neither."
+
+=== function book_fourteen()
+{ way == "goat":
+    { called:
+        ~ return "You came up the goat path and called for help when the dogs ran at you."
+    }
+    ~ return "You came up the goat path and crouched when the dogs ran at you."
+}
+{ called:
+    ~ return "You came up by the road and called for help when the dogs ran at you."
+}
+~ return "You came up by the road and crouched when the dogs ran at you."
