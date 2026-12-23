@@ -68,6 +68,9 @@ function dog(i: number) {
     rush: boolean,
     hero: Vector3,
     son: Vector3,
+    /** Where they back off to when a god comes, and where she stands. */
+    refuge = { x: 6, z: -6.35 },
+    god = { x: 3.86, z: -5.44 },
   ) {
     const welcome = stage === "welcome",
       fear = stage === "visit",
@@ -81,8 +84,8 @@ function dog(i: number) {
       x = son.x + 1.49 * cos(i * 1.5 + 0.25);
       z = son.z + 1.37 * sin(i * 1.5 + 0.25);
     } else if (fear) {
-      x = 6 + i * 1.14;
-      z = -6.35 + (i % 2) * 0.27;
+      x = refuge.x + i * 1.14;
+      z = refuge.z + (i % 2) * 0.27;
     }
     const distance = dist(spot, { x, z });
     const speed = Math.min(
@@ -97,7 +100,7 @@ function dog(i: number) {
           : rush
             ? hero
             : fear
-              ? { x: 3.86, z: -5.44 }
+              ? god
               : { x: 5, z: -4 };
     root.rotation.y = Math.atan2(look.x - spot.x, look.z - spot.z);
     spot.x += (x - spot.x) * speed;

@@ -53,6 +53,8 @@ export function neighbours() {
   return {
     woman: woman.root.position,
     boy: boy.root.position,
+    /** By the next day he is back with what is left of his goats. */
+    boyGone: () => (boy.root.visible = false),
     /** How far the boy has got, for the check. */
     boyAt: () => ({ ...his }),
     update(

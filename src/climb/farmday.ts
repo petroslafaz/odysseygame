@@ -45,7 +45,7 @@ export function step(
   return gone;
 }
 /** The same, going round whatever stands in the way. */
-function walker(who: Person) {
+export function walker(who: Person) {
   let way: Spot[] = [],
     aim: Spot | undefined;
   return (to: Spot, dt: number, face: Spot, pace?: number) => {
@@ -80,11 +80,13 @@ export function lay(who: Person, down: boolean) {
 export const hearth = { x: yard.x + 6.17, z: yard.z - 6.94 },
   /** Where his master used to sit, and Eumaeus across from it. */
   seat = { x: 18.2, z: -51.3 };
-const across = { x: 21.2, z: -51.4 },
-  sow = { x: shadeTree.x - 1.5, z: shadeTree.z + 1.3 },
+export const across = { x: 21.2, z: -51.4 };
+const sow = { x: shadeTree.x - 1.5, z: shadeTree.z + 1.3 },
   besideSow = { x: 23.3, z: -49.6 };
 /** Outside in the wind, up against the pigs. */
 export const outside = { x: 23.7, z: -44.9 };
+/** Where he stands to talk to two people sitting down. */
+export const besideFire = { x: 20.1, z: -48.6 };
 const round: { at: Spot; face: Spot; stay: number }[] = [
   { at: { x: 16.5, z: -45.7 }, face: sties[0], stay: 22 },
   { at: { x: 20.9, z: -51.2 }, face: hearth, stay: 15 },
@@ -106,6 +108,17 @@ export type Moment = {
   sought: boolean;
   /** Night, and everyone is lying down. */
   asleep: boolean;
+  /** Somewhere the story has taken Eumaeus, away from his round. */
+  sent?: Sent;
+};
+export type Sent = {
+  at: Spot;
+  face: Spot;
+  pace?: number;
+  hugs?: boolean;
+  /** Out of the gate and away, and then he is gone. */
+  leaves?: boolean;
+  gone?: boolean;
 };
 
 export function farmday(eumaeus: Person) {
@@ -155,9 +168,33 @@ export function farmday(eumaeus: Person) {
     earshot,
     /** He is by the fire, and has been for a breath or two. */
     atFire: (t: number) => stop === FIRE && !!arrived && t - arrived > 1.2,
+    /** Down the road, on his way back from the palace. */
+    returning() {
+      const { x, z } = onRoad(9);
+      eumaeus.root.position.set(x, ground(x, z), z);
+    },
+    /** He has come all the way to the fire. */
+    back: () => far(eumaeus.root.position, besideFire) < 0.3,
+    /** Says when he has walked out of the gate and away. */
     eumaeus(m: Moment) {
       const { t, dt, him, facts } = m,
         p = eumaeus.root.position;
+      eumaeus.root.visible = !m.sent?.gone;
+      if (m.sent) {
+        const { at, face, pace, hugs } = m.sent;
+        const gone = goes(at, dt, face, pace);
+        eumaeus.pose(
+          t,
+          gone,
+          dt,
+          m.speaker === "Eumaeus",
+          false,
+          false,
+          hugs && !gone,
+        );
+        lay(eumaeus, false);
+        return !!m.sent.leaves && !gone;
+      }
       let sits = false,
         lies = false,
         gone = 0;
@@ -204,6 +241,7 @@ export function farmday(eumaeus: Person) {
       }
       eumaeus.pose(t, gone, dt, m.speaker === "Eumaeus", false, sits);
       lay(eumaeus, lies);
+      return false;
     },
     farmhand(m: Moment) {
       const { t, dt, him, facts } = m,
@@ -217,6 +255,8 @@ export function farmday(eumaeus: Person) {
         p.set(at.x, ground(at.x, at.z), at.z);
         lad.root.visible = !left;
       }
+      // The next day he is out with the herd before anyone comes.
+      if (facts.son) lad.root.visible = false;
       if (left && (facts.slept || (far(p, him) > 20 && !m.talking)))
         lad.root.visible = false;
       const met = m.scene === "farmhand" && m.talking,

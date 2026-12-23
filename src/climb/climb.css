@@ -44,6 +44,18 @@ p {
     #d9eeeef2 calc(var(--mr, 140px) * 2.2)
   );
 }
+/* Dark for half a breath between two places. */
+#veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: #0b1420;
+  transition: opacity 0.5s;
+}
+#veil.on {
+  opacity: 1;
+}
 /* The same soft dark frame as the game. */
 #vignette {
   position: fixed;
@@ -228,7 +240,8 @@ dialog::backdrop {
   background: #0d1c2899;
 }
 dialog h2,
-dialog h3 {
+dialog h3,
+#end h2 {
   margin: 0 0 6px;
   color: var(--gold);
   font:

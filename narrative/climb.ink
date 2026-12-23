@@ -1,5 +1,5 @@
-// THE CLIMB · from the beach to the morning after Eumaeus's bread
-// (issues #56 and #59, experiments 014 and 015)
+// THE CLIMB · from the beach to the reunion with Telemachus
+// (issues #56, #59 and #60, experiments 014 to 016)
 // A test beside the game. homecoming.ink stays the one source for the game
 // itself until Petros keeps or discards this.
 //
@@ -52,6 +52,15 @@ VAR sat = false
 VAR staying = false       // he chose the night
 VAR slept = false
 
+// Telemachus, and how it ends.
+VAR son = ""              // "", ashore, greeted, alone, chosen, known or gone
+VAR passed = false        // they met on the road, and he didn't know his father
+VAR confided = false      // the stranger told him something worth hearing
+VAR shown = false         // Athena has given Odysseus his own face back
+VAR aged = false          // and then a beggar's face, for the road to town
+VAR early = false         // he left for town before his son knew him
+VAR ended = ""            // secret, household, rumour, uneasy or missed
+
 -> the_shore
 
 === play ===
@@ -76,6 +85,17 @@ VAR slept = false
 - "fire": -> fire ->
 - "farmhand": -> farmhand ->
 - "night": -> night ->
+- "voyage": -> voyage ->
+- "morning": -> morning ->
+- "passing": -> passing ->
+- "footsteps": -> footsteps ->
+- "message": -> message ->
+- "visit": -> visit ->
+- "leaves": -> leaves ->
+- "reveal": -> reveal ->
+- "embrace": -> embrace ->
+- "homeward": -> homeward ->
+- "east_road": -> east_road ->
 }
 -> DONE
 
@@ -410,6 +430,223 @@ He’s gone out to sleep beside the pigs, in the wind. No one told him to. # sig
 ~ slept = true
 ->->
 
+// ───────────── Books 15 and 16 · Telemachus
+// Homer: the ship that slips past the ambush, landing away from the town, the
+// dogs that don't bark, Eumaeus's welcome, the seat by the fire, Eumaeus sent to
+// Penelope, Athena seen only by Odysseus and the dogs, the son who takes his
+// father for a god, and the beggar's face again before Eumaeus is back.
+// Inference: how warm he is depends on what Eumaeus makes of the stranger.
+// Invented: meeting on the road, the word in confidence, letting him go, the
+// road to town, and four of the five endings.
+
+// Has anyone reason to doubt this stranger?
+=== function doubtful()
+~ return suspicion > 0 or word == "spread"
+
+// He asked too much and told too much. The prince won't sit alone with him.
+=== function too_far()
+~ return suspicion >= 2 and not confided
+
+=== function ending()
+{ word == "spread":
+    ~ return "rumour"
+}
+{ suspicion > 0 and not confided:
+    ~ return "uneasy"
+}
+{ claim == "known":
+    ~ return "household"
+}
+~ return "secret"
+
+// Seen from the sea, while Odysseus sleeps.
+=== voyage ===
+Before dawn, Telemachus’s ship slips past the suitors with no lamp lit. # sight
+Put me ashore here. Then take the ship on to town. # aside:Telemachus
+I’ll go up to Eumaeus first. Don’t tell anyone where I am. # aside:Telemachus
+~ son = "ashore"
+->->
+
+=== morning ===
+{ claim == "known":
+    You’re awake, my king. There’s bread, and the fire’s lit. # aside:Eumaeus
+- else:
+    You’re awake, {stranger()}. There’s bread, and the fire’s lit. # aside:Eumaeus
+}
+->->
+
+=== passing ===
+~ passed = true
+{ disguised:
+    Good morning, grandfather. Is Eumaeus up yet? # aside:Telemachus
+- else:
+    Good morning, stranger. You look as if you’ve come a long way. # aside:Telemachus
+}
+My son. He was a baby when I left. # sight
+->->
+
+=== footsteps ===
+Footsteps, and not one dog is barking. It must be a friend. # sight
+Telemachus! My dear boy, you’re alive! Let me look at you. # aside:Eumaeus
+I came to you first. Is my mother still holding out? # aside:Telemachus
+~ son = "greeted"
+->->
+
+=== message ===
+{ doubtful():
+    Stay where you are, stranger. What do you want here? # speaker:Telemachus
+- else:
+    Don’t get up, stranger. I’ll find another seat. # speaker:Telemachus
+}
+{
+- claim == "known":
+    He’s a friend of this house, my boy. You can trust him. # speaker:Eumaeus
+- word == "spread":
+    He says he’s your father. The farmhand has taken that story to town, and the suitors will hear it. # speaker:Eumaeus
+- suspicion > 0:
+    Be careful, my boy. He asks too many questions. # speaker:Eumaeus
+- else:
+    He’s my guest, and he has nothing. I leave him in your care. # speaker:Eumaeus
+}
+~ son = "alone"
+Go down to my mother, Eumaeus. Tell her I’m safe, and tell no one else. # speaker:Telemachus
++ {heard and weaving} [Tell him about the ship and the weaving]
+    ~ confided = true
+    The suitors have a ship out there, waiting to kill you. Your mother undid her weaving for three years to protect you. # speaker:Odysseus
++ {heard and not weaving} [Warn him about the suitors’ ship]
+    ~ confided = true
+    The suitors have a ship out there, waiting to kill you. Don’t let them catch you on the road. # speaker:Odysseus
++ {weaving and not heard} [Tell him about the weaving]
+    ~ confided = true
+    Your mother undid her weaving every night for three years. She did it to protect you. # speaker:Odysseus
++ [Say nothing]
+-
+{ confided:
+    You listen well, for a stranger. Perhaps I was wrong about you. # speaker:Telemachus
+}
+->->
+
+=== visit ===
+Your son can’t see me. The dogs can. Look at them. # speaker:Athena
+{ too_far():
+    He won’t stay alone with you. You gave them too many reasons to doubt you. He’s leaving for town. # speaker:Athena
+    ->->
+}
+{
+- not disguised:
+    It’s time. Tell him who you are, or let him go. # speaker:Athena
+- doubtful() and not confided:
+    He’s wary of you, and he won’t stay long. Let him see your own face now, or let him go. # speaker:Athena
+- else:
+    It’s time. Let him see his father, or let him go. # speaker:Athena
+}
++ [{disguised:Give me back my own face|I’ll tell him}]
+    ~ son = "chosen"
+    ~ shown = true
+    Then go to him. When you fight them, I’ll be there. # aside:Athena
++ [Let him go]
+    Then you’ll have to find him again, in a house full of enemies. # aside:Athena
+-
+->->
+
+=== leaves ===
+~ son = "gone"
+Tell Eumaeus I’ve gone on ahead. # aside:Telemachus
+{ disguised:
+    I let him go, and he never knew me. Now I’ll have to find him in my own house. # sight
+- else:
+    I let him go, and he never knew me. I’ll need a beggar’s face to follow him. # sight
+    ~ aged = true
+}
+~ ended = "missed"
+->->
+
+=== reveal ===
+{ disguised:
+    { doubtful() and not confided:
+        Eumaeus warned me about you. An old man one moment, and now this! What are you? # speaker:Telemachus
+    - else:
+        Your clothes, your face … You weren’t like this before. You must be a god! # speaker:Telemachus
+    }
+    I’m no god. I’m your father. I’m the one you’ve been grieving for. # speaker:Odysseus
+    No man can change like that. Some spirit is playing with me, to hurt me more. # speaker:Telemachus
+    Athena made me old, and she made me young again. No other Odysseus is coming, Telemachus. I’m here. # speaker:Odysseus
+- else:
+    Why do you look at me like that? # speaker:Telemachus
+    When I left, I could carry you on one arm. I’m your father. # speaker:Odysseus
+    Men have promised me that all my life. Why should I believe you? # speaker:Telemachus
+    Look at me. You have my eyes. Your mother said so the day you were born. # speaker:Odysseus
+}
+->->
+
+=== embrace ===
+Neither of us can speak. Twenty years, and here he is. # sight
+There are more than a hundred of them, Father. How can two of us fight so many? # speaker:Telemachus
+With Athena and Zeus beside us. Go home tomorrow. I’ll come after you, as a beggar. # speaker:Odysseus
+{ ending():
+- "household":
+    Eumaeus can let you in by the servants’ door. The three of us will keep the secret. # speaker:Telemachus
+- "rumour":
+    Your name is already on its way to town. They’ll watch the gate. I’ll look for another way in. # speaker:Telemachus
+- "uneasy":
+    You took too many risks here, Father. I won’t bring Eumaeus into this. You’ll have to come in alone. # speaker:Telemachus
+- else:
+    Then not even Mother can know. We’ll keep it between us. # speaker:Telemachus
+}
+~ son = "known"
+~ aged = true
+->->
+
+=== homeward ===
+Evening. Athena has made me old before Eumaeus can see me. # sight
+The queen knows you’re safe, my boy. But I saw a ship come in, full of spears. The suitors are back. # speaker:Eumaeus
+{ ending():
+- "household":
+    Then watch the servants’ door for us tomorrow, old friend. # speaker:Telemachus
+- "rumour":
+    Then keep our guest away from the main gate. Word travels fast. # speaker:Telemachus
+- "uneasy":
+    I’ll go on ahead in the morning. Our guest can find his own way. # speaker:Telemachus
+- else:
+    I’ll go on ahead in the morning. Bring our guest down to town after me. # speaker:Telemachus
+}
+~ ended = ending()
+->->
+
+// He has walked out to where the road leaves for town.
+=== east_road ===
+{ son == "" or son == "ashore":
+    That’s the road to town. If I go now, I won’t be here when my son comes. # speaker:Odysseus
+- else:
+    That’s the road to town. If I go now, my son won’t know who I was. # speaker:Odysseus
+}
++ [Go to town alone]
+    ~ early = true
+    ~ son = "gone"
+    { word == "overheard":
+        ~ word = "spread"
+    }
+    ~ ended = "missed"
+    Then I’ll look for him in my own house, with the suitors watching. # sight
++ [Go back to the farm]
+-
+->->
+
+// The last card: "Title / what comes of it".
+=== function ending_card()
+{ ended:
+- "secret": ~ return "The secret reunion / Your son will go ahead. Eumaeus will bring a beggar to the palace. Only Telemachus knows who the beggar is."
+- "household": ~ return "A trusted household / Eumaeus and Telemachus both know you. The servants’ door will be open, with a friend beside it."
+- "uneasy": ~ return "An uneasy alliance / Your son believes you, but he doesn’t trust your judgement. You’ll have to get into the palace alone."
+- "rumour": ~ return "A dangerous rumour / The farmhand took your name to town, and the suitors are watching the gate. Your son will have to find you another way in."
+- "missed":
+    { early:
+        ~ return "A missed reunion / You took the road to town alone. Your son came to the farm and found only a story about you."
+    }
+    ~ return "A missed reunion / Telemachus has gone to town without knowing his father. You’ll have to find another way to speak to him."
+}
+~ return ""
+
 // ───────────── The text version
 
 === the_shore ===
@@ -480,9 +717,34 @@ The road bends away to the right. A goat path goes straight up.
 + [Sit by the fire]
     -> fire ->
     { staying:
-        -> night -> END
+        -> night -> dawn
     }
     -> yard
+
+=== dawn ===
+-> voyage -> morning -> footsteps -> before_him
+
+=== before_him ===
++ [Sit down with them by the fire]
+    -> message ->
+    { too_far():
+        -> visit -> leaves -> the_end
+    }
+    -> visit ->
+    { son == "chosen":
+        -> reveal -> embrace -> homeward -> the_end
+    }
+    -> leaves -> the_end
++ [Walk out to the road to town]
+    -> east_road ->
+    { ended == "missed":
+        -> the_end
+    }
+    -> before_him
+
+=== the_end ===
+{ending_card()}
+-> END
 
 // ───────────── The journal
 // It keeps what has happened and whom he has met. It never says what to do.
@@ -498,14 +760,19 @@ The road bends away to the right. A goat path goes straight up.
 
 === function journal_face()
 {
-- disguised: ~ return "Odysseus, with an old beggar’s face"
+- aged or (disguised and not shown): ~ return "Odysseus, with an old beggar’s face"
 - climbed: ~ return "Odysseus, in his own face"
 }
 ~ return "Odysseus, King of Ithaca"
 
 === function journal_thought()
 {
-- slept: ~ return "My son should come ashore today."
+- ended == "missed": ~ return "My son is somewhere down there, and he doesn’t know I’m alive."
+- son == "known": ~ return "My son knows me. Now for the others."
+- son == "chosen": ~ return "What do I say to him, after twenty years?"
+- son == "alone": ~ return "He’s a grown man. I missed all of it."
+- son == "greeted": ~ return "He runs to Eumaeus the way he should run to me."
+- slept: ~ return "Athena promised to bring my son home."
 - claim == "known": ~ return "One man on this island knows me now."
 - word == "overheard": ~ return "That lad has my name, and he’s on his way to town with it."
 - welcomed and disguised: ~ return "He feeds a beggar better than they feed on me."
@@ -594,6 +861,28 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "You slept by the fire in Eumaeus’s cloak. He slept outside with the pigs."
     }
     ~ return "You told a story about a cold night at Troy, and Eumaeus lent you his cloak. He slept outside with the pigs."
+- "voyage": ~ return "Before dawn, Telemachus’s ship slipped past the suitors. He came ashore in the bay where you woke."
+- "passing": ~ return "You met your son on the road. He wished you good morning and walked on."
+- "footsteps": ~ return "Telemachus came to the farm, and the dogs ran to meet him. Eumaeus wept over him like a father."
+- "message":
+    { confided:
+        ~ return "Telemachus sent Eumaeus to tell Penelope he was safe. You told him what you had learnt, and he thought better of you."
+    }
+    ~ return "Telemachus sent Eumaeus to tell Penelope he was safe. You were left alone with your son."
+- "visit": ~ return "Athena came into the yard. Only you and the dogs could see her."
+- "leaves": ~ return "Telemachus left for town. You didn’t tell him who you were."
+- "reveal":
+    { disguised:
+        ~ return "Your son saw you with your own face and took you for a god."
+    }
+    ~ return "You told your son who you were. He has heard that promise all his life."
+- "embrace": ~ return "He believed you. You held each other and wept."
+- "homeward": ~ return "Eumaeus came back at dusk. He had seen the suitors’ ship come in."
+- "east_road":
+    { early:
+        ~ return "You took the road to town alone."
+    }
+    ~ return "You stood on the road to town, and turned back."
 }
 ~ return ""
 
@@ -608,7 +897,12 @@ The road bends away to the right. A goat path goes straight up.
 === function journal_person(i)
 { i:
 - 0: ~ return "Penelope / Your wife, Queen of Ithaca"
-- 1: ~ return "Telemachus / Your son. He was a baby when you left."
+- 1:
+    {
+    - son == "known": ~ return "Telemachus / Your son. He knows you now."
+    - son != "" and son != "ashore" and not early: ~ return "Telemachus / Your son. To him, you’re a stranger."
+    }
+    ~ return "Telemachus / Your son. He was a baby when you left."
 - 2:
     { revealed:
         ~ return "Athena / The goddess who looks after you"
@@ -651,6 +945,14 @@ The road bends away to the right. A goat path goes straight up.
 - 1:
     { welcomed:
         ~ return "14 · The swineherd / Odysseus takes a rough path up through the woods. Four dogs rush him. He sits down and lets go of his stick, and Eumaeus drives them off. Eumaeus feeds him and speaks of the master he misses." + night_in_homer() + " / The choice of two ways, the woman at the well, the goat boy and the empty stool are invented. The daily boar for the suitors is Homer’s." + day_we_changed() + " / " + book_fourteen() + day_at_the_farm()
+    }
+- 2:
+    { son != "" and son != "ashore" and not early:
+        ~ return "15 · The ship before dawn / Athena finds Telemachus in Sparta and warns him that the suitors are waiting for him at sea. He sails home by night, lands far from the town, sends his ship on and walks up to the swineherd’s. / His ship comes into the same bay where you woke. In Homer nobody sees it pass. / " + book_fifteen()
+    }
+- 3:
+    { ended != "":
+        ~ return "16 · Father and son / The dogs run to Telemachus without barking, and Eumaeus kisses him like a lost son. Telemachus sends him to Penelope. Athena comes to the door, and only Odysseus and the dogs see her. She gives him back his own looks. Telemachus takes him for a god, and then they weep together. She makes him a beggar again before Eumaeus returns. / In Homer, Odysseus never lets his son go. Leaving for town alone is invented, and so is the warning you could give him. / " + book_sixteen()
     }
 }
 ~ return ""
@@ -700,3 +1002,17 @@ The road bends away to the right. A goat path goes straight up.
     ~ return " You told him a Cretan tale and kept your secret, as in Homer."
 }
 ~ return " You kept your secret, as in Homer."
+
+=== function book_fifteen()
+{ passed:
+    ~ return "You met him on the road, and he took you for a stranger."
+}
+~ return "You waited for him at the farm, as in Homer."
+
+=== function book_sixteen()
+{
+- early: ~ return "You went to town alone, before he knew you."
+- ended == "missed": ~ return "You let him go, and he never knew you."
+- disguised: ~ return "You showed him his father’s face, as in Homer."
+}
+~ return "He had seen your own face from the start. You told him whose it was."

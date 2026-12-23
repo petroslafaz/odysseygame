@@ -6,6 +6,16 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Telemachus comes home
+
+23 December 2026 · Issue #60 · [Experiment 016](experiments/016-telemachus-comes-home.md) · Episode, on the climb
+
+**What changed.** The climb now runs to the end of Book 16. While Odysseus sleeps, the player watches Telemachus’s ship pass the suitors in the dark and come into the bay where Odysseus woke. Then Telemachus walks up the same road, and the player can wait for him or go down to meet him. All five endings from the main game can be reached.
+
+**Athena.** She left for good when Odysseus climbed (#56). Homer brings her back here, so she returns for this one scene and gives him his own face before he goes to his son.
+
+**Open.** Petros has not played it.
+
 ## A day at the farm
 
 23 December 2026 · Issue #59 · [Experiment 015](experiments/015-a-day-at-the-farm.md) · Rule change, on the climb

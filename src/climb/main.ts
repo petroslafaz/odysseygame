@@ -57,6 +57,7 @@ import { ambience, levels, pour, type Heard } from "./ambience";
 import { neighbours } from "./neighbours";
 import { flock } from "./wayside";
 import { followHim } from "./seen";
+import { doorway, telemachus, type Coming } from "./telemachus";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
@@ -100,7 +101,8 @@ for (const image of images) image.root.scale.y = -1;
 const atPen = { x: yard.x + 9, z: yard.z - 5.6 },
   atStool = { x: yard.x + 7.2, z: yard.z - 3.6 };
 swineherd.root.position.set(atPen.x, farm.y, atPen.z);
-const work = farmday(swineherd);
+const work = farmday(swineherd),
+  prince = telemachus();
 // Eumaeus's cloak, over him for the night.
 const cover = group(scene);
 ball(cover, "#8f4a2c", 0, 0, 0, 0.62, 0.3, 0.98);
@@ -150,7 +152,7 @@ try {
   if (kept) {
     facts = { ...FACTS, ...kept.facts };
     // The story used to stop at the bread. Now it goes on from there.
-    finished = kept.finished && facts.slept;
+    finished = kept.finished && !!facts.ended;
     drivenBefore = kept.driven ?? 0;
     pos.set(kept.x, 0, kept.z);
     // The dogs and the bread are one meeting. Take it again from the dogs.
@@ -222,10 +224,11 @@ function forward() {
 function reply(i: number) {
   if (!beat?.answers.length) return;
   sound.choose(!!i);
-  const was = facts.disguised;
+  const was = facts.disguised,
+    hid = !facts.shown;
   playing!.answer(i);
   forward();
-  if (facts.disguised && !was) {
+  if ((facts.disguised && !was) || (facts.shown && hid)) {
     set.gifts.flash(t, local(pos));
     sound.divine();
   }
@@ -321,7 +324,7 @@ const herdsmanGoal: Goal = {
 // By the fire, then lying down beside it. Nothing brings the night but him.
 let seated = false,
   asleepAt = 0,
-  morning = facts.slept;
+  morning = !!facts.son;
 const awhile = () => facts.welcomed && !facts.slept && !seated;
 const eumaeusGoal: Goal = {
     at: swineherd.root.position,
@@ -371,23 +374,133 @@ goals.push(herdsmanGoal, eumaeusGoal, farmhandGoal, {
 });
 /** 0 by day, 1 in the middle of the night. */
 const hour = () =>
-  playingName === "night" || (asleepAt && !morning)
-    ? 1
-    : playingName === "fire"
-      ? 0.4
-      : // Once he has sat down, the day is getting on.
-        facts.sat && !morning
-        ? 0.25
-        : 0;
-function rest() {
-  if (!asleepAt) return;
-  if (t > asleepAt + 5.5) morning = true;
-  if (t > asleepAt + 9) {
-    asleepAt = 0;
-    seated = false;
-    endAt = t + 3;
-  }
+  evening
+    ? 0.45
+    : leg === 1
+      ? 0.62
+      : playingName === "night" || (asleepAt && !morning)
+        ? 1
+        : playingName === "fire"
+          ? 0.4
+          : // Once he has sat down, the day is getting on.
+            facts.sat && !morning
+            ? 0.25
+            : 0;
+// ───────── The morning Telemachus comes
+
+// Which part of the crossing is in view, or -1 for none of it.
+let leg = -1,
+  legAt = 0,
+  ashoreAt = 0,
+  aloneAt = facts.son === "alone" ? 0.01 : 0,
+  hugging = false,
+  evening = false,
+  warned = false,
+  // Athena, for this one scene. She comes only when father and son are alone.
+  visiting = false,
+  vanishes = 0,
+  jump = false,
+  cutAt = 0,
+  cutTo: (() => void) | undefined;
+/** Darkness for half a breath, and then somewhere else. */
+function cut(then: () => void) {
+  if (cutTo) return;
+  cutTo = then;
+  cutAt = t + 0.55;
+  el("veil").classList.add("on");
 }
+function rest() {
+  if (cutTo && t > cutAt) {
+    const then = cutTo;
+    cutTo = undefined;
+    jump = true;
+    then();
+    el("veil").classList.remove("on");
+  }
+  if (cutTo) return;
+  if (asleepAt && leg < 0 && t > asleepAt + 4)
+    cut(() => {
+      leg = 0;
+      legAt = t;
+      begin("voyage", undefined, () => {
+        prince.lands();
+        ashoreAt = legAt = t;
+      });
+    });
+  if (leg === 0 && t > legAt + 4.8)
+    cut(() => {
+      leg = 1;
+      legAt = t;
+    });
+  if (ashoreAt && t > ashoreAt + 4.6)
+    cut(() => {
+      leg = -1;
+      ashoreAt = asleepAt = 0;
+      morning = true;
+      seated = false;
+      prince.climbs();
+      remember("morning", { x: seat.x, z: seat.z });
+      begin("morning");
+    });
+  if (evening && !playing && !facts.ended && work.back())
+    begin("homeward", swineherd.root.position, () => {
+      seated = false;
+      endAt = t + 2.5;
+    });
+}
+/** Dusk, by the fire, with Eumaeus on his way up from the palace. */
+function atDusk() {
+  hugging = false;
+  evening = seated = morning = true;
+  prince.sits();
+  prince.left = false;
+  work.returning();
+}
+const joinGoal: Goal = {
+    at: new T.Vector3(seat.x, farm.y, seat.z),
+    reach: 1.1,
+    label: "Sit down with them",
+    open: () => facts.son === "greeted" && !seated,
+    begin: () => {
+      stop();
+      seated = true;
+      begin("message", prince.at, () => {
+        seated = false;
+        aloneAt = t;
+        remember("alone", { x: seat.x, z: seat.z });
+      });
+    },
+  },
+  athenaGoal: Goal = {
+    at: goddess.root.position,
+    reach: 1.75,
+    label: "Speak to Athena",
+    open: () => visiting && facts.son === "alone" && playingName !== "visit",
+    begin: () =>
+      begin("visit", goddess.root.position, () => {
+        vanishes = t + 1.2;
+        if (facts.son !== "chosen")
+          begin("leaves", undefined, () => (endAt = t + 3));
+      }),
+  },
+  princeGoal: Goal = {
+    at: prince.at,
+    reach: 1.9,
+    label: "Speak to Telemachus",
+    open: () => facts.son === "chosen" && !hugging && playingName !== "reveal",
+    begin: () =>
+      begin("reveal", prince.at, () => {
+        hugging = true;
+        begin("embrace", prince.at, () => cut(atDusk));
+      }),
+  };
+goals.push(joinGoal, athenaGoal, princeGoal);
+// He closed the page somewhere in between.
+if (facts.slept && !facts.son) {
+  asleepAt = 0.01;
+  seated = true;
+}
+if (["alone", "chosen", "gone"].includes(facts.son)) prince.left = true;
 let triedAlone = false,
   // In his arms, then on the floor of the cave until he comes out.
   carried = false,
@@ -444,6 +557,15 @@ const spread = () => {
 };
 canvas.onpointerdown = (e) => {
   if (e.button || talking()) return;
+  // A tap moves the crossing along.
+  if (leg >= 0) {
+    if (ashoreAt) ashoreAt = -10;
+    else if (playing && t - saidAt > 0.6) {
+      if (leg === 0) legAt = -10;
+      forward();
+    }
+    return;
+  }
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   span = spread();
@@ -548,6 +670,13 @@ addEventListener("blur", () => keys.clear());
 const slant = 28 / Math.hypot(28, 31);
 let turn = 0,
   side = 1;
+/** What has come of it all, on the last card. */
+function theEnd() {
+  const [title, words] = recall(facts)("ending_card").split(" / ");
+  el("ending").textContent = title;
+  el("comes").textContent = words;
+  el("end").hidden = !finished;
+}
 /** One stride. He slides along whatever he can't climb. */
 function stride(x: number, z: number, size: number, charted = false) {
   const angle = Math.atan2(x, z);
@@ -581,7 +710,7 @@ function stride(x: number, z: number, size: number, charted = false) {
 let lost = false;
 const outOfBay = (p: Spot) => ground(p.x, p.z) > 0.5 || p.z < -5.2;
 function walk(dt: number) {
-  if (talking() || seated) return 0;
+  if (talking() || seated || hugging || leg >= 0) return 0;
   let x = 0,
     z = 0;
   for (const key of keys) {
@@ -700,11 +829,50 @@ function notice() {
     endAt = 0;
     finished = true;
     save();
-    el("end").hidden = false;
+    theEnd();
   }
   if (!playing && !facts.saw_cave && inCave() && still > 0.9) begin("cave");
   rest();
+  // Athena comes to the gate when nobody else is left to see her.
+  if (
+    aloneAt &&
+    !visiting &&
+    (prince.left || t > aloneAt + 9) &&
+    facts.son === "alone"
+  ) {
+    visiting = true;
+    goddess.root.position.set(
+      doorway.x,
+      ground(doorway.x, doorway.z),
+      doorway.z,
+    );
+    set.gifts.flash(t, local(goddess.root.position));
+    sound.divine();
+  }
+  if (vanishes && t > vanishes) visiting = false;
   if (playing || dogsAt || !facts.climbed) return;
+  if (facts.son === "ashore" && leg < 0) {
+    if (inYard(pos.x, pos.z)) {
+      if (prince.near()) begin("footsteps");
+    } else if (!facts.passed && far(pos, prince.at) < 3.4) begin("passing");
+    if (playing) return;
+  }
+  // He can still leave them all behind.
+  const leaves = far(pos, townward);
+  if (leaves > 7) warned = false;
+  else if (
+    facts.welcomed &&
+    leaves < 2.6 &&
+    !warned &&
+    !facts.ended &&
+    ["", "ashore", "greeted", "alone"].includes(facts.son)
+  ) {
+    warned = true;
+    begin("east_road", undefined, () => {
+      if (facts.early) endAt = t + 2;
+    });
+    return;
+  }
   if (
     awhile() &&
     !facts.observed &&
@@ -723,7 +891,8 @@ function notice() {
   } else if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)
     begin("spring");
   else if (!facts.saw_ship && looking(headland, 2.2)) begin("headland");
-  else if (!facts.saw_town && far(pos, townward) < 2.6) begin("town_road");
+  else if (!facts.saw_town && !facts.welcomed && far(pos, townward) < 2.6)
+    begin("town_road");
   else if (!facts.watched && !facts.met_dogs && looking(ledge, 1.8))
     begin("ledge");
 }
@@ -758,6 +927,7 @@ function others(dt: number) {
     !facts.disguised && facts.met_boy && t - shouted,
     speaker,
   );
+  if (facts.son && facts.met_boy && !facts.disguised) locals.boyGone();
   shepherd.root.visible = !facts.revealed;
   shepherd.root.rotation.y = Math.atan2(
     pos.x - shepherdAt.x,
@@ -768,8 +938,21 @@ function others(dt: number) {
     t,
     pos,
     speaker === "Athena",
-    !facts.revealed || (facts.climbed && t > vanishing),
+    !visiting && (!facts.revealed || (facts.climbed && t > vanishing)),
   );
+  const coming: Coming = {
+    t,
+    dt,
+    him: pos,
+    facts,
+    scene: playingName,
+    speaker,
+    hugging,
+    dusk: evening,
+    atSea: leg >= 0,
+  };
+  prince.sea.update(t, leg, t - legAt, !!ashoreAt);
+  prince.update(coming);
   const moment = (goal: Goal): Moment => ({
     t,
     dt,
@@ -779,17 +962,35 @@ function others(dt: number) {
     talking: talking(),
     speaker,
     sought: heading === goal,
-    asleep: !!asleepAt && t < asleepAt + 8,
+    asleep: !!asleepAt,
+    sent: prince.eumaeus(coming),
   });
   work.farmhand(moment(farmhandGoal));
   if (facts.welcomed && playingName !== "gate")
-    work.eumaeus(moment(eumaeusGoal));
+    prince.left = work.eumaeus(moment(eumaeusGoal)) || prince.left;
   else comesOut(dt, speaker === "Eumaeus");
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = spare.clone().set(pos.x - yard.x, top, pos.z - yard.z);
   const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
+  const theirs = (p: Spot) => new T.Vector3(p.x - yard.x, top, p.z - yard.z),
+    // They know the boy, and they know a god when they see one.
+    mood =
+      facts.son === "ashore" && leg < 0 && prince.near()
+        ? "welcome"
+        : visiting
+          ? "visit"
+          : "farm";
   for (const dog of set.dogs)
-    dog.update(t, dt, "farm", rush, inTheirs, inTheirs);
+    dog.update(
+      t,
+      dt,
+      mood,
+      rush,
+      inTheirs,
+      theirs(prince.at),
+      theirs({ x: 13, z: -51.4 }),
+      theirs(doorway),
+    );
 }
 // The day's boar goes down to the suitors, whether or not anyone is looking.
 const wayDown = droving.getLength(),
@@ -851,9 +1052,7 @@ function odysseus(dt: number, gone: number) {
   own.root.rotation.y +=
     Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 14));
   const speaks = beat?.kind === "speech" && beat.who === "Odysseus",
-    lying = asleepAt
-      ? t < asleepAt + 8
-      : playingName === "night" && beat?.kind === "sight",
+    lying = asleepAt ? true : playingName === "night" && beat?.kind === "sight",
     crouch = (playingName === "gate" && !facts.called) || (seated && !lying);
   cover.visible = lying;
   if (lying) {
@@ -866,11 +1065,15 @@ function odysseus(dt: number, gone: number) {
     cover.rotation.y = a;
   }
   const atPool = far(pos, pool) < 5.5;
+  // Whichever face Athena has given him last.
+  const old = facts.aged
+    ? !hugging && facts.son !== "chosen"
+    : facts.disguised && !facts.shown;
   [own, beggar].forEach((body, i) => {
-    body.root.visible = facts.disguised === !!i;
+    body.root.visible = old === !!i;
     body.root.position.copy(pos);
     body.root.rotation.y = own.root.rotation.y;
-    body.pose(t, gone, dt, speaks, false, crouch);
+    body.pose(t, gone, dt, speaks, false, crouch, hugging);
     lay(body, lying);
     const image = images[i];
     image.root.visible = atPool && body.root.visible;
@@ -907,6 +1110,8 @@ const rooms: [Spot, number][] = [
 ];
 let closeness = 1;
 function follow(dt: number, snap = false) {
+  snap ||= jump;
+  jump = false;
   const open = rooms.some(([p, near]) => far(pos, p) < near) ? 1 : 0.87;
   closeness += (open - closeness) * (snap ? 1 : 1 - Math.exp(-dt * 0.9));
   let framing = zoom;
@@ -923,7 +1128,7 @@ function follow(dt: number, snap = false) {
     goal.z -= 1.9 + (pos.y < 2.4 ? 2.3 * clamp(1 - (2.7 - pos.z) * 0.21) : 0);
     framing *= closeness;
     // Two men asleep, one of them outside.
-    if (seated && !talking()) {
+    if (asleepAt || playingName === "night") {
       goal.lerp(spare.set(inTheWind.x, farm.y, inTheWind.z), 0.42);
       framing *= Math.min(1, (cam.right * 2) / 12.5);
     }
@@ -946,6 +1151,12 @@ function follow(dt: number, snap = false) {
     const wide = Math.min(1, (cam.right * 2) / 40, (cam.top * 2) / 89);
     goal.lerp(spare.set(3.5, 12, -48), wideOpen);
     framing = framing * Math.pow(wide, wideOpen);
+    ease = snap ? 1 : 1 - Math.exp(-dt * 1.5);
+  }
+  if (leg >= 0) {
+    const { x, z } = prince.sea.view(leg);
+    goal.set(x, 0.6, z);
+    framing = Math.min(1, (cam.right * 2) / (leg ? 12 : 14.5));
     ease = snap ? 1 : 1 - Math.exp(-dt * 1.5);
   }
   look.lerp(goal, ease);
@@ -975,6 +1186,8 @@ if (facts.gifts_hidden) set.nymphs.seal(1);
 // ───────── What the page shows
 
 function placeName() {
+  if (leg === 0) return "At sea";
+  if (leg === 1) return "Phorcys Bay";
   if (!facts.revealed) return "An unknown shore";
   if (inCave()) return "The cave of the Nymphs";
   if (inYard(pos.x, pos.z)) return "Eumaeus’s farm";
@@ -1004,6 +1217,7 @@ function labels() {
         "Woman at the well": locals.woman,
         "Goat boy": locals.boy,
         Farmhand: work.lad,
+        Telemachus: leg < 0 ? prince.at : prince.sea.at,
       }[beat.who] ?? swineherd.root.position;
     const s = screen(who, 2.7),
       bubble = el("aside"),
@@ -1128,7 +1342,7 @@ function live(dt: number) {
   // At the spring he looks down at the water.
   if (still > 0.4 && far(pos, pool) < 3.4)
     turn = Math.atan2(pool.x - pos.x, pool.z - pos.z);
-  if (partner && talking())
+  if (partner && (talking() || hugging))
     turn = Math.atan2(partner.x - pos.x, partner.z - pos.z);
   if (seated) {
     pos.x += (seat.x - pos.x) * Math.min(1, dt * 5);
@@ -1192,7 +1406,8 @@ function frame(now: number) {
 }
 resize();
 paint();
-el("end").hidden = !finished;
+theEnd();
+if (facts.son === "known" && !facts.ended) atDusk();
 renderer.setAnimationLoop(frame);
 
 if (checking)
@@ -1228,6 +1443,9 @@ if (checking)
         seated,
         asleep: !!asleepAt,
         hour: hour(),
+        leg,
+        son: { x: prince.at.x, z: prince.at.z },
+        athena: visiting,
       }),
       seek: (label: string) => {
         const goal = goals.find((g) => g.open() && g.label === label);

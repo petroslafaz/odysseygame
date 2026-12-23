@@ -109,6 +109,7 @@ for (const disguised of [true, false]) {
   };
   const seen = new Set([key(morning)]),
     waiting = [morning];
+  const nights = new Map();
   const ends = { claim: new Set(), word: new Set() };
   /** Plays a scene with every possible set of answers. */
   const every = (name, before) => {
@@ -163,6 +164,7 @@ for (const disguised of [true, false]) {
           ends.claim.add(slept.claim);
           ends.word.add(slept.word);
           days++;
+          nights.set(key(slept), slept);
           continue;
         }
         const settled = { ...next, earshot: false };
@@ -171,6 +173,54 @@ for (const disguised of [true, false]) {
         waiting.push(settled);
       }
   }
+  // Telemachus, after every night there can be.
+  const endings = new Set();
+  for (const slept of nights.values()) {
+    const [landed] = every("voyage", slept);
+    assert.equal(landed.son, "ashore");
+    const [greeted] = every("footsteps", landed);
+    for (const next of every("message", greeted)) {
+      assert.equal(next.son, "alone");
+      // Only something he has learnt is worth telling.
+      assert.ok(!next.confided || next.heard || next.weaving);
+      for (const after of every("visit", next)) {
+        const doubted = next.suspicion >= 2 && !next.confided;
+        if (doubted) assert.notEqual(after.son, "chosen");
+        const last =
+          after.son === "chosen"
+            ? ["reveal", "embrace", "homeward"].reduce(
+                (facts, scene) => every(scene, facts)[0],
+                after,
+              )
+            : every("leaves", after)[0];
+        const ask = recall(last);
+        assert.equal(ask("ending_card").split(" / ").length, 2);
+        for (const i of [2, 3])
+          assert.equal(ask("journal_book", i).split(" / ").length, 4);
+        // Whoever goes on to the palace goes there as a beggar.
+        assert.ok(last.aged || last.disguised);
+        // What the farm decided still tells.
+        if (last.son === "known") {
+          if (last.word === "spread") assert.equal(last.ended, "rumour");
+          else if (last.suspicion && !last.confided)
+            assert.equal(last.ended, "uneasy");
+          else
+            assert.equal(
+              last.ended,
+              last.claim === "known" ? "household" : "secret",
+            );
+        }
+        endings.add(last.ended);
+      }
+    }
+  }
+  assert.deepEqual([...endings].sort(), [
+    "household",
+    "missed",
+    "rumour",
+    "secret",
+    "uneasy",
+  ]);
   assert.deepEqual([...ends.claim].sort(), ["doubted", "known", "none"]);
   assert.deepEqual([...ends.word].sort(), ["quiet", "spread", "stopped"]);
 }

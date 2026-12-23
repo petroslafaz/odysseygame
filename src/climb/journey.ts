@@ -36,6 +36,13 @@ export const FACTS = {
   sat: false,
   staying: false,
   slept: false,
+  son: "",
+  passed: false,
+  confided: false,
+  shown: false,
+  aged: false,
+  early: false,
+  ended: "",
 };
 export type Facts = typeof FACTS;
 export type SceneName =
@@ -58,7 +65,18 @@ export type SceneName =
   | "prayer"
   | "fire"
   | "farmhand"
-  | "night";
+  | "night"
+  | "voyage"
+  | "morning"
+  | "passing"
+  | "footsteps"
+  | "message"
+  | "visit"
+  | "leaves"
+  | "reveal"
+  | "embrace"
+  | "homeward"
+  | "east_road";
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */
   kind: "speech" | "aside" | "sight";

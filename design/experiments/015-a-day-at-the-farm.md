@@ -48,4 +48,4 @@ Nobody has played it yet.
 
 ## Decision
 
-Petros to play it.
+Petros to play it. The story goes on in [016, Telemachus comes home](016-telemachus-comes-home.md).
