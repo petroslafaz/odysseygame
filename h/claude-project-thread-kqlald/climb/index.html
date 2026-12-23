@@ -10,8 +10,8 @@
     <link rel="icon" href="data:," />
     <title>The climb · Odyssey</title>
     <style>#boot{z-index:99;color:#ffdb8b;letter-spacing:.28em;background:#102536;flex-direction:column;justify-content:center;align-items:center;gap:22px;font:600 13px/1.4 Cinzel,Georgia,serif;transition:opacity .6s;display:flex;position:fixed;inset:0}#boot.done{opacity:0;pointer-events:none}#boot svg{width:96px;height:96px}#boot .rays{animation:2.2s ease-in-out infinite boot-glow}@keyframes boot-glow{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){#boot .rays{animation:none}}</style>
-    <script type="module" crossorigin src="./assets/index-Ec60oNmv.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D5bzPpCz.css">
+    <script type="module" crossorigin src="./assets/index-CvsHwpFF.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DFO6Ju2h.css">
   </head>
   <body>
     <div id="boot" role="status" aria-label="Loading">
@@ -69,6 +69,7 @@
           <path stroke-width="3.6" d="M8 5v14M16 5v14" />
         </svg>
       </button>
+      <span id="fps" aria-label="Frames per second" hidden></span>
     </header>
     <p id="hint">Hold your thumb where you want to go, or tap a spot.</p>
     <p id="sight" aria-live="polite"></p>
@@ -112,6 +113,9 @@
           closer. With a keyboard, walk with the arrow keys, press E to speak
           and J for the journal.
         </p>
+        <button id="fpsToggle" aria-pressed="false" title="Frame rate (F)">
+          Show frame rate · Off
+        </button>
         <div id="back">
           <h3>Go back to an earlier moment</h3>
           <div id="marks"></div>
