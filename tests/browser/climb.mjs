@@ -154,15 +154,27 @@ async function visit(kept) {
     }
     assert.fail(`never came: ${what}`);
   };
-  /** The ship in the dark, the ship in the bay, and then he wakes. */
-  const dawn = async () => {
+  /** The ship in the dark, the ship in the bay, and then he wakes. It is one
+   * long look, and the page never goes dark. A tap hurries it. */
+  const dawn = async (hurry) => {
+    await p.evaluate(() => {
+      window.dark = false;
+      new MutationObserver(
+        ([m]) => (window.dark ||= m.target.classList.contains("on")),
+      ).observe(document.getElementById("veil"), { attributes: true });
+    });
     await until("the crossing", "climb.farm().leg === 0");
     await pass(2);
     await capture("13-at-sea");
-    await until("the bay", "climb.farm().leg === 1");
+    if (hurry) await p.touchscreen.tap(195, 400);
+    await until("the bay", "climb.farm().leg === 1", hurry ? 4 : 20);
     await pass(3);
     await capture("14-landing");
+    await until("the way back up", "climb.farm().leg === 2");
+    await pass(3);
+    await capture("14b-up-the-hill");
     await until("the morning", "climb.farm().leg < 0");
+    assert.ok(!(await p.evaluate(() => window.dark)), "no fade to black");
     assert.equal((await facts()).son, "ashore");
     assert.ok(!(await p.evaluate(() => climb.farm())).asleep);
   };
@@ -699,7 +711,7 @@ async function strangerToHisSon() {
     x: 18.2,
     z: -51.3,
   });
-  await v.dawn();
+  await v.dawn(true);
   await v.pass(2);
   // Down the road to meet him.
   await v.p.evaluate(() => climb.go(17.4, -30.6));

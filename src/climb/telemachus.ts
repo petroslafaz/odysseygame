@@ -9,7 +9,8 @@ import { gate, ground, road, shipAt, type Spot } from "./land";
 // Telemachus comes home (issue #60). His ship passes the suitors in the dark
 // and puts him ashore in the bay. He walks up the same road his father did.
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
-const ease = (u: number) => 1 - (1 - clamp(u)) ** 3;
+/** Starts gently and ends gently. */
+export const smooth = (u: number) => T.MathUtils.smootherstep(u, 0, 1);
 
 /** Where Athena stands: inside the gate, for those who can see her. */
 export const doorway = { x: 19.6, z: -43.6 };
@@ -21,49 +22,92 @@ const landing = { x: 0.1, z: 4.3 },
   /** Round the bend of the road, out of sight of the yard. */
   town = { x: 12.4, z: -28 };
 
-/** The crossing. Two views: past the headland, and into the bay. */
+/** The crossing: past the headland, down the coast and into the bay. */
 function crossing() {
   const before = scene.children.length;
   homecoming();
   const [ship, shadow] = scene.children.slice(before);
   const [, sail, figure, arm] = ship.children;
   ship.visible = shadow.visible = false;
+  // Forward of the sail, and as tall as he is ashore, so that he can be seen.
+  figure.position.set(2.24, 0.5, 0.3);
+  figure.scale.setScalar(1.3);
+  arm.position.set(2.46, 1.84, 0.1);
+  arm.scale.setScalar(1.3);
   // The men lying in wait have a lamp. He hasn't.
   const lamp = new T.PointLight("#ff9b46", 0, 7, 1.5);
   lamp.position.set(shipAt.x, 1.7, shipAt.z);
   scene.add(lamp);
+  const course = new T.CatmullRomCurve3(
+      [
+        [-27.4, -38],
+        [-27.2, -24],
+        [-25.5, -12],
+        [-20, 0],
+        [-13, 8],
+        [-6.5, 9.2],
+        [-1.6, 7.9],
+      ].map(([x, z]) => new T.Vector3(x, 0, z)),
+    ),
+    long = course.getLength(),
+    ahead = new T.Vector3(),
+    bow = new T.Vector3(),
+    p = ship.position;
+  let gone = 0,
+    away = 0;
+  const left = () => long - gone,
+    /** 0 out at sea, 1 at the sand. */
+    close = () => smooth((13 - left()) / 11);
   return {
-    /** The middle of what there is to see. */
-    view(leg: number): Spot {
-      return leg === 0
-        ? { x: -23, z: -24 }
-        : { x: clamp(ship.position.x * 0.5, -5, 1), z: 1 };
+    /** Far enough in for the bay to be the place. */
+    inBay: () => left() < 17,
+    /** Near enough to wave to the beach. */
+    hails: () => left() < 9.5,
+    docked: () => left() < 0.3,
+    /** The middle of what there is to see, and how wide a view it wants. */
+    view(ashore: number, son: Spot) {
+      const lurking = 0.5 * smooth((13 - far(p, shipAt)) / 6),
+        mix = (a: number, b: number, k: number) => a + (b - a) * k,
+        landed = smooth(ashore / 2.2);
+      const see = (sea: number, hidden: number, bay: number, he: number) =>
+        mix(mix(mix(sea, hidden, lurking), bay, close()), he, landed);
+      return {
+        x: see(p.x, shipAt.x, -0.8, son.x),
+        z: see(p.z, shipAt.z, 1, son.z - 1.5),
+        wide: see(13.5, 15, 10.8, 10.5),
+      };
     },
-    update(t: number, leg: number, since: number, ashore: boolean) {
-      ship.visible = shadow.visible = leg >= 0;
-      lamp.intensity = leg === 0 ? 9 + 1.5 * sin(9 * t) : 0;
-      if (leg < 0) return;
-      const p = ship.position;
-      if (leg === 0) {
-        p.set(-27.6 + 0.6 * sin(since * 0.3), 0, -33 + since * 2.5);
-        ship.rotation.y = -Math.PI / 2 - 0.05;
-      } else if (!ashore) {
-        const u = ease(since / 7);
-        p.set(-15 + 13.4 * u, 0, 9.6 - 1.7 * u);
-        ship.rotation.y = 0.1 + 0.12 * u;
+    update(t: number, dt: number, sailing: boolean, ashore: boolean) {
+      ship.visible = shadow.visible = sailing;
+      lamp.intensity = sailing
+        ? (9 + 1.5 * sin(9 * t)) * smooth((left() - 17) / 8)
+        : 0;
+      if (!sailing) return;
+      if (!ashore) {
+        // Quietly past the headland, then a good wind, then in to the sand.
+        const pace = 2.6 + 3.2 * smooth((gone - 15) / 9);
+        gone = Math.min(long, gone + dt * Math.min(pace, 0.12 + left() * 0.62));
+        course.getPointAt(gone / long, p);
+        course.getTangentAt(gone / long, ahead);
+        ship.rotation.y = Math.atan2(-ahead.z, ahead.x);
       } else {
         // On to town without him.
-        p.x += 0.045 * clamp(since / 2);
-        p.z += 0.012;
+        away = Math.min(2.7, away + dt * 1.2);
+        p.x += away * dt;
+        p.z += 0.27 * away * dt;
       }
       p.y = 0.055 * sin(t * 2);
       ship.rotation.z = 0.025 * sin(t * 1.63);
       sail.rotation.y = 0.052 * sin(t * 1.42);
-      figure.visible = arm.visible = leg === 1 && !ashore;
+      figure.visible = !ashore;
+      arm.visible = !ashore && left() < 13;
       arm.rotation.z = 0.46 * sin(t * 4.2);
       shadow.position.set(p.x, 0.03, p.z);
+      bow.set(2.2, 3.9, 0);
+      ship.localToWorld(bow);
     },
-    at: ship.position,
+    /** Over his head, where his words go. */
+    bow,
   };
 }
 

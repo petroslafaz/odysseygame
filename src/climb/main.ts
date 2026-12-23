@@ -58,7 +58,7 @@ import { ambience, levels, pour, type Heard } from "./ambience";
 import { neighbours } from "./neighbours";
 import { flock } from "./wayside";
 import { followHim } from "./seen";
-import { doorway, telemachus, type Coming } from "./telemachus";
+import { doorway, smooth, telemachus, type Coming } from "./telemachus";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
@@ -377,8 +377,9 @@ goals.push(herdsmanGoal, eumaeusGoal, farmhandGoal, {
 const hour = () =>
   evening
     ? 0.45
-    : leg === 1
-      ? 0.62
+    : leg >= 0
+      ? // The day comes up while the ship comes in.
+        [1, 0.5, 0.12][leg]
       : playingName === "night" || (asleepAt && !morning)
         ? 1
         : playingName === "fire"
@@ -389,9 +390,11 @@ const hour = () =>
             : 0;
 // ───────── The morning Telemachus comes
 
-// Which part of the crossing is in view, or -1 for none of it.
+// How far the crossing has got: the dark, the bay, the way back up to his
+// father. -1 for none of it.
 let leg = -1,
-  legAt = 0,
+  sailedAt = 0,
+  haste = false,
   ashoreAt = 0,
   aloneAt = facts.son === "alone" ? 0.01 : 0,
   hugging = false,
@@ -403,6 +406,12 @@ let leg = -1,
   jump = false,
   cutAt = 0,
   cutTo: (() => void) | undefined;
+// One long look, from the fire to the ship or from the shore to the fire. It
+// draws back on the way, so that the hill between them can be seen.
+let glide:
+  { from: T.Vector3; zoom: number; at: number; long: number } | undefined;
+const glideTo = (long: number) =>
+  (glide = { from: look.clone(), zoom: cam.zoom, at: t, long });
 /** Darkness for half a breath, and then somewhere else. */
 function cut(then: () => void) {
   if (cutTo) return;
@@ -410,6 +419,12 @@ function cut(then: () => void) {
   cutAt = t + 0.55;
   el("veil").classList.add("on");
 }
+/** He hails the bay from the ship, and steps off once she is in. */
+const atSea = () =>
+  playingName === "voyage" &&
+  !(facts.son
+    ? prince.sea.docked()
+    : beat?.kind !== "sight" || prince.sea.hails());
 function rest() {
   if (cutTo && t > cutAt) {
     const then = cutTo;
@@ -419,30 +434,40 @@ function rest() {
     el("veil").classList.remove("on");
   }
   if (cutTo) return;
-  if (asleepAt && leg < 0 && t > asleepAt + 4)
-    cut(() => {
-      leg = 0;
-      legAt = t;
+  if (asleepAt && leg < 0 && t > asleepAt + 3.4) {
+    leg = 0;
+    sailedAt = t;
+    glideTo(6);
+  }
+  if (leg === 0) {
+    if (!playing && t > sailedAt + 3.6)
       begin("voyage", undefined, () => {
         prince.lands();
-        ashoreAt = legAt = t;
+        ashoreAt = t;
       });
-    });
-  if (leg === 0 && t > legAt + 4.8)
-    cut(() => {
+    if (prince.sea.inBay()) {
       leg = 1;
-      legAt = t;
-    });
-  if (ashoreAt && t > ashoreAt + 4.6)
-    cut(() => {
-      leg = -1;
-      ashoreAt = asleepAt = 0;
-      morning = true;
-      seated = false;
-      prince.climbs();
-      remember("morning", { x: seat.x, z: seat.z });
-      begin("morning");
-    });
+      haste = false;
+    }
+  }
+  if (playingName === "voyage" && beat?.kind === "sight")
+    el("sight").classList.toggle("on", t < fadesAt);
+  // Up the first steps with his son, and then on ahead of him to the fire.
+  if (leg === 1 && ashoreAt && t > ashoreAt + 3.4) {
+    leg = 2;
+    haste = false;
+    glideTo(6.5);
+  }
+  if (leg === 2 && !glide) {
+    leg = -1;
+    haste = false;
+    ashoreAt = asleepAt = 0;
+    morning = true;
+    seated = false;
+    prince.climbs();
+    remember("morning", { x: seat.x, z: seat.z });
+    begin("morning");
+  }
   if (evening && !playing && !facts.ended && work.back())
     begin("homeward", swineherd.root.position, () => {
       seated = false;
@@ -560,11 +585,9 @@ canvas.onpointerdown = (e) => {
   if (e.button || talking()) return;
   // A tap moves the crossing along.
   if (leg >= 0) {
-    if (ashoreAt) ashoreAt = -10;
-    else if (playing && t - saidAt > 0.6) {
-      if (leg === 0) legAt = -10;
-      forward();
-    }
+    if (leg === 1 && playing && !atSea()) {
+      if (t - saidAt > 0.6) forward();
+    } else haste = true;
     return;
   }
   canvas.setPointerCapture(e.pointerId);
@@ -952,7 +975,7 @@ function others(dt: number) {
     dusk: evening,
     atSea: leg >= 0,
   };
-  prince.sea.update(t, leg, t - legAt, !!ashoreAt);
+  prince.sea.update(t, dt, leg >= 0, !!ashoreAt);
   prince.update(coming);
   const moment = (goal: Goal): Moment => ({
     t,
@@ -1154,11 +1177,23 @@ function follow(dt: number, snap = false) {
     framing = framing * Math.pow(wide, wideOpen);
     ease = snap ? 1 : 1 - Math.exp(-dt * 1.5);
   }
-  if (leg >= 0) {
-    const { x, z } = prince.sea.view(leg);
-    goal.set(x, 0.6, z);
-    framing = Math.min(1, (cam.right * 2) / (leg ? 12 : 14.5));
-    ease = snap ? 1 : 1 - Math.exp(-dt * 1.5);
+  if (leg === 0 || leg === 1) {
+    const { x, z, wide } = prince.sea.view(
+      ashoreAt ? t - ashoreAt : 0,
+      prince.at,
+    );
+    goal.set(x, 0.6 + (ashoreAt ? prince.at.y : 0), z);
+    framing = Math.min(1, (cam.right * 2) / wide);
+    ease = snap ? 1 : 1 - Math.exp(-dt * 4);
+  }
+  if (glide) {
+    const u = (t - glide.at) / glide.long,
+      k = smooth(u);
+    look.lerpVectors(glide.from, goal, k);
+    cam.zoom =
+      glide.zoom ** (1 - k) * framing ** k * (1 - 0.42 * sin(Math.PI * k));
+    ease = 0;
+    if (u >= 1) glide = undefined;
   }
   look.lerp(goal, ease);
   cam.position.copy(look).add(offset);
@@ -1218,9 +1253,9 @@ function labels() {
         "Woman at the well": locals.woman,
         "Goat boy": locals.boy,
         Farmhand: work.lad,
-        Telemachus: leg < 0 ? prince.at : prince.sea.at,
+        Telemachus: leg < 0 || ashoreAt ? prince.at : prince.sea.bow,
       }[beat.who] ?? swineherd.root.position;
-    const s = screen(who, 2.7),
+    const s = screen(who, who === prince.sea.bow ? 0 : 2.7),
       bubble = el("aside"),
       half = bubble.offsetWidth / 2 + 10;
     bubble.style.left = clamp(s.x, half, innerWidth - half) + "px";
@@ -1319,7 +1354,8 @@ addEventListener("pagehide", () => !leaving && save());
 
 const hear = ambience();
 const heard = (gone: number): Heard => ({
-  him: pos,
+  // While he sleeps, the sound is of wherever the ship is.
+  him: leg === 0 || leg === 1 ? look : pos,
   t,
   gone,
   still,
@@ -1330,11 +1366,19 @@ const heard = (gone: number): Heard => ({
 let savedAt = 0,
   // The sun has moved, so the shadows need drawing again.
   turned = false;
-function live(dt: number) {
+function live(passed: number) {
+  // A tap hurries the ship along, and never skips over him.
+  const dt = haste ? passed * 3.5 : passed;
   t += dt;
   time.value = t;
   mist += ((facts.revealed ? 0 : 1) - mist) * Math.min(1, dt * 1.1);
-  turned = day(dt, pos.y, hour(), morning) || turned;
+  turned =
+    day(
+      dt,
+      pos.y,
+      hour(),
+      morning || leg > 0 || (leg === 0 && t > sailedAt + 4),
+    ) || turned;
   const gone = walk(dt);
   strides += gone;
   still = gone ? 0 : still + dt;
@@ -1353,7 +1397,7 @@ function live(dt: number) {
   if (playing && !talking()) {
     // Walking on lets go of a thought. Overheard words carry on.
     if (beat?.kind === "sight" && gone && t - saidAt > 1.4) fadesAt = t;
-    if (t >= fadesAt) forward();
+    if (t >= fadesAt && !atSea()) forward();
   }
   notice();
   others(dt);

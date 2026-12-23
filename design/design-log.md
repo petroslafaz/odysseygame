@@ -16,6 +16,8 @@
 
 **After Petros played, 23 December.** Athena now changes shape on the line that brings her light and sound. The pause menu can show the frame rate, as in the main game. Shadows are redrawn about half as often on the way up.
 
+**The arrival, again.** Petros missed the charm of the main game’s crossing. The three fades to black are gone. One look now goes from the fire to the ship, into the bay as day breaks, and back up the hill ahead of Telemachus.
+
 **Open.** Petros has not said how the reunion landed.
 
 ## A day at the farm
