@@ -6,6 +6,18 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## A day at the farm
+
+23 December 2026 · Issue #59 · [Experiment 015](experiments/015-a-day-at-the-farm.md) · Rule change, on the climb
+
+**Decision.** Petros chose “Explore freely, you choose the night”. The list, the three actions and the rope are gone. Eumaeus, his prayer, the fire and the farmhand stay.
+
+**What changed.** The climb no longer stops at the bread. Where people stand decides who hears: a name said beside the farmhand sets off down the road with him, and the same name under the big tree does not. Night falls only when Odysseus says he will stay by the fire. This also settles #34, because there are no options left to explain.
+
+**Homer, inference, invented.** Labelled beat by beat in the experiment note. The tale, the prayer, the cloak and Eumaeus asleep outside are *Homer*. The farmhand is *invented*.
+
+**Open.** Petros has not played it. Leaving for town early waits for #60.
+
 ## The climb from the beach to the farm
 
 21 December 2026 · Issue #56 · [Experiment 014](experiments/014-the-climb.md) · Rule change, tested apart from the game

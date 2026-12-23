@@ -61,7 +61,8 @@ for (const hide of [true, false])
             said.some((s) => s.startsWith("The goat boy ran in")),
             facts.met_boy && !facts.disguised,
           );
-          const last = said.at(-1);
+          // The last line he taps. After it, Eumaeus tells him to look round.
+          const last = said.at(-2);
           if (!facts.disguised) assert.match(last, /by his name/);
           else assert.equal(/empty stool/.test(last), facts.watched);
           assert.ok(boxes <= 12, `${boxes} boxes to tap`);
@@ -92,3 +93,85 @@ for (const hide of [true, false])
             assert.equal(!!ask("journal_person", i), met);
         }
 console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
+
+// The day at the farm: every order he can do things in, from either face.
+const key = (facts) => JSON.stringify(facts);
+let days = 0;
+for (const disguised of [true, false]) {
+  const morning = {
+    ...FACTS,
+    revealed: true,
+    advised: true,
+    climbed: true,
+    met_dogs: true,
+    welcomed: true,
+    disguised,
+  };
+  const seen = new Set([key(morning)]),
+    waiting = [morning];
+  const ends = { claim: new Set(), word: new Set() };
+  /** Plays a scene with every possible set of answers. */
+  const every = (name, before) => {
+    const out = [];
+    const go = (picks) => {
+      const facts = { ...before },
+        scene = perform(name, facts);
+      let i = 0;
+      for (let beat; (beat = scene.next());) {
+        if (!beat.answers.length) continue;
+        assert.ok(beat.answers.length <= 4, "no long lists");
+        if (i < picks.length) scene.answer(picks[i++]);
+        else {
+          beat.answers.forEach((_, k) => go([...picks, k]));
+          return;
+        }
+      }
+      out.push(facts);
+    };
+    go([]);
+    return out;
+  };
+  while (waiting.length) {
+    const now = waiting.pop(),
+      say = recall(now)("to_say"),
+      // The farmhand is in the yard unless he has gone down the road.
+      ladHome = now.word === "quiet" || now.word === "stopped",
+      tries = [["fire", now]];
+    if (say === "anywhere" && ladHome)
+      tries.push(["farmer", { ...now, earshot: true }]);
+    if (say) tries.push(["farmer", { ...now, earshot: false }]);
+    if (!now.observed) tries.push(["prayer", now]);
+    if (now.word === "overheard" || (!now.heard && now.word !== "spread"))
+      tries.push(["farmhand", now]);
+    for (const [name, before] of tries)
+      for (const next of every(name, before)) {
+        if (next.claim === "known" && before.claim !== "known") {
+          assert.equal(before.earshot, false, "the scar is shown in private");
+          assert.ok(!disguised || before.observed || before.weaving);
+        }
+        if (next.word === "overheard" && before.word !== "overheard")
+          assert.ok(before.earshot, "only a lad in earshot can hear");
+        assert.ok(next.suspicion >= 0);
+        if (next.staying) {
+          const [slept] = every("night", { ...next, staying: false });
+          assert.ok(slept.slept);
+          assert.notEqual(slept.word, "overheard", "by morning it has arrived");
+          const ask = recall(slept);
+          assert.equal(ask("journal_book", 1).split(" / ").length, 4);
+          for (const scene of ["farmer", "prayer", "fire", "farmhand", "night"])
+            assert.ok(ask("journal_line", scene));
+          ends.claim.add(slept.claim);
+          ends.word.add(slept.word);
+          days++;
+          continue;
+        }
+        const settled = { ...next, earshot: false };
+        if (seen.has(key(settled))) continue;
+        seen.add(key(settled));
+        waiting.push(settled);
+      }
+  }
+  assert.deepEqual([...ends.claim].sort(), ["doubted", "known", "none"]);
+  assert.deepEqual([...ends.word].sort(), ["quiet", "spread", "stopped"]);
+}
+console.log(`farm: ${days} ways to reach the night`);

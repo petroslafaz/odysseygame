@@ -129,6 +129,7 @@ Only Petros has played it on a real phone, before the seventh pass. The sounds h
 
 ## Open
 
+- What happens after the bread is in [015, a day at the farm](015-a-day-at-the-farm.md).
 - From the upper goat path he can cut across to the road and miss the ledge. That is left open on purpose.
 - The hidden or abandoned gifts have no consequence here. That belongs to #28.
 

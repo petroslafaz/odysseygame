@@ -1,4 +1,5 @@
-// THE CLIMB · from the beach to Eumaeus's bread (issue #56, experiment 014)
+// THE CLIMB · from the beach to the morning after Eumaeus's bread
+// (issues #56 and #59, experiments 014 and 015)
 // A test beside the game. homecoming.ink stays the one source for the game
 // itself until Petros keeps or discards this.
 //
@@ -13,8 +14,8 @@
 // dogs, the bread, the spring under Raven's Rock, the ambush. Inference: the
 // swineherd's empty stool. Invented: the goat path, the reflection, seeing the
 // ship from the headland, meeting the herdsman on the road, the woman at the well
-// and the goat boy. That a boar goes down
-// to the suitors every day is Homer (Od. 14).
+// and the goat boy. That a boar goes down to the suitors every day is Homer
+// (Od. 14). The day at the farm has its own labels, further down.
 
 VAR scene = ""            // the 3D test sets this before "play"
 VAR revealed = false      // Athena has named Ithaca and the mist is gone
@@ -35,6 +36,22 @@ VAR met_dogs = false
 VAR called = false
 VAR welcomed = false
 
+// The day at the farm. What people know and think of him. Never shown.
+VAR earshot = false       // the game says so: the farmhand is near enough to hear
+VAR apart = false         // he asked Eumaeus to talk somewhere else
+VAR tale = false
+VAR claim = "none"        // none, doubted or known: what Eumaeus makes of his name
+VAR word = "quiet"        // quiet, overheard, stopped or spread: his name on its way to town
+VAR suspicion = 0
+VAR observed = false      // he heard Eumaeus pray for his master
+VAR weaving = false       // he heard how Penelope holds out
+VAR pressed = false       // he asked who is loyal
+VAR apologised = false
+VAR heard = false         // he knows the suitors are waiting for Telemachus
+VAR sat = false
+VAR staying = false       // he chose the night
+VAR slept = false
+
 -> the_shore
 
 === play ===
@@ -54,6 +71,11 @@ VAR welcomed = false
 - "goat_boy": -> goat_boy ->
 - "dogs": -> dogs ->
 - "gate": -> gate ->
+- "farmer": -> farmer ->
+- "prayer": -> prayer ->
+- "fire": -> fire ->
+- "farmhand": -> farmhand ->
+- "night": -> night ->
 }
 -> DONE
 
@@ -196,6 +218,7 @@ Four dogs rush out barking. # speaker:The farm
     Twenty years, and I still set a place for him. # speaker:Eumaeus
 }
 ~ welcomed = true
+Look round, if you like. When you’re tired, there’s room by my fire. # aside:Eumaeus
 ->->
 
 === function stranger()
@@ -203,6 +226,189 @@ Four dogs rush out barking. # speaker:The farm
     ~ return "old man"
 }
 ~ return "stranger"
+
+// ───────────── Book 14 · the day at the farm
+// He walks up to people, or he doesn't. Nothing is counted. Night comes when he
+// chooses to stay by the fire.
+//
+// Homer (Od. 14): the Cretan tale and that Eumaeus won't believe news of his
+// master, the prayer for his return, the cloak at Troy, Eumaeus asleep outside
+// with the pigs. Homer elsewhere: the scar (Od. 19 and 21), the weaving (Od. 2
+// and 19), the ship in wait for Telemachus (Od. 4). Inference: showing Eumaeus
+// the scar this early, and that he hides the queen's business from a man who
+// asks too much. Invented: the farmhand, and the name on its way to town.
+
+=== function wary()
+~ return pressed and not apologised
+
+// He shows the scar only where nobody else can see it, and only a man Eumaeus
+// is ready to look at twice gets that far: one with his master's face, or one
+// who has heard him pray for his master or talk about the queen.
+=== function can_prove()
+~ return not earshot and claim != "known" and not wary() and (not disguised or observed or weaving)
+
+// Has he anything to say to Eumaeus? "anywhere", "apart" or "".
+=== function to_say()
+{ claim == "known":
+    ~ return ""
+}
+{ claim == "none" and not tale:
+    ~ return "anywhere"
+}
+{ claim == "none" or (not wary() and (not disguised or observed or weaving)):
+    ~ return "apart"
+}
+~ return ""
+
+=== farmer ===
+{
+- earshot:
+    Mind your words. That lad carries every story to town. Now, who are you, {stranger()}? # speaker:Eumaeus
+- claim == "doubted":
+    No one can hear us now. My king had a scar on his leg, from a boar. A name isn’t enough. # speaker:Eumaeus
+- tale:
+    No one can hear us now. Was there more to that story of yours? # speaker:Eumaeus
+- else:
+    No one can hear us now. So, who are you, {stranger()}? # speaker:Eumaeus
+}
++ {not tale and claim == "none"} [Tell him I’m from Crete]
+    ~ tale = true
+    I’m a Cretan. I fought at Troy, and I’ve heard that your king is alive. # speaker:Odysseus
+    Every wanderer tells me that, and hopes for a cloak. Eat. You owe me no stories. # speaker:Eumaeus
++ {can_prove()} [Show him my scar]
+    -> show_scar ->
++ {claim == "none" and not can_prove()} [Tell him my name]
+    -> give_name ->
++ {earshot and not apart} [Ask to talk somewhere else]
+    ~ apart = true
+    Under the big tree, then. I have to see to the old sow. The lad never goes near her. # aside:Eumaeus
++ [{tale:Keep my secret|Say nothing}]
+-
+->->
+
+=== give_name ===
+I’m Odysseus. I’ve come home. # speaker:Odysseus
+~ claim = "doubted"
+~ suspicion += 1
+{ earshot:
+    ~ word = "overheard"
+    Another one! I’ve fed too many false kings. Eat your bread, and leave my master’s name alone. # speaker:Eumaeus
+    The king? He says he’s the king! Wait till they hear this in town! # aside:Farmhand
+    There he goes. The whole town will have it by morning. # aside:Eumaeus
+- else:
+    I’ve fed too many men who told me that. Leave my master’s name alone. # speaker:Eumaeus
+}
+->->
+
+=== show_scar ===
+Look at my leg. A boar gave me that when I was a boy. # speaker:Odysseus
+{ claim == "doubted":
+    ~ suspicion = MAX(0, suspicion - 1)
+}
+~ claim = "known"
+My king. And my dogs nearly had you! # speaker:Eumaeus
+I won’t tell a soul. But your son must hear it from you, not from me. # speaker:Eumaeus
+->->
+
+=== prayer ===
+~ observed = true
+{ claim == "known":
+    Zeus, you’ve brought him home. Now bring his boy home safe. # aside:Eumaeus
+- else:
+    The first piece is for the gods. Zeus, send my master home. # aside:Eumaeus
+    { disguised:
+        He means it. If we were alone, he might believe my scar. # sight
+    - else:
+        He means it. Twenty years, and he still asks. # sight
+    }
+}
+->->
+
+=== fire ===
+{
+- wary():
+    There’s room at my fire. But I keep the queen’s business to myself. # speaker:Eumaeus
+- claim == "known":
+    Sit down, my king. If the lad asks, you’re a traveller with cold feet. # speaker:Eumaeus
+- sat:
+    There’s always room. The nights are cold up here. # speaker:Eumaeus
+- else:
+    Sit down. My master used to sit there. His wife still keeps his place, too. # speaker:Eumaeus
+}
+~ sat = true
+-> by_the_fire ->
+->->
+
+=== by_the_fire ===
++ {not weaving and not wary()} [Ask about Penelope]
+    ~ weaving = true
+    She told them she’d marry once her weaving was done. Every night she undid it. It fooled them for three years. # speaker:Eumaeus
+    -> by_the_fire
++ {not pressed and claim != "known"} [Ask who is loyal to her]
+    ~ pressed = true
+    ~ suspicion += 1
+    Who sent you to ask me that? I’ll give you bread, but I won’t give you names. # speaker:Eumaeus
+    -> by_the_fire
++ {wary()} [Say I’m sorry]
+    ~ apologised = true
+    ~ suspicion = MAX(0, suspicion - 1)
+    We’ve both had hard years. Let’s say no more about it. # speaker:Eumaeus
+    -> by_the_fire
++ [Stay here for the night]
+    ~ staying = true
++ [Get up again]
+-
+->->
+
+// He knows the ship under the headland, and he tells everyone everything.
+=== farmhand ===
+{ word == "overheard":
+    -> to_town ->
+- else:
+    ~ heard = true
+    { disguised:
+        Heard the news, grandfather? The suitors sent a ship out. They mean to kill the prince on his way home. # speaker:Farmhand
+    - else:
+        You’ll know more than I do, my lord. Your friends sent a ship out to catch the prince on his way home. # speaker:Farmhand
+    }
+    { saw_ship:
+        The ship under the headland. So that’s who she’s waiting for. # sight
+    - else:
+        My son. And Athena has gone to fetch him. # sight
+    }
+}
+->->
+
+=== to_town ===
+They’ll give me supper for this! The king, up at the pig farm! # speaker:Farmhand
++ [Give him my silver to keep quiet]
+    ~ word = "stopped"
+    { disguised:
+        For me? Then all I saw was an old beggar. I’ll go back up. # speaker:Farmhand
+    - else:
+        For me? Then all I saw was a traveller. I’ll go back up. # speaker:Farmhand
+    }
++ [Let him go]
+    ~ word = "spread"
+    I’ll be there before dark! # aside:Farmhand
+-
+->->
+
+=== night ===
+{ claim == "known":
+    I have no bed fit for a king. Take my thick cloak, at least. # speaker:Eumaeus
+    Call me {stranger()}, as you did this morning. But I’ll take the cloak. # speaker:Odysseus
+- else:
+    One cold night outside Troy I had no cloak. Odysseus sent a man running to the ships, and I slept in the cloak he left behind. # speaker:Odysseus
+    That’s a clever way to ask. Here, take mine for the night. # speaker:Eumaeus
+}
+He’s gone out to sleep beside the pigs, in the wind. No one told him to. # sight
+{ word == "overheard":
+    ~ word = "spread"
+}
+~ staying = false
+~ slept = true
+->->
 
 // ───────────── The text version
 
@@ -255,7 +461,28 @@ The road bends away to the right. A goat path goes straight up.
     -> farm
 
 === farm ===
--> dogs -> gate -> END
+-> dogs -> gate -> yard
+
+=== yard ===
+{ word != "overheard" and word != "spread" and not slept:
+    The farmhand sits mending a basket. Eumaeus goes to and fro between the pens, the fire and the big tree.
+}
++ {to_say() == "anywhere" and word != "overheard" and word != "spread"} [Speak to Eumaeus by the pens]
+    ~ earshot = true
+    -> farmer -> yard
++ {to_say() != ""} [Speak to Eumaeus under the big tree]
+    ~ earshot = false
+    -> farmer -> yard
++ {not observed} [Stand near the fire while he eats]
+    -> prayer -> yard
++ {(not heard and word != "spread") or word == "overheard"} [{word == "overheard":Go after the farmhand|Speak to the farmhand}]
+    -> farmhand -> yard
++ [Sit by the fire]
+    -> fire ->
+    { staying:
+        -> night -> END
+    }
+    -> yard
 
 // ───────────── The journal
 // It keeps what has happened and whom he has met. It never says what to do.
@@ -278,6 +505,9 @@ The road bends away to the right. A goat path goes straight up.
 
 === function journal_thought()
 {
+- slept: ~ return "My son should come ashore today."
+- claim == "known": ~ return "One man on this island knows me now."
+- word == "overheard": ~ return "That lad has my name, and he’s on his way to town with it."
 - welcomed and disguised: ~ return "He feeds a beggar better than they feed on me."
 - welcomed: ~ return "He nearly said my name. How long before someone does?"
 - climbed: ~ return "Twenty years. The hill is steeper than I remember."
@@ -330,7 +560,47 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "Four dogs rushed you at the farm. You called for help."
     }
     ~ return "Four dogs rushed you at the farm. You crouched, and they held off."
-- "gate": ~ return "Eumaeus drove the dogs away and gave you bread. He does not know who you are."
+- "gate": ~ return "Eumaeus drove the dogs away and gave you bread. He didn’t know who you were."
+- "farmer":
+    { claim == "known":
+        ~ return "You showed Eumaeus the scar on your leg. He knows his king."
+    }
+    { claim == "doubted":
+        ~ return "You told Eumaeus your name. He has fed too many false kings to believe it."
+    }
+    { tale:
+        ~ return "You told Eumaeus you were a Cretan. He has heard too many tales from wanderers."
+    }
+    ~ return "Eumaeus asked who you were. You kept it to yourself."
+- "prayer": ~ return "You heard Eumaeus pray for his master."
+- "fire":
+    { weaving and wary():
+        ~ return "By the fire, Eumaeus told you how Penelope undid her weaving every night. Then you asked who was loyal, and he stopped talking."
+    }
+    { weaving:
+        ~ return "By the fire, Eumaeus told you how Penelope undid her weaving every night."
+    }
+    { wary():
+        ~ return "By the fire, you asked Eumaeus who was loyal, and he stopped talking."
+    }
+    ~ return "You sat by Eumaeus’s fire, where his master used to sit."
+- "farmhand":
+    { heard:
+        ~ return "The farmhand told you the suitors have a ship waiting for your son." + farmhand_silence()
+    }
+    ~ return "The farmhand heard your name and ran for the town." + farmhand_silence()
+- "night":
+    { claim == "known":
+        ~ return "You slept by the fire in Eumaeus’s cloak. He slept outside with the pigs."
+    }
+    ~ return "You told a story about a cold night at Troy, and Eumaeus lent you his cloak. He slept outside with the pigs."
+}
+~ return ""
+
+=== function farmhand_silence()
+{ word:
+- "stopped": ~ return " You gave him your silver, and he kept your name to himself."
+- "spread": ~ return " By morning the town had your name."
 }
 ~ return ""
 
@@ -363,6 +633,10 @@ The road bends away to the right. A goat path goes straight up.
     { met_herdsman:
         ~ return "The herdsman / One of Eumaeus’s men"
     }
+- 8:
+    { heard or word != "quiet":
+        ~ return "The farmhand / He helps Eumaeus, and tells the town everything he hears."
+    }
 }
 ~ return ""
 
@@ -376,7 +650,7 @@ The road bends away to the right. A goat path goes straight up.
     }
 - 1:
     { welcomed:
-        ~ return "14 · The swineherd / Odysseus takes a rough path up through the woods. Four dogs rush him. He sits down and lets go of his stick, and Eumaeus drives them off. Eumaeus feeds him and speaks of the master he misses. / The choice of two ways, the woman at the well, the goat boy and the empty stool are invented. The daily boar for the suitors is Homer’s. / " + book_fourteen()
+        ~ return "14 · The swineherd / Odysseus takes a rough path up through the woods. Four dogs rush him. He sits down and lets go of his stick, and Eumaeus drives them off. Eumaeus feeds him and speaks of the master he misses." + night_in_homer() + " / The choice of two ways, the woman at the well, the goat boy and the empty stool are invented. The daily boar for the suitors is Homer’s." + day_we_changed() + " / " + book_fourteen() + day_at_the_farm()
     }
 }
 ~ return ""
@@ -400,3 +674,29 @@ The road bends away to the right. A goat path goes straight up.
     ~ return "You came up by the road and called for help when the dogs ran at you."
 }
 ~ return "You came up by the road and crouched when the dogs ran at you."
+
+// The rest of Book 14 waits until he has slept, so that it gives nothing away.
+=== function night_in_homer()
+{ slept:
+    ~ return " Odysseus tells him a long Cretan tale. Eumaeus believes all of it except that his master is alive. At night Odysseus hints that he is cold, with a story about a cloak at Troy. Eumaeus lends him one and goes out to sleep beside the pigs."
+}
+~ return ""
+
+=== function day_we_changed()
+{ slept:
+    ~ return " So is the farmhand. In Homer, Eumaeus only sees the scar in Book 21, just before the fight."
+}
+~ return ""
+
+=== function day_at_the_farm()
+{ not slept:
+    ~ return ""
+}
+{ claim:
+- "known": ~ return " You trusted Eumaeus with the truth, long before Homer’s Odysseus does."
+- "doubted": ~ return " You told Eumaeus your name, and he didn’t believe you."
+}
+{ tale:
+    ~ return " You told him a Cretan tale and kept your secret, as in Homer."
+}
+~ return " You kept your secret, as in Homer."

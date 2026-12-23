@@ -12,6 +12,7 @@ import {
   stick,
   tau,
 } from "../world/art";
+import { dusk } from "../lighting";
 import { limestone, silverOlive } from "./silver";
 import { smokePoint } from "../world/scenery";
 import { herd, type Pig } from "./herd";
@@ -274,7 +275,8 @@ function rising() {
     scene.add(m);
     return m;
   });
-  return (t: number) =>
+  return (t: number) => {
+    material.opacity = 0.34 * (1 - 0.65 * dusk.value);
     puffs.forEach((m, i) => {
       const u = (t * 0.045 + i / puffs.length) % 1;
       m.position.set(
@@ -286,6 +288,7 @@ function rising() {
         sin(Math.min(1, u * 1.12) * Math.PI) * (0.35 + u * 0.95),
       );
     });
+  };
 }
 
 /** Terraces cut for vines, and nobody has mended them in twenty years. */

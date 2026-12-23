@@ -1,6 +1,6 @@
 import * as T from "three";
 import { createView } from "../render";
-import { bake, box, clamp, group, scene, sin, time } from "../world/art";
+import { bake, ball, box, clamp, group, scene, sin, time } from "../world/art";
 import { human } from "../people/actors";
 import { athena } from "../people/athena";
 import * as sound from "../sound";
@@ -9,9 +9,19 @@ import {
   perform,
   type Beat,
   livedThrough,
+  recall,
   type Facts,
   type SceneName,
 } from "./journey";
+import {
+  farmday,
+  hearth,
+  lay,
+  outside as inTheWind,
+  seat,
+  step,
+  type Moment,
+} from "./farmday";
 import { book, reading, type Mark } from "./book";
 import {
   cave,
@@ -51,7 +61,8 @@ import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
 
-// Beach to farm: a climb you steer, with nothing interrupting (issue #56).
+// The beach, the hill and the day at the farm, with nothing interrupting
+// (issues #56 and #59).
 // A conversation starts only when he walks up to someone. Anything else he
 // sees or overhears fades by itself and never stops the walk.
 const { renderer, cam, sun } = createView();
@@ -89,6 +100,13 @@ for (const image of images) image.root.scale.y = -1;
 const atPen = { x: yard.x + 9, z: yard.z - 5.6 },
   atStool = { x: yard.x + 7.2, z: yard.z - 3.6 };
 swineherd.root.position.set(atPen.x, farm.y, atPen.z);
+const work = farmday(swineherd);
+// Eumaeus's cloak, over him for the night.
+const cover = group(scene);
+ball(cover, "#8f4a2c", 0, 0, 0, 0.62, 0.3, 0.98);
+ball(cover, "#b5673a", 0, 0.05, -0.62, 0.5, 0.25, 0.34);
+bake(cover, undefined, false);
+cover.visible = false;
 // Shadows are drawn once, so whoever walks off must not leave one behind.
 for (const o of [own, beggar, swineherd, herdsman, watcher].map(
   (who) => who.root,
@@ -131,7 +149,8 @@ try {
   const kept = JSON.parse(localStorage.getItem(slot) ?? "null");
   if (kept) {
     facts = { ...FACTS, ...kept.facts };
-    finished = kept.finished;
+    // The story used to stop at the bread. Now it goes on from there.
+    finished = kept.finished && facts.slept;
     drivenBefore = kept.driven ?? 0;
     pos.set(kept.x, 0, kept.z);
     // The dogs and the bread are one meeting. Take it again from the dogs.
@@ -149,6 +168,10 @@ pos.y = ground(pos.x, pos.z);
 
 // ───────── Conversations and passing words
 
+// What he could still say to Eumaeus, and where. climb.ink decides.
+let toSay = "";
+const consider = () => (toSay = recall(facts)("to_say"));
+consider();
 let t = 0,
   playing: ReturnType<typeof perform> | undefined,
   beat: Beat | undefined,
@@ -180,6 +203,7 @@ function forward() {
     const then = after;
     if (playingName === "shepherd") remember("mist", pos);
     playing = playingName = after = partner = undefined;
+    consider();
     save();
     paint();
     then?.();
@@ -292,7 +316,78 @@ const herdsmanGoal: Goal = {
   open: () => facts.climbed && !facts.met_herdsman && herdsman.root.visible,
   begin: () => begin("herdsman", herdsman.root.position),
 };
-goals.push(herdsmanGoal);
+// ───────── The day at the farm
+
+// By the fire, then lying down beside it. Nothing brings the night but him.
+let seated = false,
+  asleepAt = 0,
+  morning = facts.slept;
+const awhile = () => facts.welcomed && !facts.slept && !seated;
+const eumaeusGoal: Goal = {
+    at: swineherd.root.position,
+    reach: 1.9,
+    label: "Speak to Eumaeus",
+    open: () =>
+      awhile() &&
+      playingName !== "farmer" &&
+      (toSay === "anywhere" || (toSay === "apart" && !work.earshot())),
+    begin: () => {
+      facts.earshot = work.earshot();
+      begin("farmer", swineherd.root.position);
+    },
+  },
+  farmhandGoal: Goal = {
+    at: work.lad,
+    reach: 1.9,
+    get label() {
+      return facts.word === "overheard"
+        ? "Stop the farmhand"
+        : "Speak to the farmhand";
+    },
+    open: () =>
+      awhile() &&
+      facts.word !== "spread" &&
+      (!facts.heard || facts.word === "overheard"),
+    begin: () => begin("farmhand", work.lad),
+  };
+goals.push(herdsmanGoal, eumaeusGoal, farmhandGoal, {
+  at: new T.Vector3(seat.x, farm.y, seat.z),
+  reach: 1.1,
+  label: "Sit by the fire",
+  open: awhile,
+  begin: () => {
+    stop();
+    seated = true;
+    begin("fire", swineherd.root.position, () => {
+      if (!facts.staying) {
+        seated = false;
+        return;
+      }
+      facts.staying = false;
+      remember("evening", { x: seat.x, z: seat.z });
+      begin("night", swineherd.root.position, () => (asleepAt = t));
+    });
+  },
+});
+/** 0 by day, 1 in the middle of the night. */
+const hour = () =>
+  playingName === "night" || (asleepAt && !morning)
+    ? 1
+    : playingName === "fire"
+      ? 0.4
+      : // Once he has sat down, the day is getting on.
+        facts.sat && !morning
+        ? 0.25
+        : 0;
+function rest() {
+  if (!asleepAt) return;
+  if (t > asleepAt + 5.5) morning = true;
+  if (t > asleepAt + 9) {
+    asleepAt = 0;
+    seated = false;
+    endAt = t + 3;
+  }
+}
 let triedAlone = false,
   // In his arms, then on the floor of the cave until he comes out.
   carried = false,
@@ -486,7 +581,7 @@ function stride(x: number, z: number, size: number, charted = false) {
 let lost = false;
 const outOfBay = (p: Spot) => ground(p.x, p.z) > 0.5 || p.z < -5.2;
 function walk(dt: number) {
-  if (talking()) return 0;
+  if (talking() || seated) return 0;
   let x = 0,
     z = 0;
   for (const key of keys) {
@@ -598,7 +693,7 @@ function notice() {
     dogsAt = 0;
     remember("gate", outside);
     begin("dogs", swineherd.root.position, () =>
-      begin("gate", swineherd.root.position, () => (endAt = t + 3)),
+      begin("gate", swineherd.root.position),
     );
   }
   if (endAt && t > endAt) {
@@ -608,7 +703,15 @@ function notice() {
     el("end").hidden = false;
   }
   if (!playing && !facts.saw_cave && inCave() && still > 0.9) begin("cave");
+  rest();
   if (playing || dogsAt || !facts.climbed) return;
+  if (
+    awhile() &&
+    !facts.observed &&
+    work.atFire(t) &&
+    far(pos, swineherd.root.position) < 7
+  )
+    begin("prayer");
   // He looks where he has stopped to look, and once is enough.
   // The boy calls out as he passes. The woman speaks if he comes to the well.
   if (!facts.met_boy && far(pos, locals.boy) < 3.3) {
@@ -627,26 +730,23 @@ function notice() {
 
 // ───────── The others
 
-function step(
-  who: ReturnType<typeof human>,
-  to: Spot,
-  dt: number,
-  face: Spot,
-  pace = 2.9,
-) {
-  const p = who.root.position,
-    left = far(p, to),
-    gone = left > 0.06 ? Math.min(left, dt * pace) : 0;
-  if (gone) {
-    p.x += ((to.x - p.x) / left) * gone;
-    p.z += ((to.z - p.z) / left) * gone;
-  }
-  const toward = gone ? to : face,
-    a = Math.atan2(toward.x - p.x, toward.z - p.z) - who.root.rotation.y;
-  who.root.rotation.y +=
-    Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 9));
-  p.y = ground(p.x, p.z);
-  return gone;
+/** Eumaeus feeds the pigs until the dogs bark. Then he comes out to them. */
+function comesOut(dt: number, speaks: boolean) {
+  const guest = { x: pos.x + (pos.x > farm.x ? -1.75 : 1.75), z: pos.z - 0.5 },
+    near = facts.met_dogs && talking(),
+    laying = playingName === "ledge" && beat?.words.startsWith("There");
+  const gone = step(
+    swineherd,
+    near ? guest : laying ? atStool : atPen,
+    dt,
+    near || facts.met_dogs
+      ? pos
+      : laying
+        ? { x: yard.x + 6.4, z: yard.z - 4.2 }
+        : { x: yard.x + 12, z: yard.z - 8 },
+    near ? 6 : 2.9,
+  );
+  swineherd.pose(t, gone, dt, speaks);
 }
 function others(dt: number) {
   const speaker = beat && beat.kind !== "sight" ? beat.who : "";
@@ -670,24 +770,21 @@ function others(dt: number) {
     speaker === "Athena",
     !facts.revealed || (facts.climbed && t > vanishing),
   );
-  // Eumaeus comes out to his dogs, then goes back to work beside his guest.
-  const guest = { x: pos.x + (pos.x > farm.x ? -1.75 : 1.75), z: pos.z - 0.5 };
-  const near = facts.met_dogs && !facts.welcomed && talking(),
-    laying =
-      (playingName === "ledge" && beat?.words.startsWith("There")) ||
-      facts.welcomed;
-  const gone = step(
-    swineherd,
-    near ? guest : laying ? atStool : atPen,
+  const moment = (goal: Goal): Moment => ({
+    t,
     dt,
-    near || facts.welcomed
-      ? pos
-      : laying
-        ? { x: yard.x + 6.4, z: yard.z - 4.2 }
-        : { x: yard.x + 12, z: yard.z - 8 },
-    near ? 6 : 2.9,
-  );
-  swineherd.pose(t, gone, dt, speaker === "Eumaeus");
+    him: pos,
+    facts,
+    scene: playingName,
+    talking: talking(),
+    speaker,
+    sought: heading === goal,
+    asleep: !!asleepAt && t < asleepAt + 8,
+  });
+  work.farmhand(moment(farmhandGoal));
+  if (facts.welcomed && playingName !== "gate")
+    work.eumaeus(moment(eumaeusGoal));
+  else comesOut(dt, speaker === "Eumaeus");
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = spare.clone().set(pos.x - yard.x, top, pos.z - yard.z);
   const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
@@ -754,13 +851,27 @@ function odysseus(dt: number, gone: number) {
   own.root.rotation.y +=
     Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 14));
   const speaks = beat?.kind === "speech" && beat.who === "Odysseus",
-    crouch = playingName === "gate" && !facts.called;
+    lying = asleepAt
+      ? t < asleepAt + 8
+      : playingName === "night" && beat?.kind === "sight",
+    crouch = (playingName === "gate" && !facts.called) || (seated && !lying);
+  cover.visible = lying;
+  if (lying) {
+    const a = own.root.rotation.y;
+    cover.position.set(
+      pos.x - 0.85 * sin(a),
+      pos.y + 0.42,
+      pos.z - 0.85 * Math.cos(a),
+    );
+    cover.rotation.y = a;
+  }
   const atPool = far(pos, pool) < 5.5;
   [own, beggar].forEach((body, i) => {
     body.root.visible = facts.disguised === !!i;
     body.root.position.copy(pos);
     body.root.rotation.y = own.root.rotation.y;
     body.pose(t, gone, dt, speaks, false, crouch);
+    lay(body, lying);
     const image = images[i];
     image.root.visible = atPool && body.root.visible;
     image.root.position.set(pos.x, 2 * (pool.y - 0.1) - pos.y, pos.z);
@@ -811,6 +922,11 @@ function follow(dt: number, snap = false) {
     // On the sand he looks up the steps, as he does in the game.
     goal.z -= 1.9 + (pos.y < 2.4 ? 2.3 * clamp(1 - (2.7 - pos.z) * 0.21) : 0);
     framing *= closeness;
+    // Two men asleep, one of them outside.
+    if (seated && !talking()) {
+      goal.lerp(spare.set(inTheWind.x, farm.y, inTheWind.z), 0.42);
+      framing *= Math.min(1, (cam.right * 2) / 12.5);
+    }
     // On the headland and the ledge there is something further off to see.
     if (still > 0.35 && far(pos, headland) < 2.4) {
       goal.lerp(spare.set(shipAt.x, 0, shipAt.z), 0.5);
@@ -875,7 +991,7 @@ function labels() {
   const on = String(sound.sounding());
   if (el("audio").ariaPressed !== on) el("audio").ariaPressed = on;
   const action = el("action"),
-    close = talking() || heading || dogsAt ? undefined : beside();
+    close = talking() || heading || dogsAt || seated ? undefined : beside();
   action.hidden = !close;
   if (close && action.textContent !== close.label)
     action.textContent = close.label;
@@ -887,6 +1003,7 @@ function labels() {
         Athena: goddess.root.position,
         "Woman at the well": locals.woman,
         "Goat boy": locals.boy,
+        Farmhand: work.lad,
       }[beat.who] ?? swineherd.root.position;
     const s = screen(who, 2.7),
       bubble = el("aside"),
@@ -985,8 +1102,7 @@ addEventListener("pagehide", () => !leaving && save());
 
 // ───────── Time
 
-const hear = ambience(),
-  hearth = { x: yard.x + 6.17, z: yard.z - 6.94 };
+const hear = ambience();
 const heard = (gone: number): Heard => ({
   him: pos,
   t,
@@ -1003,7 +1119,7 @@ function live(dt: number) {
   t += dt;
   time.value = t;
   mist += ((facts.revealed ? 0 : 1) - mist) * Math.min(1, dt * 1.1);
-  turned = day(dt, pos.y) || turned;
+  turned = day(dt, pos.y, hour(), morning) || turned;
   const gone = walk(dt);
   strides += gone;
   still = gone ? 0 : still + dt;
@@ -1014,6 +1130,11 @@ function live(dt: number) {
     turn = Math.atan2(pool.x - pos.x, pool.z - pos.z);
   if (partner && talking())
     turn = Math.atan2(partner.x - pos.x, partner.z - pos.z);
+  if (seated) {
+    pos.x += (seat.x - pos.x) * Math.min(1, dt * 5);
+    pos.z += (seat.z - pos.z) * Math.min(1, dt * 5);
+    turn = Math.atan2(hearth.x - pos.x, hearth.z - pos.z);
+  }
   if (playing && !talking()) {
     // Walking on lets go of a thought. Overheard words carry on.
     if (beat?.kind === "sight" && gone && t - saidAt > 1.4) fadesAt = t;
@@ -1100,6 +1221,19 @@ if (checking)
       zoom: () => cam.zoom,
       hears: () => levels(heard(0)),
       boy: () => locals.boyAt(),
+      farm: () => ({
+        eumaeus: { x: swineherd.root.position.x, z: swineherd.root.position.z },
+        lad: { x: work.lad.x, z: work.lad.z },
+        earshot: work.earshot(),
+        seated,
+        asleep: !!asleepAt,
+        hour: hour(),
+      }),
+      seek: (label: string) => {
+        const goal = goals.find((g) => g.open() && g.label === label);
+        if (goal) approach(goal);
+        return !!goal;
+      },
       pass: (seconds: number) => {
         for (let s = 0; s < seconds; s += 0.033) {
           live(0.033);

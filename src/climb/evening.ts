@@ -1,10 +1,12 @@
 import * as T from "three";
+import { dusk } from "../lighting";
 import { clamp, cos, randomSequence, scene, sin, time } from "../world/art";
 import { farm, ground } from "./land";
 import { yard } from "./scenery";
 
 // The day goes on as he climbs: noon on the sand, late gold at the farm. It
-// follows how high he stands and never a clock, so nobody is hurried.
+// follows how high he stands and never a clock, so nobody is hurried. Night
+// comes only when he settles by the fire, and then the sun comes up behind it.
 export function daylight(sun: T.DirectionalLight) {
   const sky = scene.children.find(
       (o) => o instanceof T.HemisphereLight,
@@ -12,6 +14,7 @@ export function daylight(sun: T.DirectionalLight) {
     middle = sun.target.position,
     noon = new T.Vector3(-47, 86, 49),
     late = new T.Vector3(-84, 60, 36),
+    early = new T.Vector3(76, 66, 34),
     from = new T.Vector3();
   const mix = (a: string, b: string) => {
     const x = new T.Color(a),
@@ -86,28 +89,42 @@ export function daylight(sun: T.DirectionalLight) {
     };
   });
 
+  const moonlight = new T.Color("#8fa8ff"),
+    starlight = new T.Color("#5f6fc0"),
+    shade = new T.Color("#3b3f78"),
+    dawn = new T.Color("#ffd9bd");
   let k = -1,
-    cast = -1;
+    cast = -1,
+    // How far into the night, and whether the sun has come round.
+    n = 0,
+    risen = false;
   /** Says whether the shadows have moved enough to be drawn again. */
-  return (dt: number, high: number) => {
+  return (dt: number, high: number, night = 0, morning = false) => {
+    n += (night - n) * (1 - Math.exp(-dt * 0.8));
+    // Nobody sees the shadows jump across in the dark.
+    const turned = morning !== risen;
+    risen = morning;
+    dusk.value = n;
     const to = clamp((high - 0.6) / 11.6);
     k = k < 0 ? to : k + (to - k) * (1 - Math.exp(-dt * 0.9));
     const t = time.value,
       flicker = 0.9 + 0.06 * sin(9 * t) + 0.04 * cos(17 * t),
       dim = clamp((k - 0.45) / 0.5);
-    from.copy(noon).lerp(late, k);
+    from.copy(noon).lerp(risen ? early : late, k);
     beam(sun.color, k);
-    sun.intensity = 2.45 + 0.6 * k;
-    above(sky.color, k);
-    below(sky.groundColor, k);
-    sky.intensity = 1.7 - 0.1 * k;
-    gold.value = k;
-    fire.material.opacity = 0.5 * dim * flicker;
+    if (risen) sun.color.lerp(dawn, k);
+    sun.color.lerp(moonlight, n);
+    sun.intensity = 2.45 + 0.6 * k - 2.15 * n;
+    above(sky.color, k).lerp(starlight, n);
+    below(sky.groundColor, k).lerp(shade, n);
+    sky.intensity = 1.7 - 0.1 * k - 0.35 * n;
+    gold.value = k * (1 - n) * (risen ? 0.5 : 1);
+    fire.material.opacity = (0.5 + 0.25 * n) * dim * flicker;
     door.material.opacity = 0.5 * dim;
     pane.material.opacity = 0.6 * dim;
-    warmth.intensity = 11 * dim * flicker;
-    for (const s of sparks) s(t, clamp((k - 0.8) / 0.2));
-    if (Math.abs(k - cast) < 0.02) return false;
+    warmth.intensity = (11 + 9 * n) * dim * flicker;
+    for (const s of sparks) s(t, risen ? 0 : clamp((k - 0.8) / 0.2));
+    if (Math.abs(k - cast) < 0.02 && !turned) return false;
     cast = k;
     sun.position.copy(middle).add(from);
     return true;

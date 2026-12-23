@@ -22,6 +22,20 @@ export const FACTS = {
   met_dogs: false,
   called: false,
   welcomed: false,
+  earshot: false,
+  apart: false,
+  tale: false,
+  claim: "none",
+  word: "quiet",
+  suspicion: 0,
+  observed: false,
+  weaving: false,
+  pressed: false,
+  apologised: false,
+  heard: false,
+  sat: false,
+  staying: false,
+  slept: false,
 };
 export type Facts = typeof FACTS;
 export type SceneName =
@@ -39,7 +53,12 @@ export type SceneName =
   | "well"
   | "goat_boy"
   | "dogs"
-  | "gate";
+  | "gate"
+  | "farmer"
+  | "prayer"
+  | "fire"
+  | "farmhand"
+  | "night";
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */
   kind: "speech" | "aside" | "sight";
