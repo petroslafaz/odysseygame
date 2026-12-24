@@ -97,11 +97,14 @@ export function daylight(sun: T.DirectionalLight) {
     cast = -1,
     // How far into the night, and whether the sun has come round.
     n = 0,
-    risen = false;
+    risen = false,
+    // A cloud on its way over the sun, and how much of the sun it covers.
+    cloudy = false,
+    covered = 0,
+    rested = 0;
   /** Says whether the shadows have moved enough to be drawn again. */
   return (dt: number, high: number, night = 0, morning = false) => {
     n += (night - n) * (1 - Math.exp(-dt * 0.8));
-    // Nobody sees the shadows jump across in the dark.
     const turned = morning !== risen;
     risen = morning;
     dusk.value = n;
@@ -124,9 +127,20 @@ export function daylight(sun: T.DirectionalLight) {
     pane.material.opacity = 0.6 * dim;
     warmth.intensity = (11 + 9 * n) * dim * flicker;
     for (const s of sparks) s(t, risen ? 0 : clamp((k - 0.8) / 0.2));
-    // Drawing every shadow on the island costs more than two frames, and he
-    // passes through all of k in ten seconds of walking.
-    if (Math.abs(k - cast) < 0.04 && !turned) return false;
+    // Moving the shadows little by little costs a late frame each time, and
+    // makes everything on the screen twitch. So a cloud goes over the sun, and
+    // they have moved on when it has passed.
+    const off = Math.abs(k - cast);
+    rested = Math.abs(to - k) < 0.02 ? rested + dt : 0;
+    if (cast >= 0) {
+      cloudy ||= turned || off > 0.5 || (off > 0.12 && rested > 1);
+      covered = clamp(covered + (cloudy ? dt : -dt) / 1.4);
+      const dark = covered * covered * (3 - 2 * covered);
+      sun.shadow.intensity = 1 - dark;
+      sun.intensity *= 1 - 0.25 * dark;
+      if (!cloudy || covered < 1) return false;
+      cloudy = false;
+    }
     cast = k;
     sun.position.copy(middle).add(from);
     return true;

@@ -21,6 +21,20 @@ Petros sees the climb hold 60 frames a second on his iPhone, with occasional dro
 
 **The second report, the same day.** Average 60, up from 58, with no drops during the arrival. The longest frame of our own code there was 16 ms. At the farm 0.7% of frames still come late, one or two at a time, with nothing in the game before most of them. They are left alone.
 
+**The third report, the same day, and “jerky movement occasionally” at 60 FPS.** Two kinds of cause, and both are changed. Petros has not yet played the result.
+
+Movement that was uneven although every frame came on time, found by measuring how far things move from one frame to the next:
+
+- **The camera** left at full speed in one frame whenever a talk opened, and at the lookouts. It now gathers speed and loses it. The largest jump is under a third of what it was.
+- **His steps** were short at every bend and he bobbed on small slopes. Bends in his way are now rounded where there is room, and his height is smoothed.
+- **The shadows** hopped about twice a second on the way up. They now move two or three times on a climb, while a cloud covers the sun and none can be seen (*invented*, staging only).
+- **The clock.** Phones round a frame’s time to whole milliseconds, so his steps were long and then short. `src/ui/steady.ts` evens them out.
+
+Real dips in the report:
+
+- **47 FPS on the unknown shore.** Probably the mist: it was painted anew, as large as the screen, at every step. It is now painted once and moved.
+- **50 FPS as the view leaves for the ship at night.** All shadows were redrawn in the middle of that move. The sun now comes round while he sleeps, before the view leaves. Whether that is the whole cause needs another report from the phone.
+
 ## Telemachus comes home
 
 23 December 2026 · Issue #60 · [Experiment 016](experiments/016-telemachus-comes-home.md) · Episode, on the climb

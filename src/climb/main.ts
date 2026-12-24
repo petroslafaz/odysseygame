@@ -23,6 +23,7 @@ import {
   type Moment,
 } from "./farmday";
 import { dropRecorder } from "../ui/drops";
+import { steadyClock } from "../ui/steady";
 import { frameCounter } from "../ui/framerate";
 import { book, reading, type Mark } from "./book";
 import {
@@ -44,6 +45,7 @@ import {
   onward,
   overlook,
   pass,
+  rounded,
   pool,
   road,
   route,
@@ -654,8 +656,7 @@ function tap(x: number, y: number) {
     heading = undefined;
     const to = under(x, y);
     // Tapping the water brings him to the side he can see himself from.
-    path = route(
-      pos,
+    path = way(
       far(to, pool) < pool.r + 0.5
         ? { x: pool.x, z: pool.z - pool.r - 0.35 }
         : to,
@@ -668,7 +669,7 @@ function approach(goal: Goal) {
     return;
   }
   heading = goal;
-  path = route(pos, goal.at);
+  path = way(goal.at);
 }
 el("action").onclick = () => {
   const goal = beside();
@@ -781,18 +782,43 @@ function walk(dt: number) {
     heading = undefined;
     return 0;
   }
-  const to = path[0],
-    left = far(pos, to),
-    gone = stride(
+  return along(stepping() * dt);
+}
+const way = (to: Spot) => rounded(pos, route(pos, to));
+/** Along his way by this much. A bend neither stops him nor costs him ground. */
+function along(size: number) {
+  let gone = 0;
+  while (path.length && size - gone > 0.0001) {
+    const to = path[0],
+      left = far(pos, to);
+    if (left < 0.001) {
+      path.shift();
+      continue;
+    }
+    const step = stride(
       to.x - pos.x,
       to.z - pos.z,
-      Math.min(left, stepping() * dt),
+      Math.min(left, size - gone),
       true,
     );
-  if (far(pos, to) < 0.05) path.shift();
-  else if (gone < 0.0001) path = [];
+    if (step < 0.0001) {
+      path = [];
+      break;
+    }
+    gone += step;
+  }
+  if (path.length === 1 && far(pos, path[0]) < 0.05) path = [];
   return gone;
 }
+/** The height he walks at. The ground is made of small slopes, and he would
+ * bob on every one of them. */
+const footing = (x: number, z: number) =>
+  (2 * ground(x, z) +
+    ground(x + 0.5, z) +
+    ground(x - 0.5, z) +
+    ground(x, z + 0.5) +
+    ground(x, z - 0.5)) /
+  6;
 
 // ───────── Things that happen because of where he is
 
@@ -1125,6 +1151,21 @@ const offset = new T.Vector3(0, 28, 31).multiplyScalar(1.6),
   look = new T.Vector3(),
   goal = new T.Vector3();
 let mist = facts.revealed ? 0 : 1;
+// The mist round him, painted once. Painting it anew at every step, as large as
+// the screen, was too much for a phone. It reaches this many times as far as he
+// can see.
+const MURK = 6.5,
+  fog = document.querySelector<HTMLCanvasElement>("#mist canvas")!;
+{
+  const g = fog.getContext("2d")!,
+    half = fog.width / 2,
+    far = g.createRadialGradient(half, half, 0, half, half, half);
+  far.addColorStop(0.55 / MURK, "#d4eeeb00");
+  far.addColorStop(1 / MURK, "#cfe9ea99");
+  far.addColorStop(2.2 / MURK, "#d9eeeef2");
+  g.fillStyle = far;
+  g.fillRect(0, 0, fog.width, fog.height);
+}
 function resize() {
   const aspect = innerWidth / innerHeight,
     h = Math.max(16.95, 10.3 / aspect);
@@ -1144,7 +1185,11 @@ const rooms: [Spot, number][] = [
   [pool, 5],
   [farm, 14],
 ];
-let closeness = 1;
+let closeness = 1,
+  wideOpen = 0,
+  zooming = 0;
+const drift = new T.Vector3(),
+  pull = new T.Vector3();
 function follow(dt: number, snap = false) {
   snap ||= jump;
   jump = false;
@@ -1179,15 +1224,17 @@ function follow(dt: number, snap = false) {
   }
   // Where the goat path opens, the whole island comes into view: the bay he
   // woke in, and his own roof. Nobody tells him what it is.
-  let ease = snap ? 1 : 1 - Math.exp(-dt * 3.4);
-  const wideOpen = talking()
+  let quick = 3.4;
+  const opens = talking()
     ? 0
     : clamp((6.5 - far(pos, overlook)) / 4.5) * (still > 0.4 ? 1 : 0.42);
-  if (wideOpen) {
+  // It opens and closes gently, and never in one frame.
+  wideOpen += (opens - wideOpen) * (snap ? 1 : 1 - Math.exp(-dt * 1.8));
+  if (wideOpen > 0.002) {
     const wide = Math.min(1, (cam.right * 2) / 40, (cam.top * 2) / 89);
     goal.lerp(spare.set(3.5, 12, -48), wideOpen);
     framing = framing * Math.pow(wide, wideOpen);
-    ease = snap ? 1 : 1 - Math.exp(-dt * 1.5);
+    quick -= 1.9 * Math.min(1, wideOpen * 3);
   }
   if (leg === 0 || leg === 1) {
     const { x, z, wide } = prince.sea.view(
@@ -1196,7 +1243,7 @@ function follow(dt: number, snap = false) {
     );
     goal.set(x, 0.6 + (ashoreAt ? prince.at.y : 0), z);
     framing = Math.min(1, (cam.right * 2) / wide);
-    ease = snap ? 1 : 1 - Math.exp(-dt * 4);
+    quick = 4;
   }
   if (glide) {
     const u = (t - glide.at) / glide.long,
@@ -1204,13 +1251,30 @@ function follow(dt: number, snap = false) {
     look.lerpVectors(glide.from, goal, k);
     cam.zoom =
       glide.zoom ** (1 - k) * framing ** k * (1 - 0.42 * sin(Math.PI * k));
-    ease = 0;
+    drift.set(0, 0, 0);
+    zooming = 0;
     if (u >= 1) glide = undefined;
+  } else if (snap) {
+    look.copy(goal);
+    cam.zoom = framing;
+    drift.set(0, 0, 0);
+    zooming = 0;
+  } else {
+    // It gathers speed and loses it again, as if it had some weight. When a
+    // talk began it used to be off at full speed in one frame.
+    const w = quick * 2,
+      left = Math.exp(-w * dt);
+    spare.copy(look).sub(goal);
+    pull.copy(spare).multiplyScalar(w).add(drift).multiplyScalar(dt);
+    look.copy(goal).addScaledVector(spare.add(pull), left);
+    drift.addScaledVector(pull, -w).multiplyScalar(left);
+    const off = cam.zoom - framing,
+      by = (zooming + w * off) * dt;
+    cam.zoom = framing + (off + by) * left;
+    zooming = (zooming - w * by) * left;
   }
-  look.lerp(goal, ease);
   cam.position.copy(look).add(offset);
   cam.lookAt(look);
-  cam.zoom += (framing - cam.zoom) * ease;
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
 }
@@ -1285,12 +1349,8 @@ function labels() {
   veil.hidden = mist < 0.01;
   if (!veil.hidden) {
     const s = screen(pos, 0.9);
-    veil.style.setProperty("--mx", s.x + "px");
-    veil.style.setProperty("--my", s.y + "px");
-    veil.style.setProperty(
-      "--mr",
-      Math.min(innerWidth, innerHeight) * (0.34 + 0.4 * (1 - mist)) + "px",
-    );
+    const clear = Math.min(innerWidth, innerHeight) * (0.34 + 0.4 * (1 - mist));
+    fog.style.transform = `translate(${s.x}px, ${s.y}px) scale(${(clear * MURK) / 500})`;
     veil.style.opacity = String(mist);
   }
 }
@@ -1392,13 +1452,14 @@ function live(passed: number) {
       dt,
       pos.y,
       hour(),
-      morning || leg > 0 || (leg === 0 && t > sailedAt + 4),
+      // The sun comes round while he sleeps, before the view leaves him.
+      morning || leg >= 0 || (!!asleepAt && t > asleepAt + 1),
     ) || turned;
   const gone = walk(dt);
   strides += gone;
   still = gone ? 0 : still + dt;
-  const y = ground(pos.x, pos.z);
-  pos.y += (y - pos.y) * Math.min(1, dt * 18);
+  const y = footing(pos.x, pos.z);
+  pos.y += (y - pos.y) * (1 - Math.exp(-dt * 11));
   // At the spring he looks down at the water.
   if (still > 0.4 && far(pos, pool) < 3.4)
     turn = Math.atan2(pool.x - pos.x, pool.z - pos.z);
@@ -1446,6 +1507,7 @@ function live(passed: number) {
 const checking = new URLSearchParams(location.search).has("check");
 let last = 0,
   frames = 0;
+const steady = steadyClock();
 const count = frameCounter(el("fpsToggle"), el("fps"));
 const counted = { shapes: 0, pictures: 0, shaders: 0 };
 function firsts() {
@@ -1512,7 +1574,7 @@ function frame(now: number) {
   const began = performance.now();
   count(now, reading());
   drops.begins(now, reading());
-  const dt = clamp((now - last) / 1000, 0, 0.1);
+  const dt = steady(clamp((now - last) / 1000, 0, 0.1));
   last = now;
   // Time stands still while he reads.
   if (!reading()) {
@@ -1551,7 +1613,7 @@ if (checking)
       facts: () => ({ ...facts }),
       at: () => ({ x: pos.x, y: pos.y, z: pos.z }),
       beat: () => beat && { ...beat },
-      go: (x: number, z: number) => (path = route(pos, { x, z })).length,
+      go: (x: number, z: number) => (path = way({ x, z })).length,
       herdsman: () => ({
         x: herdsman.root.position.x,
         z: herdsman.root.position.z,
@@ -1569,6 +1631,11 @@ if (checking)
       draw: (now = performance.now()) => frame(now),
       walking: () => !!path.length,
       zoom: () => cam.zoom,
+      view: () => ({
+        look: look.toArray(),
+        sun: sun.position.x,
+        shadows: sun.shadow.intensity,
+      }),
       hears: () => levels(heard(0)),
       boy: () => locals.boyAt(),
       farm: () => ({

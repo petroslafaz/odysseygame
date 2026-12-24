@@ -510,6 +510,66 @@ async function sureFooted() {
 }
 
 // ───────── Sound on a phone that refuses it after a drag, as an iPhone does
+// Nothing jumps from one frame to the next: not his steps, not the camera, and
+// not the shadows, which only move under a cloud.
+async function evenly() {
+  const v = await visit();
+  // Up the road and into a talk with the swineherd, then up the goat path to
+  // where the view opens.
+  for (const [x, z, fresh] of [
+    [19, -40, true],
+    [-4, -30, false],
+    [-4, -30, true],
+  ]) {
+    if (fresh) await v.open("hill");
+    await v.pass(1);
+    const worst = await v.p.evaluate(
+      ([x, z]) => {
+        climb.go(x, z);
+        const worst = { slow: 9, rise: 0, camera: 0, shadows: 0, moved: 0 };
+        let at = climb.at(),
+          view = climb.view(),
+          rise = 0,
+          pan = [0, 0, 0];
+        for (let i = 0; i < 1000; i++) {
+          climb.pass(0.0166);
+          const now = climb.at(),
+            seen = climb.view(),
+            step = Math.hypot(now.x - at.x, now.z - at.z),
+            up = now.y - at.y,
+            by = seen.look.map((n, k) => n - view.look[k]);
+          if (i > 5 && climb.walking()) {
+            worst.slow = Math.min(worst.slow, step);
+            worst.rise = Math.max(worst.rise, Math.abs(up - rise));
+          }
+          if (i > 5)
+            worst.camera = Math.max(
+              worst.camera,
+              Math.hypot(...by.map((n, k) => n - pan[k])),
+            );
+          if (seen.sun !== view.sun) {
+            worst.moved++;
+            worst.shadows = Math.max(worst.shadows, seen.shadows);
+          }
+          at = now;
+          view = seen;
+          rise = up;
+          pan = by;
+        }
+        return worst;
+      },
+      [x, z],
+    );
+    console.log("evenly", JSON.stringify(worst));
+    assert.ok(worst.slow > 0.08, "a bend doesn't cost him ground");
+    assert.ok(worst.rise < 0.02, "he doesn't bob on every slope");
+    assert.ok(worst.camera < 0.2, "the camera never jumps");
+    assert.equal(worst.shadows, 0, "shadows only move when none can be seen");
+    assert.ok(worst.moved <= 4, "and seldom");
+  }
+  assert.deepEqual(v.errors, []);
+}
+
 async function strictPhone() {
   const context = await phone({
     viewport: { width: 390, height: 780 },
@@ -938,6 +998,7 @@ try {
     frameDrops,
     straightUp,
     sureFooted,
+    evenly,
     strictPhone,
     pages,
   ];

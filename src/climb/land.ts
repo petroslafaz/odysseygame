@@ -644,3 +644,27 @@ export function route(from: Spot, to: Spot): Spot[] {
   if (gap < 1 && pass(path[path.length - 1], to)) path.push(to);
   return path;
 }
+
+/** The same way with its bends rounded, wherever there is room to. */
+export function rounded(from: Spot, way: Spot[]) {
+  const out: Spot[] = [];
+  way.forEach((bend, i) => {
+    const a = i ? way[i - 1] : from,
+      b = way[i + 1];
+    if (!b) return out.push(bend);
+    const before = Math.hypot(bend.x - a.x, bend.z - a.z),
+      after = Math.hypot(b.x - bend.x, b.z - bend.z),
+      cut = Math.min(0.9, before / 2, after / 2);
+    const curve = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => {
+      const p = ((1 - t) * (1 - t) * cut) / (before || 1),
+        q = (t * t * cut) / (after || 1);
+      return {
+        x: bend.x + (a.x - bend.x) * p + (b.x - bend.x) * q,
+        z: bend.z + (a.z - bend.z) * p + (b.z - bend.z) * q,
+      };
+    });
+    const room = curve.every((s, k) => !k || pass(curve[k - 1], s));
+    out.push(...(room ? curve : [bend]));
+  });
+  return out;
+}
