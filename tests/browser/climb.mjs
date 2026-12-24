@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync } from "node:fs";
 
 // The beach-to-farm climb (issue #56), walked both ways at phone size.
@@ -12,8 +13,16 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 
+// Each test's own pages, so that they can be closed when it is over.
+const pagesOf = new AsyncLocalStorage();
+async function phone(options) {
+  const context = await browser.newContext(options);
+  pagesOf.getStore().push(context);
+  return context;
+}
+
 async function visit(kept) {
-  const context = await browser.newContext({
+  const context = await phone({
     viewport: { width: 390, height: 780 },
     hasTouch: true,
     isMobile: true,
@@ -501,7 +510,7 @@ async function sureFooted() {
 
 // ───────── Sound on a phone that refuses it after a drag, as an iPhone does
 async function strictPhone() {
-  const context = await browser.newContext({
+  const context = await phone({
     viewport: { width: 390, height: 780 },
     hasTouch: true,
     isMobile: true,
@@ -805,7 +814,7 @@ async function frameDrops() {
   await play(even(30));
   await p.tap("#pause");
   await p.tap("#dropsCopy");
-  assert.match(await p.textContent("#dropsCopy"), /^Copied/);
+  await p.locator("#dropsCopy", { hasText: /^Copied/ }).waitFor();
   const words = await p.evaluate(() => navigator.clipboard.readText());
   assert.equal(words, await p.inputValue("#drops"));
   assert.match(words, /1 drops · 0 skips/);
@@ -926,9 +935,22 @@ try {
   const only = process.argv.slice(2);
   const run = all.filter((t) => !only.length || only.includes(t.name));
   assert.ok(run.length, "no such test");
-  const done = await Promise.allSettled(run.map((t) => t()));
-  for (const d of done) if (d.status === "rejected") console.error(d.reason);
-  assert.ok(done.every((d) => d.status === "fulfilled"));
+  // Four visits at a time. A small machine can't draw them all at once.
+  const waiting = [...run],
+    failed = [];
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      for (let test; (test = waiting.shift());) {
+        const open = [];
+        await pagesOf.run(open, test).catch((e) => {
+          console.error(e);
+          failed.push(test.name);
+        });
+        for (const context of open) await context.close();
+      }
+    }),
+  );
+  assert.deepEqual(failed, []);
 } finally {
   await browser.close();
 }
