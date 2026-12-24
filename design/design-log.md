@@ -37,6 +37,8 @@ Real dips in the report:
 
 **The fourth report, the same day: “Felt better”.** The dip on the unknown shore is gone. Leaving for the ship fell from 2.8 to 1.0 seconds at 50 FPS. One freeze of 98 ms was left at the farm, as in the first report. It came when the talk at the gate ended and Eumaeus set off on his round. He looked for his way for the first time, and the search went over the whole island. It now stops once the place is found, with the same ways as before in 600 trials, and the first search is made while the page loads.
 
+**Where the climb lives.** Once this work is merged, the climb is published at `climb/` beside the main game, which stays as it is until #61.
+
 ## Telemachus comes home
 
 23 December 2026 · Issue #60 · [Experiment 016](experiments/016-telemachus-comes-home.md) · Episode, on the climb

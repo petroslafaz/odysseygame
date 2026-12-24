@@ -88,6 +88,8 @@ jobs:
       - run: npm run build
       - run: npm run standalone
       - run: npm run story
+      # The climb stays beside the main game, at climb/, until it takes over (#61).
+      - run: npm run build:climb
       - name: Publish the main game
         run: |
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
