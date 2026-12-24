@@ -1,6 +1,6 @@
 import { FACTS, type Facts, type SceneName } from "./journey";
 
-// A link can open the climb partway: climb/?from=ship. It is for playing one
+// A link can open the climb partway: the main address with ?from=ship. It is for playing one
 // part again, and keeps its own save, so his real journey is left as it was.
 type Moment = {
   facts: Partial<Facts>;

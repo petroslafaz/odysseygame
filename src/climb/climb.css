@@ -254,6 +254,19 @@ button:focus-visible {
   gap: 9px;
   margin-top: 12px;
 }
+#end p {
+  margin: 0 0 12px;
+}
+#end b {
+  display: block;
+  color: var(--gold);
+}
+dialog a,
+#onward {
+  display: inline-block;
+  color: var(--gold);
+  padding: 6px 0;
+}
 #end button {
   margin: 14px 8px 0 0;
 }

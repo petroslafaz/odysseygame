@@ -620,7 +620,13 @@ const baseSlot = face
   : trial
     ? "ithaca-stranger-012-" + trial
     : "ithaca-living-farm-011";
-const slot = buildNamespace ? baseSlot + "@" + buildNamespace : baseSlot;
+// Someone who has met his son on the hill carries on from the same ending, in
+// a save of its own (issue #61).
+const met = !farmTest && !face && params.get("after"),
+  after = met && met in endings ? (met as keyof typeof endings) : undefined;
+const slot =
+  (buildNamespace ? baseSlot + "@" + buildNamespace : baseSlot) +
+  (after ? ":after" : "");
 
 let previous: Record<string, Chapter> = {};
 let farmSave: Chapter | undefined,
@@ -2296,6 +2302,19 @@ requestAnimationFrame(() => {
   boot?.classList.add("done");
   setTimeout(() => boot?.remove(), 700);
 });
+
+if (after) {
+  // A reload goes on from where he was. Another ending begins again.
+  if (save?.village?.from === after) restore(save);
+  else
+    startVillage({
+      ...freshChapter(),
+      stage: "end",
+      result: after,
+      met: true,
+      tale: true,
+    });
+}
 
 // A shareable farm playtest. Reload resumes this experiment only.
 if (farmTest || arrival) {

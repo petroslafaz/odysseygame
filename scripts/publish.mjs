@@ -35,9 +35,11 @@ for (let attempt = 1; ; attempt++) {
     // The hilly Ithaca concept page, when this branch builds it.
     const hills = join(root, "site", "hills");
     if (existsSync(hills)) cpSync(hills, join(target, "hills"), { recursive: true });
-    // The beach-to-farm climb (issue #56), when this branch builds it.
-    const climb = join(root, "site", "climb");
-    if (existsSync(climb)) cpSync(climb, join(target, "climb"), { recursive: true });
+    // The older game, frozen, and the climb's address before it was the main game.
+    for (const page of ["old", "climb"]) {
+      rmSync(join(target, page), { recursive: true, force: true });
+      cpSync(join(root, "site", page), join(target, page), { recursive: true });
+    }
     git(work, "add", "-A");
     if (!git(work, "status", "--porcelain")) {
       console.log("Nothing changed in " + dest);

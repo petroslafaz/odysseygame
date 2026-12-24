@@ -1,8 +1,16 @@
 # Playing Ithaca
 
-[Play the game](https://petroslafaz.github.io/odysseygame/?v=0.13.3) · [Project overview](../README.md) · [Build history](../design/design-log.md#build-history)
+[Play the game](https://petroslafaz.github.io/odysseygame/) · [The older game](https://petroslafaz.github.io/odysseygame/old/) · [Project overview](../README.md) · [Build history](../design/design-log.md#build-history)
 
-This guide covers the main game through the bow contest. The separate farm experiments change some encounters. **The chapter notes below contain spoilers.**
+## The main game
+
+Hold your thumb where you want to go, or tap a spot. Pinch to look closer. On a keyboard, walk with the arrow keys, press **E** to speak, **J** for the journal, **F** for the frame rate and **Escape** to pause.
+
+The game keeps your journey by itself in the same browser. The pause menu goes back to earlier moments or starts again, and asks first. The story ends for now when Telemachus comes home. From there you can carry on in the older game, on the road to town, with the ending you reached.
+
+# The older game
+
+The rest of this guide covers the older game, on the smaller island, through the bow contest. It has its own saves. The separate farm experiments change some encounters. **The chapter notes below contain spoilers.**
 
 ## Controls and saves
 

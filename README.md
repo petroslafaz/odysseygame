@@ -1,16 +1,18 @@
 # Ithaca
 
-**[Play Ithaca in your browser](https://petroslafaz.github.io/odysseygame/?v=0.13.3)**
+**[Play Ithaca in your browser](https://petroslafaz.github.io/odysseygame/)**
 
 After twenty years away, Odysseus wakes on a shore he barely recognises. Who can you trust with your name?
 
-Explore a small 3D island on your phone or computer. The adventure follows Homer’s *Odyssey* from Phorcys Bay to the bow contest. Your choices shape who stands beside you in the palace.
+Climb a hilly 3D island on your phone or computer. The adventure follows Homer’s *Odyssey* from Phorcys Bay to the swineherd’s farm and the reunion with Telemachus. The town and the palace will be built next.
+
+**[The older game](https://petroslafaz.github.io/odysseygame/old/)**, on a smaller island, is complete through to the bow contest. It is kept as it was, for comparison.
 
 ## First steps
 
-Tap or click to walk. On a keyboard, move with WASD or the arrow keys and press **E** to interact. Take your time exploring. Walking costs no daylight.
+Hold your thumb where you want to go, or tap a spot. On a keyboard, walk with the arrow keys and press **E** to speak. Take your time. Nobody is waiting for you to hurry.
 
-Open the **Journal** to remember who’s who and compare your journey with Homer’s account. The [player guide](guides/playing.md) covers saves, controls and chapter hints with spoilers.
+Open the **Journal** to remember who’s who. The [player guide](guides/playing.md) covers controls and saves in both games, with spoilers for the older one.
 
 ## Run locally
 
