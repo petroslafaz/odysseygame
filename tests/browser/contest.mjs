@@ -83,7 +83,7 @@ try {
     await page.route("https://ithaca.test/**", (r) =>
       r.fulfill({
         contentType: "text/html",
-        body: readFileSync("site/index.html", "utf8"),
+        body: readFileSync(process.env.OLD_GAME || "dist-old/index.html", "utf8"),
       }),
     );
     await page.goto("https://ithaca.test/");

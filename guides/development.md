@@ -10,17 +10,24 @@ Use Node.js 22.12 or newer and a browser with WebGL 2. Run `npm ci` once, then `
 | --- | --- |
 | `npm run build` | Type-check the source and build `dist/` for serving at a web root. |
 | `npm run preview -- --port 3000` | Serve that production build locally for `npm test`. |
-| `npm run standalone` | Build a self-contained `site/index.html` with fonts and licence notices. The output is not committed; CI publishes it to gh-pages. `dist/` is Vite's own output, so the single file goes to `site/`. |
+| `npm run standalone` | Build a self-contained `site/index.html` with fonts and licence notices, and put the older game (`site/old/`) and the climb’s former address (`site/climb/`) beside it. The output is not committed; CI publishes it to gh-pages. `dist/` is Vite's own output, so the single file goes to `site/`. |
+| `npm run build:old` | Build the older game from its source into `dist-old/index.html`, for its tests. It is never published. |
+
+## Two games
+
+The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. The older game is published from `old/frozen.html`, a finished page that is never built again, so no change to shared code reaches it. Its source stays (`old/index.html`, `src/main.ts`, `src/story/`) because the town, the palace and the bow will be rebuilt from it. Its tests run on that source. When a stretch has been rebuilt on the hill, or a shared change would mean mending the older game’s source, retire that suite in its own change and say so.
 
 ## Tests
 
+`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
+
 Run `npm run test:story` to check story transitions. The browser tests use Playwright with an installed Chromium executable. Set `CHROMIUM` if yours is outside `/usr/bin/chromium`.
 
-Run `npm test` in a second terminal while the preview is running on port 3000. For the following checks, build the standalone page first. Set variables before the command, such as `GAME_URL`.
+Set variables before the command, such as `GAME_URL`.
 
 | Command | Coverage | Optional settings |
 | --- | --- | --- |
-| `OFFLINE=1 npm test` | Single-file game with the browser offline | |
+| `OFFLINE=1 npm run test:old` | Single-file game with the browser offline | |
 | `npm run test:controls` | Encounter, lighting, orientation and pinch gestures | `GAME_URL` for a deployed build |
 | `npm run test:farm` | Living farm, The Stranger, The Face of a King and Story desk routes, with save isolation | CI runs it as the `farm` suite |
 | `npm run test:village` | Kitchen and main gate in landscape and portrait |  |
@@ -41,8 +48,8 @@ GitHub Pages serves the root of `gh-pages`. A normal push to `main` updates the 
 
 **Preserve the live experiments.** `scripts/publish.mjs` replaces only the folder it is given on `gh-pages`, so previews and earlier experiments stay. CI publishes main and previews; `npm run deploy` is the manual root deploy from a clean `main`.
 
-Verify the main game in a fresh browser with `GAME_URL=https://petroslafaz.github.io/odysseygame/ npm test`. Check the [experiment links](../design/design-log.md) separately on a signed-out mobile browser.
+Verify the main game in a fresh browser with `CLIMB_URL="https://petroslafaz.github.io/odysseygame/?check" npm test -- links`. Check the [experiment links](../design/design-log.md) separately on a signed-out mobile browser.
 
 ## Publishing
 
-GitHub Actions (`.github/workflows/ci.yml`) builds, runs the story and browser tests, then publishes. A push to `main` replaces only the root game page on `gh-pages`. A push to any other branch publishes a preview at `/h/<branch-name>/` (slashes become dashes) and prints the link in the run summary. Closing a pull request deletes that branch's preview. Other folders on `gh-pages`, such as `/awakening/`, are never touched. `npm run deploy` does the same root publish by hand from a clean `main`.
+GitHub Actions (`.github/workflows/ci.yml`) builds, runs the story and browser tests, then publishes. A push to `main` replaces the root game page, `old/` and `climb/` on `gh-pages`. A push to any other branch publishes a preview at `/h/<branch-name>/` (slashes become dashes) and prints the link in the run summary. Closing a pull request deletes that branch's preview. Other folders on `gh-pages`, such as `/awakening/`, are never touched. `npm run deploy` does the same root publish by hand from a clean `main`.

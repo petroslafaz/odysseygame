@@ -39,7 +39,6 @@ jobs:
       - run: npm run story
       - run: npm run build:roofs
       - run: npm run build:hills
-      - run: npm run build:climb
       - name: Publish the preview
         env:
           BRANCH: ${{ github.ref_name }}
@@ -88,8 +87,6 @@ jobs:
       - run: npm run build
       - run: npm run standalone
       - run: npm run story
-      # The climb stays beside the main game, at climb/, until it takes over (#61).
-      - run: npm run build:climb
       - name: Publish the main game
         run: |
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
@@ -111,6 +108,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run standalone
+      # The suites of the older game run on its source, not on its frozen page.
+      - run: npm run build:old
       - name: Cache Chromium
         if: matrix.suite != 'ink' && matrix.suite != 'story'
         uses: actions/cache@v4
@@ -135,9 +134,8 @@ jobs:
             farm-face) node tests/browser/face.mjs ;;
             village-controls) npm run test:village && npm run test:controls ;;
             climb)
-              npm run build:climb
               npx vite preview --outDir site --port 3033 --host 127.0.0.1 &
-              for i in 1 2 3 4 5; do curl -sf http://127.0.0.1:3033/climb/ >/dev/null && break; sleep 1; done
+              for i in 1 2 3 4 5; do curl -sf http://127.0.0.1:3033/ >/dev/null && break; sleep 1; done
               npm run test:climb ;;
           esac
 

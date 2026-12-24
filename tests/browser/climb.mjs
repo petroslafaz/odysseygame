@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 
 // The beach-to-farm climb (issue #56), walked both ways at phone size.
 // Serve site/ first, for example: npx vite preview --outDir site --port 3033
-const url = process.env.CLIMB_URL || "http://127.0.0.1:3033/climb/?check";
+const url = process.env.CLIMB_URL || "http://127.0.0.1:3033/?check";
 const dir = process.env.SHOTS || "dist/climb-captures";
 mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({
@@ -772,7 +772,45 @@ async function fatherAndSon() {
   await v.open();
   assert.equal(await v.p.textContent("#ending"), "A trusted household");
   assert.ok(await v.p.locator("#end").isVisible());
+  // The older game goes on from the same ending, on the road to town.
+  assert.match(await v.p.textContent("#continued"), /To be continued/);
+  await v.p.tap("#onward");
+  await v.p.waitForURL(/\/old\/\?after=household$/);
+  const kept = () =>
+    v.p.evaluate(() => {
+      const slot = Object.keys(localStorage).find((k) => k.endsWith(":after"));
+      return JSON.parse(localStorage[slot] ?? "null")?.chapter;
+    });
+  await v.p.waitForFunction(() =>
+    Object.keys(localStorage).some((k) => k.endsWith(":after")),
+  );
+  assert.equal((await kept()).result, "household");
+  assert.equal((await kept()).village.from, "household");
   assert.deepEqual(v.errors, []);
+}
+/** The climb had its own address for a while. Its link and its save lead here. */
+async function movedHouse() {
+  const context = await phone({ viewport: { width: 390, height: 780 } }),
+    p = await context.newPage(),
+    at = new URL(url),
+    slot = "ithaca-climb@" + at.pathname;
+  await p.route("**/seed", (r) =>
+    r.fulfill({ body: "", contentType: "text/html" }),
+  );
+  await p.goto(new URL("seed", at).href);
+  await p.evaluate(
+    ([slot, facts]) =>
+      localStorage.setItem(slot, JSON.stringify({ facts, x: 18, z: -46 })),
+    [slot + "climb/", fed],
+  );
+  await p.goto(new URL("climb/?check", at).href);
+  await p.waitForURL(at.href);
+  await p.waitForSelector("body.ready");
+  assert.equal(await p.evaluate(() => climb.facts().welcomed), true);
+  assert.equal(
+    await p.evaluate((s) => localStorage[s], slot + "climb/"),
+    undefined,
+  );
 }
 /** His own face, met on the road, and doubted too often to be left alone. */
 async function strangerToHisSon() {
@@ -993,6 +1031,7 @@ try {
     strangerToHisSon,
     roadToTown,
     links,
+    movedHouse,
     frameDrops,
     straightUp,
     sureFooted,

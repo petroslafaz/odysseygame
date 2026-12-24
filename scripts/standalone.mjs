@@ -1,18 +1,21 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// Makes one self-contained page from a Vite build. Without arguments it is the
+// main game. Usage: node scripts/standalone.mjs [build folder] [output folder]
 const read = (path) => readFileSync(path, "utf8");
+const from = process.argv[2] || "dist";
 const credits = ["Three", "Cinzel", "DM-Sans"]
   .map((name) => read("licenses/" + name + ".txt"))
   .concat(read("node_modules/inkjs/LICENSE.md"))
   .join("\n");
-const built = read("dist/index.html");
+const built = read(from + "/index.html");
 const html = built
   .replace(
     /<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+)">/,
     (_, path) => {
-      const styles = read("dist" + path).replace(
+      const styles = read(from + path).replace(
         /url\((\/assets\/[^)]+)\)/g,
         (_, asset) => {
-          const data = readFileSync("dist" + asset).toString("base64");
+          const data = readFileSync(from + asset).toString("base64");
           return (
             "url(data:font/" + asset.split(".").pop() + ";base64," + data + ")"
           );
@@ -26,7 +29,7 @@ const html = built
     (_, path) => {
       return (
         '<script type="module">\n' +
-        read("dist" + path).replace(/<\/script/gi, "<\\/script") +
+        read(from + path).replace(/<\/script/gi, "<\\/script") +
         "\n</script>"
       );
     },
@@ -40,7 +43,8 @@ const html = built
   );
 if (/(src="|href="|url\()\/assets\//.test(html))
   throw new Error("External asset reference");
-const output = process.env.FACE_OUT || process.env.STRANGER_OUT || "site";
+const output =
+  process.env.FACE_OUT || process.env.STRANGER_OUT || process.argv[3] || "site";
 mkdirSync(output, { recursive: true });
 writeFileSync(
   output + "/index.html",

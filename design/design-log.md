@@ -1,10 +1,26 @@
 # Ithaca · Design log
 
-**16 December 2026** · [Play v0.10](https://petroslafaz.github.io/odysseygame/?v=0.10) · [Try v0.11 at the farm](https://petroslafaz.github.io/odysseygame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
+**Since 24 December 2026** · [Play the main game](https://petroslafaz.github.io/odysseygame/) · [The older game](https://petroslafaz.github.io/odysseygame/old/)
+
+**16 December 2026** · [Play v0.10](https://petroslafaz.github.io/odysseygame/old/) · [Try v0.11 at the farm](https://petroslafaz.github.io/odysseygame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
 
 **Current question** — Can a player explain what they gain by staying anonymous and what they gain by being recognised?
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
+
+## The hill becomes the main game
+
+24 December 2026 · Issue #61 · Rule change
+
+**Decision (Petros).** “What if we make the hill the main and keep the old one as well as reference?” The main address opens the hilly island. The two games are not joined.
+
+- **The main game** covers Books 13 to 16 and ends at the reunion, with “To be continued”. The town, the palace and the bow are rebuilt on the hill one stretch at a time.
+- **The older game** is at `old/`, complete through to the bow. The page is frozen, so nobody has to keep it up to date. It differs from the last main game in two small ways: the pause menu says what it is and links back, and it can open on the road to town.
+- **The link at the end** opens the older game on the road to town with the same ending, because both games share the same five. That visit has a save of its own.
+- **Journeys on the phone.** One begun in the older game stays there. One begun at `climb/` goes on at the main address, and the old link leads there.
+- **This settles #26:** Athena leaves for good, and there is no late disguise in the main game.
+
+**Dropped:** leading on into the old town, and one set of story files for both games.
 
 ## Recording frame drops
 
@@ -36,8 +52,6 @@ Real dips in the report:
 - **50 FPS as the view leaves for the ship at night.** All shadows were redrawn in the middle of that move. The sun now comes round while he sleeps, before the view leaves. Whether that is the whole cause needs another report from the phone.
 
 **The fourth report, the same day: “Felt better”.** The dip on the unknown shore is gone. Leaving for the ship fell from 2.8 to 1.0 seconds at 50 FPS. One freeze of 98 ms was left at the farm, as in the first report. It came when the talk at the gate ended and Eumaeus set off on his round. He looked for his way for the first time, and the search went over the whole island. It now stops once the place is found, with the same ways as before in 600 trials, and the first search is made while the page loads.
-
-**Where the climb lives.** Once this work is merged, the climb is published at `climb/` beside the main game, which stays as it is until #61.
 
 ## Telemachus comes home
 

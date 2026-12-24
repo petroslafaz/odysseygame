@@ -159,6 +159,14 @@ function save() {
   }
 }
 try {
+  // The climb had an address of its own until it became the main game. A
+  // journey begun there goes on here.
+  const before = usual + "climb/",
+    begun = localStorage.getItem(before);
+  if (begun) {
+    if (!localStorage.getItem(usual)) localStorage.setItem(usual, begun);
+    localStorage.removeItem(before);
+  }
   const kept = JSON.parse(localStorage.getItem(slot) ?? "null");
   if (kept) {
     facts = { ...FACTS, ...kept.facts };
@@ -712,6 +720,7 @@ function theEnd() {
   const [title, words] = recall(facts)("ending_card").split(" / ");
   el("ending").textContent = title;
   el("comes").textContent = words;
+  (el("onward") as HTMLAnchorElement).href = "old/?after=" + facts.ended;
   el("end").hidden = !finished;
 }
 /** One stride. He slides along whatever he can't climb. */

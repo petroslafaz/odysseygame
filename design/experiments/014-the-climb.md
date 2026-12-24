@@ -1,6 +1,6 @@
 # The climb · Beach to Eumaeus’s farm
 
-**21 December 2026 · Rule change, tested apart · [#56](https://github.com/petroslafaz/odysseygame/issues/56)** · [Play the preview](https://petroslafaz.github.io/odysseygame/h/claude-project-thread-kqlald/climb/) · [Design log](../design-log.md)
+**21 December 2026 · Rule change, tested apart · [#56](https://github.com/petroslafaz/odysseygame/issues/56)** · [Play it](https://petroslafaz.github.io/odysseygame/) · [Design log](../design-log.md)
 
 ## Question
 

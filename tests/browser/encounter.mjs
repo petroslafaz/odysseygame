@@ -23,7 +23,7 @@ try {
     }
   });
   if (process.env.GAME_URL) await page.goto(process.env.GAME_URL);
-  else await page.setContent(readFileSync("site/index.html", "utf8"));
+  else await page.setContent(readFileSync(process.env.OLD_GAME || "dist-old/index.html", "utf8"));
   async function check(name) {
     console.log(name, await page.locator("body").innerText());
     if (process.env.SHOTS)

@@ -2,7 +2,9 @@
 
 [Design principles](design-principles.md) · [Homeric backbone](homeric-backbone.md) · [Work types](work-types.md) · [Design log](design-log.md)
 
-What the game contains today, by episode, scene and beat. An episode is a chapter named for a Book of the poem. A scene is a staged moment. A beat is an event or choice inside a scene. Each beat is labelled *Homer*, *inference* or *invented* (see the [backbone](homeric-backbone.md)). Update this file when a scene is added, cut or reworked.
+**This maps the older game, kept at [`old/`](https://petroslafaz.github.io/odysseygame/old/).** Since 24 December the main game is the hilly island (#61). Its scenes and labels for Books 13 to 16 are in experiments [014](experiments/014-the-climb.md), [015](experiments/015-a-day-at-the-farm.md) and [016](experiments/016-telemachus-comes-home.md). Use this map when a later stretch is rebuilt on the hill.
+
+What the older game contains, by episode, scene and beat. An episode is a chapter named for a Book of the poem. A scene is a staged moment. A beat is an event or choice inside a scene. Each beat is labelled *Homer*, *inference* or *invented* (see the [backbone](homeric-backbone.md)). Update this file when a scene is added, cut or reworked.
 
 **Depth.** Episodes 13 to 16 were read line by line from `src/story/story.ts`, `src/story/farm.ts` and `narrative/Ithaca.ink` (since 19 December their words live in `narrative/homecoming.ink`). Episodes 17 to 21 were mapped from the Ink structure and scene names only, so their beats are a skeleton and their labels are provisional.
 
