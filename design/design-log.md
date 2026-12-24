@@ -418,3 +418,6 @@ The skiff label and thought, the other two scenery thoughts and the journal's on
 
 ### Story-only reader and one Ink file
 `npm run story` writes `site/story/`: `Ithaca-single.ink` (one file Inky opens directly) and `index.html` (a browser reader of the same story, no 3D). CI rebuilds both and publishes them beside the game, so they follow `main` and every preview: `<game url>/story/` and `<game url>/story/Ithaca-single.ink`. Raw `homecoming.ink` is a library and shows "End of story" alone in Inky.
+
+### Words appear one at a time (#67, polish)
+**Question.** Does revealing each word in turn invite the eye to read, where a whole box at once invites a tap past it? **Prompt.** Petros: the text appears in one go, which invites the player to move on; one word at a time over 1 to 2 seconds would draw the eye along the line, not letter by letter. **Change.** Speech, asides and sights reveal word by word over 1 to 2 seconds (longer boxes go faster per word). All words are in place from the start, hidden, so nothing reflows. A tap during the reveal shows the rest, and a second tap moves on. Choices appear only when their line has finished. Wording, choices and consequences are unchanged. **Evidence.** Scripted climb checks, updated to wait out the reveal. Petros has not played it yet. **Open.** Whether 1 to 2 seconds is right on a phone.

@@ -255,26 +255,67 @@ function reply(i: number) {
 // The chest carries the sparkle, and it was moved from the game's beach.
 const local = (p: T.Vector3) => p.clone().sub(giftsMoved);
 const bubble = { wide: 0, tall: 0 };
+// Words appear one at a time so the eye moves along the line. The words are
+// all in place from the start (hidden), so the layout never jumps.
+let revealing: { finish: () => void; tick: () => void } | null = null;
+function reveal(node: Element, words: string, then?: () => void) {
+  revealing?.finish();
+  const parts = words.split(/(\s+)/);
+  const spans: HTMLSpanElement[] = [];
+  node.replaceChildren(
+    ...parts.map((w) => {
+      if (!w.trim()) return document.createTextNode(w);
+      const sp = document.createElement("span");
+      sp.textContent = w;
+      sp.style.visibility = "hidden";
+      spans.push(sp);
+      return sp;
+    }),
+  );
+  const total = Math.min(2, Math.max(1, spans.length * 0.09));
+  const start = t;
+  let shown = 0;
+  const finish = () => {
+    spans.forEach((sp) => (sp.style.visibility = "visible"));
+    if (revealing === me) revealing = null;
+    then?.();
+  };
+  const tick = () => {
+    const n = Math.floor(((t - start) / total) * spans.length) + 1;
+    while (shown < Math.min(n, spans.length))
+      spans[shown++].style.visibility = "visible";
+    if (shown >= spans.length) finish();
+  };
+  const me = { finish, tick };
+  revealing = me;
+  tick();
+}
 function paint() {
+  revealing?.finish();
+  revealing = null;
   oneOff.push("words changed");
   const speech = el("speech");
   speech.hidden = !talking();
   el("sight").classList.toggle("on", beat?.kind === "sight");
   el("aside").classList.toggle("on", beat?.kind === "aside");
   if (!beat) return;
-  if (beat.kind === "sight") el("sight").textContent = beat.words;
+  if (beat.kind === "sight") reveal(el("sight"), beat.words);
   if (beat.kind === "aside") {
     el("aside").innerHTML = "<b></b><span></span>";
     el("aside").children[0].textContent = beat.who;
     el("aside").children[1].textContent = beat.words;
     bubble.wide = el("aside").offsetWidth;
     bubble.tall = el("aside").offsetHeight;
+    reveal(el("aside").children[1], beat.words);
   }
   if (!talking()) return;
   el("speaker").textContent = beat.who;
-  el("line").textContent = beat.words;
-  el("next").hidden = !!beat.answers.length;
-  el("answers").hidden = !beat.answers.length;
+  const asking = beat.answers.length > 0;
+  el("next").hidden = asking;
+  el("answers").hidden = true;
+  reveal(el("line"), beat.words, () => {
+    el("answers").hidden = !asking;
+  });
   el("answers").replaceChildren(
     ...beat.answers.map((words, i) => {
       const b = document.createElement("button");
@@ -289,7 +330,8 @@ function paint() {
 }
 el("speech").onclick = () => {
   // A tap meant for the ground must not skip the first words.
-  if (talking() && !beat!.answers.length && t - saidAt > 0.3) forward();
+  if (revealing) revealing.finish();
+  else if (talking() && !beat!.answers.length && t - saidAt > 0.3) forward();
 };
 
 // ───────── People and things he can go up to
@@ -1455,6 +1497,7 @@ function live(passed: number) {
   const dt = haste ? passed * 3.5 : passed;
   t += dt;
   time.value = t;
+  revealing?.tick();
   mist += ((facts.revealed ? 0 : 1) - mist) * Math.min(1, dt * 1.1);
   turned =
     day(
