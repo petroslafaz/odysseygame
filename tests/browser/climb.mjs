@@ -17,6 +17,8 @@ const browser = await chromium.launch({
 const pagesOf = new AsyncLocalStorage();
 async function phone(options) {
   const context = await browser.newContext(options);
+  // GitHub’s machine draws slowly, and a page may wait for the others’ turn.
+  context.setDefaultTimeout(90000);
   pagesOf.getStore().push(context);
   return context;
 }
@@ -28,7 +30,6 @@ async function visit(kept) {
     isMobile: true,
   });
   const p = await context.newPage();
-  p.setDefaultTimeout(40000);
   // Begin partway, as someone who closed the page there would.
   if (kept)
     await p.addInitScript((kept) => {
@@ -812,8 +813,10 @@ async function frameDrops() {
   await p.setViewportSize({ width: 130, height: 260 });
   await play([...settle, ...even(61), 900, ...even(6)]);
   await p.setViewportSize({ width: 390, height: 780 });
+  // On the same clock as the rest, or it would look like another drop.
+  await play([100]);
   assert.equal(await p.getAttribute("#fps", "data-drops"), "1");
-  await v.capture("20-frame-drops");
+  await p.screenshot({ path: `${dir}/20-frame-drops.jpg`, quality: 88 });
   await p.tap("#pause");
   await play([3000]);
   await p.tap("#close");
@@ -826,7 +829,7 @@ async function frameDrops() {
   assert.match(words, /1 drops · 0 skips/);
   assert.match(words, /Eumaeus’s farm, \(19, -44\), standing, day/);
   assert.match(words, /longest frame 900 ms, 8 frames lost/);
-  await v.capture("21-report");
+  await p.screenshot({ path: `${dir}/21-report.jpg`, quality: 88 });
   // It goes on after the page is opened again, and is gone once it is off.
   await v.open();
   await p.tap("#pause");
