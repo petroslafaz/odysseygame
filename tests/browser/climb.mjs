@@ -936,13 +936,11 @@ async function pages() {
   await p.tap("#close");
   await v.open();
   assert.ok(await p.locator("#fps").isVisible());
-  await p.evaluate(async () => {
-    for (let i = 0; i < 6; i++) {
-      climb.draw();
-      await new Promise((later) => setTimeout(later, 150));
-    }
+  // On a clock of its own. A busy machine can take seconds over one picture.
+  await p.evaluate(() => {
+    for (let i = 0; i < 8; i++) climb.draw(1e6 + i * 125);
   });
-  assert.match(await p.textContent("#fps"), /^[1-9]\d* FPS$/);
+  assert.equal(await p.textContent("#fps"), "8 FPS");
   await v.capture("19-frame-rate");
   await p.keyboard.press("f");
   assert.ok(await p.locator("#fps").isHidden());
