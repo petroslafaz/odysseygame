@@ -47,6 +47,7 @@ import {
   pool,
   road,
   route,
+  survey,
   shepherdAt,
   shipAt,
   start,
@@ -59,6 +60,7 @@ import { ambience, levels, pour, type Heard } from "./ambience";
 import { neighbours } from "./neighbours";
 import { flock } from "./wayside";
 import { saveSlot } from "./from";
+import { lantern } from "./lantern";
 import { followHim } from "./seen";
 import { doorway, smooth, telemachus, type Coming } from "./telemachus";
 import { build, giftsMoved, yard } from "./scenery";
@@ -242,6 +244,7 @@ function reply(i: number) {
 }
 // The chest carries the sparkle, and it was moved from the game's beach.
 const local = (p: T.Vector3) => p.clone().sub(giftsMoved);
+const bubble = { wide: 0, tall: 0 };
 function paint() {
   oneOff.push("words changed");
   const speech = el("speech");
@@ -254,6 +257,8 @@ function paint() {
     el("aside").innerHTML = "<b></b><span></span>";
     el("aside").children[0].textContent = beat.who;
     el("aside").children[1].textContent = beat.words;
+    bubble.wide = el("aside").offsetWidth;
+    bubble.tall = el("aside").offsetHeight;
   }
   if (!talking()) return;
   el("speaker").textContent = beat.who;
@@ -1224,6 +1229,7 @@ sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.normalBias = 0.04;
 const day = daylight(sun);
+const shine = lantern();
 if (facts.gifts_hidden) set.nymphs.seal(1);
 
 // ───────── What the page shows
@@ -1263,16 +1269,17 @@ function labels() {
         Telemachus: leg < 0 || ashoreAt ? prince.at : prince.sea.bow,
       }[beat.who] ?? swineherd.root.position;
     const s = screen(who, who === prince.sea.bow ? 0 : 2.7),
-      bubble = el("aside"),
-      half = bubble.offsetWidth / 2 + 10;
-    bubble.style.left = clamp(s.x, half, innerWidth - half) + "px";
-    let top = clamp(s.y, 84 + bubble.offsetHeight, innerHeight - 90);
+      half = bubble.wide / 2 + 10,
+      left = clamp(s.x, half, innerWidth - half);
+    let top = clamp(s.y, 84 + bubble.tall, innerHeight - 90);
     // Never over Odysseus himself. Then it goes below the speaker instead.
     const his = screen(pos, 2.4).y,
       feet = screen(pos).y;
-    if (top > his && top - bubble.offsetHeight < feet)
-      top = Math.max(feet, screen(who).y) + bubble.offsetHeight + 14;
-    bubble.style.top = top + "px";
+    if (top > his && top - bubble.tall < feet)
+      top = Math.max(feet, screen(who).y) + bubble.tall + 14;
+    // Moved, not laid out again, or the whole page is measured every frame.
+    el("aside").style.transform =
+      `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
   }
   const veil = el("mist");
   veil.hidden = mist < 0.01;
@@ -1462,11 +1469,12 @@ const drops = dropRecorder(
   },
   usual + ":drops",
   () => ({
-    place: placeName(),
+    // The camera's own moves are listed apart from the place they start from.
+    place: placeName() + (glide || leg >= 0 ? ", camera moving" : ""),
     doing: [
       `(${pos.x.toFixed(0)}, ${pos.z.toFixed(0)})`,
-      glide || leg >= 0
-        ? "camera moving"
+      leg >= 0
+        ? ["out to the ship", "into the bay", "back up the hill"][leg]
         : talking()
           ? "talking"
           : still
@@ -1482,7 +1490,25 @@ const drops = dropRecorder(
     "Build " + import.meta.url.split("/").pop(),
   ],
 );
+/** Draw everything on the island once, while the loading screen is up. What is
+ * first drawn in the middle of a camera move holds it up. */
+function rehearse() {
+  const hidden: T.Object3D[] = [],
+    culled: T.Object3D[] = [];
+  scene.traverse((o) => {
+    if (!o.visible) hidden.push(o);
+    if (o.frustumCulled) culled.push(o);
+  });
+  for (const o of hidden) o.visible = true;
+  for (const o of culled) o.frustumCulled = false;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, cam);
+  for (const o of hidden) o.visible = false;
+  for (const o of culled) o.frustumCulled = true;
+  survey();
+}
 function frame(now: number) {
+  if (!frames) rehearse();
   const began = performance.now();
   count(now, reading());
   drops.begins(now, reading());
@@ -1494,6 +1520,7 @@ function frame(now: number) {
     follow(dt, !frames);
   }
   labels();
+  shine(look);
   renderer.shadowMap.needsUpdate = frames++ < 1 || turned;
   if (turned) oneOff.push("shadows redrawn");
   turned = false;

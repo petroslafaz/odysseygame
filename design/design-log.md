@@ -12,7 +12,14 @@
 
 Petros sees the climb hold 60 frames a second on his iPhone, with occasional drops. The pause menu can now record them: how bad, where, how much was drawn, and what one-off work came just before. “Copy report” gives plain text to paste. The report stays on the phone and nothing is sent. The code is in `src/ui/drops.ts`.
 
-**Open.** What causes the drops. A report from his phone comes first.
+**The first report, 24 December.** Average 58, one stall of 85 ms at the farm. Petros saw 48 as the view turned to the sea and more dips at the farm, which the recorder missed. Found by measuring on a computer, and fixed:
+
+- **Drawn for the first time in the middle of a move.** The ship and its surroundings were first sent to the graphics chip as the view left the fire. Everything is now drawn once behind the loading screen.
+- **The walking map** was worked out when someone first needed a way round, during the landing. It is now ready before he is up.
+- **Four small lights** were paid for by every pixel, lit or not. There is now one, which goes to the fire nearest the view (`src/climb/lantern.ts`). The farm draws about a fifth faster on the test computer and looks the same.
+- **The recorder** now also catches long, shallow slowdowns, and lists the camera’s moves apart from the places.
+
+**Open.** Whether his phone now holds 60 there. A second report will tell.
 
 ## Telemachus comes home
 

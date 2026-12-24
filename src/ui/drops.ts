@@ -22,7 +22,18 @@ type Drop = Where & {
   code: number;
   notes: string[];
 };
-type Place = { ms: number; frames: number; drops: number; triangles: number };
+type Place = {
+  ms: number;
+  frames: number;
+  drops: number;
+  triangles: number;
+  /** Frames a little late, as in a steady 48, and a whole frame late or more. */
+  tardy: number;
+  late: number;
+  /** Milliseconds our own code took: all of them, and the most in one frame. */
+  code: number;
+  worst: number;
+};
 export type Log = {
   ms: number;
   frames: number;
@@ -40,6 +51,10 @@ export type Log = {
 const KEPT = 20,
   SETTLES = 2000,
   WINDOW = 500,
+  /** It is over once it has been well for this long. */
+  WELL = 1000,
+  /** Below this share of its best, the frame rate has dropped. 55 of 60. */
+  SLOW = 0.92,
   ASLEEP = 5000;
 
 export const freshLog = (): Log => ({
@@ -54,6 +69,8 @@ export const freshLog = (): Log => ({
   notes: {},
 });
 
+// A log kept by an earlier version can't be added to, so the key says which.
+export const VERSION = 2;
 /** Fills in the log. Give it every frame's start, and then the frame's work. */
 export function dropWatch(log: Log, where: () => Where) {
   let last: number | undefined,
@@ -87,6 +104,21 @@ export function dropWatch(log: Log, where: () => Where) {
     second = [];
     done = [];
   }
+  function ask(now: number) {
+    askedAt = now;
+    here = where();
+  }
+  const placeOf = (name: string) =>
+    (log.places[name] ??= {
+      ms: 0,
+      frames: 0,
+      drops: 0,
+      triangles: 0,
+      tardy: 0,
+      late: 0,
+      code: 0,
+      worst: 0,
+    });
   function begins(now: number) {
     const gap = last === undefined ? 0 : now - last;
     last = now;
@@ -99,20 +131,14 @@ export function dropWatch(log: Log, where: () => Where) {
     }
     second.push(gap);
     if (second.length === 60) {
-      const middle = second.sort((a, b) => a - b)[30];
-      log.usual = Math.min(log.usual || Infinity, middle);
+      // Clocks on phones are rounded, so take the middle half and not one.
+      const middle = second.sort((a, b) => a - b).slice(15, 45),
+        pace = middle.reduce((a, b) => a + b, 0) / middle.length;
+      log.usual = Math.min(log.usual || Infinity, pace);
       second = [];
     }
-    if (now - askedAt > WINDOW) {
-      askedAt = now;
-      here = where();
-    }
-    const place = (log.places[here.place] ??= {
-        ms: 0,
-        frames: 0,
-        drops: 0,
-        triangles: 0,
-      }),
+    if (now - askedAt > WINDOW) ask(now);
+    const place = placeOf(here.place),
       minute = (log.minutes[Math.floor(log.ms / 60000)] ??= {
         ms: 0,
         frames: 0,
@@ -121,21 +147,34 @@ export function dropWatch(log: Log, where: () => Where) {
       sum.ms += gap;
       sum.frames++;
     }
-    place.triangles = Math.max(place.triangles, done[0]?.triangles ?? 0);
+    const before = done[0];
+    if (before) {
+      place.triangles = Math.max(place.triangles, before.triangles);
+      place.code += before.code;
+      place.worst = Math.max(place.worst, before.code);
+    }
     recent.push(gap);
     let span = recent.reduce((a, b) => a + b, 0);
     while (span - recent[0] >= WINDOW) span -= recent.shift()!;
 
     // A phone can be held at 30. Nothing is late until its pace is known.
-    const usual = log.usual || Infinity;
-    if (gap > usual * 1.5) {
+    if (!log.usual) return;
+    const pace = gap / log.usual,
+      rate = (recent.length * 1000) / span,
+      late = pace > 1.7,
+      slow = span >= WINDOW * 0.8 && rate * log.usual < SLOW * 1000;
+    if (late) place.late++;
+    else if (pace > 1.15) place.tardy++;
+    if (late || slow) {
       if (!drop) {
-        askedAt = now;
-        here = where();
-        log.places[here.place] ??= { ms: 0, frames: 0, drops: 0, triangles: 0 };
+        ask(now);
+        placeOf(here.place);
         drop = {
           ...here,
-          at: log.ms - gap,
+          // It began with the slow frames that have only now added up.
+          at:
+            log.ms -
+            recent.reduce((sum, g) => sum + (g > log.usual * 1.1 ? g : 0), 0),
           ms: 0,
           lowest: Infinity,
           longest: 0,
@@ -146,25 +185,28 @@ export function dropWatch(log: Log, where: () => Where) {
           notes: [],
         };
       }
-      lateAt = log.ms;
-      drop.ms = log.ms - drop.at;
+      if (pace > 1.1) lateAt = log.ms;
+      drop.ms = lateAt - drop.at;
       drop.longest = Math.max(drop.longest, gap);
-      drop.lost += Math.round(gap / usual) - 1;
-      // The graphics chip runs a frame behind, so the cause may be one older.
       for (const work of done) {
         drop.triangles = Math.max(drop.triangles, work.triangles);
         drop.calls = Math.max(drop.calls, work.calls);
         drop.code = Math.max(drop.code, work.code);
+      }
+    }
+    // The graphics chip runs a frame behind, so the cause may be one older.
+    if (late)
+      for (const work of done) {
         for (const note of work.notes) {
-          if (!drop.notes.includes(note)) drop.notes.push(note);
+          if (!drop!.notes.includes(note)) drop!.notes.push(note);
           if (!work.late) log.notes[note].late++;
         }
         work.late = true;
       }
-    }
     if (drop) {
-      drop.lowest = Math.min(drop.lowest, (recent.length * 1000) / span);
-      if (log.ms - lateAt > WINDOW) close();
+      drop.lost += Math.max(0, pace - 1);
+      drop.lowest = Math.min(drop.lowest, rate);
+      if (log.ms - lateAt > WELL) close();
     }
   }
   function drew(work: Work) {
@@ -185,21 +227,26 @@ const thousands = (n: number) => Math.round(n / 1000) + "k";
 const rate = ({ ms, frames }: { ms: number; frames: number }) =>
   ms ? Math.round((frames * 1000) / ms) : 0;
 
+const share = (n: number, { frames }: { frames: number }) =>
+  ((100 * n) / (frames || 1)).toFixed(1) + "%";
 /** Plain words and numbers, to be read by a person first. */
 export function report(log: Log, phone: string[]) {
   const lines = [
     "ODYSSEY · FRAME RATE REPORT",
     ...phone,
     `Recorded ${clock(log.ms)} · average ${rate(log)} FPS · at best ${log.usual ? Math.round(1000 / log.usual) : "?"} FPS`,
-    `${log.dropped} drops · ${log.skips} skips too short to see`,
+    `${log.dropped} drops · ${log.skips} skips too short to see (1 or 2 frames)`,
     "",
     "MINUTE BY MINUTE (FPS)",
     log.minutes.map(rate).join(" "),
     "",
     "PLACES",
-    ...Object.entries(log.places).map(
-      ([name, p]) =>
-        `${name}: ${clock(p.ms)}, ${rate(p)} FPS, ${p.drops} drops, up to ${thousands(p.triangles)} triangles`,
+    ...Object.entries(log.places).map(([name, p]) =>
+      [
+        `${name}: ${clock(p.ms)}, ${rate(p)} FPS, ${p.drops} drops`,
+        `   ${share(p.tardy, p)} of frames a little late, ${share(p.late, p)} very late`,
+        `   up to ${thousands(p.triangles)} triangles, our code ${(p.code / p.frames).toFixed(1)} ms, at most ${p.worst.toFixed(1)}`,
+      ].join("\n"),
     ),
     "",
     "ONE-OFF WORK, AND HOW OFTEN A LATE FRAME FOLLOWED",
@@ -211,7 +258,7 @@ export function report(log: Log, phone: string[]) {
     ...log.drops.map((d, i) =>
       [
         `${i + 1}. at ${clock(d.at)}, ${d.place}, ${d.doing}`,
-        `   down to ${Math.round(d.lowest)} FPS for ${(d.ms / 1000).toFixed(1)} s, longest frame ${Math.round(d.longest)} ms, ${d.lost} frames lost`,
+        `   down to ${Math.round(d.lowest)} FPS for ${(d.ms / 1000).toFixed(1)} s, longest frame ${Math.round(d.longest)} ms, ${Math.round(d.lost)} frames lost`,
         `   ${thousands(d.triangles)} triangles, ${d.calls} calls, our code ${d.code.toFixed(1)} ms`,
         `   just before: ${d.notes.join(", ") || "nothing unusual"}`,
       ].join("\n"),
@@ -237,6 +284,7 @@ export function dropRecorder(
   where: () => Where,
   phone: () => string[],
 ) {
+  key += ":" + VERSION;
   let on = false,
     log: Log | undefined,
     watch: ReturnType<typeof dropWatch> | undefined,

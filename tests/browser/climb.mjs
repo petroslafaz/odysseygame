@@ -811,7 +811,7 @@ async function frameDrops() {
   // Every page here is drawn by one program without a graphics chip, so these
   // seventy frames are small ones. Large ones keep the other tests waiting.
   await p.setViewportSize({ width: 130, height: 260 });
-  await play([...settle, ...even(61), 900, ...even(6)]);
+  await play([...settle, ...even(61), 900, ...even(12)]);
   await p.setViewportSize({ width: 390, height: 780 });
   // On the same clock as the rest, or it would look like another drop.
   await play([100]);

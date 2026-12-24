@@ -1,4 +1,5 @@
 import * as T from "three";
+import { flame } from "./lantern";
 import { dusk } from "../lighting";
 import { clamp, cos, randomSequence, scene, sin, time } from "../world/art";
 import { farm, ground } from "./land";
@@ -68,9 +69,8 @@ export function daylight(sun: T.DirectionalLight) {
   const fire = halo(hearth.x, hearth.y, hearth.z + 0.4, 5.2, "#ff8a2c"),
     door = halo(yard.x + 3.25, farm.y + 0.9, yard.z - 7.6, 3.6, "#ff9a35"),
     pane = halo(yard.x + 5.75, farm.y + 1.5, yard.z - 7.8, 3.4, "#ffae4a");
-  const warmth = new T.PointLight("#ff8b36", 0, 8.5, 1.4);
+  const warmth = flame("#ff8b36", 8.5, 1.4);
   warmth.position.set(hearth.x, hearth.y + 0.7, hearth.z + 0.3);
-  scene.add(warmth);
   const rand = randomSequence(88);
   const sparks = Array.from({ length: 22 }, (_, i) => {
     const x = rand(11.5, 28),

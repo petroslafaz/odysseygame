@@ -1,4 +1,5 @@
 import * as T from "three";
+import { flame } from "./lantern";
 import {
   bake,
   ball,
@@ -207,9 +208,8 @@ export function harbour() {
   );
   beam.position.set(cave.x + 0.1, 1.65, cave.z - 0.9);
   scene.add(beam);
-  const glimmer = new T.PointLight("#bfe6ff", 0, 6, 1.2);
+  const glimmer = flame("#bfe6ff", 6, 1.2);
   glimmer.position.set(cave.x + 0.3, 1.9, cave.z + 0.3);
-  scene.add(glimmer);
 
   const bees = Array.from({ length: 9 }, (_, i) => {
     const bee = new T.Mesh(

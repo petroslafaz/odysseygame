@@ -37,7 +37,7 @@ log = play(freshLog(), [
 ]);
 assert.equal(log.dropped, 1);
 const [drop] = log.drops;
-assert.equal(drop.lost, 8);
+assert.equal(Math.round(drop.lost), 8);
 assert.equal(Math.round(drop.longest), 150);
 assert.ok(drop.lowest > 40 && drop.lowest < 55, `${drop.lowest} FPS`);
 assert.deepEqual(drop.notes, ["shadows redrawn"]);
@@ -49,6 +49,22 @@ log = play(freshLog(), [smooth(5), { gap: 2 * FRAME, times: 60 }, smooth(2)]);
 assert.equal(log.dropped, 1);
 assert.equal(Math.round(log.drops[0].lowest), 30);
 assert.equal(Math.round(log.drops[0].ms / 1000), 2);
+
+// A steady 48, as Petros saw when the camera left for the ship: no frame is
+// very late, and it is still a drop, for as long as it lasts.
+log = play(freshLog(), [smooth(5), { gap: 1000 / 48, times: 96 }, smooth(3)]);
+assert.equal(log.dropped, 1);
+assert.equal(Math.round(log.drops[0].lowest), 48);
+assert.ok(Math.abs(log.drops[0].ms - 2000) < 500, `${log.drops[0].ms} ms`);
+assert.ok(log.places["The hill"].tardy > 90);
+// The clock on an iPhone gives whole milliseconds. That alone is not a drop.
+log = play(
+  freshLog(),
+  Array.from({ length: 900 }, (_, i) => ({
+    gap: Math.round((i + 1) * FRAME) - Math.round(i * FRAME),
+  })),
+);
+assert.deepEqual([log.dropped, log.skips], [0, 0]);
 
 // One frame late cannot be seen. It is counted, and that is all.
 log = play(freshLog(), [smooth(5), { gap: 2 * FRAME }, smooth(2)]);
@@ -83,5 +99,5 @@ assert.equal(log.drops.length, 20);
 assert.ok(log.drops[0].lost >= log.drops[19].lost);
 const words = report(JSON.parse(JSON.stringify(log)), ["A phone"]);
 assert.ok(words.length < 6000, `${words.length} letters`);
-assert.match(words, /The hill: 2:\d\d, \d\d FPS, \d+ drops, up to 200k/);
+assert.match(words, /The hill: 2:\d\d, \d\d FPS, \d+ drops\n/);
 console.log("frame drops: caught, counted and reported");

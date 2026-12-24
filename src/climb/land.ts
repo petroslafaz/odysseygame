@@ -573,6 +573,8 @@ function chart() {
   }
   return out;
 }
+/** Work out where he can walk. It takes a while, so do it before he is up. */
+export const survey = () => void (links ??= chart());
 /** A walkable way to the place, or to the nearest place to it he can reach. */
 export function route(from: Spot, to: Spot): Spot[] {
   // Straight there, unless both ends are on a path and the line leaves it.
@@ -583,7 +585,7 @@ export function route(from: Spot, to: Spot): Spot[] {
       toil(from, to) < (Math.hypot(to.x - from.x, to.z - from.z) / pitch) * 1.1)
   )
     return [to];
-  links ??= chart();
+  survey();
   const near = Math.round((from.x - west) / pitch),
     deep = Math.round((from.z - north) / pitch);
   let start = -1,
@@ -614,7 +616,7 @@ export function route(from: Spot, to: Spot): Spot[] {
           Math.max(0, Math.abs(grid[i] - aim) - 0.6);
       if (d < gap - 0.01) [gap, end] = [d, i];
       for (let k = 0; k < 8; k++) {
-        const j = links[i * 8 + k];
+        const j = links![i * 8 + k];
         if (j < 0) continue;
         const c = cost[i] + (k < 4 ? 1 : 1.414) * (worn[j] ? 1 : ROUGH);
         if (c < cost[j] - 0.001) {

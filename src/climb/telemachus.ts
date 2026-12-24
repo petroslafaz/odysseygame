@@ -1,4 +1,5 @@
 import * as T from "three";
+import { flame } from "./lantern";
 import { human } from "../people/actors";
 import { homecoming } from "../story/return";
 import { clamp, scene, sin } from "../world/art";
@@ -35,9 +36,8 @@ function crossing() {
   arm.position.set(2.46, 1.84, 0.1);
   arm.scale.setScalar(1.3);
   // The men lying in wait have a lamp. He hasn't.
-  const lamp = new T.PointLight("#ff9b46", 0, 7, 1.5);
+  const lamp = flame("#ff9b46", 7, 1.5);
   lamp.position.set(shipAt.x, 1.7, shipAt.z);
-  scene.add(lamp);
   const course = new T.CatmullRomCurve3(
       [
         [-27.4, -38],

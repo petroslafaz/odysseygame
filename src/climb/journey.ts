@@ -87,13 +87,21 @@ export type Beat = {
   answers: string[];
 };
 
-/** Asks climb.ink for a line of the journal, given what he has done. */
-export function recall(facts: Facts) {
-  const story = new Story(script);
+// Reading the script takes long enough to be felt, so it is read twice when the
+// page opens and never again: once for questions, and once for scenes.
+const asked = new Story(script),
+  told = new Story(script);
+const tell = (story: Story, facts: Facts) => {
   for (const [key, value] of Object.entries(facts))
     story.variablesState.$(key, value);
-  return (name: string, ...about: (string | number)[]) =>
-    String(story.EvaluateFunction(name, about) ?? "");
+};
+/** Asks climb.ink for a line of the journal, given what he has done. */
+export function recall(facts: Facts) {
+  const then = { ...facts };
+  return (name: string, ...about: (string | number)[]) => {
+    tell(asked, then);
+    return String(asked.EvaluateFunction(name, about) ?? "");
+  };
 }
 /** Journeys kept before the journal existed have only their facts. */
 export const livedThrough = (f: Facts) =>
@@ -118,11 +126,13 @@ export const livedThrough = (f: Facts) =>
     .filter(([, done]) => done)
     .map(([name]) => name);
 
-/** Runs one scene. Facts change as its lines are reached. */
+/** Runs one scene. Facts change as its lines are reached. A scene still
+ * running when the next one begins is over. */
 export function perform(name: SceneName, facts: Facts) {
-  const story = new Story(script);
+  const story = told;
+  story.ResetState();
   const vars = story.variablesState;
-  for (const [key, value] of Object.entries(facts)) vars.$(key, value);
+  tell(story, facts);
   vars.$("scene", name);
   story.ChoosePathString("play");
   const next = (): Beat | undefined => {
