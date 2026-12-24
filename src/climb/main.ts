@@ -272,7 +272,27 @@ function reveal(node: Element, words: string, then?: () => void) {
       return sp;
     }),
   );
+  // Each word is held for a time that follows the speech: longer words take
+  // a little longer, and a comma or full stop leaves a pause. The whole box
+  // still takes 1 to 2 seconds.
+  const weight = spans.map((sp) => {
+    const w = sp.textContent!;
+    const len = w.replace(/\W/g, "").length;
+    return (
+      0.6 +
+      Math.min(len, 9) * 0.1 +
+      (/[.!?…]["”’)]?$/.test(w) ? 1.6 : /[,;:—–]["”’)]?$/.test(w) ? 0.8 : 0)
+    );
+  });
+  const sum = weight.reduce((a, b) => a + b, 0) || 1;
   const total = Math.min(2, Math.max(1, spans.length * 0.09));
+  // Time at which each word appears, as a share of the whole.
+  let acc = 0;
+  const at = weight.map((w) => {
+    const a = acc / sum;
+    acc += w;
+    return a;
+  });
   const start = t;
   let shown = 0;
   const finish = () => {
@@ -281,8 +301,8 @@ function reveal(node: Element, words: string, then?: () => void) {
     then?.();
   };
   const tick = () => {
-    const n = Math.floor(((t - start) / total) * spans.length) + 1;
-    while (shown < Math.min(n, spans.length))
+    const share = (t - start) / total;
+    while (shown < spans.length && at[shown] <= share)
       spans[shown++].style.visibility = "visible";
     if (shown >= spans.length) finish();
   };
