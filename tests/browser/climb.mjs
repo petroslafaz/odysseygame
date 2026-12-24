@@ -804,14 +804,20 @@ async function frameDrops() {
       window.clock ??= performance.now();
       for (const gap of gaps) climb.draw((window.clock += gap));
     }, gaps);
-  const even = (n) => Array(n).fill(100);
-  await play([...even(90), 900, ...even(12)]);
+  const even = (n) => Array(n).fill(100),
+    // The first two seconds after a pause are not timed.
+    settle = [500, 500, 500, 500, 500];
+  // Every page here is drawn by one program without a graphics chip, so these
+  // seventy frames are small ones. Large ones keep the other tests waiting.
+  await p.setViewportSize({ width: 130, height: 260 });
+  await play([...settle, ...even(61), 900, ...even(6)]);
+  await p.setViewportSize({ width: 390, height: 780 });
   assert.equal(await p.getAttribute("#fps", "data-drops"), "1");
   await v.capture("20-frame-drops");
   await p.tap("#pause");
   await play([3000]);
   await p.tap("#close");
-  await play(even(30));
+  await play([...settle, ...even(3)]);
   await p.tap("#pause");
   await p.tap("#dropsCopy");
   await p.locator("#dropsCopy", { hasText: /^Copied/ }).waitFor();
