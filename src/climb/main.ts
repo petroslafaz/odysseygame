@@ -22,6 +22,7 @@ import {
   step,
   type Moment,
 } from "./farmday";
+import { dropRecorder } from "../ui/drops";
 import { frameCounter } from "../ui/framerate";
 import { book, reading, type Mark } from "./book";
 import {
@@ -132,7 +133,10 @@ let facts: Facts = { ...FACTS },
   lived: SceneName[] = [],
   marks: Mark[] = [];
 const pos = new T.Vector3(start.x, 0, start.z);
+// What a frame did that most frames don't, for the report on frame drops.
+let oneOff: string[] = [];
 function save() {
+  oneOff.push("journey saved");
   try {
     localStorage.setItem(
       slot,
@@ -239,6 +243,7 @@ function reply(i: number) {
 // The chest carries the sparkle, and it was moved from the game's beach.
 const local = (p: T.Vector3) => p.clone().sub(giftsMoved);
 function paint() {
+  oneOff.push("words changed");
   const speech = el("speech");
   speech.hidden = !talking();
   el("sight").classList.toggle("on", beat?.kind === "sight");
@@ -1344,6 +1349,7 @@ const pages = book(() => ({ facts, lived, marks }), {
     }),
   afresh: () => reopen(),
   opened: () => {
+    drops.paint();
     stop();
     save();
   },
@@ -1434,8 +1440,52 @@ const checking = new URLSearchParams(location.search).has("check");
 let last = 0,
   frames = 0;
 const count = frameCounter(el("fpsToggle"), el("fps"));
+const counted = { shapes: 0, pictures: 0, shaders: 0 };
+function firsts() {
+  const { memory, programs } = renderer.info,
+    now = {
+      shapes: memory.geometries,
+      pictures: memory.textures,
+      shaders: programs?.length ?? 0,
+    };
+  for (const kind of ["shapes", "pictures", "shaders"] as const) {
+    if (now[kind] > counted[kind]) oneOff.push("new " + kind);
+    counted[kind] = now[kind];
+  }
+}
+const drops = dropRecorder(
+  {
+    toggle: el("dropsToggle"),
+    copy: el("dropsCopy") as HTMLButtonElement,
+    text: el("drops") as HTMLTextAreaElement,
+    display: el("fps"),
+  },
+  usual + ":drops",
+  () => ({
+    place: placeName(),
+    doing: [
+      `(${pos.x.toFixed(0)}, ${pos.z.toFixed(0)})`,
+      glide || leg >= 0
+        ? "camera moving"
+        : talking()
+          ? "talking"
+          : still
+            ? "standing"
+            : "walking",
+      hour() > 0.7 ? "night" : hour() > 0.2 ? "half dark" : "day",
+      ...(playingName ? ["scene " + playingName] : []),
+    ].join(", "),
+  }),
+  () => [
+    navigator.userAgent,
+    `Screen ${innerWidth} × ${innerHeight} at ${devicePixelRatio}x, drawn at ${canvas.width} × ${canvas.height}`,
+    "Build " + import.meta.url.split("/").pop(),
+  ],
+);
 function frame(now: number) {
+  const began = performance.now();
   count(now, reading());
+  drops.begins(now, reading());
   const dt = clamp((now - last) / 1000, 0, 0.1);
   last = now;
   // Time stands still while he reads.
@@ -1445,8 +1495,17 @@ function frame(now: number) {
   }
   labels();
   renderer.shadowMap.needsUpdate = frames++ < 1 || turned;
+  if (turned) oneOff.push("shadows redrawn");
   turned = false;
   renderer.render(scene, cam);
+  firsts();
+  drops.drew(() => ({
+    triangles: renderer.info.render.triangles,
+    calls: renderer.info.render.calls,
+    code: performance.now() - began,
+    notes: oneOff,
+  }));
+  oneOff = [];
   if (frames === 2) {
     document.body.classList.add("ready");
     el("boot").classList.add("done");
@@ -1480,7 +1539,7 @@ if (checking)
       },
       growing: () => growing,
       cost: () => ({ ...renderer.info.render }),
-      draw: () => frame(performance.now()),
+      draw: (now = performance.now()) => frame(now),
       walking: () => !!path.length,
       zoom: () => cam.zoom,
       hears: () => levels(heard(0)),

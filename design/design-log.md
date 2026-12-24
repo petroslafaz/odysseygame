@@ -6,6 +6,14 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Recording frame drops
+
+24 December 2026 · Issue #63 · Tooling, on the climb
+
+Petros sees the climb hold 60 frames a second on his iPhone, with occasional drops. The pause menu can now record them: how bad, where, how much was drawn, and what one-off work came just before. “Copy report” gives plain text to paste. The report stays on the phone and nothing is sent. The code is in `src/ui/drops.ts`.
+
+**Open.** What causes the drops. A report from his phone comes first.
+
 ## Telemachus comes home
 
 23 December 2026 · Issue #60 · [Experiment 016](experiments/016-telemachus-comes-home.md) · Episode, on the climb

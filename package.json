@@ -10,7 +10,7 @@
     "dev": "vite",
     "build:roofs": "vite build roofs --base ./ --outDir ../site/roofs --emptyOutDir",
     "build:climb": "npm run ink && vite build climb --base ./ --outDir ../site/climb --emptyOutDir",
-    "test:climb": "node tests/browser/climb.mjs",
+    "test:climb": "node --experimental-strip-types tests/logic/drops.test.mjs && node tests/browser/climb.mjs",
     "build:hills": "vite build hills --base ./ --outDir ../site/hills --emptyOutDir",
     "test:hills": "node tests/browser/hills.mjs",
     "test:roofs": "node tests/browser/roofs.mjs",

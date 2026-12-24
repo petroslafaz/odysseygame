@@ -128,6 +128,23 @@ header svg {
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
+#fps[data-drops]::after {
+  content: " · drops " attr(data-drops);
+}
+#drops {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1ad6252;
+  border-radius: 12px;
+  background: #0c1c28;
+  color: inherit;
+  /* Any smaller and an iPhone zooms the page in. */
+  font:
+    16px/1.4 "DM Sans",
+    sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
 #badge {
   width: 44px;
   color: var(--gold);

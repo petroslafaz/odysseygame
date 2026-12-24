@@ -779,6 +779,51 @@ async function links() {
   assert.deepEqual(v.errors, []);
 }
 
+/** A drop made on purpose is in the report, and time in the menu is not. */
+async function frameDrops() {
+  const v = await visit({ facts: fed, x: 19, z: -44 });
+  const { p } = v;
+  await v.context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await p.tap("#pause");
+  assert.ok(await p.locator("#dropsCopy").isHidden(), "nothing to copy yet");
+  await p.tap("#dropsToggle");
+  await p.tap("#fpsToggle");
+  await p.tap("#close");
+  // Frames at an even pace, but for one that keeps him waiting.
+  const play = (gaps) =>
+    p.evaluate((gaps) => {
+      window.clock ??= performance.now();
+      for (const gap of gaps) climb.draw((window.clock += gap));
+    }, gaps);
+  const even = (n) => Array(n).fill(100);
+  await play([...even(90), 900, ...even(12)]);
+  assert.equal(await p.getAttribute("#fps", "data-drops"), "1");
+  await v.capture("20-frame-drops");
+  await p.tap("#pause");
+  await play([3000]);
+  await p.tap("#close");
+  await play(even(30));
+  await p.tap("#pause");
+  await p.tap("#dropsCopy");
+  assert.match(await p.textContent("#dropsCopy"), /^Copied/);
+  const words = await p.evaluate(() => navigator.clipboard.readText());
+  assert.equal(words, await p.inputValue("#drops"));
+  assert.match(words, /1 drops · 0 skips/);
+  assert.match(words, /Eumaeus’s farm, \(19, -44\), standing, day/);
+  assert.match(words, /longest frame 900 ms, 8 frames lost/);
+  await v.capture("21-report");
+  // It goes on after the page is opened again, and is gone once it is off.
+  await v.open();
+  await p.tap("#pause");
+  assert.match(await p.textContent("#dropsToggle"), /On/);
+  await p.tap("#dropsCopy");
+  assert.match(await p.inputValue("#drops"), /longest frame 900 ms/);
+  await p.tap("#dropsToggle");
+  await p.tap("#close");
+  assert.equal(await p.getAttribute("#fps", "data-drops"), null);
+  assert.deepEqual(v.errors, []);
+}
+
 // ───────── The journal and the pause menu, and a journey kept before they existed
 async function pages() {
   const v = await visit();
@@ -872,6 +917,7 @@ try {
     strangerToHisSon,
     roadToTown,
     links,
+    frameDrops,
     straightUp,
     sureFooted,
     strictPhone,
