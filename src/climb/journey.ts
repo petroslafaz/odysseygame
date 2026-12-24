@@ -1,0 +1,162 @@
+import { Story } from "inkjs";
+import script from "../../narrative/climb.json" with { type: "json" };
+
+// The words and what Odysseus has done live in narrative/climb.ink. This keeps
+// the facts between scenes, so a save is a plain list of facts and never a
+// place inside a script.
+export const FACTS = {
+  revealed: false,
+  gifts_hidden: false,
+  saw_cave: false,
+  advised: false,
+  disguised: false,
+  climbed: false,
+  way: "",
+  saw_face: false,
+  saw_ship: false,
+  saw_town: false,
+  met_herdsman: false,
+  met_woman: false,
+  met_boy: false,
+  watched: false,
+  met_dogs: false,
+  called: false,
+  welcomed: false,
+  earshot: false,
+  apart: false,
+  tale: false,
+  claim: "none",
+  word: "quiet",
+  suspicion: 0,
+  observed: false,
+  weaving: false,
+  pressed: false,
+  apologised: false,
+  heard: false,
+  sat: false,
+  staying: false,
+  slept: false,
+  son: "",
+  passed: false,
+  confided: false,
+  shown: false,
+  aged: false,
+  early: false,
+  ended: "",
+};
+export type Facts = typeof FACTS;
+export type SceneName =
+  | "shepherd"
+  | "gifts"
+  | "cave"
+  | "athena"
+  | "leave_beach"
+  | "lost_in_mist"
+  | "spring"
+  | "headland"
+  | "ledge"
+  | "town_road"
+  | "herdsman"
+  | "well"
+  | "goat_boy"
+  | "dogs"
+  | "gate"
+  | "farmer"
+  | "prayer"
+  | "fire"
+  | "farmhand"
+  | "night"
+  | "voyage"
+  | "morning"
+  | "passing"
+  | "footsteps"
+  | "message"
+  | "visit"
+  | "leaves"
+  | "reveal"
+  | "embrace"
+  | "homeward"
+  | "east_road";
+export type Beat = {
+  /** A line to tap through, a line that fades, or a thing he notices. */
+  kind: "speech" | "aside" | "sight";
+  who: string;
+  words: string;
+  reveals: boolean;
+  /** Answers offered with this line. */
+  answers: string[];
+};
+
+// Reading the script takes long enough to be felt, so it is read twice when the
+// page opens and never again: once for questions, and once for scenes.
+const asked = new Story(script),
+  told = new Story(script);
+const tell = (story: Story, facts: Facts) => {
+  for (const [key, value] of Object.entries(facts))
+    story.variablesState.$(key, value);
+};
+/** Asks climb.ink for a line of the journal, given what he has done. */
+export function recall(facts: Facts) {
+  const then = { ...facts };
+  return (name: string, ...about: (string | number)[]) => {
+    tell(asked, then);
+    return String(asked.EvaluateFunction(name, about) ?? "");
+  };
+}
+/** Journeys kept before the journal existed have only their facts. */
+export const livedThrough = (f: Facts) =>
+  (
+    [
+      ["shepherd", f.revealed],
+      ["cave", f.saw_cave],
+      ["gifts", f.gifts_hidden],
+      ["athena", f.advised],
+      ["leave_beach", f.climbed],
+      ["well", f.met_woman],
+      ["town_road", f.saw_town],
+      ["herdsman", f.met_herdsman],
+      ["spring", f.saw_face],
+      ["goat_boy", f.met_boy],
+      ["headland", f.saw_ship],
+      ["ledge", f.watched],
+      ["dogs", f.met_dogs],
+      ["gate", f.welcomed],
+    ] as [SceneName, boolean][]
+  )
+    .filter(([, done]) => done)
+    .map(([name]) => name);
+
+/** Runs one scene. Facts change as its lines are reached. A scene still
+ * running when the next one begins is over. */
+export function perform(name: SceneName, facts: Facts) {
+  const story = told;
+  story.ResetState();
+  const vars = story.variablesState;
+  tell(story, facts);
+  vars.$("scene", name);
+  story.ChoosePathString("play");
+  const next = (): Beat | undefined => {
+    let words = "";
+    while (!words && story.canContinue) words = story.Continue()?.trim() ?? "";
+    for (const key of Object.keys(facts) as (keyof Facts)[])
+      Object.assign(facts, { [key]: vars.$(key) });
+    if (!words) return undefined;
+    const tags = story.currentTags ?? [],
+      named = (tag: string) =>
+        tags.find((t) => t.startsWith(tag + ":"))?.slice(tag.length + 1);
+    const speaker = named("speaker"),
+      aside = named("aside");
+    if (!speaker && !aside && !tags.includes("sight"))
+      throw Error(`climb.ink: nobody says "${words}"`);
+    return {
+      kind: speaker ? "speech" : aside ? "aside" : "sight",
+      who: speaker ?? aside ?? "",
+      words,
+      reveals: tags.includes("reveal"),
+      answers: story.canContinue
+        ? []
+        : story.currentChoices.map((choice) => choice.text),
+    };
+  };
+  return { next, answer: (i: number) => story.ChooseChoiceIndex(i) };
+}

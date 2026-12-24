@@ -121,7 +121,7 @@ export function allowed(x: number, z: number) {
     ([a, b, d]) => (x - a) ** 2 + (z - b) ** 2 < (d + 0.27) ** 2,
   );
 }
-function water() {
+export function water() {
   const geo = new T.PlaneGeometry(90, 86);
   const mat = new T.ShaderMaterial({
     uniforms: { t: time, dusk },

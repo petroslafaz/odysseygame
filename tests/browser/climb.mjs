@@ -1,0 +1,1026 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { mkdirSync } from "node:fs";
+
+// The beach-to-farm climb (issue #56), walked both ways at phone size.
+// Serve site/ first, for example: npx vite preview --outDir site --port 3033
+const url = process.env.CLIMB_URL || "http://127.0.0.1:3033/climb/?check";
+const dir = process.env.SHOTS || "dist/climb-captures";
+mkdirSync(dir, { recursive: true });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
+  args: ["--enable-unsafe-swiftshader"],
+});
+
+// Each test's own pages, so that they can be closed when it is over.
+const pagesOf = new AsyncLocalStorage();
+async function phone(options) {
+  const context = await browser.newContext(options);
+  // GitHub’s machine draws slowly, and a page may wait for the others’ turn.
+  context.setDefaultTimeout(90000);
+  pagesOf.getStore().push(context);
+  return context;
+}
+
+async function visit(kept) {
+  const context = await phone({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const p = await context.newPage();
+  // Begin partway, as someone who closed the page there would.
+  if (kept)
+    await p.addInitScript((kept) => {
+      const slot = "ithaca-climb@" + location.pathname;
+      if (!localStorage.getItem(slot))
+        localStorage.setItem(slot, JSON.stringify(kept));
+    }, kept);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const open = async (from) => {
+    await p.goto(from ? `${url}&from=${from}` : url);
+    await p.waitForSelector("body.ready");
+  };
+  await open();
+  const facts = () => p.evaluate(() => climb.facts());
+  const beat = () => p.evaluate(() => climb.beat());
+  const at = () => p.evaluate(() => climb.at());
+  const pass = (s) => p.evaluate((s) => climb.pass(s), s);
+  const capture = async (name) => {
+    await p.evaluate(() => climb.draw());
+    await p.screenshot({ path: `${dir}/${name}.jpg`, quality: 88 });
+  };
+  /** Walk there. Returns seconds taken and every box that opened on the way. */
+  const go = (x, z) =>
+    p.evaluate(
+      ([x, z]) => {
+        climb.go(x, z);
+        const seen = [];
+        let time = 0;
+        while (climb.walking() && time < 120) {
+          climb.pass(0.2);
+          time += 0.2;
+          const b = climb.beat();
+          if (b && !seen.includes(b.words)) seen.push(b.words);
+          if (b?.kind === "speech") break;
+        }
+        return { time, seen, at: climb.at(), stopped: climb.beat()?.kind };
+      },
+      [x, z],
+    );
+  /** Follow a path by its middle, as a thumb would. */
+  const follow = (name, from, to) =>
+    p.evaluate(
+      ([name, from, to]) => {
+        const line = climb.way(name).slice(from, to);
+        let steps = 0;
+        for (const { x, z } of line) {
+          for (let i = 0; i < 60; i++) {
+            const a = climb.at();
+            if (Math.hypot(a.x - x, a.z - z) < 0.25) break;
+            climb.steer(x, z);
+            climb.pass(0.033);
+            steps++;
+            if (climb.beat()?.kind === "speech")
+              return { steps, talked: climb.beat().words };
+          }
+          const a = climb.at();
+          const off = Math.hypot(a.x - x, a.z - z);
+          if (off > 0.6) return { steps, stuck: { x, z, off } };
+        }
+        return { steps };
+      },
+      [name, from, to],
+    );
+  /** Tap through a conversation, giving these answers. */
+  const talk = async (...answers) => {
+    let boxes = 0;
+    for (let i = 0; i < 20; i++) {
+      const b = await beat();
+      if (b?.kind !== "speech") break;
+      boxes++;
+      if (b.answers.length)
+        await p.locator("#answers button").nth(answers.shift()).tap();
+      else {
+        await pass(0.5);
+        await p.tap("#speech");
+      }
+    }
+    return boxes;
+  };
+  const meet = async (i) => {
+    await p.evaluate((i) => climb.goal(i), i);
+    await pass(5);
+  };
+  /** Press something that opens the page afresh, and wait for the new one. */
+  const reopen = async (selector) => {
+    await p.evaluate(() => (window.old = true));
+    await p.tap(selector);
+    await p.waitForFunction(
+      () => !window.old && document.body?.classList.contains("ready"),
+    );
+  };
+  /** Go up to someone by the words on the button. */
+  const seek = async (label, seconds = 8) => {
+    const open = await p.evaluate((l) => climb.seek(l), label);
+    assert.ok(open, `nothing to press for "${label}"`);
+    await pass(seconds);
+  };
+  /** Answer by the words, not by the place in the list. */
+  const say = async (...words) => {
+    for (let i = 0; i < 20; i++) {
+      const b = await beat();
+      if (b?.kind !== "speech") break;
+      if (b.answers.length) {
+        const n = b.answers.indexOf(words[0]);
+        assert.ok(n >= 0, `"${words[0]}" is not in ${b.answers}`);
+        words.shift();
+        await p.locator("#answers button").nth(n).tap();
+      } else {
+        await pass(0.5);
+        await p.tap("#speech");
+      }
+    }
+    assert.deepEqual(words, [], "not everything was said");
+  };
+  const night = async () => {
+    await seek("Sit by the fire", 12);
+    await say("Stay here for the night");
+    await say();
+    await pass(8);
+    assert.ok((await p.evaluate(() => climb.farm())).asleep);
+    await capture("6b-night");
+    assert.ok((await facts()).slept);
+    await dawn();
+  };
+  /** Let time pass until something is so. */
+  const until = async (what, test, most = 60) => {
+    for (let i = 0; i < most; i++) {
+      if (await p.evaluate(test)) return;
+      await pass(1);
+    }
+    assert.fail(`never came: ${what}`);
+  };
+  /** The ship in the dark, the ship in the bay, and then he wakes. It is one
+   * long look, and the page never goes dark. A tap hurries it. */
+  const dawn = async (hurry) => {
+    await p.evaluate(() => {
+      window.dark = false;
+      new MutationObserver(
+        ([m]) => (window.dark ||= m.target.classList.contains("on")),
+      ).observe(document.getElementById("veil"), { attributes: true });
+    });
+    await until("the crossing", "climb.farm().leg === 0");
+    await pass(2);
+    await capture("13-at-sea");
+    if (hurry) await p.touchscreen.tap(195, 400);
+    await until("the bay", "climb.farm().leg === 1", hurry ? 4 : 20);
+    await pass(3);
+    await capture("14-landing");
+    await until("the way back up", "climb.farm().leg === 2");
+    await pass(3);
+    await capture("14b-up-the-hill");
+    await until("the morning", "climb.farm().leg < 0");
+    assert.ok(!(await p.evaluate(() => window.dark)), "no fade to black");
+    assert.equal((await facts()).son, "ashore");
+    assert.ok(!(await p.evaluate(() => climb.farm())).asleep);
+  };
+  return {
+    seek,
+    say,
+    night,
+    dawn,
+    until,
+    reopen,
+    p,
+    open,
+    facts,
+    beat,
+    at,
+    pass,
+    capture,
+    go,
+    follow,
+    talk,
+    meet,
+    errors,
+    context,
+  };
+}
+
+// ───────── By the road, disguised, gifts in the cave
+async function byRoad() {
+  const v = await visit();
+  await v.pass(1);
+  await v.capture("1-mist");
+  // The mist keeps him on the beach, and says so once.
+  const lost = await v.go(15, -6.4);
+  assert.ok(lost.at.y < 0.6, "he stays on the beach while the mist holds");
+  assert.deepEqual(lost.seen, ["I can’t make out a way up in this mist."]);
+  await v.pass(6);
+  assert.equal(await v.beat(), undefined, "a thought fades without a tap");
+  // A held thumb steers him.
+  const before = await v.at();
+  const touch = await v.context.newCDPSession(v.p);
+  const finger = (type, x, y) =>
+    touch.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+    });
+  await finger("touchStart", 60, 420);
+  await finger("touchMove", 40, 420);
+  await v.pass(0.7);
+  await finger("touchEnd");
+  const steered = await v.at();
+  assert.ok(steered.x < before.x - 1, "a held thumb steers him west");
+  await v.pass(1);
+  assert.ok(
+    Math.abs((await v.at()).x - steered.x) < 0.6,
+    "letting go stops him",
+  );
+
+  await v.meet(0);
+  let boxes = await v.talk();
+  assert.ok((await v.facts()).revealed);
+  // Under the olive, into the cave, and she shuts it after him.
+  await v.meet(2);
+  await v.capture("2a-carried");
+  assert.ok(!(await v.facts()).gifts_hidden);
+  await v.go(-2.4, -7.3);
+  await v.pass(1.5);
+  assert.match((await v.beat()).words, /offerings to the Nymphs/);
+  await v.capture("2b-cave");
+  await v.go(-2.4, -2.4);
+  await v.pass(2);
+  assert.ok((await v.facts()).gifts_hidden);
+  await v.capture("2c-sealed");
+  const shut = await v.go(-2.4, -7.3);
+  assert.ok(
+    Math.hypot(shut.at.x + 2.4, shut.at.z + 7.1) > 2.4,
+    "the stone stays shut",
+  );
+  await v.pass(5);
+  await v.meet(1);
+  await v.capture("2-athena");
+  boxes += await v.talk(0);
+  await v.pass(1);
+  assert.ok((await v.facts()).disguised);
+  // Nothing on the way up may stop him.
+  await v.go(1, 0.6);
+  const up = await v.follow("road", 2, 24);
+  assert.ok(!up.talked && !up.stuck, JSON.stringify(up));
+  assert.ok((await v.facts()).climbed);
+  await v.capture("3-road");
+  // The woman at the well sees an old man, and gives him water.
+  await v.go(20.6, -2.2);
+  await v.pass(1.5);
+  assert.match((await v.beat()).words, /^You’ve come a long way, old man/);
+  await v.capture("3b-well");
+  // Halfway up, the page is closed and opened again.
+  await v.pass(4);
+  const left = await v.at();
+  await v.open();
+  const back = await v.at();
+  assert.ok(Math.hypot(left.x - back.x, left.z - back.z) < 0.5, "same place");
+  const kept = await v.facts();
+  assert.ok(kept.disguised && kept.gifts_hidden && kept.climbed, "same story");
+  await v.p.evaluate(() => climb.goal(1));
+  await v.pass(1);
+  assert.equal(await v.beat(), undefined, "Athena is gone for good");
+
+  await v.go(39, -26);
+  await v.pass(1.5);
+  assert.match((await v.beat()).words, /^An old man/);
+  await v.capture("4-spring");
+  // Eumaeus's man comes down with the boar, and says nothing unless asked.
+  const turnoff = await v.p.evaluate(() => climb.way("road")[24]);
+  const walk = await v.go(turnoff.x, turnoff.z);
+  assert.notEqual(walk.stopped, "speech");
+  await v.p.evaluate(() => {
+    for (let i = 0; i < 60 && !climb.beat(); i++) {
+      climb.goal(3);
+      climb.pass(0.5);
+    }
+  });
+  assert.equal((await v.beat()).who, "Herdsman");
+  await v.capture("4b-herdsman");
+  assert.equal(await v.talk(), 2);
+  assert.ok((await v.facts()).met_herdsman);
+  await v.go(turnoff.x, turnoff.z);
+  const rest = await v.follow("road", 24, 61);
+  assert.ok(!rest.stuck, JSON.stringify(rest));
+  await v.pass(1.5);
+  const f = await v.facts();
+  assert.equal(f.way, "road");
+  assert.ok(f.met_dogs, "the dogs see whoever comes up the road");
+  await v.capture("5-dogs");
+  boxes += await v.talk(0);
+  await v.pass(1);
+  assert.ok((await v.facts()).welcomed);
+  await v.pass(4);
+  await v.capture("6-bread");
+  assert.ok(boxes <= 12, `${boxes} boxes`);
+  // The farm is open to him now, and the day waits until he sits down to stay.
+  assert.ok(await v.p.locator("#end").isHidden());
+  await v.pass(90);
+  assert.equal(await v.p.evaluate(() => climb.farm().hour), 0, "no clock");
+  await v.night();
+  // The journal has the whole journey, and both books beside the poem.
+  await v.p.tap("#journal");
+  assert.equal(
+    await v.p.locator("#past p").count(),
+    (await v.facts()).observed ? 13 : 12,
+  );
+  assert.equal(await v.p.locator("#books details").count(), 2);
+  await v.p.tap("#books details:last-child summary");
+  const poem = v.p.locator("#books details:last-child p").first();
+  await poem.waitFor();
+  await poem.scrollIntoViewIfNeeded();
+  await v.p.screenshot({ path: `${dir}/7-journal.jpg`, quality: 88 });
+  await v.p.tap("#close");
+  // He goes back to the foot of the hill, to take the other way up.
+  await v.p.tap("#pause");
+  assert.deepEqual(await v.p.locator("#marks button").allTextContents(), [
+    "The morning your son came home",
+    "Before nightfall at the farm",
+    "Outside Eumaeus’s gate",
+    "At the foot of the hill",
+    "When the mist lifted",
+  ]);
+  await v.p.screenshot({ path: `${dir}/8-pause.jpg`, quality: 88 });
+  await v.p.tap("#marks button:nth-child(4)");
+  await v.reopen("#yes");
+  const again = await v.facts();
+  assert.ok(again.disguised && again.gifts_hidden, "what came before stays");
+  assert.ok(!again.climbed && !again.met_woman, "what came after is gone");
+  assert.ok((await v.at()).y < 1, "he stands at the foot of the steps");
+  // Starting again asks first, and then forgets everything.
+  await v.p.tap("#pause");
+  assert.equal(await v.p.locator("#marks button").count(), 2);
+  await v.p.tap("#restart");
+  await v.p.tap("#no");
+  assert.ok((await v.facts()).revealed, "nothing is lost by asking");
+  await v.p.tap("#restart");
+  await v.reopen("#yes");
+  assert.equal((await v.facts()).revealed, false);
+  assert.deepEqual(v.errors, []);
+  console.log(`road: ${boxes} boxes`);
+}
+
+// ───────── By the goat path, in his own face, gifts left on the sand
+async function byGoatPath() {
+  const v = await visit();
+  await v.meet(0);
+  let boxes = await v.talk();
+  await v.meet(1);
+  boxes += await v.talk(1);
+  await v.pass(5);
+  await v.go(6.3, -5.3);
+  const up = await v.follow("goat", 2, 48);
+  assert.ok(!up.talked && !up.stuck, JSON.stringify(up));
+  let f = await v.facts();
+  assert.ok(f.climbed && !f.disguised && !f.gifts_hidden);
+  // The boy took him for a suitor, and ran to tell Eumaeus.
+  assert.ok(f.met_boy, "the boy calls out as he passes");
+  const boy = await v.p.evaluate(() => climb.boy());
+  assert.ok(Math.hypot(boy.x + 4.7, boy.z + 20.9) > 15, JSON.stringify(boy));
+  await v.capture("7-goat-path");
+  // Where the path opens, the camera draws back to his own roof, wordless.
+  const near = await v.p.evaluate(() => climb.zoom());
+  await v.go(-5.6, -31);
+  await v.pass(6);
+  assert.ok((await v.p.evaluate(() => climb.zoom())) < near * 0.5);
+  assert.equal(await v.beat(), undefined, "nobody explains the view");
+  await v.capture("7b-overlook");
+  await v.go(-10.4, -19.6);
+  await v.pass(3);
+  assert.match((await v.beat()).words, /^A ship/);
+  await v.capture("8-headland");
+  const cliff = await v.p.evaluate(() => climb.hears());
+  await v.go(9.2, -51.6);
+  await v.pass(3);
+  f = await v.facts();
+  assert.ok(f.watched && !f.met_dogs, "he can watch before the dogs know");
+  await v.capture("9-ledge");
+  await v.pass(12);
+  assert.equal(await v.beat(), undefined, "overheard words end by themselves");
+  await v.go(17, -47);
+  await v.pass(1.5);
+  f = await v.facts();
+  assert.equal(f.way, "goat");
+  assert.ok(f.met_dogs);
+  boxes += await v.talk(1);
+  await v.pass(1);
+  f = await v.facts();
+  assert.ok(f.welcomed && f.called && !f.disguised);
+  await v.capture("10-own-face");
+  // The sea and the wind are left behind, and the fire is close.
+  const yard = await v.p.evaluate(() => climb.hears());
+  assert.ok(cliff.sea > 5 * yard.sea && cliff.wind > yard.wind);
+  assert.ok(yard.fire > 5 * cliff.fire);
+  assert.deepEqual(v.errors, []);
+  console.log(`goat path: ${boxes} boxes`);
+}
+
+// ───────── Leaving without her advice, and how long each way takes
+async function straightUp() {
+  const v = await visit();
+  await v.meet(0);
+  await v.talk();
+  // The way to town ends where the test does, and he says why.
+  const first = await v.go(44.4, -8.2);
+  await v.pass(1);
+  assert.match((await v.beat()).words, /^That way is the town/);
+  await v.go(1, 0.6);
+  const { time } = await v.go(17, -47.5);
+  assert.ok(
+    first.seen.some((w) => w.includes("Eumaeus")),
+    "she still names him as he goes",
+  );
+  const f = await v.facts();
+  assert.ok(!f.advised && !f.disguised && f.climbed);
+  console.log(`tapping the farm: ${time.toFixed(0)} s`);
+  for (const way of ["road", "goat"])
+    console.log(
+      way,
+      ((await v.p.evaluate((w) => climb.length(w), way)) / 3.63).toFixed(0),
+      "s",
+    );
+  assert.deepEqual(v.errors, []);
+}
+
+// ───────── He walks straight, keeps to a path, and goes round what grows
+async function sureFooted() {
+  const v = await visit();
+  await v.meet(0);
+  await v.talk();
+  const walked = await v.p.evaluate(() => {
+    const canvas = document.querySelector("canvas");
+    canvas.setPointerCapture = () => {};
+    const thumb = (type, clientX, clientY) =>
+      canvas.dispatchEvent(
+        new PointerEvent(type, { pointerId: 7, clientX, clientY }),
+      );
+    const headings = (from, dx, dy, steps) => {
+      climb.put(from.x, from.z);
+      climb.pass(1.5);
+      thumb("pointerdown", 195, 370);
+      thumb("pointermove", 195 + dx, 370 + dy);
+      const out = [];
+      let last = climb.at();
+      for (let i = 0; i < steps; i++) {
+        climb.pass(0.1);
+        const now = climb.at();
+        out.push(Math.atan2(now.x - last.x, now.z - last.z));
+        last = now;
+      }
+      thumb("pointerup", 195 + dx, 370 + dy);
+      return out;
+    };
+    // Over the open meadow south of the well.
+    const open = headings({ x: 16, z: -1 }, -120, 90, 10);
+    const road = climb.way("road"),
+      goat = climb.way("goat");
+    const reach = (p, way) =>
+      Math.min(...way.map((q) => Math.hypot(q.x - p.x, q.z - p.z)));
+    let brushed = 0,
+      strayed = 0;
+    for (const way of [road, goat])
+      for (let i = 3; i + 6 < 54; i += 5) {
+        climb.put(way[i].x, way[i].z);
+        climb.go(way[i + 6].x, way[i + 6].z);
+        for (let k = 0; k < 90 && climb.walking(); k++) {
+          climb.pass(0.1);
+          const p = climb.at();
+          if (climb.beat()?.kind === "speech") return { talked: p };
+          if (Math.min(reach(p, road), reach(p, goat)) > 2.2) strayed++;
+          for (const [x, z, r] of climb.growing())
+            if (Math.hypot(x - p.x, z - p.z) < r * 0.6) brushed++;
+        }
+      }
+    return { bend: Math.max(...open) - Math.min(...open), brushed, strayed };
+  });
+  assert.ok(walked.bend < 0.09, JSON.stringify(walked));
+  assert.equal(walked.brushed, 0, "he walks round trees and bushes");
+  assert.equal(walked.strayed, 0, "a tap along a path keeps him on it");
+  assert.deepEqual(v.errors, []);
+}
+
+// ───────── Sound on a phone that refuses it after a drag, as an iPhone does
+// Nothing jumps from one frame to the next: not his steps, not the camera, and
+// not the shadows, which only move under a cloud.
+async function evenly() {
+  const v = await visit();
+  // Up the road and into a talk with the swineherd, then up the goat path to
+  // where the view opens.
+  for (const [x, z, fresh] of [
+    [19, -40, true],
+    [-4, -30, false],
+    [-4, -30, true],
+  ]) {
+    if (fresh) await v.open("hill");
+    await v.pass(1);
+    const worst = await v.p.evaluate(
+      ([x, z]) => {
+        climb.go(x, z);
+        const worst = { slow: 9, rise: 0, camera: 0, shadows: 0, moved: 0 };
+        let at = climb.at(),
+          view = climb.view(),
+          rise = 0,
+          pan = [0, 0, 0];
+        for (let i = 0; i < 1000; i++) {
+          climb.pass(0.0166);
+          const now = climb.at(),
+            seen = climb.view(),
+            step = Math.hypot(now.x - at.x, now.z - at.z),
+            up = now.y - at.y,
+            by = seen.look.map((n, k) => n - view.look[k]);
+          if (i > 5 && climb.walking()) {
+            worst.slow = Math.min(worst.slow, step);
+            worst.rise = Math.max(worst.rise, Math.abs(up - rise));
+          }
+          if (i > 5)
+            worst.camera = Math.max(
+              worst.camera,
+              Math.hypot(...by.map((n, k) => n - pan[k])),
+            );
+          if (seen.sun !== view.sun) {
+            worst.moved++;
+            worst.shadows = Math.max(worst.shadows, seen.shadows);
+          }
+          at = now;
+          view = seen;
+          rise = up;
+          pan = by;
+        }
+        return worst;
+      },
+      [x, z],
+    );
+    console.log("evenly", JSON.stringify(worst));
+    assert.ok(worst.slow > 0.08, "a bend doesn't cost him ground");
+    assert.ok(worst.rise < 0.02, "he doesn't bob on every slope");
+    assert.ok(worst.camera < 0.2, "the camera never jumps");
+    assert.equal(worst.shadows, 0, "shadows only move when none can be seen");
+    assert.ok(worst.moved <= 4, "and seldom");
+  }
+  assert.deepEqual(v.errors, []);
+}
+
+async function strictPhone() {
+  const context = await phone({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await context.addInitScript(() => {
+    const Real = window.AudioContext;
+    navigator.audioSession = { type: "auto" };
+    window.AudioContext = class extends Real {
+      #allowed = false;
+      get state() {
+        return this.#allowed ? "running" : "suspended";
+      }
+      async resume() {
+        if (window.event?.type !== "click") return;
+        this.#allowed = true;
+        return super.resume();
+      }
+    };
+  });
+  const p = await context.newPage();
+  await p.goto(url);
+  await p.waitForSelector("body.ready");
+  // A click follows its tap a little later, and later still on a slow machine.
+  const clicks = () => p.evaluate(() => window.clicks);
+  const count = () =>
+    p.evaluate(() => {
+      window.clicks = 0;
+      addEventListener("click", () => window.clicks++);
+    });
+  await count();
+  const on = async () => {
+    await p.evaluate(() => climb.draw());
+    return p.locator("#audio").getAttribute("aria-pressed");
+  };
+  const tap = async (...where) => {
+    const before = await clicks();
+    if (where.length) await p.touchscreen.tap(...where);
+    else await p.tap("#audio");
+    await p.waitForFunction((n) => window.clicks > n, before);
+  };
+  const session = () => p.evaluate(() => navigator.audioSession.type);
+  await tap(200, 420);
+  assert.equal(await on(), "false", "silent until he asks");
+  await tap();
+  assert.equal(await on(), "true");
+  assert.equal(await session(), "playback", "heard on a muted phone");
+  await tap();
+  assert.equal(await on(), "false");
+  assert.equal(await session(), "auto");
+  await tap(200, 420);
+  assert.equal(await on(), "false", "off stays off");
+  await tap();
+  // He comes back, and his first touch is a drag, which the phone refuses.
+  await p.reload();
+  await p.waitForSelector("body.ready");
+  await count();
+  const touch = await context.newCDPSession(p);
+  for (const [type, x] of [
+    ["touchStart", 60],
+    ["touchMove", 120],
+    ["touchEnd"],
+  ])
+    await touch.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: x ? [{ x, y: 420 }] : [],
+    });
+  assert.equal(await on(), "false", "the button admits there is no sound yet");
+  // The browser may swallow the tap that follows a swipe, so tap until one lands.
+  for (let i = 0; i < 4 && !(await clicks()); i++) {
+    await p.touchscreen.tap(200, 420);
+    await p.waitForTimeout(500);
+  }
+  assert.equal(await clicks(), 1);
+  assert.equal(await on(), "true", "the first tap that lands brings it back");
+}
+
+// ───────── The day at the farm, once he has eaten
+const fed = {
+  revealed: true,
+  advised: true,
+  climbed: true,
+  met_dogs: true,
+  welcomed: true,
+};
+/** A beggar says his name where the farmhand can hear it. */
+async function nameInTheYard() {
+  const v = await visit({ facts: { ...fed, disguised: true }, x: 19, z: -44 });
+  const farm = () => v.p.evaluate(() => climb.farm());
+  await v.pass(5);
+  assert.ok((await farm()).earshot, "he works beside the farmhand first");
+  await v.seek("Speak to Eumaeus", 3);
+  assert.match((await v.beat()).words, /^Mind your words/);
+  assert.ok(!(await v.beat()).answers.includes("Show him my scar"));
+  await v.say("Tell him my name");
+  assert.equal((await v.facts()).word, "overheard");
+  await v.pass(25);
+  // He sets off, and rests by the road for as long as it takes.
+  const { lad } = await farm();
+  assert.ok(lad.z > -34, JSON.stringify(lad));
+  await v.pass(60);
+  assert.equal((await v.facts()).word, "overheard", "nobody is hurried");
+  await v.seek("Stop the farmhand", 14);
+  await v.capture("11-farmhand");
+  await v.say("Give him my silver to keep quiet");
+  await v.pass(12);
+  assert.equal((await v.facts()).word, "stopped");
+  assert.ok((await farm()).lad.z < -42, "he goes back to his basket");
+  // Eumaeus prays when he comes to the fire. After that the scar can be shown.
+  await v.go(19.5, -48);
+  for (let i = 0; i < 12 && !(await v.facts()).observed; i++) await v.pass(7);
+  assert.ok((await v.facts()).observed, "he overhears the prayer");
+  await v.pass(10);
+  for (let i = 0; i < 12 && (await farm()).earshot; i++) await v.pass(7);
+  await v.seek("Speak to Eumaeus");
+  await v.say("Show him my scar");
+  const f = await v.facts();
+  assert.deepEqual([f.claim, f.suspicion], ["known", 0]);
+  assert.deepEqual(v.errors, []);
+}
+/** A king asks for a quiet word, and the lad who heard nothing says nothing. */
+async function wordUnderTheTree() {
+  const v = await visit({ facts: fed, x: 19, z: -44 });
+  await v.pass(5);
+  await v.seek("Speak to Eumaeus", 3);
+  await v.say("Ask to talk somewhere else");
+  await v.pass(50);
+  const { eumaeus, earshot } = await v.p.evaluate(() => climb.farm());
+  assert.ok(!earshot && eumaeus.x > 22, "he waits under the tree");
+  await v.seek("Speak to Eumaeus");
+  await v.capture("12-under-the-tree");
+  await v.say("Show him my scar");
+  assert.equal((await v.facts()).claim, "known");
+  await v.seek("Speak to the farmhand");
+  assert.match((await v.beat()).words, /^You’ll know more than I do, my lord/);
+  await v.say();
+  await v.pass(8);
+  // Up from the fire again, and nothing has been decided.
+  await v.seek("Sit by the fire", 12);
+  await v.say("Ask about Penelope", "Get up again");
+  assert.ok(!(await v.facts()).slept);
+  await v.night();
+  assert.equal((await v.facts()).word, "quiet");
+  // The page can be closed that morning and opened again.
+  await v.open();
+  assert.equal((await v.facts()).son, "ashore");
+  assert.ok(await v.p.locator("#end").isHidden());
+  // Before nightfall is a moment he can go back to.
+  await v.p.tap("#pause");
+  await v.p.tap("#marks button:nth-child(2)");
+  await v.reopen("#yes");
+  const f = await v.facts();
+  assert.ok(f.claim === "known" && !f.slept && !f.son);
+  assert.ok(await v.p.locator("#end").isHidden());
+  assert.deepEqual(v.errors, []);
+}
+
+// ───────── Telemachus
+const rested = { ...fed, sat: true, slept: true };
+/** The beggar gets his own face back, and his son takes him for a god. */
+async function fatherAndSon() {
+  const v = await visit({
+    facts: { ...rested, disguised: true, claim: "known", heard: true },
+    x: 18.2,
+    z: -51.3,
+  });
+  // A save from before Telemachus had a story picks up at the crossing.
+  await v.dawn();
+  await v.until("the dogs", "climb.beat()?.words.startsWith('Footsteps')");
+  await v.until("the welcome", "climb.facts().son === 'greeted'");
+  await v.pass(5);
+  await v.seek("Sit down with them", 4);
+  assert.match((await v.beat()).words, /^Don’t get up, stranger/);
+  await v.say("Warn him about the suitors’ ship");
+  assert.ok((await v.facts()).confided);
+  await v.until("Athena", "climb.farm().athena");
+  await v.capture("15-athena-comes");
+  await v.seek("Speak to Athena", 5);
+  await v.say("Give me back my own face");
+  await v.until("Athena to go", "!climb.farm().athena");
+  await v.seek("Speak to Telemachus", 6);
+  assert.match((await v.beat()).words, /You must be a god!$/);
+  await v.say();
+  await v.pass(2);
+  await v.capture("16-father-and-son");
+  await v.until("words again", "climb.beat()?.kind === 'speech'");
+  await v.say();
+  await v.until("Eumaeus", "climb.beat()?.who === 'Eumaeus'");
+  await v.say();
+  await v.until("the last card", "!document.getElementById('end').hidden");
+  assert.equal(await v.p.textContent("#ending"), "A trusted household");
+  await v.capture("17-ending");
+  await v.p.evaluate(() => document.querySelector("#stay").click());
+  await v.p.tap("#journal");
+  assert.equal(await v.p.locator("#books details").count(), 4);
+  assert.match(await v.p.textContent("#names"), /He knows you now/);
+  // The last card is still there for someone who comes back to it.
+  await v.p.tap("#close");
+  await v.open();
+  assert.equal(await v.p.textContent("#ending"), "A trusted household");
+  assert.ok(await v.p.locator("#end").isVisible());
+  assert.deepEqual(v.errors, []);
+}
+/** His own face, met on the road, and doubted too often to be left alone. */
+async function strangerToHisSon() {
+  const v = await visit({
+    facts: { ...rested, claim: "doubted", suspicion: 2, pressed: true },
+    x: 18.2,
+    z: -51.3,
+  });
+  await v.dawn(true);
+  await v.pass(2);
+  // Down the road to meet him.
+  await v.p.evaluate(() => climb.go(17.4, -30.6));
+  await v.until("his son", "climb.facts().passed");
+  assert.match((await v.beat()).words, /^Good morning, stranger/);
+  await v.capture("18-on-the-road");
+  // The welcome waits until there is someone to see it.
+  await v.pass(25);
+  assert.equal((await v.facts()).son, "ashore");
+  await v.go(19, -47.5);
+  await v.until("the welcome", "climb.facts().son === 'greeted'");
+  await v.pass(5);
+  await v.seek("Sit down with them", 6);
+  assert.match((await v.beat()).words, /^Stay where you are/);
+  await v.say("Say nothing");
+  await v.until("Athena", "climb.farm().athena");
+  await v.seek("Speak to Athena", 5);
+  await v.say();
+  await v.until("the last card", "!document.getElementById('end').hidden");
+  assert.equal(await v.p.textContent("#ending"), "A missed reunion");
+  assert.deepEqual(v.errors, []);
+}
+/** He takes the road to town before his son has come. */
+async function roadToTown() {
+  const v = await visit({ facts: fed, x: 40, z: -8 });
+  await v.go(44.4, -8.2);
+  assert.match((await v.beat()).words, /^That’s the road to town/);
+  await v.say("Go back to the farm");
+  await v.pass(3);
+  assert.equal(await v.beat(), undefined, "asked once, not at every step");
+  await v.go(34, -8);
+  await v.go(44.4, -8.2);
+  await v.say("Go to town alone");
+  await v.until("the last card", "!document.getElementById('end').hidden");
+  assert.match(await v.p.textContent("#comes"), /^You took the road to town/);
+  assert.deepEqual(v.errors, []);
+}
+
+/** A link opens the climb partway, and leaves his own journey alone. */
+async function links() {
+  const v = await visit({ facts: fed, x: 19, z: -44 });
+  const own = () =>
+    v.p.evaluate(() => localStorage["ithaca-climb@" + location.pathname]);
+  await v.open("hill");
+  // Closing the page kept his journey. Nothing after that may touch it.
+  const before = await own();
+  assert.ok((await v.at()).y < 1 && (await v.facts()).climbed);
+  await v.open("farm");
+  await v.seek("Speak to Eumaeus", 8);
+  assert.equal((await v.beat()).who, "Eumaeus");
+  await v.open("ship");
+  await v.dawn();
+  // Going back to a moment stays in the visit the link began.
+  await v.p.tap("#pause");
+  await v.p.tap("#marks button");
+  await v.reopen("#yes");
+  assert.equal((await v.facts()).son, "ashore");
+  await v.open("reunion");
+  await v.until("Athena", "climb.farm().athena", 20);
+  await v.seek("Speak to Athena", 5);
+  assert.match((await v.beat()).words, /can’t see me/);
+  assert.equal(await own(), before);
+  await v.open();
+  assert.equal((await v.facts()).son, "");
+  assert.deepEqual(v.errors, []);
+}
+
+/** A drop made on purpose is in the report, and time in the menu is not. */
+async function frameDrops() {
+  const v = await visit({ facts: fed, x: 19, z: -44 });
+  const { p } = v;
+  await v.context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await p.tap("#pause");
+  assert.ok(await p.locator("#dropsCopy").isHidden(), "nothing to copy yet");
+  await p.tap("#dropsToggle");
+  await p.tap("#fpsToggle");
+  await p.tap("#close");
+  // Frames at an even pace, but for one that keeps him waiting.
+  const play = (gaps) =>
+    p.evaluate((gaps) => {
+      window.clock ??= performance.now();
+      for (const gap of gaps) climb.draw((window.clock += gap));
+    }, gaps);
+  const even = (n) => Array(n).fill(100),
+    // The first two seconds after a pause are not timed.
+    settle = [500, 500, 500, 500, 500];
+  // Every page here is drawn by one program without a graphics chip, so these
+  // seventy frames are small ones. Large ones keep the other tests waiting.
+  await p.setViewportSize({ width: 130, height: 260 });
+  await play([...settle, ...even(61), 900, ...even(12)]);
+  await p.setViewportSize({ width: 390, height: 780 });
+  // On the same clock as the rest, or it would look like another drop.
+  await play([100]);
+  assert.equal(await p.getAttribute("#fps", "data-drops"), "1");
+  await p.screenshot({ path: `${dir}/20-frame-drops.jpg`, quality: 88 });
+  await p.tap("#pause");
+  await play([3000]);
+  await p.tap("#close");
+  await play([...settle, ...even(3)]);
+  await p.tap("#pause");
+  await p.tap("#dropsCopy");
+  await p.locator("#dropsCopy", { hasText: /^Copied/ }).waitFor();
+  const words = await p.evaluate(() => navigator.clipboard.readText());
+  assert.equal(words, await p.inputValue("#drops"));
+  assert.match(words, /1 drops · 0 skips/);
+  assert.match(words, /Eumaeus’s farm, \(19, -44\), standing, day/);
+  assert.match(words, /longest frame 900 ms, 8 frames lost/);
+  await p.screenshot({ path: `${dir}/21-report.jpg`, quality: 88 });
+  // It goes on after the page is opened again, and is gone once it is off.
+  await v.open();
+  await p.tap("#pause");
+  assert.match(await p.textContent("#dropsToggle"), /On/);
+  await p.tap("#dropsCopy");
+  assert.match(await p.inputValue("#drops"), /longest frame 900 ms/);
+  await p.tap("#dropsToggle");
+  await p.tap("#close");
+  assert.equal(await p.getAttribute("#fps", "data-drops"), null);
+  assert.deepEqual(v.errors, []);
+}
+
+// ───────── The journal and the pause menu, and a journey kept before they existed
+async function pages() {
+  const v = await visit();
+  const { p } = v;
+  const names = () => p.locator("#names strong").allTextContents();
+  // On the unknown shore it gives nothing away.
+  await p.tap("#journal");
+  assert.equal(await p.textContent("#where"), "An unknown shore");
+  assert.deepEqual(await names(), ["Penelope", "Telemachus"]);
+  assert.ok(!(await p.locator("#books details").count()));
+  assert.ok(await p.locator("#lived").isHidden());
+  await p.tap("#close");
+  // Time stands still while he reads.
+  await p.keyboard.press("Escape");
+  assert.ok(await p.locator("#resume").isVisible());
+  assert.ok(await p.locator("#back").isHidden(), "nowhere to go back to yet");
+  const before = await v.at();
+  await p.keyboard.down("ArrowRight");
+  await p.waitForTimeout(500);
+  assert.deepEqual(await v.at(), before);
+  await p.keyboard.up("ArrowRight");
+  await p.keyboard.press("Escape");
+  assert.ok(await p.locator("#panel").isHidden());
+  await p.keyboard.press("j");
+  assert.ok(await p.locator("#notes").isVisible());
+  await p.tap("#close");
+  // The frame rate shows if he asks for it, and is still there next time.
+  assert.ok(await p.locator("#fps").isHidden());
+  await p.tap("#pause");
+  await p.tap("#fpsToggle");
+  assert.match(await p.textContent("#fpsToggle"), /On/);
+  await p.tap("#close");
+  await v.open();
+  assert.ok(await p.locator("#fps").isVisible());
+  await p.evaluate(async () => {
+    for (let i = 0; i < 6; i++) {
+      climb.draw();
+      await new Promise((later) => setTimeout(later, 150));
+    }
+  });
+  assert.match(await p.textContent("#fps"), /^[1-9]\d* FPS$/);
+  await v.capture("19-frame-rate");
+  await p.keyboard.press("f");
+  assert.ok(await p.locator("#fps").isHidden());
+  // An older save has no list of scenes and no moments to go back to.
+  await p.addInitScript(
+    (old) =>
+      localStorage.setItem(
+        "ithaca-climb@" + location.pathname,
+        JSON.stringify(old),
+      ),
+    {
+      facts: {
+        revealed: true,
+        advised: true,
+        climbed: true,
+        met_boy: true,
+        way: "goat",
+      },
+      x: 20,
+      z: -35,
+      finished: false,
+      driven: 0,
+    },
+  );
+  await v.open();
+  await p.tap("#journal");
+  const past = await p.locator("#past p").allTextContents();
+  assert.equal(past.length, 4);
+  assert.match(past[2], /gifts still lying on the sand/);
+  assert.match(past[3], /took you for a suitor/);
+  assert.deepEqual(await names(), [
+    "Penelope",
+    "Telemachus",
+    "Athena",
+    "Eumaeus",
+    "The suitors",
+    "The goat boy",
+  ]);
+  assert.deepEqual(v.errors, []);
+}
+
+try {
+  // Name one to run it alone: npm run test:climb -- byRoad
+  const all = [
+    byRoad,
+    byGoatPath,
+    nameInTheYard,
+    wordUnderTheTree,
+    fatherAndSon,
+    strangerToHisSon,
+    roadToTown,
+    links,
+    frameDrops,
+    straightUp,
+    sureFooted,
+    evenly,
+    strictPhone,
+    pages,
+  ];
+  const only = process.argv.slice(2);
+  const run = all.filter((t) => !only.length || only.includes(t.name));
+  assert.ok(run.length, "no such test");
+  // Four visits at a time. A small machine can't draw them all at once.
+  const waiting = [...run],
+    failed = [];
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      for (let test; (test = waiting.shift());) {
+        const open = [];
+        await pagesOf.run(open, test).catch((e) => {
+          console.error(e);
+          failed.push(test.name);
+        });
+        for (const context of open) await context.close();
+      }
+    }),
+  );
+  assert.deepEqual(failed, []);
+} finally {
+  await browser.close();
+}

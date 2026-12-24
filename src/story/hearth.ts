@@ -144,9 +144,8 @@ function terrace(hall: T.Group) {
     }
   }
 }
-function interior() {
-  const hall = group(scene, 0, top, 0);
-  // The open colonnade looks out onto the water below the palace.
+// The open colonnade looks out onto the water below the palace.
+function outlook(hall: T.Group) {
   terrace(hall);
   const water = group(hall);
   box(water, "#12365e", 33, -2.1, -83, 125, 0.35, 100);
@@ -172,6 +171,11 @@ function interior() {
       0.026,
       0.048,
     );
+}
+// The hill study builds the room without its own hillside and sea.
+export function interior(grounds = true) {
+  const hall = group(scene, 0, top, 0);
+  if (grounds) outlook(hall);
   box(hall, wood, 33.5, -1, -82, 18.8, 1.96, 13.8);
   for (let i = 0; i < 19; i++)
     for (let k = 0; k < 14; k++)

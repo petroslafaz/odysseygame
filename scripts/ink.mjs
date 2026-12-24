@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { compileFile } from "./inkfile.mjs";
 
 // Every script the game loads is compiled here, so the JSON never drifts.
-const scripts = ["homecoming"];
+const scripts = ["homecoming", "climb"];
 // The standalone story is compiled only to prove it still builds.
 compileFile("narrative/Ithaca.ink");
 const check = process.argv.includes("--check");

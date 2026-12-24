@@ -58,6 +58,23 @@ export function toggle() {
   vol.gain.setTargetAtTime(enabled ? 0.8 : 0, ctx.currentTime, 0.18);
   return enabled;
 }
+/** Where to plug in more sounds, or nothing while the sound is off. */
+export const mixer = () => (sounding() ? { ctx, out: vol } : undefined);
+/** Asked for, and really playing. A phone can refuse the first request. */
+export const sounding = () => enabled && ctx.state === "running";
+/** Ask again. Only a touch the phone accepts will be answered. */
+export function wake() {
+  if (enabled && !sounding()) ctx.resume().catch(() => {});
+}
+/** Sleeps with the page and wakes with it. */
+export function rest(asleep: boolean) {
+  if (!ctx) return;
+  if (asleep) ctx.suspend();
+  else ctx.resume();
+}
+export function seaLevel(level: number) {
+  if (ctx && enabled) sea.gain.setTargetAtTime(level, ctx.currentTime, 0.3);
+}
 export function distanceToSea(x: number) {
   if (ctx && enabled)
     sea.gain.setTargetAtTime(
@@ -84,6 +101,33 @@ export function bark() {
     o.start(t);
     o.stop(t + 0.26);
   }
+}
+
+// The pigs, heard before they are seen. Nearer means louder and more of them.
+let nextGrunt = 0;
+export function pigsNearby(distance: number) {
+  if (!enabled || ctx.currentTime < nextGrunt || distance > 30) return;
+  const near = Math.exp(-distance / 9),
+    t = ctx.currentTime + 0.01;
+  nextGrunt = t + 0.12 + Math.random() * (0.35 + 1.6 * (1 - near));
+  const o = ctx.createOscillator(),
+    low = ctx.createBiquadFilter(),
+    gain = ctx.createGain(),
+    pitch = 62 + Math.random() * 55,
+    long = 0.09 + Math.random() * 0.14;
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(pitch * 1.3, t);
+  o.frequency.exponentialRampToValueAtTime(pitch, t + long);
+  low.type = "lowpass";
+  low.frequency.value = 300 + 500 * near;
+  gain.gain.setValueAtTime(0.00001, t);
+  gain.gain.linearRampToValueAtTime(0.012 + 0.05 * near, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.00001, t + long);
+  o.connect(low);
+  low.connect(gain);
+  gain.connect(vol);
+  o.start(t);
+  o.stop(t + long + 0.02);
 }
 
 // Athena shows herself: a rising run of soft bell tones that rings out.
@@ -117,7 +161,7 @@ export function divine() {
 let nextNote = 0,
   beat = 0;
 const melody = [0, 7, 12, 14, 15, 14, 12, 7, 5, 7, 10, 7, 5, 3, 2, 0];
-export function lyre(playing: boolean) {
+export function lyre(playing: boolean, level = 1) {
   if (!playing || !enabled) {
     beat = 0;
     nextNote = 0;
@@ -134,7 +178,7 @@ export function lyre(playing: boolean) {
     string.frequency.value = pitch * harmonic;
     envelope.gain.setValueAtTime(0.00001, now);
     envelope.gain.linearRampToValueAtTime(
-      0.058 / (harmonic * harmonic),
+      (0.058 * level) / (harmonic * harmonic),
       now + 0.012,
     );
     envelope.gain.exponentialRampToValueAtTime(0.00001, now + 1.6 / harmonic);

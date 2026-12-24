@@ -1,0 +1,349 @@
+@import "@fontsource/cinzel/latin-600.css";
+@import "@fontsource/dm-sans/latin-600.css";
+:root {
+  --gold: #ffdb8b;
+  color: #fff7df;
+  background: #153242;
+  font:
+    600 16px/1.45 "DM Sans",
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+canvas {
+  display: block;
+  touch-action: none;
+}
+[hidden] {
+  display: none !important;
+}
+p {
+  margin: 0;
+}
+#mist {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#mist {
+  overflow: hidden;
+}
+/* Painted once, and then only moved. */
+#mist canvas {
+  position: absolute;
+  left: -500px;
+  top: -500px;
+  width: 1000px;
+  height: 1000px;
+  will-change: transform;
+}
+/* Dark for half a breath between two places. */
+#veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: #0b1420;
+  transition: opacity 0.5s;
+}
+#veil.on {
+  opacity: 1;
+}
+/* The same soft dark frame as the game. */
+#vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 49% 44%, transparent 54%, #24172e20 100%),
+    linear-gradient(#12213059, transparent 19%, transparent 80%, #10243540);
+}
+header {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+h1 {
+  flex: 1;
+  margin: 0;
+  font:
+    600 18px/1.2 Cinzel,
+    serif;
+  text-shadow:
+    0 1px 4px #10242e,
+    0 0 14px #10242e;
+}
+button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #ffda8ba1;
+  border-radius: 22px;
+  background: #102434e8;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  box-shadow:
+    0 3px 9px #20162a36,
+    inset 0 0 0 3px #1024347a,
+    inset 0 0 0 4px #ffdf941c;
+}
+header svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The same small display as the game's, under the buttons. */
+#fps {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: #102434e8;
+  color: var(--gold);
+  font-size: 12px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+#fps[data-drops]::after {
+  content: " · drops " attr(data-drops);
+}
+#drops {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1ad6252;
+  border-radius: 12px;
+  background: #0c1c28;
+  color: inherit;
+  /* Any smaller and an iPhone zooms the page in. */
+  font:
+    16px/1.4 "DM Sans",
+    sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#badge {
+  width: 44px;
+  color: var(--gold);
+  filter: drop-shadow(0 3px 5px #0004);
+}
+[aria-pressed="true"] .off,
+[aria-pressed="false"] .on {
+  display: none;
+}
+button[aria-pressed="true"],
+#again {
+  background: var(--gold);
+  color: #112636;
+}
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+#action {
+  position: fixed;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+}
+/* Words that come and go by themselves. */
+#sight,
+#aside,
+#hint {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+#sight.on,
+#aside.on,
+#hint.on {
+  opacity: 1;
+}
+#sight,
+#hint {
+  left: 50%;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  translate: -50%;
+  width: min(420px, 88vw);
+  text-align: center;
+  text-wrap: balance;
+  font-size: 18px;
+  text-shadow:
+    0 0 3px #10242e,
+    0 1px 5px #10242e,
+    0 0 18px #10242e,
+    0 0 30px #10242e;
+}
+#aside {
+  left: 0;
+  top: 0;
+  translate: -50% -100%;
+  width: max-content;
+  max-width: min(290px, 78vw);
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: #fff1cff2;
+  color: #2c2431;
+  font-size: 15px;
+}
+#aside b {
+  display: block;
+  font-size: 13px;
+  color: #8a3b1b;
+}
+#speech,
+#end {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  translate: -50%;
+  width: min(500px, 94vw);
+  padding: 18px 22px;
+  border: 1px solid #e7be72;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #173847, #101d2c);
+  box-shadow: 0 16px 52px #0b112886;
+}
+#speaker {
+  color: var(--gold);
+  font-size: 14px;
+}
+#line {
+  margin: 4px 0 10px;
+  font-size: 17px;
+}
+#next {
+  display: block;
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  padding: 0 4px;
+  pointer-events: none;
+}
+#answers {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+#end button {
+  margin: 14px 8px 0 0;
+}
+/* The journal and the pause menu. */
+dialog {
+  width: min(520px, calc(100vw - 28px));
+  max-height: min(86dvh, 760px);
+  padding: 0 22px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border: 1px solid #e7be72;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #173847, #101d2c);
+  color: inherit;
+  box-shadow: 0 16px 52px #0b112886;
+}
+dialog::backdrop {
+  background: #0d1c2899;
+}
+dialog h2,
+dialog h3,
+#end h2 {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font:
+    600 24px/1.25 Cinzel,
+    serif;
+}
+/* The title stays put, so the words never slide under the button. */
+dialog h2 {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin: 0 -22px;
+  padding: 20px 22px 12px;
+  background: #173847;
+}
+dialog h3 {
+  margin-top: 22px;
+  font-size: 16px;
+}
+dialog p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+#thought {
+  font-style: italic;
+  color: #abebde;
+}
+dialog strong {
+  display: block;
+  font-size: 14px;
+  color: #abebde;
+}
+details {
+  border-bottom: 1px solid #d1ad6252;
+}
+summary {
+  padding: 13px 0;
+  color: var(--gold);
+  cursor: pointer;
+}
+dialog section > button,
+#marks button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  text-align: left;
+}
+#close {
+  position: sticky;
+  z-index: 2;
+  top: 12px;
+  margin-top: 12px;
+  float: right;
+  width: 44px;
+  padding: 0;
+  font-size: 22px;
+}
+#resume,
+#no {
+  background: var(--gold);
+  color: #112636;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sight,
+  #aside,
+  #hint {
+    transition: none;
+  }
+}

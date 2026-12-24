@@ -1,0 +1,229 @@
+// Plays every route through narrative/climb.ink the way the 3D test does.
+import assert from "node:assert/strict";
+import {
+  FACTS,
+  livedThrough,
+  perform,
+  recall,
+} from "../../src/climb/journey.ts";
+
+const taps = { most: 0, total: 0, routes: 0 };
+for (const hide of [true, false])
+  for (const face of ["disguise", "own", "unasked"])
+    for (const way of ["road", "goat"])
+      for (const look of [true, false])
+        for (const call of [true, false]) {
+          const facts = { ...FACTS };
+          let boxes = 0;
+          const said = [];
+          const play = (name, pick = 0) => {
+            const scene = perform(name, facts);
+            for (let beat; (beat = scene.next());) {
+              said.push(beat.words);
+              // Her light and sound begin on this line, so she changes on it.
+              if (beat.reveals) assert.ok(facts.revealed, "seen as she is");
+              if (beat.kind === "speech" && name !== "herdsman") boxes++;
+              if (beat.answers.length) scene.answer(pick);
+            }
+          };
+          play("lost_in_mist");
+          assert.equal(facts.revealed, false);
+          assert.equal(recall(facts)("journal_book", 0), "");
+          play("shepherd");
+          assert.equal(facts.revealed, true);
+          if (hide) {
+            play("cave");
+            play("gifts");
+          }
+          if (face !== "unasked") play("athena", face === "own" ? 1 : 0);
+          play("leave_beach");
+          assert.equal(facts.climbed, true);
+          // The disguise is never given unasked.
+          assert.equal(facts.disguised, face === "disguise");
+          // Whichever way he leaves, he has been told where to go.
+          assert.ok(said.some((s) => s.includes("Eumaeus")));
+          if (!hide) {
+            play("gifts");
+            assert.equal(facts.gifts_hidden, false);
+          }
+          facts.way = way;
+          if (look)
+            for (const s of way === "road"
+              ? ["well", "town_road", "herdsman", "spring"]
+              : ["goat_boy", "headland", "ledge"])
+              play(s);
+          // A save is only the facts.
+          Object.assign(facts, JSON.parse(JSON.stringify(facts)));
+          play("dogs", call ? 1 : 0);
+          assert.equal(facts.called, call);
+          play("gate");
+          assert.equal(facts.welcomed, true);
+          // The boy runs ahead only from a man who looks like a lord.
+          assert.equal(
+            said.some((s) => s.startsWith("The goat boy ran in")),
+            facts.met_boy && !facts.disguised,
+          );
+          // The last line he taps. After it, Eumaeus tells him to look round.
+          const last = said.at(-2);
+          if (!facts.disguised) assert.match(last, /by his name/);
+          else assert.equal(/empty stool/.test(last), facts.watched);
+          assert.ok(boxes <= 12, `${boxes} boxes to tap`);
+          taps.most = Math.max(taps.most, boxes);
+          taps.routes++;
+          // The journal tells this journey back, and only this one.
+          const ask = recall(facts);
+          const past = livedThrough(facts).map((s) => ask("journal_line", s));
+          assert.equal(
+            past.some((s) => s.includes("she made you an old beggar")),
+            facts.disguised,
+          );
+          assert.equal(
+            past.some((s) => s.includes("left the bay")),
+            !hide,
+          );
+          assert.equal(
+            past.some((s) => s.includes("called for help")),
+            call,
+          );
+          for (const i of [0, 1])
+            assert.equal(ask("journal_book", i).split(" / ").length, 4);
+          for (const [i, met] of [
+            [5, facts.met_woman],
+            [6, facts.met_boy],
+            [7, facts.met_herdsman],
+          ])
+            assert.equal(!!ask("journal_person", i), met);
+        }
+console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
+
+// The day at the farm: every order he can do things in, from either face.
+const key = (facts) => JSON.stringify(facts);
+let days = 0;
+for (const disguised of [true, false]) {
+  const morning = {
+    ...FACTS,
+    revealed: true,
+    advised: true,
+    climbed: true,
+    met_dogs: true,
+    welcomed: true,
+    disguised,
+  };
+  const seen = new Set([key(morning)]),
+    waiting = [morning];
+  const nights = new Map();
+  const ends = { claim: new Set(), word: new Set() };
+  /** Plays a scene with every possible set of answers. */
+  const every = (name, before) => {
+    const out = [];
+    const go = (picks) => {
+      const facts = { ...before },
+        scene = perform(name, facts);
+      let i = 0;
+      for (let beat; (beat = scene.next());) {
+        if (!beat.answers.length) continue;
+        assert.ok(beat.answers.length <= 4, "no long lists");
+        if (i < picks.length) scene.answer(picks[i++]);
+        else {
+          beat.answers.forEach((_, k) => go([...picks, k]));
+          return;
+        }
+      }
+      out.push(facts);
+    };
+    go([]);
+    return out;
+  };
+  while (waiting.length) {
+    const now = waiting.pop(),
+      say = recall(now)("to_say"),
+      // The farmhand is in the yard unless he has gone down the road.
+      ladHome = now.word === "quiet" || now.word === "stopped",
+      tries = [["fire", now]];
+    if (say === "anywhere" && ladHome)
+      tries.push(["farmer", { ...now, earshot: true }]);
+    if (say) tries.push(["farmer", { ...now, earshot: false }]);
+    if (!now.observed) tries.push(["prayer", now]);
+    if (now.word === "overheard" || (!now.heard && now.word !== "spread"))
+      tries.push(["farmhand", now]);
+    for (const [name, before] of tries)
+      for (const next of every(name, before)) {
+        if (next.claim === "known" && before.claim !== "known") {
+          assert.equal(before.earshot, false, "the scar is shown in private");
+          assert.ok(!disguised || before.observed || before.weaving);
+        }
+        if (next.word === "overheard" && before.word !== "overheard")
+          assert.ok(before.earshot, "only a lad in earshot can hear");
+        assert.ok(next.suspicion >= 0);
+        if (next.staying) {
+          const [slept] = every("night", { ...next, staying: false });
+          assert.ok(slept.slept);
+          assert.notEqual(slept.word, "overheard", "by morning it has arrived");
+          const ask = recall(slept);
+          assert.equal(ask("journal_book", 1).split(" / ").length, 4);
+          for (const scene of ["farmer", "prayer", "fire", "farmhand", "night"])
+            assert.ok(ask("journal_line", scene));
+          ends.claim.add(slept.claim);
+          ends.word.add(slept.word);
+          days++;
+          nights.set(key(slept), slept);
+          continue;
+        }
+        const settled = { ...next, earshot: false };
+        if (seen.has(key(settled))) continue;
+        seen.add(key(settled));
+        waiting.push(settled);
+      }
+  }
+  // Telemachus, after every night there can be.
+  const endings = new Set();
+  for (const slept of nights.values()) {
+    const [landed] = every("voyage", slept);
+    assert.equal(landed.son, "ashore");
+    const [greeted] = every("footsteps", landed);
+    for (const next of every("message", greeted)) {
+      assert.equal(next.son, "alone");
+      // Only something he has learnt is worth telling.
+      assert.ok(!next.confided || next.heard || next.weaving);
+      for (const after of every("visit", next)) {
+        const doubted = next.suspicion >= 2 && !next.confided;
+        if (doubted) assert.notEqual(after.son, "chosen");
+        const last =
+          after.son === "chosen"
+            ? ["reveal", "embrace", "homeward"].reduce(
+                (facts, scene) => every(scene, facts)[0],
+                after,
+              )
+            : every("leaves", after)[0];
+        const ask = recall(last);
+        assert.equal(ask("ending_card").split(" / ").length, 2);
+        for (const i of [2, 3])
+          assert.equal(ask("journal_book", i).split(" / ").length, 4);
+        // Whoever goes on to the palace goes there as a beggar.
+        assert.ok(last.aged || last.disguised);
+        // What the farm decided still tells.
+        if (last.son === "known") {
+          if (last.word === "spread") assert.equal(last.ended, "rumour");
+          else if (last.suspicion && !last.confided)
+            assert.equal(last.ended, "uneasy");
+          else
+            assert.equal(
+              last.ended,
+              last.claim === "known" ? "household" : "secret",
+            );
+        }
+        endings.add(last.ended);
+      }
+    }
+  }
+  assert.deepEqual([...endings].sort(), [
+    "household",
+    "missed",
+    "rumour",
+    "secret",
+    "uneasy",
+  ]);
+  assert.deepEqual([...ends.claim].sort(), ["doubted", "known", "none"]);
+  assert.deepEqual([...ends.word].sort(), ["quiet", "spread", "stopped"]);
+}
+console.log(`farm: ${days} ways to reach the night`);

@@ -365,7 +365,7 @@ export function square() {
       );
   }
 }
-function goat(i: number) {
+export function goat(i: number) {
   const g = group(scene, 24.8 + i * 1.05, top, -4.1 + (i % 2) * 1.02),
     body = group(g);
   const wool = ["#ffebc2", "#d28a52", "#fff7df"][i],

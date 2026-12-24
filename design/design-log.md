@@ -6,6 +6,111 @@
 
 [Game brief](game-brief.md) · [Working method](working-method.md) · [Player attitudes](player-attitudes.md) · [Open ideas](#open-ideas) · [Build history](#build-history) · [How to update](#how-to-update)
 
+## Recording frame drops
+
+24 December 2026 · Issue #63 · Tooling, on the climb
+
+Petros sees the climb hold 60 frames a second on his iPhone, with occasional drops. The pause menu can now record them: how bad, where, how much was drawn, and what one-off work came just before. “Copy report” gives plain text to paste. The report stays on the phone and nothing is sent. The code is in `src/ui/drops.ts`.
+
+**The first report, 24 December.** Average 58, one stall of 85 ms at the farm. Petros saw 48 as the view turned to the sea and more dips at the farm, which the recorder missed. Found by measuring on a computer, and fixed:
+
+- **Drawn for the first time in the middle of a move.** The ship and its surroundings were first sent to the graphics chip as the view left the fire. Everything is now drawn once behind the loading screen.
+- **The walking map** was worked out when someone first needed a way round, during the landing. It is now ready before he is up.
+- **Four small lights** were paid for by every pixel, lit or not. There is now one, which goes to the fire nearest the view (`src/climb/lantern.ts`). The farm draws about a fifth faster on the test computer and looks the same.
+- **The recorder** now also catches long, shallow slowdowns, and lists the camera’s moves apart from the places.
+
+**The second report, the same day.** Average 60, up from 58, with no drops during the arrival. The longest frame of our own code there was 16 ms. At the farm 0.7% of frames still come late, one or two at a time, with nothing in the game before most of them. They are left alone.
+
+**The third report, the same day, and “jerky movement occasionally” at 60 FPS.** Two kinds of cause, and both are changed. Petros has not yet played the result.
+
+Movement that was uneven although every frame came on time, found by measuring how far things move from one frame to the next:
+
+- **The camera** left at full speed in one frame whenever a talk opened, and at the lookouts. It now gathers speed and loses it. The largest jump is under a third of what it was.
+- **His steps** were short at every bend and he bobbed on small slopes. Bends in his way are now rounded where there is room, and his height is smoothed.
+- **The shadows** hopped about twice a second on the way up. They now move two or three times on a climb, while a cloud covers the sun and none can be seen (*invented*, staging only).
+- **The clock.** Phones round a frame’s time to whole milliseconds, so his steps were long and then short. `src/ui/steady.ts` evens them out.
+
+Real dips in the report:
+
+- **47 FPS on the unknown shore.** Probably the mist: it was painted anew, as large as the screen, at every step. It is now painted once and moved.
+- **50 FPS as the view leaves for the ship at night.** All shadows were redrawn in the middle of that move. The sun now comes round while he sleeps, before the view leaves. Whether that is the whole cause needs another report from the phone.
+
+**The fourth report, the same day: “Felt better”.** The dip on the unknown shore is gone. Leaving for the ship fell from 2.8 to 1.0 seconds at 50 FPS. One freeze of 98 ms was left at the farm, as in the first report. It came when the talk at the gate ended and Eumaeus set off on his round. He looked for his way for the first time, and the search went over the whole island. It now stops once the place is found, with the same ways as before in 600 trials, and the first search is made while the page loads.
+
+**Where the climb lives.** Once this work is merged, the climb is published at `climb/` beside the main game, which stays as it is until #61.
+
+## Telemachus comes home
+
+23 December 2026 · Issue #60 · [Experiment 016](experiments/016-telemachus-comes-home.md) · Episode, on the climb
+
+**What changed.** The climb now runs to the end of Book 16. While Odysseus sleeps, the player watches Telemachus’s ship pass the suitors in the dark and come into the bay where Odysseus woke. Then Telemachus walks up the same road, and the player can wait for him or go down to meet him. All five endings from the main game can be reached.
+
+**Athena.** She left for good when Odysseus climbed (#56). Homer brings her back here, so she returns for this one scene and gives him his own face before he goes to his son.
+
+**After Petros played, 23 December.** Athena now changes shape on the line that brings her light and sound. The pause menu can show the frame rate, as in the main game. Shadows are redrawn about half as often on the way up.
+
+**The arrival, again.** Petros missed the charm of the main game’s crossing. The three fades to black are gone. One look now goes from the fire to the ship, into the bay as day breaks, and back up the hill ahead of Telemachus.
+
+**Open.** Petros has not said how the reunion landed.
+
+## A day at the farm
+
+23 December 2026 · Issue #59 · [Experiment 015](experiments/015-a-day-at-the-farm.md) · Rule change, on the climb
+
+**Decision.** Petros chose “Explore freely, you choose the night”. The list, the three actions and the rope are gone. Eumaeus, his prayer, the fire and the farmhand stay.
+
+**What changed.** The climb no longer stops at the bread. Where people stand decides who hears: a name said beside the farmhand sets off down the road with him, and the same name under the big tree does not. Night falls only when Odysseus says he will stay by the fire. This also settles #34, because there are no options left to explain.
+
+**Homer, inference, invented.** Labelled beat by beat in the experiment note. The tale, the prayer, the cloak and Eumaeus asleep outside are *Homer*. The farmhand is *invented*.
+
+**Open.** Petros has not played it. Leaving for town early waits for #60.
+
+## The climb from the beach to the farm
+
+21 December 2026 · Issue #56 · [Experiment 014](experiments/014-the-climb.md) · Rule change, tested apart from the game
+
+**Decision.** Petros chose “Build it, Athena leaves”: the disguise can only be taken on the beach, and she goes to Sparta for good once he climbs. This holds for the test. The live game still has the late disguise (#26).
+
+**What changed.** A separate page at `climb/` in each preview (`src/climb/`, `narrative/climb.ink`). The beach, two ways up, the spring under Raven’s Rock, a headland over the suitors’ ship, and Eumaeus’s farm, ending at the bread. Nobody speaks until he walks up to them, and thoughts fade by themselves.
+
+**Homer, inference, invented.** Labelled scene by scene in the experiment note. The second way up, the ledge, the reflection and the sight of the ship are *invented*.
+
+**Evidence.** Scripted walks at phone size only.
+
+**After Petros played it, 22 December.** “Very generic and empty.” The road and the farm were revised first: Homer’s walled yard and twelve sties, the herd outside, the day’s boar going down to the suitors, and terraces gone to ruin. The beach and the goat path are unchanged. He then found it “industrial”, without charm, so the twelve matching sties became five crooked round ones and the paving became worn earth. **Lesson:** accuracy in numbers can cost charm. Handmade, uneven and few comes first.
+
+**The same night.** Evening light that follows his height, Homer’s olive and cave at the harbour, and a new palette. The palette comes from a painted picture Petros shared as “warm”. It is a guide for colour and light, not for detail: the blocky people and the reed roof stay.
+
+**The goal Petros set, 22 December.** The wider world should reach the same charm as the smaller world in the main game. A side by side comparison led to green groves, fewer bare rocks, something handmade on each stretch, and goats, birds and a wordless first view of the palace on the goat path. **Lesson:** the small island is charming because no screen of it is without a tree, a made thing or a living thing. Hold every screen of the wide one to that.
+
+**The same evening.** “Too many flowers, the path feels off and we are still not there.” The path had no edge and the ground was crumpled everywhere. **Lesson:** charm needs quiet ground. Paths with clear edges, stone steps where it climbs, wide meadows, and only a few drifts of flowers.
+
+**Late evening, 22 December.** Petros chose sound by place and people who answer the face he chose at the beach. A king’s face frightens the people it belongs to, since only suitors look like that now. The goat boy carries it to the farm. This is the gossip idea in #28 and #29, tried small. Sound waits for the speaker button, and then plays even on a muted iPhone. The live game’s sound still stays silent there.
+
+**The eighth pass.** Petros put the two beaches side by side and found the main one cosier. It is a small room: rock, steps, boat and water close on every side, and somebody’s roof at the top. The climb’s beach is now a cove like that, with a fisherman’s hut (*invented*) where the two ways part. **Lesson to test:** a wide world needs small sheltered places with open hillside between them.
+
+**Tested with people, 23 December.** Petros had people play both. The climb is the winner: they liked the space and the exploration, and found the look as good or better. Walking felt wrong at times (fixed the same day) and some things looked out of their time. **Decided:** the climb becomes the way forward, Books 13 to 16 first, ending with the reunion (#57 to #61). The town, palace and bow are a later tranche. The look stays as it is until those are in place (#62).
+
+**The pages around it (#58, polish).** The climb has the main game’s loading screen, a journal and a pause menu. The journal holds only what has happened, so it never reads as a list of tasks. From the pause menu he can go back to three earlier moments or start again, and both ask first. The restart button left the top of the screen, where a stray tap could end a journey.
+
+**Open.** Which things looked out of their time, and what to borrow from the film *The Return*.
+
+## A hilly Ithaca, seen in 3D
+
+21 December 2026 · Issue #54 · Concept only
+
+**Question.** Would the game feel less on rails if the island were a hill the player climbs?
+
+**Prompt.** Petros: too many dialogue pop-ups and thoughts, everything too close together, and flat after the farm. The player should go up to see the town, further up to the palace, and up stairs inside it.
+
+**What changed.** A separate page at `hills/` in each preview (`src/ui/hillStudy.ts`, `src/world/hill.ts`). It uses the game's own hut, houses, spring, palace court, Penelope's room, trees and people on one climbing road, with a short steep stair from the town to the palace. The playable island, story and timing are unchanged.
+
+**Homer, inference, invented.** Rugged Ithaca, the spring on the way to town and the upper rooms are *Homer*. The heights are *inference*. The sites of town and palace, and the steep stair, are *invented*.
+
+**Evidence.** Scripted page check at phone size only. The road is about 178 units, or 49 seconds at the playable walking speed.
+
+**Open.** Petros has not seen it yet. How long the climb should be, what is found along it, and which conversations stay are all undecided.
+
 ## Thatch or clay on Eumaeus’s hut
 
 **20 December 2026 · Polish · [#48](https://github.com/petroslafaz/odysseygame/issues/48) · Decided: tied reeds (C)**
