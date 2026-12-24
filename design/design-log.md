@@ -19,7 +19,7 @@ Petros sees the climb hold 60 frames a second on his iPhone, with occasional dro
 - **Four small lights** were paid for by every pixel, lit or not. There is now one, which goes to the fire nearest the view (`src/climb/lantern.ts`). The farm draws about a fifth faster on the test computer and looks the same.
 - **The recorder** now also catches long, shallow slowdowns, and lists the camera’s moves apart from the places.
 
-**Open.** Whether his phone now holds 60 there. A second report will tell.
+**The second report, the same day.** Average 60, up from 58, with no drops during the arrival. The longest frame of our own code there was 16 ms. At the farm 0.7% of frames still come late, one or two at a time, with nothing in the game before most of them. They are left alone.
 
 ## Telemachus comes home
 
