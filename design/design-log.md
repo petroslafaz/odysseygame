@@ -35,6 +35,8 @@ Real dips in the report:
 - **47 FPS on the unknown shore.** Probably the mist: it was painted anew, as large as the screen, at every step. It is now painted once and moved.
 - **50 FPS as the view leaves for the ship at night.** All shadows were redrawn in the middle of that move. The sun now comes round while he sleeps, before the view leaves. Whether that is the whole cause needs another report from the phone.
 
+**The fourth report, the same day: “Felt better”.** The dip on the unknown shore is gone. Leaving for the ship fell from 2.8 to 1.0 seconds at 50 FPS. One freeze of 98 ms was left at the farm, as in the first report. It came when the talk at the gate ended and Eumaeus set off on his round. He looked for his way for the first time, and the search went over the whole island. It now stops once the place is found, with the same ways as before in 600 trials, and the first search is made while the page loads.
+
 ## Telemachus comes home
 
 23 December 2026 · Issue #60 · [Experiment 016](experiments/016-telemachus-comes-home.md) · Episode, on the climb

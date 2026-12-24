@@ -1568,6 +1568,8 @@ function rehearse() {
   for (const o of hidden) o.visible = false;
   for (const o of culled) o.frustumCulled = true;
   survey();
+  // The first search for a way is the slowest by far. Let nobody wait for it.
+  for (const { at } of goals) route(at, gate);
 }
 function frame(now: number) {
   if (!frames) rehearse();

@@ -606,7 +606,13 @@ export function route(from: Spot, to: Spot): Spot[] {
   const aim = ground(to.x, to.z);
   let end = start,
     gap = Infinity;
-  for (let b = 0; b < queue.length; b++)
+  // Once he is beside the place, anything nearer to it is found a few steps on.
+  // Searching the rest of the island would hold up the picture.
+  for (
+    let b = 0;
+    b < queue.length && !(gap < pitch && b > cost[end] * 2 + 12);
+    b++
+  )
     for (const i of queue[b] ?? []) {
       if (Math.floor(cost[i] * 2) < b) continue;
       const s = at(i),
