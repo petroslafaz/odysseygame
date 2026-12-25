@@ -3,10 +3,18 @@ import * as T from "three";
 import { scene } from "./world/art";
 
 export function createView() {
-  const renderer = new T.WebGLRenderer({
-    antialias: true,
-    powerPreference: "high-performance",
-  });
+  // Some machines (a guest session on a Mac, for one) refuse the first request
+  // and hand back a broken context. Ask again for less before giving up.
+  const renderer = (() => {
+    try {
+      return new T.WebGLRenderer({
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return new T.WebGLRenderer({ antialias: false });
+    }
+  })();
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;

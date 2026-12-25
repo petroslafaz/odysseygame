@@ -124,7 +124,12 @@
           boot.appendChild(p);
         }
         addEventListener("error", function (e) {
-          say("Error: " + (e.message || "script failed to load"));
+          var m = e.message || "script failed to load";
+          say(
+            /getShaderPrecisionFormat|WebGL/i.test(m)
+              ? "This browser session cannot draw 3D graphics (WebGL is off or unavailable). Try another user account or browser."
+              : "Error: " + m,
+          );
         });
         addEventListener("unhandledrejection", function (e) {
           say("Error: " + (e.reason && (e.reason.message || e.reason)));
