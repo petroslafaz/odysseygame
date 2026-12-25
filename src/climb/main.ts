@@ -59,7 +59,10 @@ import {
   start,
   townGate,
   townSpring,
+  townSquare,
   townward,
+  argosAt,
+  lanewayHouses,
   type Spot,
 } from "./land";
 import { daylight } from "./evening";
@@ -71,6 +74,7 @@ import { saveSlot } from "./from";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
 import { doorway, smooth, telemachus, type Coming } from "./telemachus";
+import { boyAt, weaverAt, bakerAt } from "./upper";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
@@ -84,6 +88,8 @@ document.body.prepend(renderer.domElement);
 const el = (id: string) => document.getElementById(id)!;
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
+// Where the lane first shows him the palace walls above the roofs.
+const upperLook = { x: 23.4, z: -73 };
 const set = build(),
   outskirts = set.town;
 const own = human("king"),
@@ -179,6 +185,8 @@ try {
     facts = { ...FACTS, ...kept.facts };
     // The story used to stop at the bread. Now it goes on from there.
     finished = kept.finished && !!facts.ended;
+    // The town used to end at its wall. Now it goes on to the stable doors.
+    if (facts.at_town && !facts.at_palace) finished = false;
     drivenBefore = kept.driven ?? 0;
     pos.set(kept.x, 0, kept.z);
     // The dogs and the bread are one meeting. Take it again from the dogs.
@@ -194,6 +202,11 @@ try {
 openEast(facts.set_out);
 Object.assign(pos, free(pos));
 pos.y = ground(pos.x, pos.z);
+// Whoever sets out from the farm has Eumaeus beside him, wherever he is kept.
+if (facts.set_out && !facts.early) {
+  const beside = free({ x: pos.x - 1.3, z: pos.z });
+  swineherd.root.position.set(beside.x, ground(beside.x, beside.z), beside.z);
+}
 
 // ───────── Conversations and passing words
 
@@ -225,9 +238,12 @@ function remember(name: Mark["name"], { x, z }: Spot) {
   marks = marks.filter((mark) => mark.name !== name);
   marks.push({ name, facts: { ...facts }, x, z, driven, lived: [...lived] });
 }
+/** What Argos last did: lift, wag or dies. It stays so. */
+let argosDid = "";
 function forward() {
   beat = playing?.next();
   saidAt = t;
+  if (beat?.cue) argosDid = beat.cue;
   if (!beat) {
     const then = after;
     if (playingName === "shepherd") remember("mist", pos);
@@ -806,14 +822,14 @@ let turn = 0,
   side = 1;
 /** What has come of it all, on the last card. */
 function theEnd() {
-  const town = facts.at_town,
+  const town = facts.at_palace,
     [title, words] = recall(facts)(town ? "town_card" : "ending_card").split(
       " / ",
     );
   el("ending").textContent = title;
   el("comes").textContent = words;
   el("continued").innerHTML = town
-    ? "<b>To be continued.</b> Argos, the courtyard and the hall aren’t built on the hill yet. An older game, on a smaller island, goes on to the bow."
+    ? "<b>To be continued.</b> The courtyard, the hall and Penelope aren’t built on the hill yet. An older game, on a smaller island, goes on to the bow."
     : "<b>Morning.</b> The road to town is open.";
   el("setout").hidden = town;
   el("onward").hidden = !town;
@@ -1020,7 +1036,9 @@ function notice() {
     sound.divine();
   }
   if (vanishes && t > vanishes) visiting = false;
-  if (facts.set_out && !playing && !endAt) {
+  // Words in the air don't hold him up in the town. The next person speaks over them.
+  const wordsDone = !playing || (!talking() && t - saidAt > 1.2);
+  if (facts.set_out && wordsDone && !endAt) {
     if (!facts.met_goatherd && outskirts.near(pos)) {
       stop();
       begin("melanthius", outskirts.herder, () => outskirts.leads());
@@ -1029,8 +1047,15 @@ function notice() {
       (far(pos, townGate) < 3.6 ||
         (pos.x < townGate.x + 1.2 && Math.abs(pos.z - townGate.z) < 6))
     ) {
-      stop();
-      begin("town_edge", undefined, () => (endAt = t + 2.5));
+      // He walks on while it fades. No card stops him here any more.
+      begin("town_edge");
+    } else if (facts.at_town) {
+      if (!facts.met_baker && far(pos, bakerAt) < 3.8) begin("baker");
+      else if (!facts.met_weaver && far(pos, weaverAt) < 3.6) begin("weaver");
+      else if (!facts.met_lad && far(pos, boyAt) < 3.6) begin("lad");
+      else if (!facts.saw_hall && far(pos, upperLook) < 3.2) begin("upper");
+      else if (!facts.at_palace && far(pos, argosAt) < 3.6)
+        begin("argos", undefined, () => (endAt = t + 3.2));
     }
   }
   if (playing || dogsAt || !facts.climbed) return;
@@ -1179,6 +1204,16 @@ function others(dt: number) {
     prince.left = work.eumaeus(moment(eumaeusGoal)) || prince.left;
   else comesOut(dt, speaker === "Eumaeus");
   outskirts.update(t, dt, pos, speaker, facts.bore, talking());
+  set.upper.update(
+    t,
+    dt,
+    pos,
+    speaker,
+    facts.bore,
+    facts.word,
+    facts.aged || facts.disguised,
+    facts.at_palace && !argosDid ? "dies" : argosDid,
+  );
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = spare.clone().set(pos.x - yard.x, top, pos.z - yard.z);
   const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
@@ -1339,6 +1374,8 @@ const rooms: [Spot, number][] = [
   [farm, 14],
   [townSpring, 5],
   [townGate, 6],
+  [townSquare, 7],
+  [argosAt, 6],
 ];
 let closeness = 1,
   wideOpen = 0,
@@ -1459,7 +1496,11 @@ function placeName() {
   if (!facts.revealed) return "An unknown shore";
   if (inCave()) return "The cave of the Nymphs";
   if (inYard(pos.x, pos.z)) return "Eumaeus’s farm";
+  if (facts.set_out && far(pos, argosAt) < 6) return "The stable doors";
   if (facts.set_out && far(pos, townGate) < 9) return "The wall of the town";
+  if (facts.set_out && pos.z < -66 && pos.x > 24 && pos.x < 44) return "The town";
+  if (facts.set_out && pos.z < -66 && pos.x <= 24 && pos.x > -6)
+    return "Below the palace walls";
   if (facts.set_out && far(pos, townSpring) < 6)
     return "The spring on the road";
   if (facts.set_out && pos.x > 47) return "The road to town";
@@ -1822,6 +1863,14 @@ if (checking)
         pos.set(x, ground(x, z), z);
       },
       growing: () => growing,
+      ground: (x: number, z: number) => ground(x, z),
+      houses: () => lanewayHouses,
+      upper: () => ({
+        shut: set.upper.shutAt(),
+        bread: set.upper.breadAt(),
+        argos: { x: set.upper.argos.x, z: set.upper.argos.z },
+        cue: argosDid,
+      }),
       cost: () => ({ ...renderer.info.render }),
       draw: (now = performance.now()) => frame(now),
       walking: () => !!path.length,

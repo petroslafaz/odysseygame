@@ -34,6 +34,7 @@ import type { Chapter } from "../story/story";
 import { palaceAbove } from "./home";
 import { bush, waysides } from "./wayside";
 import { townside } from "./town";
+import { upperTown } from "./upper";
 import { cove } from "./cove";
 import { harbour } from "./harbour";
 import { flowers, homestead, neglected } from "./homestead";
@@ -141,11 +142,12 @@ export function build() {
   growth();
   legacyWorld(false);
   // Whatever the old layout left where the new road runs is taken away.
-  const onRoad = clearRoadside(2.6);
+  const onRoad = clearRoadside(3.2);
   for (const layer of [land, plants])
     for (const o of [...layer.children])
       if (onRoad(o.position.x, o.position.z)) layer.remove(o);
-  const town = townside();
+  const town = townside(),
+    upper = upperTown();
   bake(land);
   breeze();
   for (const o of plants.children)
@@ -157,6 +159,7 @@ export function build() {
     gifts,
     nymphs,
     town,
+    upper,
     /** Put the chest somewhere: in his arms, or down again. */
     place(p: T.Vector3, angle: number, held: boolean) {
       chest.position.copy(p).sub(giftsMoved);

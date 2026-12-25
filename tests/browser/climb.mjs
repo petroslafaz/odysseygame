@@ -774,12 +774,12 @@ async function fatherAndSon() {
   await v.open();
   assert.equal(await v.p.textContent("#ending"), "A trusted household");
   assert.ok(await v.p.locator("#end").isVisible());
-  // The morning card offers the road. The older link waits at the wall.
+  // The morning card offers the road. The older link waits at the stable doors.
   assert.match(await v.p.textContent("#continued"), /road to town is open/);
   assert.ok(await v.p.isVisible("#setout"));
   assert.ok(await v.p.isHidden("#onward"));
   await v.p.evaluate(() => {
-    climb.set({ at_town: true });
+    climb.set({ at_town: true, at_palace: true });
     climb.finish();
   });
   // The older game goes on from the same ending, on the road to town.
@@ -906,12 +906,69 @@ async function roadUpToTown() {
   // He drives his goats on ahead, and is gone by the time anyone is at the wall.
   const wall = await v.go(44.2, -64.4);
   assert.ok(wall.time < 90, `the climb took ${wall.time} s`);
-  await v.until("the last card", "!document.getElementById('end').hidden", 45);
+  await v.until("the wall", "climb.facts().at_town", 45);
+  // The wall is no longer the end. Nothing stops him there, and no card comes.
+  await v.pass(25);
+  assert.equal(await v.p.isHidden("#end"), true);
+  assert.equal(await v.beat(), undefined);
+  assert.deepEqual(v.errors, []);
+}
+
+/** Up through the town to the stable doors (issue #71): one walk, no box, and
+ * a card only after Argos. */
+async function upTheTown() {
+  const v = await visit();
+  await v.open("town");
   assert.equal((await v.facts()).at_town, true);
-  assert.match(await v.p.textContent("#ending"), /^The town wall/);
-  assert.match(await v.p.textContent("#comes"), /answered back/);
+  // From the wall to the square and up the steep lane to the doors.
+  const lane = [
+    [36.4, -70.2],
+    [35.4, -72],
+    [32.6, -72.6],
+    [28.6, -75.2],
+    [25.4, -73.8],
+  ];
+  for (const [x, z] of lane) {
+    const walk = await v.go(x, z);
+    assert.notEqual(walk.stopped, "speech", `a box stopped him at ${x}, ${z}`);
+    assert.ok(walk.time < 60, `${walk.time} s to ${x}, ${z}`);
+  }
+  const met = await v.facts();
+  assert.ok(met.met_baker && met.met_weaver && met.saw_hall, "the town was met");
+  assert.equal(met.at_palace, false);
+  assert.equal(await v.p.isHidden("#end"), true);
+  await v.go(20.4, -71.2);
+  await v.until("Argos", "climb.facts().at_palace", 20);
+  await v.until("the last card", "!document.getElementById('end').hidden", 70);
+  assert.equal((await v.p.evaluate(() => climb.upper())).cue, "dies");
+  assert.match(await v.p.textContent("#ending"), /^The stable doors/);
+  assert.match(await v.p.textContent("#comes"), /courtyard/);
   assert.equal(await v.p.isHidden("#setout"), true);
   assert.deepEqual(v.errors, []);
+}
+
+/** What the spring saw is on the faces in the lane: a shutter, a cloth over
+ * the loaves, bread held out. Nothing is said about it. */
+async function whatTheLaneSaw() {
+  for (const [bore, shut, bread, covered] of [
+    ["endured", false, true],
+    ["answered", true, false],
+    ["marked", true, true],
+  ]) {
+    const v = await visit();
+    await v.open("town");
+    await v.p.evaluate((b) => climb.set({ bore: b, met_weaver: true, met_baker: true }), bore);
+    // Near the weaver's door, then in the square.
+    await v.go(35.8, -72.8);
+    await v.pass(4);
+    const first = await v.p.evaluate(() => climb.upper());
+    assert.equal(first.shut > 0.8, shut, `${bore}: the shutter ${first.shut}`);
+    await v.go(30.4, -74);
+    await v.pass(3);
+    const second = await v.p.evaluate(() => climb.upper());
+    assert.equal(second.bread > 0.8, bread, `${bore}: the bread ${second.bread}`);
+    assert.deepEqual(v.errors, []);
+  }
 }
 
 /** A beggar who says nothing is left alone. A lord is looked over. */
@@ -1127,6 +1184,8 @@ try {
     strangerToHisSon,
     roadToTown,
     roadUpToTown,
+    upTheTown,
+    whatTheLaneSaw,
     whatTheSpringSaw,
     settingOut,
     links,

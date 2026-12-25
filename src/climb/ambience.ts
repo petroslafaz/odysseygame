@@ -1,6 +1,6 @@
 import { lyre, mixer, seaLevel } from "../sound";
 import { clamp, sin } from "../world/art";
-import { flagged, headland, overlook, pool, shore } from "./land";
+import { flagged, headland, home, overlook, pool, shore } from "./land";
 import type { Spot } from "./land";
 
 // What he hears depends on where he stands. Everything is made here from noise
@@ -35,7 +35,11 @@ export function levels({ him, still, indoors, hearth }: Heard) {
     spring: indoors ? 0.25 : Math.exp(-far(him, pool) / 4.5),
     fire,
     // The wind brings the suitors' music down from the house.
-    lyre: lookout ? clamp((still - 0.8) / 3) : 0,
+    lyre: Math.max(
+      lookout ? clamp((still - 0.8) / 3) : 0,
+      // Up in the town it is never far off, and loud at the stable doors.
+      him.z < -62 ? clamp(1 - far(him, home) / 38) * 0.9 : 0,
+    ),
   };
 }
 

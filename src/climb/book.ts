@@ -35,7 +35,7 @@ const titled = (title: string, words: string) =>
 function journal(facts: Facts, lived: SceneName[]) {
   const ask = recall(facts);
   const listed = (name: string) =>
-    Array.from({ length: 12 }, (_, i) => ask(name, i))
+    Array.from({ length: 14 }, (_, i) => ask(name, i))
       .filter(Boolean)
       .map((row) => row.split(" / "));
   el("where").textContent = ask("journal_place");

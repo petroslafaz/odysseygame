@@ -65,6 +65,31 @@ const hill: Moment = {
 const spring: Moment = { ...road, x: 61.2, z: -21.5 };
 // The same morning, just outside the town gate.
 const entrance: Moment = { ...road, x: 43.2, z: -62 };
+// The same morning, just inside the wall. He has borne the kick at the spring.
+const town: Moment = {
+  facts: {
+    ...road.facts,
+    met_goatherd: true,
+    bore: "endured",
+    at_town: true,
+  },
+  lived: [...road.lived, "melanthius", "town_edge"],
+  x: 40.6,
+  z: -65.9,
+};
+// Past the square and up the steep lane, a few paces below the stable doors.
+const palace: Moment = {
+  facts: {
+    ...town.facts,
+    met_weaver: true,
+    met_baker: true,
+    met_lad: true,
+    saw_hall: true,
+  },
+  lived: [...town.lived, "weaver", "baker", "lad", "upper"],
+  x: 26.4,
+  z: -74.8,
+};
 const moments: Record<string, Moment> = {
   hill,
   farm,
@@ -73,6 +98,8 @@ const moments: Record<string, Moment> = {
   road,
   spring,
   entrance,
+  town,
+  palace,
 };
 
 /** The starts the pause menu offers, in the order of the journey. */
@@ -84,6 +111,8 @@ export const starts: { key: string; label: string }[] = [
   { key: "road", label: "The road to town" },
   { key: "spring", label: "The spring" },
   { key: "entrance", label: "The town entrance" },
+  { key: "town", label: "Inside the town wall" },
+  { key: "palace", label: "Below the stable doors" },
 ].filter((s) => s.key in moments);
 
 /** Opens the page at one of those starts. It has its own save, so the real journey stays. */
