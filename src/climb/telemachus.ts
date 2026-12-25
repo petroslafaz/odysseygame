@@ -181,7 +181,9 @@ export function telemachus() {
       }
       const away = state === "gone";
       son.root.visible =
-        (touched || !!state) && !(away && (facts.early || far(p, town) < 0.4));
+        (touched || !!state) &&
+        !facts.set_out &&
+        !(away && (facts.early || far(p, town) < 0.4));
       if (!son.root.visible) {
         son.pose(t, 0, dt);
         return;

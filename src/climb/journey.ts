@@ -43,6 +43,10 @@ export const FACTS = {
   aged: false,
   early: false,
   ended: "",
+  set_out: false,
+  met_goatherd: false,
+  bore: "",
+  at_town: false,
 };
 export type Facts = typeof FACTS;
 export type SceneName =
@@ -76,13 +80,18 @@ export type SceneName =
   | "reveal"
   | "embrace"
   | "homeward"
-  | "east_road";
+  | "east_road"
+  | "setout"
+  | "melanthius"
+  | "town_edge";
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */
   kind: "speech" | "aside" | "sight";
   who: string;
   words: string;
   reveals: boolean;
+  /** Melanthius's boot lands on this line. */
+  kicks: boolean;
   /** Answers offered with this line. */
   answers: string[];
 };
@@ -153,6 +162,7 @@ export function perform(name: SceneName, facts: Facts) {
       who: speaker ?? aside ?? "",
       words,
       reveals: tags.includes("reveal"),
+      kicks: tags.includes("kick"),
       answers: story.canContinue
         ? []
         : story.currentChoices.map((choice) => choice.text),

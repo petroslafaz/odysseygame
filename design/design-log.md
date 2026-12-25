@@ -22,6 +22,12 @@
 
 **Dropped:** leading on into the old town, and one set of story files for both games.
 
+## The road to town on the hill
+
+25 December 2026 · Issue #66 · Episode · [Experiment 017](experiments/017-the-road-to-town.md) · Awaiting Petros’s playthrough
+
+The first stretch past the reunion. On the last card, *Set out for town* starts the next morning with Eumaeus beside him. The road runs east and then up the island’s flank to a spring and a town wall. At the spring Melanthius insults and kicks the beggar (*Homer*, Od. 17), and the player can say nothing or answer quietly (*invented*). What he did reaches the people at the gate by a look, a shut door or a man running ahead. Nothing on screen says so. Preserve: Books 13 to 16 and the five endings. The road past the farm stays shut until the reunion is over. `?from=road` replays it. **Not built:** the town inside the wall, Argos and the palace.
+
 ## Recording frame drops
 
 24 December 2026 · Issue #63 · Tooling, on the climb
@@ -421,3 +427,17 @@ The skiff label and thought, the other two scenery thoughts and the journal's on
 
 ### Words appear one at a time (#67, polish)
 **Question.** Does revealing each word in turn invite the eye to read, where a whole box at once invites a tap past it? **Prompt.** Petros: the text appears in one go, which invites the player to move on; one word at a time over 1 to 2 seconds would draw the eye along the line, not letter by letter. **Change.** Speech, asides and sights reveal word by word over 1 to 2 seconds. The pace follows speech: longer words are held a little, and commas and full stops leave a pause, each line eases in and out, and each word fades in softly instead of popping on (Petros found an even pace monotonous). All words are in place from the start, hidden, so nothing reflows. A tap during the reveal shows the rest, and a second tap moves on. Choices appear only when their line has finished. Wording, choices and consequences are unchanged. **Evidence.** Scripted climb checks, updated to wait out the reveal. Petros has not played it yet. **Open.** Whether 1 to 2 seconds is right on a phone.
+
+- Road to town, after Petros's first play: the houses by the road and on the hill now copy the fisherman's hut (rough plaster, tied-reed roof, plain door), set back from the road with doors toward it. No blue shutters or bright laundry. The tree on the road moved off it.
+
+- Road to town, second play: Melanthius's scene is now all tappable boxes (the boot, Odysseus's answer, Eumaeus's prayer, Melanthius's parting), so nothing flashes by as he walks off. The woman and child wait beside the wall, off the road. The little offering table at Arethusa's spring is gone (it had no one who used it).
+
+- Farm, after Petros's play: the red-and-cream striped awning is plain undyed cloth, and the pigs are cut to a handful that barely drift (they stand and root rather than slide).
+
+- Trees that hide Odysseus from the camera now fade smoothly (true transparency) instead of the dotted see-through (src/climb/seen.ts). Petros chose the soft fade on Dec 25.
+
+- Test link `?from=spring` starts the morning of setting out a few steps below Melanthius's spring (src/climb/from.ts).
+
+- Text boxes have two looks (Petros chose, Dec 25): the dark box for other people, with their role under the name (from src/people/people.ts), and the parchment box for what Odysseus thinks or decides. Odysseus's role reads "You · King of Ithaca", or "A beggar on the road" while disguised.
+
+- How a line of text is shown (Petros chose, Dec 25): plain floating text for Odysseus's passing thoughts, a small bubble (aside) for others speaking in passing, the dark box for a real conversation with a choice in it, the parchment box for his decisions. In Book 17 the lines after the choice at the spring (Eumaeus's prayer, Melanthius's parting) and the "marked" branch are bubbles. Earlier books still use boxes for some passing talk; ticket #70 covers the rest.

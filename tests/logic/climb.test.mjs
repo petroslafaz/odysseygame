@@ -213,6 +213,29 @@ for (const disguised of [true, false]) {
             );
         }
         endings.add(last.ended);
+        // The next morning: the road to town, whatever the ending was.
+        const [out] = every("setout", last);
+        assert.equal(out.set_out, true);
+        const boxes = new Set();
+        for (const met of every("melanthius", out)) {
+          assert.equal(met.met_goatherd, true);
+          boxes.add(met.bore);
+          const [there] = every("town_edge", met);
+          assert.equal(there.at_town, true);
+          const card = recall(there)("town_card").split(" / ");
+          assert.equal(card.length, 2);
+          // The wall remembers what the spring saw, and nothing more.
+          assert.equal(/answered back/.test(card[1]), met.bore === "answered");
+          const say = recall(there);
+          assert.ok(say("journal_line", "melanthius"));
+          assert.equal(say("journal_book", 4).split(" / ").length, 4);
+        }
+        // A beggar can bear it or answer. A lord is only looked over.
+        const beggar = last.aged || last.disguised;
+        assert.deepEqual(
+          [...boxes].sort(),
+          beggar ? ["answered", "endured"] : ["marked"],
+        );
       }
     }
   }

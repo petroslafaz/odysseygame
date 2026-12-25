@@ -25,6 +25,10 @@ export const start = { x: 0.9, z: 2.7 },
   backGap = { x: 10.8, z: -49 },
   herdAt = { x: 18.4, z: -16, w: 4.6, d: 2.6 },
   townward = { x: 44.4, z: -8.2 },
+  /** The spring by the road up to town, where the goatherd waters his goats (Od. 17). */
+  townSpring = { x: 64.2, z: -30.4, y: 9.4 },
+  /** The gap in the town wall, on the east side of the houses under the palace. */
+  townGate = { x: 43.2, z: -65, y: 19.4 },
   /** Where the goat path opens, and what he sees from there. */
   overlook = { x: -5.6, z: -31 },
   home = { x: 6.5, z: -78, y: 24.5 },
@@ -143,6 +147,44 @@ const toTown: [number, number, number][] = [
   [39, 3.5, -8],
   [50, 3.3, -8.4],
 ];
+/** On from where the low track ends: broad, and climbing round the island's
+ * east flank to the wall of the town. */
+export const townRoad = curve([
+  [50, 3.3, -8.4],
+  [57, 4, -12],
+  [61.5, 6, -19],
+  [62, 8.2, -26],
+  [60.6, 9.6, -30.4],
+  [60, 10.8, -34],
+  [58, 13, -40],
+  [54.5, 14.2, -46],
+  [51.5, 15.4, -52],
+  [49, 16.6, -57],
+  [47.2, 17.8, -61.5],
+  [45.2, 18.9, -64.2],
+  [43, 19.4, -65],
+]);
+/** The houses beside the road, set back from it with their doors toward it. */
+export const townHouses = (
+  [
+    [0.58, -1, 5.6, 0.95],
+    [0.7, 1, 5.4, 0.85],
+    [0.83, -1, 5.8, 1],
+  ] as const
+).map(([u, side, dist, size]) => {
+  const p = townRoad.getPointAt(u),
+    q = townRoad.getPointAt(Math.min(1, u + 0.01)),
+    l = Math.hypot(q.x - p.x, q.z - p.z),
+    nx = ((q.z - p.z) / l) * side,
+    nz = (-(q.x - p.x) / l) * side;
+  return {
+    x: p.x + nx * dist,
+    z: p.z + nz * dist,
+    y: p.y,
+    turn: Math.atan2(-nx, -nz),
+    size,
+  };
+});
 export const road = flighted(winding);
 /** Eumaeus's man takes the day's boar down it and off to town. */
 export const droving = curve([...winding.slice(4, 15).reverse(), ...toTown]);
@@ -176,30 +218,39 @@ export const tracks = [
     [-10.6, 6.2, -19.6],
   ]),
 ];
-const ways = [road, goatPath, ...tracks].map((c, i) => ({
-  // The road is broad, the others narrow.
-  narrow: i ? 0.65 : 0,
+const allWays = [road, goatPath, ...tracks, townRoad];
+const ways = allWays.map((c) => ({
+  town: c === townRoad,
+  // The roads are broad, the others narrow.
+  narrow: c === road || c === townRoad ? 0 : 0.65,
   marks: c.getSpacedPoints(Math.round(c.getLength() * 1.6)),
 }));
 // The marks in short runs, each with a circle round it, so that whole runs too
 // far off to matter are passed over. This is asked a great many times.
-const runs = ways.flatMap(({ marks, narrow }) =>
+const runs = ways.flatMap(({ marks, narrow }, way) =>
   Array.from({ length: Math.ceil(marks.length / 8) }, (_, i) => {
     const part = marks.slice(i * 8, i * 8 + 8),
       { x, z } = part[part.length >> 1];
     return {
       part,
       narrow,
+      town: allWays[way] === townRoad,
       x,
       z,
       r: Math.max(...part.map((p) => Math.hypot(p.x - x, p.z - z))),
     };
   }),
 );
-export function nearest(x: number, z: number) {
+/** The land and the trees from the beach to the farm were settled before the
+ * road to town was built. While they are laid out, the world is asked as it
+ * was, so that none of them moves. */
+let legacy = false;
+export const legacyWorld = (on: boolean) => (legacy = on);
+function nearestIn(x: number, z: number, withTown: boolean) {
   let distance = Infinity,
     y = 0;
   for (const run of runs) {
+    if (run.town && !withTown) continue;
     const spare = distance - run.narrow + run.r,
       a = run.x - x,
       b = run.z - z;
@@ -216,6 +267,7 @@ export function nearest(x: number, z: number) {
   }
   return { distance, y };
 }
+export const nearest = (x: number, z: number) => nearestIn(x, z, !legacy);
 /** Is there a stone step underfoot? */
 export function flagged(x: number, z: number) {
   const { marks } = ways[0];
@@ -227,11 +279,12 @@ export function flagged(x: number, z: number) {
   );
 }
 /** The height of the ways round about, for the banks between them. */
-function between(x: number, z: number, closest: number) {
+function between(x: number, z: number, closest: number, withTown: boolean) {
   let sum = 0,
     weight = 0;
-  for (const { marks, narrow } of ways)
+  for (const { marks, narrow, town } of ways)
     for (const p of marks) {
+      if (town && !withTown) continue;
       const d = Math.hypot(p.x - x, p.z - z) + narrow - closest;
       if (d > 3) continue;
       const w = Math.exp(-3 * d);
@@ -306,7 +359,15 @@ function climb(z: number) {
   }
   return 27;
 }
-const pads = [
+const pads: {
+  x: number;
+  z: number;
+  y: number;
+  w: number;
+  d: number;
+  soft: number;
+  town?: boolean;
+}[] = [
   { x: cave.x, z: cave.z + 0.3, y: 0.04, w: 2.9, d: 2.6, soft: 0.8 },
   { ...hutAt, y: 2.55, w: 2.2, d: 2, soft: 1.6 },
   { ...farm, soft: 2.2 },
@@ -318,8 +379,19 @@ const pads = [
   { x: pool.x, z: pool.z - 0.8, y: pool.y, w: 4.8, d: 3.8, soft: 2.4 },
   { ...headland, y: 6.2, w: 1.8, d: 1.8, soft: 1.8 },
   { ...ledge, y: 15.6, w: 0.9, d: 0.9, soft: 1.2 },
+  { ...townSpring, w: 2.8, d: 2.4, soft: 2.4, town: true },
+  { ...townGate, w: 2.4, d: 2.4, soft: 2.4, town: true },
+  ...townHouses.map((h) => ({
+    x: h.x,
+    z: h.z,
+    y: h.y,
+    w: 2.6 * h.size,
+    d: 2.2 * h.size,
+    soft: 2.6,
+    town: true,
+  })),
 ];
-function rise(x: number, z: number) {
+function rise(x: number, z: number, withTown = true) {
   let h =
     climb(z) + 0.8 * sin(x * 0.17 + z * 0.11) + 0.5 * sin(x * 0.37 - z * 0.23);
   h *= smooth(0.7, 5.5, shore(x, z));
@@ -331,15 +403,18 @@ function rise(x: number, z: number) {
   h = Math.max(h, 2.5 * smooth(0.2, 1.5, shore(x, z)));
   h = mix(0.03, h, smooth(0, 0.9, beyondSand(x, z)));
   for (const p of pads) {
+    if (p.town && !withTown) continue;
     const away = Math.hypot(
       Math.max(0, Math.abs(x - p.x) - p.w),
       Math.max(0, Math.abs(z - p.z) - p.d),
     );
     h = mix(p.y, h, smooth(0.2, p.soft, away));
   }
-  const { y, distance: d } = nearest(x, z);
+  const { y, distance: d } = nearestIn(x, z, withTown);
   return mix(
-    d > 1.4 && d < 5.5 ? mix(y, between(x, z, d), smooth(1.4, 2, d)) : y,
+    d > 1.4 && d < 5.5
+      ? mix(y, between(x, z, d, withTown), smooth(1.4, 2, d))
+      : y,
     h,
     // The steps and the cave stand clear of the rock beside them.
     (x < 8 && z > -4.4) || (x < 1.4 && z > -10)
@@ -352,12 +427,32 @@ function rise(x: number, z: number) {
 const pitch = 0.4,
   west = -18,
   north = -104,
-  cols = 176,
+  cols = 210,
   rows = 286;
 const grid = new Float32Array(cols * rows);
 for (let j = 0; j < rows; j++)
   for (let i = 0; i < cols; i++)
     grid[j * cols + i] = rise(west + i * pitch, north + j * pitch);
+// What the old stretches looked like, where the new road has changed them.
+const patch = new Map<number, number>();
+{
+  const marks = ways.find((w) => w.town)!.marks,
+    reach = Math.ceil(10 / pitch),
+    seen = new Set<number>();
+  for (const m of marks) {
+    const ci = Math.round((m.x - west) / pitch),
+      cj = Math.round((m.z - north) / pitch);
+    for (let j = cj - reach; j <= cj + reach; j++)
+      for (let i = ci - reach; i <= ci + reach; i++)
+        if (i >= 0 && i < cols && j >= 0 && j < rows)
+          if (Math.hypot(i - ci, j - cj) * pitch <= 10) seen.add(j * cols + i);
+  }
+  for (const k of seen) {
+    const x = west + (k % cols) * pitch,
+      z = north + Math.floor(k / cols) * pitch;
+    patch.set(k, rise(x, z, false));
+  }
+}
 function at(i: number) {
   return {
     x: west + (i % cols) * pitch,
@@ -370,9 +465,10 @@ export function ground(x: number, z: number) {
     i = Math.floor(u),
     j = Math.floor(v),
     k = j * cols + i;
+  const cell = (n: number) => (legacy ? (patch.get(n) ?? grid[n]) : grid[n]);
   return mix(
-    mix(grid[k], grid[k + 1], u - i),
-    mix(grid[k + cols], grid[k + cols + 1], u - i),
+    mix(cell(k), cell(k + 1), u - i),
+    mix(cell(k + cols), cell(k + cols + 1), u - i),
     v - j,
   );
 }
@@ -382,7 +478,7 @@ export function hillside() {
   carve({
     x: west,
     z: north,
-    wide: 70,
+    wide: 84,
     deep: 114,
     // Earth lies under the stone steps, never through them.
     ground: (x, z) => ground(x, z) - (flagged(x, z) ? 0.22 : 0),
@@ -432,6 +528,20 @@ export function grows(x: number, z: number, r: number, trunk = 0) {
   const room = Math.max(trunk, Math.min(r, nearest(x, z).distance - 1.5));
   if (room > 0.15) solid(x, z, room);
 }
+/** Take away whatever was put down where the road to town now runs. */
+export function clearRoadside(radius: number) {
+  const marks = ways.find((w) => w.town)!.marks;
+  const onRoad = (x: number, z: number) =>
+    marks.some((m) => Math.hypot(m.x - x, m.z - z) < radius) ||
+    townHouses.some((h) => Math.hypot(h.x - x, h.z - z) < 4.2);
+  for (const list of [blocks, growing])
+    for (let i = list.length - 1; i >= 0; i--)
+      if (onRoad(list[i][0], list[i][1])) list.splice(i, 1);
+  squares = new Map();
+  blocks.forEach(sort);
+  links = undefined;
+  return onRoad;
+}
 /** Something he has to walk round until it is moved. */
 export function movable(x: number, z: number, r: number) {
   const block: Block = [x, z, r];
@@ -447,11 +557,18 @@ export function movable(x: number, z: number, r: number) {
 export const wall = (x0: number, z0: number, x1: number, z1: number) => {
   sheds.push([x0, z0, x1, z1]);
 };
+/** The road past the farm is shut until the reunion is over. */
+let eastOpen = false;
+export function openEast(open: boolean) {
+  if (open === eastOpen) return;
+  eastOpen = open;
+  links = undefined;
+}
 export function clear(x: number, z: number) {
   return (
     shore(x, z) > 0.9 &&
     x > west + 2 &&
-    x < 46 &&
+    x < (eastOpen ? 66 : 46) &&
     z > -66 &&
     !squares
       .get(square(x, z))
@@ -498,7 +615,7 @@ function toil(a: Spot, b: Spot) {
   return ((sum / n) * far) / pitch;
 }
 const beaten = ways.map(({ narrow }, i) => {
-  const c = [road, goatPath, ...tracks][i];
+  const c = allWays[i];
   return {
     half: narrow ? 0.95 : 1.35,
     marks: c.getSpacedPoints(Math.round(c.getLength() * 3)),

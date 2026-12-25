@@ -38,8 +38,39 @@ const hill: Moment = {
     lived: [...ship.lived, "voyage", "morning", "footsteps", "message"],
     x: 18.2,
     z: -51.3,
+  },
+  // The morning after the reunion, at the gate, with the road to town open.
+  road: Moment = {
+    facts: {
+      ...reunion.facts,
+      son: "known",
+      confided: true,
+      shown: true,
+      aged: true,
+      ended: "secret",
+      set_out: true,
+    },
+    lived: [
+      ...reunion.lived,
+      "visit",
+      "reveal",
+      "embrace",
+      "homeward",
+      "setout",
+    ],
+    x: 19.9,
+    z: -36.4,
   };
-const moments: Record<string, Moment> = { hill, farm, ship, reunion };
+// The same morning, a few steps below the spring where Melanthius waits.
+const spring: Moment = { ...road, x: 61.2, z: -21.5 };
+const moments: Record<string, Moment> = {
+  hill,
+  farm,
+  ship,
+  reunion,
+  road,
+  spring,
+};
 
 /** Where this page keeps its save. A link's moment is put there once. */
 export function saveSlot(usual: string) {
