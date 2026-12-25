@@ -29,7 +29,6 @@ import {
   townGate,
   townLane,
   townSquare,
-  wall,
   type Spot,
 } from "./land";
 import { bush } from "./wayside";
@@ -259,8 +258,8 @@ export function upperTown() {
   bake(mound);
 
   // ───────── The palace: what is walled off, and the gate
-  // The court and the house stand behind their wall. Nobody walks in there yet.
-  wall(home.x - 11.8, home.z - 9.5, home.x + 11.3, home.z + 6.0);
+  // The wall round the court, and the walls of the house, are put down with the
+  // court itself (court.ts). Here is only the gate.
   const gx = courtGate.x,
     gz = courtGate.z,
     gy = ground(gx, gz + 0.5);

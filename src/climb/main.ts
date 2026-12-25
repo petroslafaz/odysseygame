@@ -61,6 +61,7 @@ import {
   townSpring,
   townSquare,
   townward,
+  home,
   argosAt,
   lanewayHouses,
   type Spot,
@@ -75,6 +76,17 @@ import { lantern } from "./lantern";
 import { followHim } from "./seen";
 import { doorway, smooth, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
+import {
+  chiefAt,
+  deepInHall,
+  inCourt,
+  inHall,
+  jarsAt,
+  maidAt,
+  medonAt,
+  princeAt,
+  servantAt,
+} from "./court";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
@@ -240,10 +252,13 @@ function remember(name: Mark["name"], { x, z }: Spot) {
 }
 /** What Argos last did: lift, wag or dies. It stays so. */
 let argosDid = "";
+/** What the court last did: the stool Antinous throws. It stays so. */
+let courtDid = "";
 function forward() {
   beat = playing?.next();
   saidAt = t;
-  if (beat?.cue) argosDid = beat.cue;
+  if (beat?.cue === "stool") courtDid = "stool";
+  else if (beat?.cue) argosDid = beat.cue;
   if (!beat) {
     const then = after;
     if (playingName === "shepherd") remember("mist", pos);
@@ -447,7 +462,7 @@ const argosSpot = new T.Vector3(
 );
 function lookAtArgos() {
   stop();
-  begin("argos", argosSpot, () => (endAt = t + 3.2));
+  begin("argos", argosSpot);
 }
 const argosGoal: Goal = {
   at: argosSpot,
@@ -664,6 +679,46 @@ const joinGoal: Goal = {
       }),
   };
 goals.push(joinGoal, athenaGoal, princeGoal, argosGoal);
+
+// ───────── The court and the hall (issue #77)
+// Nothing here stops him with a box unless he walks up to someone. The jug and
+// the maid are asked for, as the hound is: he takes the one, and she takes his word.
+goals.push(
+  {
+    at: set.court.servant,
+    reach: 1.9,
+    label: "Take the jug",
+    open: () =>
+      facts.in_court && facts.jug === "" && !facts.met_jars && !talking(),
+    begin: () => begin("jug", set.court.servant),
+  },
+  {
+    at: set.court.maid,
+    reach: 1.9,
+    label: "Speak to the maid",
+    open: () => facts.struck && !facts.word_sent && !talking(),
+    begin: () =>
+      begin("word", set.court.maid, () => {
+        endAt = t + 3.4;
+      }),
+  },
+);
+/** What the house does as he comes into it, in the order it meets him. */
+function inTheHouse() {
+  const c = set.court;
+  if (!facts.in_court) {
+    if (inCourt(pos)) begin("court");
+  } else if (!facts.met_medon && far(pos, medonAt) < 3.2) begin("medon", c.medon);
+  else if (!facts.met_jars && far(pos, c.melanthius) < 3.4)
+    begin("jars", c.melanthius);
+  else if (!facts.in_hall && inHall(pos)) begin("hall");
+  else if (facts.in_hall) {
+    if (!facts.met_prince && far(pos, c.prince) < 2.9) begin("prince", c.prince);
+    else if (!facts.fed && deepInHall(pos)) begin("bread");
+    else if (facts.fed && !facts.struck && far(pos, c.chief) < 2.9)
+      begin("footstool", c.chief);
+  }
+}
 // He closed the page somewhere in between.
 if (facts.slept && !facts.son) {
   asleepAt = 0.01;
@@ -845,7 +900,7 @@ function theEnd() {
   el("ending").textContent = title;
   el("comes").textContent = words;
   el("continued").innerHTML = town
-    ? "<b>To be continued.</b> The courtyard, the hall and Penelope aren’t built on the hill yet. An older game, on a smaller island, goes on to the bow."
+    ? "<b>To be continued.</b> Penelope, the night and the bow aren’t built on the hill yet. An older game, on a smaller island, goes on to the bow."
     : "<b>Morning.</b> The road to town is open.";
   el("setout").hidden = town;
   el("onward").hidden = !town;
@@ -1078,6 +1133,7 @@ function notice() {
       else if (!facts.saw_hall && far(pos, upperLook) < 3.2) begin("upper");
       // Argos is not met by walking past. He is looked at, or he is left.
       else if (!facts.at_palace && looking(argosAt, 2.6)) lookAtArgos();
+      else if (facts.at_palace) inTheHouse();
     }
   }
   if (playing || dogsAt || !facts.climbed) return;
@@ -1155,13 +1211,17 @@ function escort(dt: number, speaks: boolean) {
     // At the stable doors he stands off to the east, clear of the hound.
     atDoors =
       playingName === "argos" || (facts.at_palace && far(pos, argosAt) < 6),
-    behind = atDoors
+    // Once he is under the hall's roof Eumaeus stays by the porch, where a swineherd stands.
+    inside = facts.in_court && inHall(pos),
+    behind = inside
+      ? { x: home.x + 2.8, z: home.z + 0.7 }
+      : atDoors
       ? { x: pos.x + 1.9, z: pos.z + 0.7 }
       : {
           x: pos.x - 1.7 * sin(turn) + 1.2 * Math.cos(turn),
           z: pos.z - 1.7 * Math.cos(turn) - 1.2 * sin(turn),
         },
-    close = far(p, pos) < (talking() ? 2.6 : 2.3);
+    close = !inside && far(p, pos) < (talking() ? 2.6 : 2.3);
   const gone = close
     ? 0
     : trails(
@@ -1241,6 +1301,12 @@ function others(dt: number) {
     facts.aged || facts.disguised,
     facts.at_palace && !argosDid ? "dies" : argosDid,
   );
+  set.court.update(t, dt, pos, {
+    facts,
+    speaker,
+    cue: courtDid,
+    carrying: facts.jug === "carried",
+  });
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = spare.clone().set(pos.x - yard.x, top, pos.z - yard.z);
   const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
@@ -1403,6 +1469,8 @@ const rooms: [Spot, number][] = [
   [townGate, 6],
   [townSquare, 7],
   [argosAt, 6],
+  [{ x: home.x, z: home.z + 2 }, 11],
+  [{ x: home.x, z: home.z - 5 }, 6],
 ];
 let closeness = 1,
   wideOpen = 0,
@@ -1532,6 +1600,8 @@ function placeName() {
   if (!facts.revealed) return "An unknown shore";
   if (inCave()) return "The cave of the Nymphs";
   if (inYard(pos.x, pos.z)) return "Eumaeus’s farm";
+  if (facts.in_court && inHall(pos)) return "The hall";
+  if (facts.in_court && inCourt(pos)) return "The court";
   if (facts.set_out && far(pos, argosAt) < 6) return "The stable doors";
   if (facts.set_out && far(pos, townGate) < 9) return "The wall of the town";
   if (facts.set_out && pos.z < -66 && pos.x > 24 && pos.x < 44)
@@ -1918,6 +1988,13 @@ if (checking)
         bread: set.upper.breadAt(),
         argos: { x: set.upper.argos.x, z: set.upper.argos.z },
         cue: argosDid,
+      }),
+      court: () => ({
+        roof: set.court.roofSeen(),
+        jug: set.court.jugAt(),
+        melanthius: { x: set.court.melanthius.x, z: set.court.melanthius.z },
+        eumaeus: { x: swineherd.root.position.x, z: swineherd.root.position.z },
+        stool: courtDid,
       }),
       cost: () => ({ ...renderer.info.render }),
       draw: (now = performance.now()) => frame(now),

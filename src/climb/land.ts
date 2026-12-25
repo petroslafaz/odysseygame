@@ -423,7 +423,8 @@ const pads: {
   // The well, and the slope where the herd roots.
   { x: 20, z: -4.6, y: 2.4, w: 2.4, d: 1.5, soft: 2 },
   { ...herdAt, y: 5.5, w: herdAt.w + 0.8, soft: 2.4 },
-  { ...home, w: 11.5, d: 7.5, soft: 3.5 },
+  // The court and the hall: flat from the gate to the back wall.
+  { ...home, z: home.z - 1, w: 11.5, d: 8.5, soft: 3.5 },
   { ...overlook, y: 10.9, w: 1.2, d: 1.2, soft: 1.4 },
   { x: pool.x, z: pool.z - 0.8, y: pool.y, w: 4.8, d: 3.8, soft: 2.4 },
   { ...headland, y: 6.2, w: 1.8, d: 1.8, soft: 1.8 },

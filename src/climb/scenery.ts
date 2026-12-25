@@ -32,6 +32,7 @@ import { offering } from "../story/gifts";
 import { homecoming } from "../story/return";
 import type { Chapter } from "../story/story";
 import { palaceAbove } from "./home";
+import { court as courtyard } from "./court";
 import { bush, waysides } from "./wayside";
 import { townside } from "./town";
 import { upperTown } from "./upper";
@@ -147,7 +148,8 @@ export function build() {
     for (const o of [...layer.children])
       if (onRoad(o.position.x, o.position.z)) layer.remove(o);
   const town = townside(),
-    upper = upperTown();
+    upper = upperTown(),
+    court = courtyard();
   bake(land);
   breeze();
   for (const o of plants.children)
@@ -160,6 +162,7 @@ export function build() {
     nymphs,
     town,
     upper,
+    court,
     /** Put the chest somewhere: in his arms, or down again. */
     place(p: T.Vector3, angle: number, held: boolean) {
       chest.position.copy(p).sub(giftsMoved);
