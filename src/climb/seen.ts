@@ -1,6 +1,6 @@
 import * as T from "three";
 
-// Leaves between the camera and Odysseus thin out round him, so that he is
+// Leaves between the camera and Odysseus fade softly round him, so that he is
 // never lost behind a tree. The tree keeps its shape and its shadow.
 const him = { value: new T.Vector3() },
   toCamera = { value: new T.Vector3(0, 28, 31).normalize() };
@@ -28,11 +28,11 @@ export function thinning(material: T.Material) {
  vec3 off=leafAt-him;
  float nearer=dot(off,toCamera);
  if(nearer>.5){
-  float keep=.14+.86*smoothstep(.75,1.75,length(off-nearer*toCamera));
-  vec2 cell=floor(gl_FragCoord.xy);
-  if(fract(52.9829189*fract(dot(cell,vec2(.06711056,.00583715))))>keep) discard;
+  diffuseColor.a*=.16+.84*smoothstep(.4,2.2,length(off-nearer*toCamera));
  }`,
       );
   };
+  // The fade is true transparency, so it is smooth rather than dotted.
+  material.transparent = true;
   material.needsUpdate = true;
 }

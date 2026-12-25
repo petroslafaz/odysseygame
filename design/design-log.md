@@ -433,3 +433,5 @@ The skiff label and thought, the other two scenery thoughts and the journal's on
 - Road to town, second play: Melanthius's scene is now all tappable boxes (the boot, Odysseus's answer, Eumaeus's prayer, Melanthius's parting), so nothing flashes by as he walks off. The woman and child wait beside the wall, off the road. The little offering table at Arethusa's spring is gone (it had no one who used it).
 
 - Farm, after Petros's play: the red-and-cream striped awning is plain undyed cloth, and the pigs are cut to a handful that barely drift (they stand and root rather than slide).
+
+- Trees that hide Odysseus from the camera now fade smoothly (true transparency) instead of the dotted see-through (src/climb/seen.ts). Petros chose the soft fade on Dec 25.
