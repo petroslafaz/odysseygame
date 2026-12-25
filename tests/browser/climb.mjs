@@ -874,6 +874,8 @@ async function through(v, ...answers) {
   for (let i = 0; i < 40; i++) {
     const b = await v.beat();
     if (!b) return;
+    // The words appear one at a time.
+    if (b.kind === "speech") await v.pass(2.1);
     if (b.answers.length) {
       const n = answers.length ? b.answers.indexOf(answers.shift()) : 0;
       assert.ok(n >= 0, `no such answer in ${b.answers}`);
