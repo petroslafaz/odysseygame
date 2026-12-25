@@ -3,8 +3,11 @@ import { scene, group, ball, bake, shade, stick, sin } from "../world/art";
 import { top } from "../world/island";
 
 /** Argos, lying on his heap with his head down. The old game's hound, now with a place to lie. */
-export function oldHound(at = { x: 35.7, y: top, z: -45.9, turn: -1.14 }) {
+export function oldHound(
+  at = { x: 35.7, y: top, z: -45.9, turn: -1.14, scale: 1 },
+) {
   const bed = group(scene, at.x, at.y + 0.19, at.z, at.turn);
+  bed.scale.setScalar(at.scale);
   const body = group(bed),
     neck = group(bed, 0, 0.33, 0.46),
     head = group(neck, 0, 0.05, 0.34),

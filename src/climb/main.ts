@@ -1722,6 +1722,12 @@ function live(passed: number) {
     turn = Math.atan2(pool.x - pos.x, pool.z - pos.z);
   if (partner && (talking() || hugging))
     turn = Math.atan2(partner.x - pos.x, partner.z - pos.z);
+  // He stands beside the hound, not over him, so that the dog is in the picture.
+  if (playingName === "argos") {
+    pos.x += (argosAt.x + 2 - pos.x) * Math.min(1, dt * 2.2);
+    pos.z += (argosAt.z + 1.3 - pos.z) * Math.min(1, dt * 2.2);
+    turn = Math.atan2(argosAt.x - pos.x, argosAt.z - pos.z);
+  }
   if (seated) {
     pos.x += (seat.x - pos.x) * Math.min(1, dt * 5);
     pos.z += (seat.z - pos.z) * Math.min(1, dt * 5);
