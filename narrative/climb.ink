@@ -892,7 +892,7 @@ Zeus, let this be the last meal they eat in this house. # aside:Grinding woman
 
 === window_seen ===
 ~ saw_window = true
-Up there, the shutter half open. Those were our rooms. I make myself look away. # sight
+Over the back wall, a shutter half open. Those were our rooms. I make myself look away. # sight
 ->->
 
 === store_seen ===
@@ -902,7 +902,7 @@ The storeroom. My bow hung in there when I left, if no one has had it down. # si
 
 === passage_seen ===
 ~ by_passage = true
-The servants’ way, behind the kitchen. Nobody looks twice at a beggar coming through it. # sight
+The servants’ door, beside the threshold. Nobody looks twice at a beggar coming through it. # sight
 ->->
 
 === jug_taken ===

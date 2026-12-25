@@ -949,8 +949,8 @@ async function upTheTown() {
   assert.deepEqual(v.errors, []);
 }
 
-/** The court and the hall (issue #77): the jug, the roof going soft, Eumaeus at
- * the porch, the stool, the maid, and a card only at the end. */
+/** The court and the hall (issue #77): the jug, Eumaeus at
+ * the threshold, the stool, the maid, and a card only at the end. */
 async function theCourtAndTheHall() {
   const v = await visit();
   await v.open("courtyard");
@@ -958,11 +958,11 @@ async function theCourtAndTheHall() {
   assert.equal((await v.facts()).in_court, true);
   // The court is there to be explored. Nothing seen in it stops him.
   for (const [x, z, fact] of [
-    [9.1, -79.6, "saw_altar"],
-    [13.1, -74.2, "saw_game"],
-    [2.1, -74.8, "saw_discus"],
-    [-1.6, -74.4, "saw_beasts"],
-    [-0.9, -79.8, "saw_quern"],
+    [9.9, -76.4, "saw_altar"],
+    [13.1, -74, "saw_game"],
+    [2.9, -74.8, "saw_discus"],
+    [-1.5, -73.4, "saw_beasts"],
+    [-1.3, -79.6, "saw_quern"],
   ]) {
     const walk = await v.go(x, z);
     assert.notEqual(walk.stopped, "speech", `a box stopped him for ${fact}`);
@@ -973,20 +973,19 @@ async function theCourtAndTheHall() {
   await v.until("the jug", "climb.facts().jug === 'carried'", 30);
   const carried = await v.p.evaluate(() => climb.court());
   assert.equal(carried.jug.shown, true);
-  const jars = await v.go(14.2, -82.4);
+  const jars = await v.go(11.6, -79);
   assert.notEqual(jars.stopped, "speech", "a box stopped him with the wine");
   await v.until("the wine given", "climb.facts().jug === 'given'", 30);
-  // Up to the porch: the roof goes soft over him, and Eumaeus stays outside.
-  await v.go(6.5, -87);
+  // Through the ash threshold, and Eumaeus stays outside.
+  await v.go(6.5, -83.4);
   await v.until("the hall", "climb.facts().in_hall", 30);
-  await v.go(4.6, -89.6);
+  await v.go(6.5, -86);
   await v.pass(5);
   const inside = await v.p.evaluate(() => climb.court());
-  assert.ok(inside.roof < 0.2, `roof ${inside.roof}`);
-  assert.ok(inside.eumaeus.z > -87, "Eumaeus stays by the porch");
+  assert.ok(inside.eumaeus.z > -82.4, "Eumaeus stays by the threshold");
   // The tables, and then Antinous.
   await v.until("the bread", "climb.facts().fed", 30);
-  await v.go(9.4, -91);
+  await v.go(10.4, -89.4);
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
   await v.talk(0);
   await v.until("the stool", "climb.court().stool === 'stool'", 20);

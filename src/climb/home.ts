@@ -35,39 +35,15 @@ export function palaceAbove() {
     box(g, "#fff3dc", x, up + h + 0.12, z, w + 0.5, 0.26, d + 0.5);
     box(g, "#d9a566", x, up + h + 0.27, z, w - 0.3, 0.08, d - 0.3);
   };
-  // The upper rooms behind the hall, and a wing on each side of it. The great
-  // hall itself, open to the court, is built with the court (court.ts).
+  // The upper rooms behind the hall. The court and the hall themselves are the
+  // old game's, moved up here (court.ts).
   block(0, -21.2, 14, 4.4, 2.8, 4.2);
-  // West: the kitchen. East: the stores, with the queen's rooms over them.
-  block(-9.45, -12.8, 2.9, 11.6, 3.1);
-  block(9.45, -12.8, 2.9, 11.6, 3.3);
-  block(9.45, -11, 2.7, 6, 2.4, 3.3);
-  for (const x of [-9.45, 9.45])
-    box(g, "#3a2020", x, 1.15, -6.95, 1.5, 2.3, 0.12);
   // Her window, with the shutter half open.
-  box(g, "#4b2d3b", 9.45, 4.7, -7.95, 0.9, 1, 0.1);
-  box(g, "#8a4f2e", 9.0, 4.7, -7.88, 0.4, 1.05, 0.07);
-  // Court wall and its gate.
-  for (let i = 0; i < 26; i++) {
-    const x = -10.6 + i * 0.85;
-    if (Math.abs(x) < 1.5) continue;
-    for (let k = 0; k < 3; k++)
-      box(
-        g,
-        choose(rocks),
-        x + (k % 2) * 0.3,
-        0.3 + k * 0.55,
-        6.4,
-        0.86,
-        0.56,
-        0.7,
-        rand(-0.04, 0.04),
-      );
-  }
+  box(g, "#4b2d3b", 4.5, 5.9, -18.95, 0.9, 1, 0.1);
+  box(g, "#8a4f2e", 4.05, 5.9, -18.88, 0.4, 1.05, 0.07);
+  // The piers of the gate.
   for (const s of [-1, 1]) {
     box(g, "#fff3dc", s * 1.55, 1.3, 6.4, 0.7, 2.7, 0.9);
-    for (let i = 0; i < 16; i++)
-      box(g, choose(rocks), s * 10.4, 0.7, 6 - i * 0.85, 0.7, 1.6, 0.84);
   }
   box(g, "#b5472d", 0, 2.75, 6.4, 4, 0.36, 1);
   for (const [x, z, h] of [
@@ -78,7 +54,7 @@ export function palaceAbove() {
     [12.6, 1.4, 5.6],
     [11.4, -5.4, 7],
   ])
-    cypress(home.x + x, home.z + z, h, ground(home.x + x, home.z + z) - 0.1);
+    cypress(home.x + x * 1.04, home.z + z, h, ground(home.x + x, home.z + z) - 0.1);
   // The town under it: white walls stepping down the hill.
   for (let i = 0; i < 15; i++) {
     const x = home.x + 15 + (i % 5) * 4.1 + rand(-0.6, 0.6),
@@ -114,7 +90,7 @@ export function palaceAbove() {
   return (t: number) =>
     puffs.forEach((m, i) => {
       const u = (t * 0.035 + i / 16) % 1,
-        side = i % 2 ? 4.4 : -9.4;
+        side = i % 2 ? 4.4 : -8;
       m.position.set(
         home.x + side + u * 6 + 0.4 * sin(t * 0.5 + i),
         y + 6 + u * 13,

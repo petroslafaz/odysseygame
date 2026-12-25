@@ -1224,7 +1224,7 @@ function escort(dt: number, speaks: boolean) {
     // Once he is under the hall's roof Eumaeus stays by the porch, where a swineherd stands.
     inside = facts.in_court && inHall(pos),
     behind = inside
-      ? { x: home.x + 2.8, z: home.z - 6.8 }
+      ? { x: home.x + 2.8, z: home.z - 2.9 }
       : atDoors
       ? { x: pos.x + 1.9, z: pos.z + 0.7 }
       : {
@@ -1480,7 +1480,7 @@ const rooms: [Spot, number][] = [
   [townSquare, 7],
   [argosAt, 6],
   [{ x: home.x, z: home.z - 1 }, 11],
-  [{ x: home.x, z: home.z - 13 }, 8],
+  [{ x: home.x, z: home.z - 10 }, 9],
 ];
 let closeness = 1,
   wideOpen = 0,
@@ -2003,7 +2003,6 @@ if (checking)
         cue: argosDid,
       }),
       court: () => ({
-        roof: set.court.roofSeen(),
         jug: set.court.jugAt(),
         melanthius: { x: set.court.melanthius.x, z: set.court.melanthius.z },
         eumaeus: { x: swineherd.root.position.x, z: swineherd.root.position.z },
