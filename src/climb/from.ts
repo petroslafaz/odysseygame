@@ -61,7 +61,16 @@ const hill: Moment = {
     x: 19.9,
     z: -36.4,
   };
-const moments: Record<string, Moment> = { hill, farm, ship, reunion, road };
+// The same morning, a few steps below the spring where Melanthius waits.
+const spring: Moment = { ...road, x: 61.2, z: -21.5 };
+const moments: Record<string, Moment> = {
+  hill,
+  farm,
+  ship,
+  reunion,
+  road,
+  spring,
+};
 
 /** Where this page keeps its save. A link's moment is put there once. */
 export function saveSlot(usual: string) {

@@ -435,3 +435,5 @@ The skiff label and thought, the other two scenery thoughts and the journal's on
 - Farm, after Petros's play: the red-and-cream striped awning is plain undyed cloth, and the pigs are cut to a handful that barely drift (they stand and root rather than slide).
 
 - Trees that hide Odysseus from the camera now fade smoothly (true transparency) instead of the dotted see-through (src/climb/seen.ts). Petros chose the soft fade on Dec 25.
+
+- Test link `?from=spring` starts the morning of setting out a few steps below Melanthius's spring (src/climb/from.ts).
