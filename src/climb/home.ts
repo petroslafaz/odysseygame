@@ -92,17 +92,17 @@ export function palaceAbove() {
       z = home.z + 11 - Math.floor(i / 5) * 4.4 + rand(-0.6, 0.6),
       h = rand(1.9, 2.8),
       t = group(land, x, ground(x, z) - 0.3, z, rand(-0.16, 0.16));
-    box(t, "#fff0d4", 0, h / 2, 0, 2.7, h, 2.3);
-    if (i % 3) box(t, "#c9703f", 0, h + 0.1, 0, 3, 0.22, 2.6);
-    else {
-      for (const s of [-1, 1]) {
-        const slope = group(t, 0, h + 0.36, s * 0.66);
-        slope.rotation.x = s * 0.5;
-        box(slope, "#d9a34a", 0, 0, 0, 3.1, 0.16, 1.62);
-      }
+    const plaster = ["#ffe4ae", "#f6d9a0", "#fbe0b0"][i % 3];
+    box(t, plaster, 0, h / 2, 0, 2.7, h, 2.3);
+    // Reed roofs, as on the fisherman's hut and the swineherd's.
+    for (const s of [-1, 1]) {
+      const slope = group(t, 0, h + 0.3, s * 0.62);
+      slope.rotation.x = s * 0.5;
+      box(slope, i % 2 ? "#c99a4a" : "#b88a3c", 0, 0, 0, 3.1, 0.2, 1.62);
     }
+    box(t, "#8d6a3a", 0, h + 0.62, 0, 3.1, 0.14, 0.18);
     box(t, "#5b3524", -0.4, 0.75, 1.17, 0.6, 1.2, 0.05);
-    box(t, "#2f7f8a", 0.7, 1.25, 1.17, 0.45, 0.5, 0.05);
+    box(t, "#42292a", 0.7, 1.25, 1.17, 0.4, 0.4, 0.05);
     if (i % 2) bush(x + 1.9, ground(x + 1.9, z + 0.8), z + 0.8, 0.7, i);
   }
   // A hundred men eating. The smoke never stops.

@@ -5,6 +5,7 @@ import {
   box,
   cos,
   cyl,
+  faces,
   group,
   land,
   randomSequence,
@@ -16,12 +17,15 @@ import {
 import { rocks, top } from "../world/island";
 import { goat } from "../world/square";
 import { silverOlive } from "./silver";
+import { pot } from "../world/scenery";
+import { ridgeSpars, thatch } from "../world/thatch";
 import {
   clear,
   ground,
   grows,
   solid,
   townGate,
+  townHouses,
   townRoad,
   townSpring,
   wall,
@@ -42,51 +46,73 @@ const wood = "#8a4f2e",
   cream = ["#ffe9c6", "#fff0d4", "#f7dfb8", "#ffe3b8"],
   reed = ["#c99a4a", "#b88a3c", "#d6a95a"];
 
-/** A house of whitewashed stone with a reed roof, one of a kind. */
+/** A house like the fisherman's at the bay: plaster gone to the stones at the
+ * corners, a roof of tied reeds, a rough door. No two quite alike. */
 function house(
-  x: number,
-  z: number,
-  w: number,
-  d: number,
-  h: number,
-  turn: number,
-  tone: number,
+  h: { x: number; z: number; turn: number; size: number },
+  n: number,
 ) {
-  const y = ground(x, z),
-    g = group(land, x, y - 0.5, z, turn);
-  box(g, cream[tone % 4], 0, h / 2 + 0.25, 0, w, h + 0.5, d);
-  // The stones show at the corners and the foot.
-  for (const sx of [-1, 1])
-    for (let k = 0; k < 3; k++)
+  const y = ground(h.x, h.z),
+    g = group(land, h.x, y, h.z, h.turn);
+  g.scale.setScalar(h.size);
+  const tone = ["#ffe4ae", "#f6d9a0", "#fbe0b0"][n % 3];
+  box(g, tone, 0, 0.86, 0, 3.5, 1.76, 2.4);
+  for (const s of [-1, 1]) {
+    faces(g, tone, [
+      [1.75 * s, 1.72, -1.2],
+      [1.75 * s, 1.72, 1.2],
+      [1.75 * s, 2.56, 0],
+    ]);
+    for (let i = 0; i < 4; i++)
       box(
         g,
         choose(rocks),
-        sx * w * 0.5,
-        0.3 + k * 0.5,
-        d * 0.5,
-        0.4,
-        0.34,
-        0.4,
+        s * 1.71,
+        0.21 + 0.41 * i,
+        1.14,
+        luck(0.26, 0.4),
+        0.38,
+        0.28,
+        luck(-0.05, 0.05),
       );
-  // A reed roof, sagging a little, over the walls.
-  for (const s of [-1, 1]) {
-    const slope = group(g, 0, h + 0.7, s * d * 0.26);
-    slope.rotation.x = s * 0.42;
-    box(slope, reed[tone % 3], 0, 0, 0, w + 0.7, 0.2, d * 0.62);
-    box(slope, reed[(tone + 1) % 3], 0, 0.1, s * 0.1, w + 0.5, 0.08, d * 0.5);
+    const roof = group(g, 0, 2.6, 0);
+    roof.scale.setScalar(0.57);
+    roof.rotation.x = s * 0.499;
+    thatch(roof, "c", s);
   }
-  box(g, dark, 0, h + 1.1, 0, w + 0.5, 0.14, 0.2);
-  box(g, "#5b3524", -w * 0.2, 0.95, d * 0.5 + 0.03, 0.62, 1.3, 0.06);
-  box(g, "#2f7f8a", w * 0.22, 1.55, d * 0.5 + 0.03, 0.46, 0.46, 0.06);
-  const c = Math.cos(turn),
-    s = Math.sin(turn);
-  // He walks round it, not through it.
-  const corners: [number, number][] = [
-    [-w / 2, -d / 2],
-    [w / 2, -d / 2],
-    [-w / 2, d / 2],
-    [w / 2, d / 2],
-  ].map(([a, b]) => [x + a * c + b * s, z - a * s + b * c]);
+  const ridge = group(g, 0, 0.22, 0);
+  ridge.scale.setScalar(0.57);
+  ridgeSpars(ridge, "c");
+  for (let i = 0; i < 8; i++)
+    box(
+      g,
+      choose(rocks),
+      i * 0.45 - 1.55,
+      0.14,
+      1.21,
+      0.43,
+      luck(0.24, 0.42),
+      0.2,
+    );
+  // The door is on the side that faces the road, off to one side.
+  const d = n % 2 ? 0.55 : -0.55;
+  box(g, "#82442a", d, 0.72, 1.23, 1.06, 1.44, 0.12);
+  box(g, "#381f1e", d, 0.68, 1.3, 0.84, 1.32, 0.04);
+  for (let i = 0; i < 5; i++)
+    box(g, "#9b522a", d - 0.34 + i * 0.12, 0.68, 1.34, 0.11, 1.3, 0.05);
+  box(g, "#42292a", -d * 1.5, 1.05, 1.22, 0.55, 0.55, 0.1);
+  pot(g, d > 0 ? 1.45 : -1.45, 0, 1.7, 0.8);
+  // He walks round it.
+  const c = Math.cos(h.turn),
+    sn = Math.sin(h.turn),
+    w = 3.5 * h.size,
+    dd = 2.4 * h.size;
+  const corners = [
+    [-w / 2, -dd / 2],
+    [w / 2, -dd / 2],
+    [-w / 2, dd / 2],
+    [w / 2, dd / 2],
+  ].map(([a, b]) => [h.x + a * c + b * sn, h.z - a * sn + b * c]);
   const xs = corners.map(([a]) => a),
     zs = corners.map(([, b]) => b);
   wall(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
@@ -174,8 +200,8 @@ export function townside() {
   // An olive over it, a second on the bank, and bushes where the water spills.
   silverOlive(sx + 2.6, ground(sx + 2.6, sz - 2.6), sz - 2.6, 1.3);
   grows(sx + 2.6, sz - 2.6, 1.7, 0.4);
-  silverOlive(sx - 3.8, ground(sx - 3.8, sz - 4.2), sz - 4.2, 1.1);
-  grows(sx - 3.8, sz - 4.2, 1.5, 0.4);
+  silverOlive(sx + 5.4, ground(sx + 5.4, sz - 5), sz - 5, 1.1);
+  grows(sx + 5.4, sz - 5, 1.5, 0.4);
   for (const [dx, dz, s] of [
     [3.8, 0.6, 0.55],
     [-1.8, -2.4, 0.6],
@@ -246,52 +272,12 @@ export function townside() {
   box(land, wood, gx, ground(gx, gz) + 2.85, gz, 0.5, 0.3, gap * 2 + 1.6);
   box(land, dark, gx, ground(gx, gz) + 3.1, gz, 0.4, 0.14, gap * 2 + 2);
 
-  // ───────── A few houses outside the wall, along the road
-  house(gx + 7.2, gz + 6.5, 3.4, 2.8, 2.1, 0.5, 0);
-  house(gx + 12.8, gz + 8.6, 2.8, 2.6, 1.9, -0.3, 1);
-  house(gx + 4, gz - 5, 3, 2.6, 2.2, -0.2, 2);
-  // Washing on a line between two of them, and a jar by a door.
-  stick(
-    land,
-    wood,
-    [gx + 8.6, ground(gx + 8.6, gz + 8.8), gz + 8.8],
-    [gx + 8.6, ground(gx + 8.6, gz + 8.8) + 1.8, gz + 8.8],
-    0.05,
-  );
-  stick(
-    land,
-    wood,
-    [gx + 11.2, ground(gx + 11.2, gz + 9.6), gz + 9.6],
-    [gx + 11.2, ground(gx + 11.2, gz + 9.6) + 1.8, gz + 9.6],
-    0.05,
-  );
-  stick(
-    land,
-    "#c9b79a",
-    [gx + 8.6, ground(gx + 8.6, gz + 8.8) + 1.65, gz + 8.8],
-    [gx + 11.2, ground(gx + 11.2, gz + 9.6) + 1.6, gz + 9.6],
-    0.015,
-  );
-  for (const [k, c] of ["#c8662f", "#f1dfbd", "#2f7f8a"].entries())
-    box(
-      land,
-      c,
-      gx + 9.2 + k * 0.8,
-      ground(gx + 9.2, gz + 9.2) + 1.35,
-      gz + 9.2 + 0.18 * k,
-      0.5,
-      0.6,
-      0.04,
-      0.2,
-    );
-  solid(gx + 8.6, gz + 8.8, 0.2);
-  solid(gx + 11.2, gz + 9.6, 0.2);
-  silverOlive(gx + 3.8, ground(gx + 3.8, gz + 12), gz + 12, 1.2);
-  grows(gx + 3.8, gz + 12, 1.5, 0.4);
+  // ───────── A few houses along the road, doors toward it
+  townHouses.forEach((h, n) => house(h, n));
+
   for (const [dx, dz, s] of [
-    [10.4, 5.2, 0.6],
-    [5.4, 2.4, 0.5],
-    [15.2, 6.2, 0.7],
+    [6.2, 4.4, 0.5],
+    [2.6, 3.6, 0.5],
   ])
     bush(gx + dx, ground(gx + dx, gz + dz), gz + dz, s, dz);
 

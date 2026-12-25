@@ -164,6 +164,27 @@ export const townRoad = curve([
   [45.2, 18.9, -64.2],
   [43, 19.4, -65],
 ]);
+/** The houses beside the road, set back from it with their doors toward it. */
+export const townHouses = (
+  [
+    [0.58, -1, 5.6, 0.95],
+    [0.7, 1, 5.4, 0.85],
+    [0.83, -1, 5.8, 1],
+  ] as const
+).map(([u, side, dist, size]) => {
+  const p = townRoad.getPointAt(u),
+    q = townRoad.getPointAt(Math.min(1, u + 0.01)),
+    l = Math.hypot(q.x - p.x, q.z - p.z),
+    nx = ((q.z - p.z) / l) * side,
+    nz = (-(q.x - p.x) / l) * side;
+  return {
+    x: p.x + nx * dist,
+    z: p.z + nz * dist,
+    y: p.y,
+    turn: Math.atan2(-nx, -nz),
+    size,
+  };
+});
 export const road = flighted(winding);
 /** Eumaeus's man takes the day's boar down it and off to town. */
 export const droving = curve([...winding.slice(4, 15).reverse(), ...toTown]);
@@ -360,6 +381,15 @@ const pads: {
   { ...ledge, y: 15.6, w: 0.9, d: 0.9, soft: 1.2 },
   { ...townSpring, w: 2.8, d: 2.4, soft: 2.4, town: true },
   { ...townGate, w: 2.4, d: 2.4, soft: 2.4, town: true },
+  ...townHouses.map((h) => ({
+    x: h.x,
+    z: h.z,
+    y: h.y,
+    w: 2.6 * h.size,
+    d: 2.2 * h.size,
+    soft: 2.6,
+    town: true,
+  })),
 ];
 function rise(x: number, z: number, withTown = true) {
   let h =
@@ -407,7 +437,7 @@ for (let j = 0; j < rows; j++)
 const patch = new Map<number, number>();
 {
   const marks = ways.find((w) => w.town)!.marks,
-    reach = Math.ceil(7 / pitch),
+    reach = Math.ceil(10 / pitch),
     seen = new Set<number>();
   for (const m of marks) {
     const ci = Math.round((m.x - west) / pitch),
@@ -415,7 +445,7 @@ const patch = new Map<number, number>();
     for (let j = cj - reach; j <= cj + reach; j++)
       for (let i = ci - reach; i <= ci + reach; i++)
         if (i >= 0 && i < cols && j >= 0 && j < rows)
-          if (Math.hypot(i - ci, j - cj) * pitch <= 7) seen.add(j * cols + i);
+          if (Math.hypot(i - ci, j - cj) * pitch <= 10) seen.add(j * cols + i);
   }
   for (const k of seen) {
     const x = west + (k % cols) * pitch,
@@ -502,7 +532,8 @@ export function grows(x: number, z: number, r: number, trunk = 0) {
 export function clearRoadside(radius: number) {
   const marks = ways.find((w) => w.town)!.marks;
   const onRoad = (x: number, z: number) =>
-    marks.some((m) => Math.hypot(m.x - x, m.z - z) < radius);
+    marks.some((m) => Math.hypot(m.x - x, m.z - z) < radius) ||
+    townHouses.some((h) => Math.hypot(h.x - x, h.z - z) < 4.2);
   for (const list of [blocks, growing])
     for (let i = list.length - 1; i >= 0; i--)
       if (onRoad(list[i][0], list[i][1])) list.splice(i, 1);
