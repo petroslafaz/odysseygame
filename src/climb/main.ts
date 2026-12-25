@@ -885,6 +885,12 @@ function stride(x: number, z: number, size: number, charted = false) {
 let lost = false;
 const outOfBay = (p: Spot) => ground(p.x, p.z) > 0.5 || p.z < -5.2;
 function walk(dt: number) {
+  // A thumb still on the glass must not fight the walk to his place by the hound.
+  if (playingName === "argos") {
+    path = [];
+    heading = undefined;
+    return 0;
+  }
   if (talking() || seated || hugging || leg >= 0) return 0;
   let x = 0,
     z = 0;
@@ -1565,14 +1571,19 @@ function labels() {
         Telemachus: leg < 0 || ashoreAt ? prince.at : prince.sea.bow,
       }[beat.who] ?? swineherd.root.position;
     const s = screen(who, who === prince.sea.bow ? 0 : 2.7),
-      half = bubble.wide / 2 + 10,
-      left = clamp(s.x, half, innerWidth - half);
+      half = bubble.wide / 2 + 10;
+    let left = clamp(s.x, half, innerWidth - half);
     let top = clamp(s.y, 84 + bubble.tall, innerHeight - 90);
     // Never over Odysseus himself. Then it goes below the speaker instead.
     const his = screen(pos, 2.4).y,
       feet = screen(pos).y;
     if (top > his && top - bubble.tall < feet)
       top = Math.max(feet, screen(who).y) + bubble.tall + 14;
+    // At the stable doors the words sit low, like a thought, and leave the hound clear.
+    if (playingName === "argos") {
+      left = innerWidth / 2;
+      top = innerHeight - 90;
+    }
     // Moved, not laid out again, or the whole page is measured every frame.
     el("aside").style.transform =
       `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
