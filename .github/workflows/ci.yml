@@ -138,6 +138,16 @@ jobs:
               for i in 1 2 3 4 5; do curl -sf http://127.0.0.1:3033/ >/dev/null && break; sleep 1; done
               npm run test:climb ;;
           esac
+      # The climb test already writes a picture for each scene it checks.
+      # Keep them, also when the run fails, since that is when they matter.
+      - name: Keep the climb screenshots
+        if: always() && matrix.suite == 'climb'
+        uses: actions/upload-artifact@v4
+        with:
+          name: climb-screenshots
+          path: dist/climb-captures/
+          if-no-files-found: warn
+          retention-days: 14
 
   # One check that stands for every suite. Require this one name in the
   # branch rule, so adding or renaming a suite never changes the rule.
