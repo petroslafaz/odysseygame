@@ -186,6 +186,8 @@ button:focus-visible {
 #aside.on,
 #hint.on {
   opacity: 1;
+  /* The line before it has gone by the time this one shows. */
+  transition-delay: 0.4s;
 }
 #sight,
 #hint {
@@ -237,13 +239,12 @@ button:focus-visible {
   font-size: 14px;
 }
 #role {
-  display: block;
-  margin-top: 1px;
+  margin-left: 0.5em;
   font-size: 12.5px;
-  opacity: 0.72;
+  opacity: 0.78;
 }
-#role:empty {
-  display: none;
+#role:not(:empty)::before {
+  content: "· ";
 }
 /* What Odysseus thinks or decides: parchment, as in the older game. */
 #speech.mine {
@@ -257,7 +258,15 @@ button:focus-visible {
     inset 0 0 0 6px #be955c99;
 }
 #speech.mine #speaker {
-  color: #7a4a1c;
+  color: #6b3d12;
+}
+#speech.mine #role {
+  color: #4a3a2c;
+  opacity: 0.85;
+}
+#speech.mine #next {
+  color: #6b3d12;
+  font-weight: 600;
 }
 #speech.mine #answers button {
   border-color: #8a663b;
