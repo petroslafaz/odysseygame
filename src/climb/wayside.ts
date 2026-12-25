@@ -246,7 +246,7 @@ function camp() {
         (back ? 1.52 : 1.13) + 0.1 * k - 0.16 * sin(k * Math.PI),
         back ? -0.78 : 0.86,
       ];
-    faces(g, i % 2 ? "#d9c59c" : "#cbb383", [
+    faces(g, "#d2bd8f", [
       at(u, true),
       at(u, false),
       at(v, false),
