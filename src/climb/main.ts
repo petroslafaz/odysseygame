@@ -274,7 +274,7 @@ function reveal(node: Element, words: string, then?: () => void) {
   );
   // Each word is held for a time that follows the speech: longer words take
   // a little longer, and a comma or full stop leaves a pause. The whole box
-  // still takes 1 to 2 seconds.
+  // still takes 1 to 2 seconds, eased in and out.
   const weight = spans.map((sp) => {
     const w = sp.textContent!;
     const len = w.replace(/\W/g, "").length;
@@ -301,7 +301,10 @@ function reveal(node: Element, words: string, then?: () => void) {
     then?.();
   };
   const tick = () => {
-    const share = (t - start) / total;
+    // Ease in and out over the line: slow at the start, quicker in the
+    // middle, slowing again at the end (half linear, half smoothstep).
+    const lin = Math.min(1, (t - start) / total);
+    const share = 0.5 * lin + 0.5 * lin * lin * (3 - 2 * lin);
     while (shown < spans.length && at[shown] <= share)
       spans[shown++].style.visibility = "visible";
     if (shown >= spans.length) finish();
