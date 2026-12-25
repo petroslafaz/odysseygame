@@ -102,6 +102,7 @@ async function visit(kept) {
       const b = await beat();
       if (b?.kind !== "speech") break;
       boxes++;
+      await pass(2.1); // the words appear one at a time
       if (b.answers.length)
         await p.locator("#answers button").nth(answers.shift()).tap();
       else {
@@ -134,6 +135,7 @@ async function visit(kept) {
     for (let i = 0; i < 20; i++) {
       const b = await beat();
       if (b?.kind !== "speech") break;
+      await pass(2.1);
       if (b.answers.length) {
         const n = b.answers.indexOf(words[0]);
         assert.ok(n >= 0, `"${words[0]}" is not in ${b.answers}`);
