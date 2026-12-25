@@ -774,6 +774,14 @@ async function fatherAndSon() {
   await v.open();
   assert.equal(await v.p.textContent("#ending"), "A trusted household");
   assert.ok(await v.p.locator("#end").isVisible());
+  // The morning card offers the road. The older link waits at the wall.
+  assert.match(await v.p.textContent("#continued"), /road to town is open/);
+  assert.ok(await v.p.isVisible("#setout"));
+  assert.ok(await v.p.isHidden("#onward"));
+  await v.p.evaluate(() => {
+    climb.set({ at_town: true });
+    climb.finish();
+  });
   // The older game goes on from the same ending, on the road to town.
   assert.match(await v.p.textContent("#continued"), /To be continued/);
   await v.p.tap("#onward");
@@ -857,6 +865,92 @@ async function roadToTown() {
   await v.say("Go to town alone");
   await v.until("the last card", "!document.getElementById('end').hidden");
   assert.match(await v.p.textContent("#comes"), /^You took the road to town/);
+  assert.deepEqual(v.errors, []);
+}
+
+/** Tap through whatever is being said, choosing these answers, until the
+ * words are over. Thoughts that fade are waited out. */
+async function through(v, ...answers) {
+  for (let i = 0; i < 40; i++) {
+    const b = await v.beat();
+    if (!b) return;
+    // The words appear one at a time.
+    if (b.kind === "speech") await v.pass(2.1);
+    if (b.answers.length) {
+      const n = answers.length ? b.answers.indexOf(answers.shift()) : 0;
+      assert.ok(n >= 0, `no such answer in ${b.answers}`);
+      await v.p.locator("#answers button").nth(n).tap();
+    } else if (b.kind === "speech") {
+      await v.pass(0.5);
+      await v.p.tap("#speech");
+    } else await v.pass(1.5);
+  }
+  assert.fail("the words never ended");
+}
+
+/** Up the hill to the town (issue #66): the spring, Melanthius, and the wall. */
+async function roadUpToTown() {
+  const v = await visit();
+  await v.open("road");
+  assert.equal((await v.facts()).set_out, true);
+  // The road runs on past the farm, and nothing stops him on it.
+  const first = await v.go(61, -24);
+  assert.ok(first.time < 40, `the road took ${first.time} s`);
+  assert.equal(first.stopped, undefined);
+  // Melanthius comes at the spring, and the boot lands on the hip.
+  const spring = await v.go(60.8, -30);
+  assert.equal(spring.stopped, "speech");
+  assert.equal((await v.beat()).who, "Melanthius");
+  await through(v, "Answer him, quietly");
+  assert.equal((await v.facts()).bore, "answered");
+  // He drives his goats on ahead, and is gone by the time anyone is at the wall.
+  const wall = await v.go(44.2, -64.4);
+  assert.ok(wall.time < 90, `the climb took ${wall.time} s`);
+  await v.until("the last card", "!document.getElementById('end').hidden", 45);
+  assert.equal((await v.facts()).at_town, true);
+  assert.match(await v.p.textContent("#ending"), /^The town wall/);
+  assert.match(await v.p.textContent("#comes"), /answered back/);
+  assert.equal(await v.p.isHidden("#setout"), true);
+  assert.deepEqual(v.errors, []);
+}
+
+/** A beggar who says nothing is left alone. A lord is looked over. */
+async function whatTheSpringSaw() {
+  for (const [facts, bore] of [
+    [{}, "endured"],
+    [{ aged: false, disguised: false, shown: false }, "marked"],
+  ]) {
+    const v = await visit();
+    await v.open("road");
+    await v.p.evaluate((f) => climb.set(f), facts);
+    await v.go(61, -24);
+    await v.go(60.8, -30);
+    assert.equal((await v.beat()).who, "Melanthius");
+    await through(v, ...(bore === "endured" ? ["Say nothing"] : []));
+    assert.equal((await v.facts()).bore, bore);
+  }
+}
+
+/** He sets out from the last card, in the morning, with Eumaeus beside him. */
+async function settingOut() {
+  const v = await visit();
+  await v.open("reunion");
+  await v.p.evaluate(() =>
+    climb.set({ son: "known", aged: true, ended: "secret" }),
+  );
+  await v.p.evaluate(() => climb.finish());
+  await v.until("the last card", "!document.getElementById('end').hidden", 10);
+  assert.equal(await v.p.isVisible("#setout"), true);
+  await v.p.tap("#setout");
+  await v.until("the first words", "climb.beat()", 10);
+  assert.equal((await v.facts()).set_out, true);
+  assert.match((await v.beat()).words, /down to town/);
+  const at = await v.at(),
+    eumaeus = (await v.p.evaluate(() => climb.farm())).eumaeus;
+  assert.ok(
+    Math.hypot(at.x - eumaeus.x, at.z - eumaeus.z) < 3,
+    "he is beside him",
+  );
   assert.deepEqual(v.errors, []);
 }
 
@@ -1032,6 +1126,9 @@ try {
     fatherAndSon,
     strangerToHisSon,
     roadToTown,
+    roadUpToTown,
+    whatTheSpringSaw,
+    settingOut,
     links,
     movedHouse,
     frameDrops,

@@ -54,7 +54,7 @@ export function herd(pigs: Pig[], hide: string, saddle?: string) {
     ...p,
     pace: rand(0.16, 0.5),
     phase: rand(0, tau),
-    roam: p.shy ? 0.55 : 0.12,
+    roam: p.shy ? 0.14 : 0.03,
     dx: 0,
     dz: 0,
     turn: rand(0, tau),

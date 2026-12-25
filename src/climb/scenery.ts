@@ -33,6 +33,7 @@ import { homecoming } from "../story/return";
 import type { Chapter } from "../story/story";
 import { palaceAbove } from "./home";
 import { bush, waysides } from "./wayside";
+import { townside } from "./town";
 import { cove } from "./cove";
 import { harbour } from "./harbour";
 import { flowers, homestead, neglected } from "./homestead";
@@ -48,7 +49,9 @@ import {
   herdAt,
   home,
   inYard,
+  clearRoadside,
   hillside,
+  legacyWorld,
   hutAt,
   ledge,
   nearest,
@@ -79,6 +82,8 @@ export const giftsMoved = new T.Vector3(
 export function build() {
   const already = scene.children.length;
   hillside();
+  // The old stretches are laid out as they always were. The road to town comes after.
+  legacyWorld(true);
   const hill = scene.children.slice(already);
   moved(skiff, 0.2, 0, 2.6);
   solid(-4.8, 2.8, 1.5);
@@ -134,6 +139,13 @@ export function build() {
     above = palaceAbove();
   steps();
   growth();
+  legacyWorld(false);
+  // Whatever the old layout left where the new road runs is taken away.
+  const onRoad = clearRoadside(2.6);
+  for (const layer of [land, plants])
+    for (const o of [...layer.children])
+      if (onRoad(o.position.x, o.position.z)) layer.remove(o);
+  const town = townside();
   bake(land);
   breeze();
   for (const o of plants.children)
@@ -144,6 +156,7 @@ export function build() {
   return {
     gifts,
     nymphs,
+    town,
     /** Put the chest somewhere: in his arms, or down again. */
     place(p: T.Vector3, angle: number, held: boolean) {
       chest.position.copy(p).sub(giftsMoved);

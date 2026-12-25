@@ -218,11 +218,15 @@ export function homestead() {
     if (boars.some((b) => Math.hypot(b.x - x, b.z - z) < 1.7)) continue;
     boars.push({ x, z, size: rand(0.7, 1), shy: true });
   }
+  // Homer's hundreds give way to a few: pigs that stand and root, not a crowd.
   const herds = [
-    herd(sows, "#fc9a7c"),
-    herd(young, "#ffb294"),
-    herd(boars.slice(0, 5), "#a9694f", "#4d2f2c"),
-    herd(boars.slice(5), "#fc9a7c", "#8b4c3c"),
+    herd(
+      sows.filter((_, i) => i % 3 === 0 || i === sows.length - 1),
+      "#fc9a7c",
+    ),
+    herd(young.slice(0, 3), "#ffb294"),
+    herd(boars.slice(0, 2), "#a9694f", "#4d2f2c"),
+    herd(boars.slice(5, 6), "#fc9a7c", "#8b4c3c"),
   ];
 
   const smoke = rising();
