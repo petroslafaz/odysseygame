@@ -956,6 +956,7 @@ async function theCourtAndTheHall() {
   await v.open("courtyard");
   await v.pass(3);
   assert.equal((await v.facts()).in_court, true);
+  await v.capture("court-1-gate");
   // The court is there to be explored. Nothing seen in it stops him.
   for (const [x, z, fact] of [
     [9.9, -76.4, "saw_altar"],
@@ -967,12 +968,14 @@ async function theCourtAndTheHall() {
     const walk = await v.go(x, z);
     assert.notEqual(walk.stopped, "speech", `a box stopped him for ${fact}`);
     await v.until(fact, `climb.facts().${fact}`, 30);
+    await v.capture(`court-2-${fact.slice(4)}`);
   }
   // The jug goes from the kitchen to the jars, and Melanthius forgets him.
   await v.seek("Take the jug", 20);
   await v.until("the jug", "climb.facts().jug === 'carried'", 30);
   const carried = await v.p.evaluate(() => climb.court());
   assert.equal(carried.jug.shown, true);
+  await v.capture("court-3-jug");
   const jars = await v.go(11.6, -79);
   assert.notEqual(jars.stopped, "speech", "a box stopped him with the wine");
   await v.until("the wine given", "climb.facts().jug === 'given'", 30);
@@ -983,12 +986,14 @@ async function theCourtAndTheHall() {
   await v.pass(5);
   const inside = await v.p.evaluate(() => climb.court());
   assert.ok(inside.eumaeus.z > -82.4, "Eumaeus stays by the threshold");
+  await v.capture("court-4-hall");
   // The tables, and then Antinous.
   await v.until("the bread", "climb.facts().fed", 30);
   await v.go(10.4, -89.4);
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
   await v.talk(0);
   await v.until("the stool", "climb.court().stool === 'stool'", 20);
+  await v.capture("court-5-stool");
   await v.until("the stool thrown", "climb.facts().struck", 20);
   assert.equal(await v.p.isHidden("#end"), true);
   await v.seek("Speak to the maid", 14);
