@@ -70,7 +70,7 @@ What the older game contains, by episode, scene and beat. An episode is a chapte
 
 ## Episode 17 · Town and palace (skeleton)
 
-*Built on the hill so far:* the road, the spring and Melanthius, the town, and the way up to Argos at the stable doors ([experiment 017](experiments/017-the-road-to-town.md), #66; [experiment 018](experiments/018-the-town-and-the-way-up.md), #71). The rest of this skeleton is not built there.
+*Built on the hill so far:* the road, the spring and Melanthius, the town, the way up to Argos at the stable doors, and the court and the hall up to Antinous’s stool and the maid’s word to Penelope (#77; [experiment 017](experiments/017-the-road-to-town.md), #66; [experiment 018](experiments/018-the-town-and-the-way-up.md), #71). The rest of this skeleton is not built there.
 
 - **The fountain.** The goatherd at the spring (endure or call out); the market (water, weaver, baker, neighbours, flock, kitchen door, main gate); six arrivals. Homer for Melanthius at the spring, invented for the market.
 - **Argos and the feast.** Argos at the stables (Homer); the courtyard (wine jug, Medon, Melanthius, service passage, ash threshold); the hall (Telemachus, Phemius, the suitors, a private message, Antinous); a summons. Mostly inference and invented.
