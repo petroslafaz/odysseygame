@@ -437,3 +437,5 @@ The skiff label and thought, the other two scenery thoughts and the journal's on
 - Trees that hide Odysseus from the camera now fade smoothly (true transparency) instead of the dotted see-through (src/climb/seen.ts). Petros chose the soft fade on Dec 25.
 
 - Test link `?from=spring` starts the morning of setting out a few steps below Melanthius's spring (src/climb/from.ts).
+
+- Text boxes have two looks (Petros chose, Dec 25): the dark box for other people, with their role under the name (from src/people/people.ts), and the parchment box for what Odysseus thinks or decides. Odysseus's role reads "You · King of Ithaca", or "A beggar on the road" while disguised.

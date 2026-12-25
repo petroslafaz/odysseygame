@@ -236,6 +236,34 @@ button:focus-visible {
   color: var(--gold);
   font-size: 14px;
 }
+#role {
+  display: block;
+  margin-top: 1px;
+  font-size: 12.5px;
+  opacity: 0.72;
+}
+#role:empty {
+  display: none;
+}
+/* What Odysseus thinks or decides: parchment, as in the older game. */
+#speech.mine {
+  --ink: #322842;
+  color: var(--ink);
+  background: linear-gradient(115deg, #fff6dc, #f6e4bf);
+  border: 1px solid #8a663b;
+  box-shadow:
+    0 12px 35px #17122f55,
+    inset 0 0 0 5px #faebcb,
+    inset 0 0 0 6px #be955c99;
+}
+#speech.mine #speaker {
+  color: #7a4a1c;
+}
+#speech.mine #answers button {
+  border-color: #8a663b;
+  background: #8a5a2b;
+  color: #fff6dc;
+}
 #line {
   margin: 4px 0 10px;
   font-size: 17px;
