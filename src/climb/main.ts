@@ -267,7 +267,8 @@ function reveal(node: Element, words: string, then?: () => void) {
       if (!w.trim()) return document.createTextNode(w);
       const sp = document.createElement("span");
       sp.textContent = w;
-      sp.style.visibility = "hidden";
+      sp.style.opacity = "0";
+      sp.style.transition = "opacity 0.5s ease-out";
       spans.push(sp);
       return sp;
     }),
@@ -296,7 +297,7 @@ function reveal(node: Element, words: string, then?: () => void) {
   const start = t;
   let shown = 0;
   const finish = () => {
-    spans.forEach((sp) => (sp.style.visibility = "visible"));
+    spans.forEach((sp) => (sp.style.opacity = "1"));
     if (revealing === me) revealing = null;
     then?.();
   };
@@ -306,7 +307,7 @@ function reveal(node: Element, words: string, then?: () => void) {
     const lin = Math.min(1, (t - start) / total);
     const share = 0.5 * lin + 0.5 * lin * lin * (3 - 2 * lin);
     while (shown < spans.length && at[shown] <= share)
-      spans[shown++].style.visibility = "visible";
+      spans[shown++].style.opacity = "1";
     if (shown >= spans.length) finish();
   };
   const me = { finish, tick };
