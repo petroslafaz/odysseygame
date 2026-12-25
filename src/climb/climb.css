@@ -253,6 +253,13 @@ button:focus-visible {
   display: grid;
   gap: 9px;
   margin-top: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+#answers.ready {
+  opacity: 1;
+  pointer-events: auto;
 }
 #end p {
   margin: 0 0 12px;

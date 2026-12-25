@@ -348,9 +348,12 @@ function paint() {
   el("speaker").textContent = beat.who;
   const asking = beat.answers.length > 0;
   el("next").hidden = asking;
-  el("answers").hidden = true;
+  // The answers take their room from the start, unseen, so the box never
+  // grows when they fade in.
+  el("answers").hidden = !asking;
+  el("answers").classList.remove("ready");
   reveal(el("line"), beat.words, () => {
-    el("answers").hidden = !asking;
+    el("answers").classList.add("ready");
   });
   el("answers").replaceChildren(
     ...beat.answers.map((words, i) => {
