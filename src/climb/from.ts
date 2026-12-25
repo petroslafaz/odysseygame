@@ -63,6 +63,8 @@ const hill: Moment = {
   };
 // The same morning, a few steps below the spring where Melanthius waits.
 const spring: Moment = { ...road, x: 61.2, z: -21.5 };
+// The same morning, just outside the town gate.
+const entrance: Moment = { ...road, x: 43.2, z: -62 };
 const moments: Record<string, Moment> = {
   hill,
   farm,
@@ -70,6 +72,7 @@ const moments: Record<string, Moment> = {
   reunion,
   road,
   spring,
+  entrance,
 };
 
 /** The starts the pause menu offers, in the order of the journey. */
@@ -78,6 +81,9 @@ export const starts: { key: string; label: string }[] = [
   { key: "farm", label: "The farm gate" },
   { key: "ship", label: "Telemachus’s ship" },
   { key: "reunion", label: "The reunion" },
+  { key: "road", label: "The road to town" },
+  { key: "spring", label: "The spring" },
+  { key: "entrance", label: "The town entrance" },
 ].filter((s) => s.key in moments);
 
 /** Opens the page at one of those starts. It has its own save, so the real journey stays. */
