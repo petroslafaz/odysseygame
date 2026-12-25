@@ -962,7 +962,7 @@ async function theCourtAndTheHall() {
     [13.1, -74, "saw_game"],
     [2.9, -74.8, "saw_discus"],
     [-1.5, -73.4, "saw_beasts"],
-    [-1.3, -79.6, "saw_quern"],
+    [2.7, -78, "saw_quern"],
   ]) {
     const walk = await v.go(x, z);
     assert.notEqual(walk.stopped, "speech", `a box stopped him for ${fact}`);

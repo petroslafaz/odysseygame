@@ -57,9 +57,9 @@ export const sights = [
   { scene: "draughts", seen: "saw_game", at: at(6.6, 4), reach: 2.6 },
   { scene: "discus", seen: "saw_discus", at: at(-3.6, 3.2), reach: 2.6 },
   { scene: "beasts", seen: "saw_beasts", at: at(-8, 4.6), reach: 2.4 },
-  { scene: "quern", seen: "saw_quern", at: at(-7.8, -1.6), reach: 2.4 },
+  { scene: "quern", seen: "saw_quern", at: at(-3.9, 0), reach: 2.2 },
   { scene: "window", seen: "saw_window", at: at(3, -13.4), reach: 2 },
-  { scene: "store", seen: "saw_store", at: at(8.4, -13.8), reach: 2 },
+  { scene: "store", seen: "saw_store", at: at(6.2, -13.8), reach: 2 },
   { scene: "passage", seen: "by_passage", at: at(-7, -3.9), reach: 1.3 },
 ] as const;
 const stoneColours = ["#e3ac77", "#f1be83", "#eec391", "#efbe92", "#fbd097"];
@@ -152,14 +152,22 @@ export function court() {
   // ───────── The altar of Zeus of the Court, with the ash still on it
   box(g, "#efbe92", 3.4, 0.35, 1.6, 1.3, 0.7, 1);
   box(g, "#fbd097", 3.4, 0.76, 1.6, 1.55, 0.14, 1.2);
+  box(g, "#e3ac77", 3.4, 0.08, 1.6, 2, 0.16, 1.6);
   ball(g, "#6d625c", 3.4, 0.86, 1.6, 0.45, 0.09, 0.35);
+  for (const [x, z, h, c] of [
+    [3.25, 1.6, 0.5, "#ff751b"],
+    [3.55, 1.5, 0.36, "#ffbf32"],
+    [3.45, 1.75, 0.3, "#ff751b"],
+  ] as const)
+    cyl(g, c, x, 0.86 + h / 2, z, 0.01, 0.16, h, 6);
   solid(home.x + 3.4, home.z + 1.6, 0.8);
   // The mill: two stones, one on the other, and the meal under them.
-  for (const z of [-0.9, -2.5]) {
-    cyl(g, "#cdbb9c", -8, 0.18, z, 0.5, 0.57, 0.34, 12);
-    cyl(g, "#a8977c", -8, 0.44, z, 0.38, 0.42, 0.18, 12);
-    ball(g, "#f6e7bf", -7.45, 0.06, z + 0.2, 0.25, 0.08, 0.3);
-    solid(home.x - 8, home.z + z, 0.55);
+  for (const z of [0.6, -0.9]) {
+    cyl(g, "#cdbb9c", -4.8, 0.22, z, 0.55, 0.64, 0.44, 12);
+    cyl(g, "#8d8f96", -4.8, 0.55, z, 0.42, 0.46, 0.22, 12);
+    cyl(g, wood, -4.8, 0.82, z, 0.05, 0.05, 0.34, 6);
+    ball(g, "#fff3cf", -4.15, 0.1, z + 0.2, 0.32, 0.16, 0.34);
+    solid(home.x - 4.8, home.z + z, 0.6);
   }
   // The game of stones, on the hides of his own oxen.
   for (const [x, a] of [
@@ -187,8 +195,10 @@ export function court() {
   box(g, "#cfab45", -8.2, 0.06, 5.4, 1.1, 0.1, 0.8, 0.4);
   solid(home.x - 8.8, home.z + 5.2, 0.3);
   // The storeroom door, shut, in the back wall.
-  box(g, "#4b2d3b", 8.4, 1.3, -14.8, 1.5, 2.6, 0.14);
-  for (const y of [0.6, 1.9]) box(g, gold, 8.4, y, -14.72, 1.5, 0.08, 0.04);
+  box(g, "#ffe4ac", 6.2, 1.45, -14.62, 2, 2.9, 0.14);
+  box(g, "#5d3320", 6.2, 1.3, -14.52, 1.6, 2.6, 0.14);
+  for (const y of [0.55, 1.95]) box(g, gold, 6.2, y, -14.43, 1.6, 0.1, 0.05);
+  ball(g, gold, 5.8, 1.25, -14.42, 0.12, 0.12, 0.08);
 
   // ───────── The people
   const mk = (role: Parameters<typeof human>[0], p: Spot, turn: number, down = false) => {
@@ -246,8 +256,8 @@ export function court() {
   solid(home.x - 3.2, home.z + 3.6, 0.4);
   solid(home.x - 6.6, home.z + 3.2, 0.4);
   const millers = [
-    mk("maid", at(-8.8, -0.9), Math.PI / 2, true),
-    mk("maid", at(-8.8, -2.5), Math.PI / 2, true),
+    mk("maid", at(-5.6, 0.6), Math.PI / 2, true),
+    mk("maid", at(-5.6, -0.9), Math.PI / 2, true),
   ];
   const disc = group(scene);
   cyl(disc, "#8d8f96", 0, 0, 0, 0.2, 0.2, 0.06, 12);
