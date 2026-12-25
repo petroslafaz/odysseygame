@@ -1013,7 +1013,11 @@ function notice() {
     if (!facts.met_goatherd && outskirts.near(pos)) {
       stop();
       begin("melanthius", outskirts.herder, () => outskirts.leads());
-    } else if (!facts.at_town && far(pos, townGate) < 2.3) {
+    } else if (
+      !facts.at_town &&
+      (far(pos, townGate) < 3.6 ||
+        (pos.x < townGate.x + 1.2 && Math.abs(pos.z - townGate.z) < 6))
+    ) {
       stop();
       begin("town_edge", undefined, () => (endAt = t + 2.5));
     }
