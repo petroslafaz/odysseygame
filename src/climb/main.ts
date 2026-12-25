@@ -86,6 +86,7 @@ import {
   medonAt,
   princeAt,
   servantAt,
+  sights,
 } from "./court";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
@@ -708,7 +709,14 @@ function inTheHouse() {
   const c = set.court;
   if (!facts.in_court) {
     if (inCourt(pos)) begin("court");
-  } else if (!facts.met_medon && far(pos, medonAt) < 3.2) begin("medon", c.medon);
+    return;
+  }
+  // Whatever he goes near is seen once. None of it has to be.
+  const seen =
+    !playing &&
+    sights.find((s) => !facts[s.seen] && far(pos, s.at) < s.reach);
+  if (seen) begin(seen.scene);
+  else if (!facts.met_medon && far(pos, medonAt) < 3.2) begin("medon", c.medon);
   else if (!facts.met_jars && far(pos, c.melanthius) < 3.4)
     begin("jars", c.melanthius);
   else if (!facts.in_hall && inHall(pos)) begin("hall");
@@ -1216,7 +1224,7 @@ function escort(dt: number, speaks: boolean) {
     // Once he is under the hall's roof Eumaeus stays by the porch, where a swineherd stands.
     inside = facts.in_court && inHall(pos),
     behind = inside
-      ? { x: home.x + 2.8, z: home.z + 0.7 }
+      ? { x: home.x + 2.8, z: home.z - 6.8 }
       : atDoors
       ? { x: pos.x + 1.9, z: pos.z + 0.7 }
       : {
@@ -1471,8 +1479,8 @@ const rooms: [Spot, number][] = [
   [townGate, 6],
   [townSquare, 7],
   [argosAt, 6],
-  [{ x: home.x, z: home.z + 2 }, 11],
-  [{ x: home.x, z: home.z - 5 }, 6],
+  [{ x: home.x, z: home.z - 1 }, 11],
+  [{ x: home.x, z: home.z - 13 }, 8],
 ];
 let closeness = 1,
   wideOpen = 0,

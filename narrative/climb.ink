@@ -84,6 +84,14 @@ VAR fed = false           // he went round the tables with his wallet open
 VAR stood = ""            // answered or silent: what he did when the stool came
 VAR struck = false        // Antinous's stool
 VAR word_sent = false     // the maid has taken his word up to Penelope
+VAR saw_altar = false     // what there is to come upon in the court
+VAR saw_game = false
+VAR saw_discus = false
+VAR saw_beasts = false
+VAR saw_quern = false
+VAR saw_window = false
+VAR saw_store = false
+VAR by_passage = false    // he went round by the servants' way, behind the kitchen
 
 -> the_shore
 
@@ -137,6 +145,14 @@ VAR word_sent = false     // the maid has taken his word up to Penelope
 - "bread": -> bread ->
 - "footstool": -> footstool ->
 - "word": -> maid_word ->
+- "altar": -> altar_seen ->
+- "draughts": -> draughts_seen ->
+- "discus": -> discus_seen ->
+- "beasts": -> beasts_seen ->
+- "quern": -> quern_seen ->
+- "window": -> window_seen ->
+- "store": -> store_seen ->
+- "passage": -> passage_seen ->
 }
 -> DONE
 
@@ -844,6 +860,51 @@ Meat on the air, and a voice somewhere calling for wine that no one brings. # si
 }
 ->->
 
+=== altar_seen ===
+~ saw_altar = true
+The altar of Zeus of the Court. I burned many an ox’s thigh on it, and the ash is still warm from another man’s fire. # sight
+->->
+
+=== draughts_seen ===
+~ saw_game = true
+Two of them play at stones, sitting on the hides of my own oxen. # sight
+{ talked_of():
+    One looks up from the board, and says something behind his hand. # sight
+}
+->->
+
+=== discus_seen ===
+~ saw_discus = true
+They throw the discus on my levelled ground, to get an appetite. # sight
+I could throw it past that mark with my eyes shut. An old beggar couldn’t. # sight
+->->
+
+=== beasts_seen ===
+~ saw_beasts = true
+Goats tied up for tonight’s meat. Mine, every one. # sight
+->->
+
+=== quern_seen ===
+~ saw_quern = true
+The women at the mill. There is barley to grind for more than a hundred men. # sight
+Zeus, let this be the last meal they eat in this house. # aside:Grinding woman
+->->
+
+=== window_seen ===
+~ saw_window = true
+Up there, the shutter half open. Those were our rooms. I make myself look away. # sight
+->->
+
+=== store_seen ===
+~ saw_store = true
+The storeroom. My bow hung in there when I left, if no one has had it down. # sight
+->->
+
+=== passage_seen ===
+~ by_passage = true
+The servants’ way, behind the kitchen. Nobody looks twice at a beggar coming through it. # sight
+->->
+
 === jug_taken ===
 ~ jug = "carried"
 Grandfather, would you? Melanthius has shouted for this twice, and my pot will burn. # aside:Servant
@@ -919,6 +980,9 @@ The wallet fills. Every man gives, with an easy hand, from what is mine. # sight
 ->->
 
 === footstool ===
+{ by_passage:
+    You. The one who crept in by the servants’ door. # aside:Antinous
+}
 { vouched:
     Look, a swineherd’s stray, and the swineherd brings him to eat at our table. Get away from me, old man. # speaker:Antinous
 - else:

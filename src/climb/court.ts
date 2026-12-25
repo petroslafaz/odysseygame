@@ -14,17 +14,22 @@ import {
   stick,
 } from "../world/art";
 import { pot } from "../world/scenery";
+import { goat } from "../world/square";
+import { top } from "../world/island";
 import { flame } from "./lantern";
 import { ground, home, solid, wall, type Spot } from "./land";
 import type { Facts } from "./journey";
 
 // The court and the great hall (issue #77). Homer gives the house courts, a
 // stout wall and double gates, a hall where the suitors feast, a bard singing
-// to them and a herald (Od. 17). The plan of it is invented: a court you walk
-// across, a kitchen on the west side and the wine jars on the east, and a hall
-// open to the court, with two long tables, the hearth between, and the way up
-// to the rooms behind. The old game put the prince on the west, by the door,
-// and Antinous and the jars on the east. This keeps that.
+// to them and a herald (Od. 17). He puts in the court the altar of Zeus
+// (Od. 22), the suitors at stones on ox hides (Od. 1) and throwing the discus
+// (Od. 17), beasts for the table and women at the mill (Od. 20), and a
+// storeroom where the bow lies (Od. 21). Where each of them stands is invented,
+// as is the plan: a wide court, a kitchen on the west and the wine on the east,
+// a hall open to the court, and a servants' way round its west side. The old
+// game put the prince on the west, by the door, and Antinous and the jars on
+// the east. This keeps that.
 //
 // Everything below is in the court's own frame: x to the east, z towards the
 // gate, from the middle of the house. See `at()` for the way out into the world.
@@ -33,30 +38,45 @@ const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 const luck = randomSequence(1777),
   pick = <A>(from: A[]) => from[Math.floor(luck(0, from.length))];
 
-export const medonAt = at(-3, 0.6),
-  servantAt = at(-7.4, 1.5),
-  jarsAt = at(7.4, 1.9),
+export const medonAt = at(-3, -6.4),
+  servantAt = at(-9.2, -5.6),
+  jarsAt = at(8.2, -4.6),
   // Where Melanthius takes the wine, once he has it.
-  tableAt = at(4.4, -0.2),
-  princeAt = at(-3.7, -2.8),
-  chiefAt = at(3.7, -4.7),
-  singerAt = at(1.5, -7.1),
-  maidAt = at(-1.4, -7.7),
-  hearthAt = at(0, -5),
-  stairs = at(0, -8.3);
+  tableAt = at(5, -7),
+  princeAt = at(-5.1, -10.2),
+  chiefAt = at(5.1, -13),
+  singerAt = at(2, -16),
+  maidAt = at(-1.6, -17),
+  hearthAt = at(0, -13),
+  stairs = at(0, -17.6);
+
+/** What there is to come upon in the court. Each is seen once, by going near. */
+export const sights = [
+  { scene: "altar", seen: "saw_altar", at: at(2.6, -1.6), reach: 2.6 },
+  { scene: "draughts", seen: "saw_game", at: at(6.6, 2.4), reach: 2.8 },
+  { scene: "discus", seen: "saw_discus", at: at(-4.4, 1.8), reach: 2.8 },
+  { scene: "beasts", seen: "saw_beasts", at: at(-8.6, 3.8), reach: 2.6 },
+  { scene: "quern", seen: "saw_quern", at: at(-8.3, -1.8), reach: 2.6 },
+  { scene: "window", seen: "saw_window", at: at(4.2, -4.4), reach: 2 },
+  { scene: "store", seen: "saw_store", at: at(9.3, -5.8), reach: 2 },
+  { scene: "passage", seen: "by_passage", at: at(-7.45, -11.4), reach: 1.4 },
+] as const;
 const stoneColours = ["#e3ac77", "#f1be83", "#eec391", "#efbe92", "#fbd097"];
 
-/** In the yard, between the gate and the hall. */
-export const inCourt = (p: Spot) =>
-  p.x > home.x - 10.4 &&
-  p.x < home.x + 10.4 &&
-  p.z > home.z - 1.2 &&
-  p.z < home.z + 6.4;
+/** In the yard, between the gate and the hall, or in the servants' way. */
+export const inCourt = (p: Spot) => {
+  const x = p.x - home.x,
+    z = p.z - home.z;
+  return (
+    (Math.abs(x) < 10 && z > -8.1 && z < 6.2) ||
+    (x > -8 && x < -6.9 && z > -18 && z <= -8.1)
+  );
+};
 /** Under the hall's roof, or on its porch. */
 export const inHall = (p: Spot) =>
-  Math.abs(p.x - home.x) < 4.3 && p.z < home.z - 1.2 && p.z > home.z - 8.7;
+  Math.abs(p.x - home.x) < 6.4 && p.z < home.z - 8.2 && p.z > home.z - 18;
 /** Far enough in to be among the tables. */
-export const deepInHall = (p: Spot) => inHall(p) && p.z < home.z - 3.4;
+export const deepInHall = (p: Spot) => inHall(p) && p.z < home.z - 10.8;
 
 export type Who = {
   facts: Facts;
@@ -79,159 +99,187 @@ export function court() {
   // ───────── Where he cannot walk
   const rect = (x0: number, z0: number, x1: number, z1: number) =>
     wall(home.x + x0, home.z + z0, home.x + x1, home.z + z1);
-  // The wings, the hall's own walls, and the wall of the court either side of the gate.
-  rect(-10.9, -9.2, -5.2, -0.6);
-  rect(5.2, -9.2, 10.9, -0.6);
-  rect(-4.9, -9.2, -4.3, -1.4);
-  rect(4.3, -9.2, 4.9, -1.4);
-  rect(-4.9, -9.2, 4.9, -8.6);
-  rect(-10.95, -0.7, -10, 6.7);
-  rect(10, -0.7, 10.95, 6.7);
+  // The wings, the hall's own walls, and the wall of the court either side of
+  // the gate. The west wall of the hall has the servants' door in it.
+  rect(-10.9, -18.6, -8, -7);
+  rect(8, -18.6, 10.9, -7);
+  rect(-6.9, -18.6, -6.4, -16.6);
+  rect(-6.9, -15, -6.4, -8);
+  rect(6.4, -18.6, 6.9, -8);
+  rect(-8.1, -18.6, 8.1, -18);
+  rect(6.9, -8.6, 8.1, -8);
+  rect(-10.95, -7.1, -10, 6.7);
+  rect(10, -7.1, 10.95, 6.7);
   rect(-10.95, 6.1, -1.5, 6.7);
   rect(1.5, 6.1, 10.95, 6.7);
-  // Between a wing and the hall the gap is shut.
-  rect(-5.3, -1.4, -4.8, -0.6);
-  rect(4.8, -1.4, 5.3, -0.6);
 
   // ───────── The court
   // A worn way from the gate to the porch, and stones laid where the house was proud.
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 60; i++) {
     const row = Math.floor(i / 5),
       x = (i % 5) * 0.62 - 1.25 + luck(-0.15, 0.15),
       z = 5.8 - row * 1.15 + luck(-0.2, 0.2);
-    ball(
-      g,
-      pick(stoneColours),
-      x,
-      0.03,
-      z,
-      0.44,
-      0.05,
-      0.34,
-      luck(0, 3),
-    );
+    ball(g, pick(stoneColours), x, 0.03, z, 0.44, 0.05, 0.34, luck(0, 3));
   }
-  for (let i = 0; i < 18; i++)
+  for (let i = 0; i < 40; i++)
     ball(
       g,
       pick(stoneColours),
-      luck(-8.5, 8.5),
+      luck(-9, 9),
       0.02,
-      luck(0, 5.5),
+      luck(-7, 5.5),
       luck(0.3, 0.5),
       0.04,
       luck(0.24, 0.4),
       luck(0, 3),
     );
   // The porch is a step up.
-  box(g, "#dd9756", 0, 0.1, -1.0, 9.4, 0.2, 0.8);
-  box(g, "#f1be83", 0, 0.19, -1.0, 9.0, 0.03, 0.6);
+  box(g, "#dd9756", 0, 0.1, -7.45, 13.8, 0.2, 0.8);
+  box(g, "#f1be83", 0, 0.19, -7.45, 13.4, 0.03, 0.6);
+
+  // ───────── The altar of Zeus of the Court, with the ash still on it
+  box(g, "#efbe92", 2.6, 0.35, -1.6, 1.3, 0.7, 1);
+  box(g, "#fbd097", 2.6, 0.76, -1.6, 1.55, 0.14, 1.2);
+  ball(g, "#6d625c", 2.6, 0.86, -1.6, 0.45, 0.09, 0.35);
+  solid(home.x + 2.6, home.z - 1.6, 0.8);
 
   // ───────── The kitchen, on the west
-  box(g, "#2a1b19", -8.2, 1.15, -0.48, 1.3, 2.2, 0.08);
-  box(g, wood, -8.2, 2.3, -0.4, 1.7, 0.16, 0.2);
+  box(g, wood, -9.45, 2.4, -6.85, 1.9, 0.16, 0.2);
   // A chimney, and the pile of wood the cook keeps by the door.
-  box(g, "#e8c697", -8.8, 4.1, -5, 0.9, 1.6, 0.9);
-  box(g, red, -8.8, 5, -5, 1.1, 0.18, 1.1);
+  box(g, "#e8c697", -9.45, 4.1, -13, 0.9, 1.6, 0.9);
+  box(g, red, -9.45, 5, -13, 1.1, 0.18, 1.1);
   for (let i = 0; i < 14; i++)
     stick(
       g,
       i % 3 ? "#7a4a2a" : "#946037",
-      [-10.1 + (i % 4) * 0.01, 0.12 + 0.17 * Math.floor(i / 4), 0.1 + 0.3 * (i % 4)],
-      [-9.2, 0.12 + 0.17 * Math.floor(i / 4), 0.1 + 0.3 * (i % 4)],
+      [-10, 0.12 + 0.17 * Math.floor(i / 4), -4.2 + 0.3 * (i % 4)],
+      [-9.1, 0.12 + 0.17 * Math.floor(i / 4), -4.2 + 0.3 * (i % 4)],
       0.09,
       0.08,
     );
-  solid(home.x - 9.6, home.z + 0.6, 0.6);
-  // A bench, and a trough, and the bucket at it.
-  box(g, wood, -6.1, 0.3, 2.9, 1.5, 0.09, 0.4);
-  for (const s of [-1, 1]) box(g, "#4b2d3b", -6.1 + s * 0.6, 0.15, 2.9, 0.09, 0.3, 0.32);
-  solid(home.x - 6.1, home.z + 2.9, 0.7);
+  solid(home.x - 9.5, home.z - 3.7, 0.6);
+  // The mill: two stones, one on the other, and the meal under them.
+  for (const [x, z] of [
+    [-8.6, -1.2],
+    [-8.6, -2.8],
+  ]) {
+    cyl(g, "#cdbb9c", x, 0.18, z, 0.55, 0.62, 0.34, 12);
+    cyl(g, "#a8977c", x, 0.44, z, 0.42, 0.46, 0.18, 12);
+    ball(g, "#f6e7bf", x + 0.55, 0.06, z + 0.2, 0.25, 0.08, 0.3);
+    solid(home.x + x, home.z + z, 0.6);
+  }
+
+  // ───────── The game of stones, on the hides of his own oxen
+  for (const [x, z, a] of [
+    [5.8, 2.3, 0.3],
+    [7.6, 2.5, -0.4],
+  ]) {
+    box(g, "#a9744a", x, 0.03, z, 1.2, 0.05, 1.3, a);
+    box(g, "#e8d2a8", x, 0.04, z, 0.6, 0.05, 0.5, a);
+  }
+  box(g, wood, 6.7, 0.22, 2.4, 0.6, 0.1, 0.6);
+  for (let i = 0; i < 8; i++)
+    ball(
+      g,
+      i % 2 ? "#3a2b2b" : "#f6e7bf",
+      6.5 + (i % 3) * 0.18,
+      0.3,
+      2.2 + Math.floor(i / 3) * 0.18,
+      0.05,
+      0.04,
+      0.05,
+    );
+  solid(home.x + 6.7, home.z + 2.4, 0.45);
+
+  // ───────── The beasts for tonight, tied to a post
+  cyl(g, wood, -9.4, 0.5, 4.2, 0.1, 0.14, 1, 7);
+  box(g, "#cfab45", -8.9, 0.06, 4.9, 1.1, 0.1, 0.8, 0.4);
+  solid(home.x - 9.4, home.z + 4.2, 0.3);
 
   // ───────── The wine, on the east
   for (const [x, z, s] of [
-    [6.3, 0.9, 1.15],
-    [7.2, 0.6, 1],
-    [8.3, 0.9, 1.2],
-    [9.2, 0.55, 0.9],
-    [9.4, 1.7, 1.05],
+    [7.6, -6.4, 1.15],
+    [8.5, -6.6, 1],
+    [9.3, -3.4, 1.2],
+    [9.5, -2.3, 0.9],
+    [9.4, -1.3, 1.05],
   ] as const) {
     pot(g, x, 0, z, s);
     solid(home.x + x, home.z + z, 0.4 * s);
   }
-  box(g, "#2a1b19", 8.4, 1.15, -0.48, 1.9, 2.2, 0.08);
-
-  // ───────── A small tree in the corner, for shade, out of the way of the door
-  cyl(g, wood, -9, 0.9, 4.6, 0.14, 0.22, 1.8);
-  for (const [x, y, z, w] of [
-    [-9, 2.2, 4.6, 1.3],
-    [-8.3, 1.9, 4.9, 0.9],
-    [-9.7, 1.95, 4.4, 1],
-  ])
-    ball(g, "#7c9a5a", x, y, z, w, w * 0.55, w);
-  solid(home.x - 9, home.z + 4.6, 0.35);
 
   // ───────── The great hall, open to the court
   const floor = "#d9b68a";
-  box(g, floor, 0, 0.05, -5.3, 8.6, 0.1, 7.6);
+  box(g, floor, 0, 0.05, -13, 13, 0.1, 10);
   // Its walls: the court side is open, and has columns.
-  for (const s of [-1, 1]) {
-    box(g, plaster, s * 4.6, 1.9, -5.1, 0.6, 3.8, 7.9);
-    box(g, "#d9a566", s * 4.34, 0.45, -5.1, 0.06, 0.9, 7.8);
+  for (const [z, d] of [
+    [-17.3, 1.4],
+    [-11.5, 7],
+  ]) {
+    box(g, plaster, -6.65, 1.9, z, 0.5, 3.8, d);
+    box(g, "#d9a566", -6.38, 0.45, z, 0.06, 0.9, d);
   }
-  box(g, plaster, 0, 1.9, -8.9, 9.8, 3.8, 0.6);
-  box(g, "#d9a566", 0, 0.45, -8.58, 8.6, 0.9, 0.06);
+  box(g, wood, -6.65, 2.5, -15.8, 0.6, 0.18, 1.9);
+  box(g, plaster, 6.65, 1.9, -13, 0.5, 3.8, 10);
+  box(g, "#d9a566", 6.38, 0.45, -13, 0.06, 0.9, 10);
+  box(g, plaster, 0, 1.9, -18.3, 13.8, 3.8, 0.6);
+  box(g, "#d9a566", 0, 0.45, -17.98, 12.8, 0.9, 0.06);
   // The doorway to the rooms behind, and the dark of the stair.
-  box(g, "#2a1b19", 0, 1.1, -8.55, 1.5, 2.2, 0.1);
-  box(g, wood, 0, 2.3, -8.5, 1.9, 0.16, 0.2);
-  for (const x of [-3.1, -1.05, 1.05, 3.1]) {
-    cyl(g, "#c23b2a", x, 1.6, -1.55, 0.26, 0.2, 2.9, 10);
-    cyl(g, plaster, x, 0.2, -1.55, 0.3, 0.32, 0.16, 10);
-    solid(home.x + x, home.z - 1.55, 0.3);
+  box(g, "#2a1b19", 0, 1.1, -17.95, 1.5, 2.2, 0.1);
+  box(g, wood, 0, 2.3, -17.9, 1.9, 0.16, 0.2);
+  const columns = [-6.3, -3.8, -1.3, 1.3, 3.8, 6.3];
+  for (const x of columns) {
+    cyl(g, "#c23b2a", x, 1.6, -8.1, 0.26, 0.2, 2.9, 10);
+    cyl(g, plaster, x, 0.2, -8.1, 0.3, 0.32, 0.16, 10);
+    solid(home.x + x, home.z - 8.1, 0.3);
   }
   // Two long tables, and a bench on the wall side of each.
   for (const s of [-1, 1]) {
-    const table = group(g, s * 2.95, 0, -5.2);
-    box(table, "#b76831", 0, 0.9, 0, 0.85, 0.09, 5);
-    for (const z of [-2.2, 0, 2.2]) {
+    const table = group(g, s * 4.3, 0, -13);
+    box(table, "#b76831", 0, 0.9, 0, 0.85, 0.09, 6.6);
+    for (const z of [-3, 0, 3]) {
       box(table, wood, -0.28, 0.45, z, 0.09, 0.9, 0.14);
       box(table, wood, 0.28, 0.45, z, 0.09, 0.9, 0.14);
     }
-    box(table, cream, 0, 0.96, 0, 0.82, 0.02, 4.9);
-    box(table, wood, s * 0.8, 0.5, 0, 0.42, 0.09, 5);
-    for (let i = 0; i < 6; i++) {
-      const z = -2.1 + i * 0.84;
+    box(table, cream, 0, 0.96, 0, 0.82, 0.02, 6.5);
+    box(table, wood, s * 0.8, 0.5, 0, 0.42, 0.09, 6.6);
+    for (let i = 0; i < 8; i++) {
+      const z = -2.9 + i * 0.83;
       cyl(table, gold, -s * 0.1, 1.0, z, 0.18, 0.17, 0.04, 10);
       ball(table, "#c98a3a", s * 0.12, 1.04, z + 0.12, 0.1, 0.05, 0.08);
       cyl(table, "#7f3421", s * 0.05, 1.06, z - 0.2, 0.06, 0.05, 0.1);
     }
-    for (let i = 0; i < 5; i++) solid(home.x + s * 2.95, home.z - 7.2 + i * 1.1, 0.7);
-    for (let i = 0; i < 5; i++) solid(home.x + s * 3.75, home.z - 7.2 + i * 1.1, 0.4);
+    for (let i = 0; i < 7; i++) {
+      solid(home.x + s * 4.3, home.z - 16 + i, 0.65);
+      solid(home.x + s * 5.1, home.z - 16 + i, 0.4);
+    }
   }
   // The hearth, a ring of stones, and logs that burn all day.
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * 6.283;
-    ball(g, pick(stoneColours), 0.65 * sin(a), 0.14, -5 + 0.65 * cos(a), 0.2, 0.15, 0.2, i);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * 6.283;
+    ball(g, pick(stoneColours), 0.9 * sin(a), 0.14, -13 + 0.9 * cos(a), 0.24, 0.16, 0.24, i);
   }
-  ball(g, "#2a1b19", 0, 0.1, -5, 0.5, 0.08, 0.5);
+  ball(g, "#2a1b19", 0, 0.1, -13, 0.7, 0.08, 0.7);
   for (let i = 0; i < 4; i++)
-    stick(g, "#6b3a24", [-0.3, 0.16, -5 + 0.15 * i - 0.2], [0.3, 0.2, -5 - 0.12 * i + 0.15], 0.09, 0.08);
-  solid(hearthAt.x, hearthAt.z, 0.8);
-  const blaze = group(scene, home.x, home.y + 0.35, home.z - 5);
+    stick(g, "#6b3a24", [-0.4, 0.16, -13 + 0.18 * i - 0.25], [0.4, 0.2, -13 - 0.14 * i + 0.2], 0.1, 0.09);
+  solid(hearthAt.x, hearthAt.z, 1.05);
+  const blaze = group(scene, home.x, home.y + 0.35, home.z - 13);
   const flames = [0, 1, 2].map((i) => {
     const f = new T.Mesh(
-      new T.ConeGeometry(0.2 - 0.04 * i, 0.55 + 0.1 * i, 6),
+      new T.ConeGeometry(0.26 - 0.05 * i, 0.7 + 0.12 * i, 6),
       new T.MeshBasicMaterial({ color: ["#ff8b36", "#ffb84a", "#ffe08a"][i] }),
     );
-    f.position.set(0.1 * (i - 1), 0.2, 0.05 * i);
+    f.position.set(0.13 * (i - 1), 0.2, 0.06 * i);
     blaze.add(f);
     return f;
   });
-  const glow = flame("#ff8b36", 9, 1.5);
+  const glow = flame("#ff8b36", 11, 1.5);
   glow.position.set(hearthAt.x, home.y + 1.1, hearthAt.z);
   // Phemius's stool, and the bard's place.
-  box(g, wood, 1.5, 0.32, -7.1, 0.5, 0.06, 0.4);
-  for (const x of [-1, 1]) for (const z of [-1, 1]) box(g, wood, 1.5 + x * 0.2, 0.15, -7.1 + z * 0.14, 0.05, 0.3, 0.05);
+  box(g, wood, 2, 0.32, -16, 0.5, 0.06, 0.4);
+  for (const x of [-1, 1])
+    for (const z of [-1, 1])
+      box(g, wood, 2 + x * 0.2, 0.15, -16 + z * 0.14, 0.05, 0.3, 0.05);
   // The roof is its own thing, because it goes when he is under it.
   const roofMaterial = new T.MeshStandardMaterial({
     vertexColors: true,
@@ -241,12 +289,12 @@ export function court() {
     transparent: true,
   });
   const roof = group(scene, home.x, home.y, home.z);
-  box(roof, teal, 0, 3.42, -1.55, 8.8, 0.18, 0.3);
-  for (const x of [-3.1, -1.05, 1.05, 3.1])
-    cyl(roof, "#2b2a3d", x, 3.2, -1.55, 0.38, 0.3, 0.24, 10);
-  box(roof, red, 0, 3.78, -5.1, 10, 0.3, 8.8);
-  box(roof, cream, 0, 4.0, -5.1, 10.4, 0.2, 9.2);
-  box(roof, "#d9a566", 0, 4.14, -5.1, 9.6, 0.08, 8.4);
+  box(roof, teal, 0, 3.42, -8.1, 13.4, 0.18, 0.3);
+  for (const x of columns)
+    cyl(roof, "#2b2a3d", x, 3.2, -8.1, 0.38, 0.3, 0.24, 10);
+  box(roof, red, 0, 3.78, -13.1, 14, 0.3, 11);
+  box(roof, cream, 0, 4.0, -13.1, 14.4, 0.2, 11.4);
+  box(roof, "#d9a566", 0, 4.14, -13.1, 13.6, 0.08, 10.6);
   bake(roof, roofMaterial, false);
   let see = 1;
 
@@ -273,9 +321,9 @@ export function court() {
   // The rest of the table: men eating and talking, none of them named.
   const seats: { who: ReturnType<typeof human>; at: Spot; face: number; talks: number }[] = [];
   for (const s of [-1, 1])
-    for (let i = 0; i < 5; i++) {
-      const p = at(s * 3.75, -7.2 + i * 1.1);
-      if (far(p, s < 0 ? princeAt : chiefAt) < 0.7) continue;
+    for (let i = 0; i < 7; i++) {
+      const p = at(s * 5.1, -16 + i);
+      if (far(p, s < 0 ? princeAt : chiefAt) < 0.9) continue;
       // Not every seat is taken, or the benches would look set for a play.
       if ((i + (s > 0 ? 1 : 0)) % 3 === 2) continue;
       seats.push({
@@ -285,6 +333,51 @@ export function court() {
         talks: luck(0, 6),
       });
     }
+  // Out in the court: two at stones, one at the discus and one to mark it, two
+  // women at the mill, and the goats that will be eaten.
+  const players = [
+    mk("guest", at(5.8, 2.3), Math.PI / 2, true),
+    mk("guest", at(7.6, 2.5), -Math.PI / 2, true),
+  ];
+  const thrower = mk("guest", at(-3.6, 1.6), -Math.PI / 2),
+    marker = mk("guest", at(-7.2, 1.4), Math.PI / 2);
+  solid(home.x - 3.6, home.z + 1.6, 0.4);
+  solid(home.x - 7.2, home.z + 1.4, 0.4);
+  const millers = [
+    mk("maid", at(-9.45, -1.2), Math.PI / 2, true),
+    mk("maid", at(-9.45, -2.8), Math.PI / 2, true),
+  ];
+  const disc = group(scene);
+  cyl(disc, "#8d8f96", 0, 0, 0, 0.2, 0.2, 0.06, 12);
+  bake(disc, undefined, false);
+  const goats = [
+    { x: -8.6, z: 3.6, turn: 2.4, kind: 0 },
+    { x: -8.4, z: 4.9, turn: 1.2, kind: 1 },
+  ].map(({ x, z, turn, kind }) => {
+    const before = scene.children.length,
+      pose = goat(kind),
+      parts = scene.children.slice(before),
+      holder = group(scene);
+    holder.add(...parts);
+    const p = at(x, z);
+    solid(p.x, p.z, 0.45);
+    return { pose, parts, holder, turn, at: p };
+  });
+  // Seen only when he is near enough for them to be anything.
+  const everyone = [
+    medon,
+    servant,
+    melanthius,
+    prince,
+    chief,
+    singer,
+    maid,
+    ...seats.map((s) => s.who),
+    ...players,
+    thrower,
+    marker,
+    ...millers,
+  ].map((who) => who.root);
   // The jug the servant carries, and then he does.
   const jug = group(scene);
   pot(jug, 0, 0, 0, 0.75);
@@ -312,7 +405,10 @@ export function court() {
       const f = w.facts,
         quiet = f.bore === "answered" || f.bore === "marked" || f.word === "spread";
       // ── The roof goes soft when he is under it.
-      const under = inHall(him) || (Math.abs(him.x - home.x) < 5 && him.z < home.z - 0.2 && him.z > home.z - 9);
+      const under =
+        Math.abs(him.x - home.x) < 7 &&
+        him.z < home.z - 7 &&
+        him.z > home.z - 18.6;
       see += ((under ? 0.0 : 1) - see) * Math.min(1, dt * 3.2);
       roof.visible = see > 0.03;
       roofMaterial.opacity = see;
@@ -323,8 +419,47 @@ export function court() {
         m.scale.x = m.scale.z = 1 + 0.12 * sin(t * (9 + i) + 2 * i);
       });
 
+      const near = far(him, at(0, -6)) < 34;
+      for (const root of everyone) root.visible = near;
+      disc.visible = blaze.visible = near;
+      for (const goatling of goats) goatling.holder.visible = near;
+
+      // ── The court at its pleasures, none of it his.
+      players.forEach((who, i) => {
+        who.pose(t + i * 3, 0, dt, false, false, true);
+        who.head.rotation.x = 0.45;
+        const moves = sin(t * 0.7 + i * Math.PI);
+        who.arm.rotation.x = -0.9 - Math.max(0, moves) * 0.7;
+      });
+      // Wind up, let go, and watch it land.
+      const turnOf = (t % 4.5) / 4.5,
+        flight = Math.min(1, Math.max(0, (turnOf - 0.3) / 0.35));
+      thrower.pose(t, 0, dt);
+      thrower.arm.rotation.x =
+        turnOf < 0.3 ? turnOf * 4 : turnOf < 0.45 ? -2 : 0;
+      marker.pose(t + 2, 0, dt, false, flight === 1);
+      const from = at(-4, 1.6),
+        land_ = at(-6.6, 0.4);
+      disc.position.set(
+        from.x + (land_.x - from.x) * flight,
+        home.y + (flight < 1 ? 1.1 - flight + 1.4 * sin(flight * Math.PI) : 0.08),
+        from.z + (land_.z - from.z) * flight,
+      );
+      disc.rotation.set(0.2, t * 9 * Number(flight > 0 && flight < 1), 0);
+      millers.forEach((who, i) => {
+        who.pose(t + i, 0, dt, w.speaker === "Grinding woman" && i === 0, false, true);
+        who.arm.rotation.x = -1 + 0.3 * sin(t * 3 + i * 2);
+        who.right.rotation.x = -1 + 0.3 * cos(t * 3 + i * 2);
+      });
+      goats.forEach((one, i) => {
+        one.pose(t + i * 4, one.at.x, one.at.z, false, true);
+        one.parts[0].rotation.y = one.turn + 0.3 * sin(t * 0.4 + i);
+        one.holder.position.y = ground(one.at.x, one.at.z) - top;
+      });
+
       // ── Medon turns to a stranger.
       const mDist = far(him, medonAt);
+
       medon.root.rotation.y = turned(medon.root.rotation.y, mDist < 6 ? toward(medonAt, him) : 0.3 * sin(t * 0.2), dt * 3);
       medon.pose(t, 0, dt, w.speaker === "Medon");
 

@@ -108,7 +108,7 @@ const hall: Moment = {
   },
   lived: [...courtyard.lived, "court", "jug", "medon", "jars"],
   x: 6.5,
-  z: -77.2,
+  z: -84.4,
 };
 const moments: Record<string, Moment> = {
   hill,

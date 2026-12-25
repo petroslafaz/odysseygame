@@ -255,6 +255,13 @@ for (const disguised of [true, false]) {
           const spoke = [];
           for (const name of [
             "court",
+            "altar",
+            "draughts",
+            "discus",
+            "beasts",
+            "quern",
+            "window",
+            "store",
             "medon",
             "jars",
             "hall",

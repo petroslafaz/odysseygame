@@ -63,6 +63,14 @@ export const FACTS = {
   stood: "",
   struck: false,
   word_sent: false,
+  saw_altar: false,
+  saw_game: false,
+  saw_discus: false,
+  saw_beasts: false,
+  saw_quern: false,
+  saw_window: false,
+  saw_store: false,
+  by_passage: false,
 };
 export type Facts = typeof FACTS;
 export type SceneName =
@@ -113,6 +121,14 @@ export type SceneName =
   | "prince"
   | "bread"
   | "footstool"
+  | "altar"
+  | "draughts"
+  | "discus"
+  | "beasts"
+  | "quern"
+  | "window"
+  | "store"
+  | "passage"
   | "word";
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */
