@@ -332,7 +332,8 @@ summary {
   cursor: pointer;
 }
 dialog section > button,
-#marks button {
+#marks button,
+#starts button {
   display: block;
   width: 100%;
   margin: 10px 0;

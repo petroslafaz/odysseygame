@@ -1,3 +1,4 @@
+import { playFrom, starts, backToJourney, onCheckpoint } from "./from";
 import { recall, type Facts, type SceneName } from "./journey";
 
 // The journal and the pause menu. The journal holds what has happened and
@@ -96,6 +97,19 @@ export function book(
           return b;
         }),
     );
+    el("starts").replaceChildren(
+      ...starts.map((s) => {
+        const b = make("button", s.label);
+        b.onclick = () =>
+          sure(
+            `Play from “${s.label}”? It has a save of its own, so your journey is kept.`,
+            "Play from here",
+            () => playFrom(s.key),
+          );
+        return b;
+      }),
+    );
+    el("real").hidden = !onCheckpoint();
     el("back").hidden = !state().marks.length;
     show("menu");
   }
@@ -113,6 +127,7 @@ export function book(
   el("journal").onclick = notes;
   el("pause").onclick = pause;
   el("restart").onclick = restart;
+  el("toReal").onclick = backToJourney;
   el("no").onclick = pause;
   el("close").onclick = el("resume").onclick = () => panel.close();
   // A tap on the island behind the page closes it.

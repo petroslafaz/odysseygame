@@ -41,6 +41,22 @@ const hill: Moment = {
   };
 const moments: Record<string, Moment> = { hill, farm, ship, reunion };
 
+/** The starts the pause menu offers, in the order of the journey. */
+export const starts: { key: string; label: string }[] = [
+  { key: "hill", label: "The shore, after the gifts" },
+  { key: "farm", label: "The farm gate" },
+  { key: "ship", label: "Telemachus’s ship" },
+  { key: "reunion", label: "The reunion" },
+].filter((s) => s.key in moments);
+
+/** Opens the page at one of those starts. It has its own save, so the real journey stays. */
+export function playFrom(key: string) {
+  const asked = new URLSearchParams(location.search);
+  asked.delete("again");
+  asked.set("from", key);
+  location.search = "?" + asked;
+}
+
 /** Where this page keeps its save. A link's moment is put there once. */
 export function saveSlot(usual: string) {
   const asked = new URLSearchParams(location.search),
@@ -61,4 +77,16 @@ export function saveSlot(usual: string) {
       // Nothing can be kept, so the climb begins on the shore.
     }
   return slot;
+}
+
+/** True when this page is playing a start, with a save apart from his journey. */
+export const onCheckpoint = () =>
+  new URLSearchParams(location.search).has("again");
+
+/** Leaves the start and opens his real journey, exactly as he left it. */
+export function backToJourney() {
+  const asked = new URLSearchParams(location.search);
+  asked.delete("again");
+  asked.delete("from");
+  location.href = location.pathname + (asked.size ? "?" + asked : "");
 }
