@@ -48,7 +48,7 @@ const wood = "#8a4f2e",
 
 /** A house like the fisherman's at the bay: plaster gone to the stones at the
  * corners, a roof of tied reeds, a rough door. No two quite alike. */
-function house(
+export function house(
   h: { x: number; z: number; turn: number; size: number },
   n: number,
 ) {
@@ -116,10 +116,11 @@ function house(
   const xs = corners.map(([a]) => a),
     zs = corners.map(([, b]) => b);
   wall(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+  return { g, door: d };
 }
 
 /** Stones laid by hand along a line, no two alike. */
-function dry(
+export function dry(
   from: Spot,
   to: Spot,
   high: number,

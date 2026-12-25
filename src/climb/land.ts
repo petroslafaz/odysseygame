@@ -29,6 +29,12 @@ export const start = { x: 0.9, z: 2.7 },
   townSpring = { x: 64.2, z: -30.4, y: 9.4 },
   /** The gap in the town wall, on the east side of the houses under the palace. */
   townGate = { x: 43.2, z: -65, y: 19.4 },
+  /** The small square halfway up the town, where the lane turns. */
+  townSquare = { x: 28.6, z: -75.2, y: 21.4 },
+  /** The old hound lies on the heap outside the stable doors, beside the court gate. */
+  argosAt = { x: 20.2, z: -73.2 },
+  /** Where the lane meets the court's gate, and the walk ends. */
+  courtGate = { x: 6.5, z: -71.8 },
   /** Where the goat path opens, and what he sees from there. */
   overlook = { x: -5.6, z: -31 },
   home = { x: 6.5, z: -78, y: 24.5 },
@@ -185,6 +191,48 @@ export const townHouses = (
     size,
   };
 });
+/** On from the wall: along the foot of the town, through its small square, and
+ * up the steeper lane under the palace walls to the court gate. Steps where it
+ * climbs, level where he can stop. */
+export const townLane = flighted([
+  [43.2, 19.4, -65],
+  [39.6, 19.5, -66.2],
+  [36.2, 20.3, -69],
+  [32.6, 21.1, -72.6],
+  [townSquare.x, townSquare.y, townSquare.z],
+  [24.6, 22.0, -73.6],
+  [20.8, 22.9, -71.4],
+  [17, 23.7, -69.6],
+  [13, 24.1, -69],
+  [9.4, 24.3, -69.4],
+  [7, 24.4, -70.2],
+]);
+/** The houses of the town, set back from the lane with their doors toward it.
+ * Few, and each its own size and way round. A last one is old and empty. */
+export const lanewayHouses = (
+  [
+    [0.1, -1, 4.6, 0.92],
+    [0.2, 1, 4.8, 0.84],
+    [0.31, -1, 5.2, 1.0],
+    [0.4, 1, 6.2, 0.8],
+    [0.49, -1, 6.6, 0.9],
+    [0.7, 1, 4.7, 0.96],
+    [0.8, 1, 6.0, 0.78],
+  ] as const
+).map(([u, side, dist, size]) => {
+  const p = townLane.getPointAt(u),
+    q = townLane.getPointAt(Math.min(1, u + 0.01)),
+    l = Math.hypot(q.x - p.x, q.z - p.z),
+    nx = ((q.z - p.z) / l) * side,
+    nz = (-(q.x - p.x) / l) * side;
+  return {
+    x: p.x + nx * dist,
+    z: p.z + nz * dist,
+    y: p.y + (side > 0 ? 0.4 : -0.5),
+    turn: Math.atan2(-nx, -nz),
+    size,
+  };
+});
 export const road = flighted(winding);
 /** Eumaeus's man takes the day's boar down it and off to town. */
 export const droving = curve([...winding.slice(4, 15).reverse(), ...toTown]);
@@ -218,11 +266,12 @@ export const tracks = [
     [-10.6, 6.2, -19.6],
   ]),
 ];
-const allWays = [road, goatPath, ...tracks, townRoad];
+const allWays = [road, goatPath, ...tracks, townRoad, townLane];
+const isTown = (c: unknown) => c === townRoad || c === townLane;
 const ways = allWays.map((c) => ({
-  town: c === townRoad,
+  town: isTown(c),
   // The roads are broad, the others narrow.
-  narrow: c === road || c === townRoad ? 0 : 0.65,
+  narrow: c === road || c === townRoad || c === townLane ? 0 : 0.65,
   marks: c.getSpacedPoints(Math.round(c.getLength() * 1.6)),
 }));
 // The marks in short runs, each with a circle round it, so that whole runs too
@@ -234,7 +283,7 @@ const runs = ways.flatMap(({ marks, narrow }, way) =>
     return {
       part,
       narrow,
-      town: allWays[way] === townRoad,
+      town: isTown(allWays[way]),
       x,
       z,
       r: Math.max(...part.map((p) => Math.hypot(p.x - x, p.z - z))),
@@ -381,6 +430,16 @@ const pads: {
   { ...ledge, y: 15.6, w: 0.9, d: 0.9, soft: 1.2 },
   { ...townSpring, w: 2.8, d: 2.4, soft: 2.4, town: true },
   { ...townGate, w: 2.4, d: 2.4, soft: 2.4, town: true },
+  { ...townSquare, w: 3.4, d: 3.0, soft: 2.4, town: true },
+  ...lanewayHouses.map((h) => ({
+    x: h.x,
+    z: h.z,
+    y: h.y,
+    w: 2.6 * h.size,
+    d: 2.2 * h.size,
+    soft: 2.6,
+    town: true,
+  })),
   ...townHouses.map((h) => ({
     x: h.x,
     z: h.z,
@@ -436,7 +495,7 @@ for (let j = 0; j < rows; j++)
 // What the old stretches looked like, where the new road has changed them.
 const patch = new Map<number, number>();
 {
-  const marks = ways.find((w) => w.town)!.marks,
+  const marks = ways.filter((w) => w.town).flatMap((w) => w.marks),
     reach = Math.ceil(10 / pitch),
     seen = new Set<number>();
   for (const m of marks) {
@@ -530,10 +589,12 @@ export function grows(x: number, z: number, r: number, trunk = 0) {
 }
 /** Take away whatever was put down where the road to town now runs. */
 export function clearRoadside(radius: number) {
-  const marks = ways.find((w) => w.town)!.marks;
+  const marks = ways.filter((w) => w.town).flatMap((w) => w.marks);
   const onRoad = (x: number, z: number) =>
     marks.some((m) => Math.hypot(m.x - x, m.z - z) < radius) ||
-    townHouses.some((h) => Math.hypot(h.x - x, h.z - z) < 4.2);
+    townHouses.some((h) => Math.hypot(h.x - x, h.z - z) < 4.2) ||
+    lanewayHouses.some((h) => Math.hypot(h.x - x, h.z - z) < 4.6) ||
+    inTown(x, z);
   for (const list of [blocks, growing])
     for (let i = list.length - 1; i >= 0; i--)
       if (onRoad(list[i][0], list[i][1])) list.splice(i, 1);
@@ -542,6 +603,10 @@ export function clearRoadside(radius: number) {
   links = undefined;
   return onRoad;
 }
+/** The ground the town stands on. Whatever was planted there before the town
+ * was built is taken away, and the town plants its own. */
+export const inTown = (x: number, z: number) =>
+  x > 20 && x < 42.4 && z < -65.2 && z > -92;
 /** Something he has to walk round until it is moved. */
 export function movable(x: number, z: number, r: number) {
   const block: Block = [x, z, r];
@@ -569,7 +634,7 @@ export function clear(x: number, z: number) {
     shore(x, z) > 0.9 &&
     x > west + 2 &&
     x < (eastOpen ? 66 : 46) &&
-    z > -66 &&
+    z > (eastOpen ? -93 : -66) &&
     !squares
       .get(square(x, z))
       ?.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < (r + 0.25) ** 2) &&

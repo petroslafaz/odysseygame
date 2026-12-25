@@ -222,6 +222,33 @@ for (const disguised of [true, false]) {
           boxes.add(met.bore);
           const [there] = every("town_edge", met);
           assert.equal(there.at_town, true);
+          // Up through the town: nobody stops him with a box. Only the hound's
+          // end is told in order, and the words are thoughts and passing talk.
+          let walked = there;
+          for (const name of ["baker", "weaver", "lad", "upper", "argos"]) {
+            const seen = [];
+            const scene = perform(name, { ...walked });
+            for (let beat; (beat = scene.next());)
+              seen.push([beat.kind, beat.cue]);
+            assert.ok(seen.length, name);
+            assert.ok(
+              seen.every(([kind]) => kind !== "speech"),
+              `${name} opens no box`,
+            );
+            if (name === "argos")
+              assert.deepEqual(
+                seen.map(([, cue]) => cue).filter(Boolean),
+                ["lift", "wag", "dies"],
+              );
+            [walked] = every(name, walked);
+          }
+          assert.equal(walked.at_palace, true);
+          assert.ok(walked.met_baker && walked.met_weaver && walked.met_lad);
+          const here = recall(walked);
+          for (const name of ["baker", "weaver", "lad", "upper", "argos"])
+            assert.ok(here("journal_line", name), name);
+          assert.equal(here("journal_place"), "The stable doors");
+          assert.match(here("journal_book", 4), /Argos lifted his head/);
           const card = recall(there)("town_card").split(" / ");
           assert.equal(card.length, 2);
           // The wall remembers what the spring saw, and nothing more.

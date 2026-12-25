@@ -47,6 +47,11 @@ export const FACTS = {
   met_goatherd: false,
   bore: "",
   at_town: false,
+  met_weaver: false,
+  met_baker: false,
+  met_lad: false,
+  saw_hall: false,
+  at_palace: false,
 };
 export type Facts = typeof FACTS;
 export type SceneName =
@@ -83,7 +88,12 @@ export type SceneName =
   | "east_road"
   | "setout"
   | "melanthius"
-  | "town_edge";
+  | "town_edge"
+  | "weaver"
+  | "baker"
+  | "lad"
+  | "upper"
+  | "argos";
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */
   kind: "speech" | "aside" | "sight";
@@ -92,6 +102,8 @@ export type Beat = {
   reveals: boolean;
   /** Melanthius's boot lands on this line. */
   kicks: boolean;
+  /** What the world does as this line is said: Argos lifts his head, wags, dies. */
+  cue: string;
   /** Answers offered with this line. */
   answers: string[];
 };
@@ -163,6 +175,7 @@ export function perform(name: SceneName, facts: Facts) {
       words,
       reveals: tags.includes("reveal"),
       kicks: tags.includes("kick"),
+      cue: named("cue") ?? "",
       answers: story.canContinue
         ? []
         : story.currentChoices.map((choice) => choice.text),

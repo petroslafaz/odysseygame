@@ -9,7 +9,7 @@ const kennels = [
   [8.6, -6.16],
   [10.93, -4.72],
 ];
-function dog(i: number) {
+export function dog(i: number) {
   const root = group(scene),
     trunk = group(root),
     head = group(trunk, 0, 0.92, 0.47),
@@ -128,6 +128,11 @@ function dog(i: number) {
     shadow.position.copy(spot);
     shadow.position.y += 0.03;
   }
-  return { reset, update };
+  return {
+    reset,
+    update,
+    /** For a hound that is not one of the four: Argos lies down in his own way. */
+    parts: { root, trunk, head, tail, ears, legs, shadow },
+  };
 }
 export const hounds = () => kennels.map((_, i) => dog(i));

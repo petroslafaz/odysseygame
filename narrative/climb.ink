@@ -66,6 +66,11 @@ VAR set_out = false       // the reunion is over and he has left the farm
 VAR met_goatherd = false
 VAR bore = ""             // endured, answered or marked: what Melanthius saw of him at the spring
 VAR at_town = false       // he has come to the wall
+VAR met_weaver = false    // the weaver at her loom, in the town
+VAR met_baker = false
+VAR met_lad = false       // the boy with two goats
+VAR saw_hall = false      // he has seen the palace walls above the roofs
+VAR at_palace = false     // he has come to the stable doors and Argos
 
 -> the_shore
 
@@ -105,6 +110,11 @@ VAR at_town = false       // he has come to the wall
 - "setout": -> setout ->
 - "melanthius": -> melanthius ->
 - "town_edge": -> town_edge ->
+- "weaver": -> weaver ->
+- "baker": -> baker ->
+- "lad": -> lad ->
+- "upper": -> upper ->
+- "argos": -> argos ->
 }
 -> DONE
 
@@ -715,6 +725,79 @@ The wall, and white houses stepping down behind it. My own house is above them. 
 }
 ->->
 
+// ───────────── Book 17 · the town and the way up to the palace (issue #71)
+// Homer: the dog Argos on the dung heap by the doors, and his death (Od. 17).
+// Inference: the hall is up the hill and loud with feasting. Invented: the
+// weaver, the baker, the boy and his goats, and how each treats a stranger
+// who has been talked about. Nothing says what the town has heard. They show it.
+
+=== weaver ===
+~ met_weaver = true
+{ bore == "answered" or bore == "marked" or word == "spread":
+    The weaver looks up, and her shutter closes before I reach it. The loom goes on behind it. # sight
+- else:
+    Mind the step, grandfather. It’s worn hollow in the middle. # aside:Weaver
+    { not gifts_hidden:
+        They say the hall has new gold, a chest of it, and no ship anyone saw come in. # aside:Weaver
+    }
+}
+->->
+
+=== baker ===
+~ met_baker = true
+{ bore:
+- "marked":
+    The baker bows too low, and holds out bread before I ask. She is afraid of a man who looks like me. # sight
+- "answered":
+    She sees me coming, and puts a cloth over her loaves. # sight
+- else:
+    You look like you’ve walked since dawn. Here. It’s yesterday’s. # aside:Baker
+    I eat it standing in the lane. It’s the first bread since Eumaeus’s gate. # sight
+}
+->->
+
+=== lad ===
+~ met_lad = true
+{ beggar():
+    They’re Melanthius’s goats, the two of them. He wants them fat for the feast, so I take them where the grass is. # aside:Goat boy
+- else:
+    Take whichever you like, my lord. Only leave me the black one. # aside:Goat boy
+}
+->->
+
+=== upper ===
+~ saw_hall = true
+My own walls, above the roofs. Bigger than I remembered, or I am smaller. # sight
+Smoke over the court, and under it a lyre. A hundred men at my table. # sight
+{ not early:
+    Not far now. Don’t stare up like that, old man. They’ll see you counting the windows. # aside:Eumaeus
+}
+->->
+
+=== argos ===
+~ at_palace = true
+A dog lies on the heap outside the stable doors. His ribs show, and there are ticks in his ears. # sight
+{ beggar():
+    He lifts his head. Whatever face Athena gave me, he knows me. # sight # cue:lift
+- else:
+    He lifts his head. He knew me before I spoke. # sight # cue:lift
+}
+{ not early:
+    A fine hound, to be left on a dung heap. Was he as quick as he looks? # aside:Odysseus
+    The best on the mountain, once. Odysseus reared him, and never hunted him. Now there’s no master, and the maids won’t feed him. # aside:Eumaeus
+}
+His tail moves once. He has no strength left to come to me. # sight # cue:wag
+{ early:
+    I turn my face away, and wipe my eye. # sight
+- else:
+    I turn my face away, and wipe my eye where Eumaeus can’t see. # sight
+}
+His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
+{ not early:
+    I’ll go in first. Come in behind me, old man, and sit where they let you. # aside:Eumaeus
+}
+->->
+
 // The last card: "Title / what comes of it".
 === function ending_card()
 { ended:
@@ -829,13 +912,13 @@ The road bends away to the right. A goat path goes straight up.
 {ending_card()}
 -> END
 
-// The card at the town wall: "Title / what comes next".
+// The card at the stable doors: "Title / what comes next".
 === function town_card()
 { bore:
-- "answered": ~ return "The town wall / Melanthius is ahead of you, and he has told the hall about the old man who answered back. Argos, the courtyard and the hall come next."
-- "marked": ~ return "The town wall / The hall knows a stranger is coming. Argos, the courtyard and the hall come next."
+- "answered": ~ return "The stable doors / Melanthius went in ahead of you, and the hall has heard about the old man who answered back. The courtyard, the hall and Penelope come next."
+- "marked": ~ return "The stable doors / The hall knows a stranger is coming. The courtyard, the hall and Penelope come next."
 }
-~ return "The town wall / No one has been told anything about you. Argos, the courtyard and the hall come next."
+~ return "The stable doors / No one has been told anything about you. The courtyard, the hall and Penelope come next."
 
 // ───────────── The journal
 // It keeps what has happened and whom he has met. It never says what to do.
@@ -843,7 +926,9 @@ The road bends away to the right. A goat path goes straight up.
 
 === function journal_place()
 {
-- at_town: ~ return "At the town wall"
+- at_palace: ~ return "The stable doors"
+- saw_hall: ~ return "The way up to the palace"
+- at_town: ~ return "The town"
 - set_out: ~ return "The road to town"
 - welcomed: ~ return "At Eumaeus’s farm"
 - climbed: ~ return "On the hill"
@@ -986,6 +1071,20 @@ The road bends away to the right. A goat path goes straight up.
     }
     ~ return "At the spring a goatherd looked you over. He went ahead to the hall."
 - "town_edge": ~ return "You came to the wall of the town."
+- "weaver":
+    { bore == "answered" or bore == "marked" or word == "spread":
+        ~ return "A weaver shut her shutter as you came up the lane."
+    }
+    ~ return "A weaver warned you about the worn step."
+- "baker":
+    { bore:
+    - "marked": ~ return "A baker bowed too low and offered you bread before you asked."
+    - "answered": ~ return "A baker covered her loaves when she saw you."
+    }
+    ~ return "A baker gave you yesterday’s bread, and asked for nothing."
+- "lad": ~ return "A boy was minding two of Melanthius’s goats."
+- "upper": ~ return "Above the roofs you saw your own walls, with smoke over the court and a lyre under it."
+- "argos": ~ return "Argos lay on the dung heap at the stable doors. He knew you, and died."
 }
 ~ return ""
 
@@ -1034,6 +1133,22 @@ The road bends away to the right. A goat path goes straight up.
     { heard or word != "quiet":
         ~ return "The farmhand / He helps Eumaeus, and tells the town everything he hears."
     }
+- 9:
+    { met_weaver:
+        ~ return "The weaver / She works at her loom in the town."
+    }
+- 10:
+    { met_baker:
+        ~ return "The baker / She bakes in the square, under the old olive."
+    }
+- 11:
+    { met_lad:
+        ~ return "The boy with goats / He minds Melanthius’s goats above the lane."
+    }
+- 12:
+    { at_palace:
+        ~ return "Argos / Your hound. He was a puppy when you left."
+    }
 }
 ~ return ""
 
@@ -1066,10 +1181,16 @@ The road bends away to the right. A goat path goes straight up.
 
 === function book_seventeen()
 { bore:
-- "answered": ~ return "You answered Melanthius, which Homer’s Odysseus does not."
-- "endured": ~ return "You bore the kick, as in Homer."
+- "answered": ~ return "You answered Melanthius, which Homer’s Odysseus does not." + argos_in_homer()
+- "endured": ~ return "You bore the kick, as in Homer." + argos_in_homer()
 }
-~ return "The goatherd saw a lord, not a beggar. In Homer he never does."
+~ return "The goatherd saw a lord, not a beggar. In Homer he never does." + argos_in_homer()
+
+=== function argos_in_homer()
+{ at_palace:
+    ~ return " At the stable doors Argos lifted his head and wagged his tail once, as in Homer, and died. The town between the wall and the doors is invented."
+}
+~ return ""
 
 === function book_thirteen()
 {
