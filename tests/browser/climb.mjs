@@ -937,7 +937,10 @@ async function upTheTown() {
   assert.ok(met.met_baker && met.met_weaver && met.saw_hall, "the town was met");
   assert.equal(met.at_palace, false);
   assert.equal(await v.p.isHidden("#end"), true);
-  await v.go(20.4, -71.2);
+  // Walking past the hound is allowed, and nothing happens. He is looked at.
+  await v.go(15, -69.2);
+  assert.equal((await v.facts()).at_palace, false, "not met by walking past");
+  await v.seek("Look at the old hound", 8);
   await v.until("Argos", "climb.facts().at_palace", 20);
   await v.until("the last card", "!document.getElementById('end').hidden", 70);
   assert.equal((await v.p.evaluate(() => climb.upper())).cue, "dies");

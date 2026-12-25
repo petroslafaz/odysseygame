@@ -15,7 +15,7 @@ If the town is a lane you climb through, with a small square halfway and a steep
    - **The baker** hands a beggar who bore the kick yesterday’s bread. If he answered, she covers her loaves with a cloth. A lord gets a bow too low and bread before he asks.
    - **The boy** minds two of Melanthius’s goats. To a beggar he says whose they are. To a lord he offers one.
 4. **The way up.** Past the square the lane turns and climbs in steps under the palace walls. Smoke over the court and a lyre, louder the nearer he gets. Eumaeus, if he is there, tells him not to stare.
-5. **Argos.** At the stable doors an old hound lies on the heap. He lifts his head, wags his tail once and dies. Eumaeus tells how he was reared, and goes in ahead. The card follows: *To be continued*, with the older game for the rest.
+5. **Argos.** At the stable doors the older game's hound lies on the heap, with his eyes shut. Walking past does nothing. The player looks at him, by standing near or pressing *Look at the old hound*, and the view comes in close (Petros: the older Argos was better, perhaps for his size and the camera, and nothing happened here). On the first words he lifts his head, wags his tail once and dies. Eumaeus tells how he was reared, and goes in ahead. The card follows: *To be continued*, with the older game for the rest.
 
 | Beat | Label |
 | --- | --- |

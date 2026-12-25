@@ -440,6 +440,22 @@ const goals: Goal[] = [
     },
   },
 ];
+const argosSpot = new T.Vector3(
+  argosAt.x,
+  ground(argosAt.x, argosAt.z),
+  argosAt.z,
+);
+function lookAtArgos() {
+  stop();
+  begin("argos", argosSpot, () => (endAt = t + 3.2));
+}
+const argosGoal: Goal = {
+  at: argosSpot,
+  reach: 2.4,
+  label: "Look at the old hound",
+  open: () => facts.at_town && !facts.at_palace && !talking(),
+  begin: lookAtArgos,
+};
 const herdsmanGoal: Goal = {
   at: herdsman.root.position,
   reach: 2,
@@ -647,7 +663,7 @@ const joinGoal: Goal = {
         begin("embrace", prince.at, () => cut(atDusk));
       }),
   };
-goals.push(joinGoal, athenaGoal, princeGoal);
+goals.push(joinGoal, athenaGoal, princeGoal, argosGoal);
 // He closed the page somewhere in between.
 if (facts.slept && !facts.son) {
   asleepAt = 0.01;
@@ -1054,8 +1070,8 @@ function notice() {
       else if (!facts.met_weaver && far(pos, weaverAt) < 3.6) begin("weaver");
       else if (!facts.met_lad && far(pos, boyAt) < 3.6) begin("lad");
       else if (!facts.saw_hall && far(pos, upperLook) < 3.2) begin("upper");
-      else if (!facts.at_palace && far(pos, argosAt) < 3.6)
-        begin("argos", undefined, () => (endAt = t + 3.2));
+      // Argos is not met by walking past. He is looked at, or he is left.
+      else if (!facts.at_palace && looking(argosAt, 2.6)) lookAtArgos();
     }
   }
   if (playing || dogsAt || !facts.climbed) return;
@@ -1410,13 +1426,14 @@ function follow(dt: number, snap = false) {
       goal.lerp(spare.set(inTheWind.x, farm.y, inTheWind.z), 0.42);
       framing *= Math.min(1, (cam.right * 2) / 12.5);
     }
-    // At the stable doors the hound is what he looks at, whichever way he walks.
+    // At the stable doors the hound is what he looks at. The view comes in close
+    // on him and the two of them, as it did in the older game.
     if (playingName === "argos" || (facts.at_palace && far(pos, argosAt) < 5)) {
       goal.lerp(
-        spare.set(argosAt.x, ground(argosAt.x, argosAt.z), argosAt.z),
-        0.62,
+        spare.set(argosAt.x + 0.5, ground(argosAt.x, argosAt.z), argosAt.z),
+        0.8,
       );
-      framing *= Math.min(1, (cam.right * 2) / 13);
+      framing *= 1.5;
     }
     // On the headland and the ledge there is something further off to see.
     if (still > 0.35 && far(pos, headland) < 2.4) {

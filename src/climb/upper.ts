@@ -1,6 +1,6 @@
 import * as T from "three";
 import { human } from "../people/actors";
-import { dog } from "../people/hounds";
+import { oldHound } from "../people/oldHound";
 import {
   bake,
   ball,
@@ -75,17 +75,30 @@ export function upperTown() {
     { door } = built[weaverHouse];
   // The shutter is its own piece, so that it can swing.
   const hinge = placed(wh, door - 0.55, 1.3),
-    shutter = group(scene, hinge.x, ground(wh.x, wh.z) + 0.72 * wh.size, hinge.z);
+    shutter = group(
+      scene,
+      hinge.x,
+      ground(wh.x, wh.z) + 0.72 * wh.size,
+      hinge.z,
+    );
   shutter.scale.setScalar(wh.size);
   box(shutter, "#82442a", 0.55, 0, 0, 1.1, 1.5, 0.09);
-  for (let i = 0; i < 4; i++) box(shutter, "#9b522a", 0.15 + i * 0.28, 0, 0.06, 0.1, 1.46, 0.04);
+  for (let i = 0; i < 4; i++)
+    box(shutter, "#9b522a", 0.15 + i * 0.28, 0, 0.06, 0.1, 1.46, 0.04);
   bake(shutter, undefined, false);
   // The weaver sits at her loom beside that door, in the lane's light.
   const loomAt = placed(wh, door > 0 ? -1.15 : 1.15, 2.6);
   Object.assign(weaverAt, loomAt);
-  const loom = group(land, loomAt.x, ground(loomAt.x, loomAt.z), loomAt.z, wh.turn);
+  const loom = group(
+    land,
+    loomAt.x,
+    ground(loomAt.x, loomAt.z),
+    loomAt.z,
+    wh.turn,
+  );
   loom.scale.setScalar(wh.size);
-  for (const s of [-1, 1]) stick(loom, wood, [s * 0.62, 0, 0], [s * 0.6, 1.7, 0], 0.07, 0.06);
+  for (const s of [-1, 1])
+    stick(loom, wood, [s * 0.62, 0, 0], [s * 0.6, 1.7, 0], 0.07, 0.06);
   stick(loom, dark, [-0.65, 1.62, 0], [0.65, 1.62, 0], 0.07);
   for (let i = 0; i < 11; i++) {
     const x = -0.5 + i * 0.1;
@@ -103,18 +116,47 @@ export function upperTown() {
   const sq = townSquare;
   silverOlive(sq.x - 1.6, ground(sq.x - 1.6, sq.z - 3.9), sq.z - 3.9, 1.35);
   grows(sq.x - 1.6, sq.z - 3.9, 1.9, 0.45);
-  const oven = group(land, bakerAt.x + 1.2, ground(bakerAt.x + 1.2, bakerAt.z - 0.8), bakerAt.z - 0.8, 2.6);
+  const oven = group(
+    land,
+    bakerAt.x + 1.2,
+    ground(bakerAt.x + 1.2, bakerAt.z - 0.8),
+    bakerAt.z - 0.8,
+    2.6,
+  );
   ball(oven, "#e8c78b", 0, 0.5, 0, 0.78, 0.62, 0.78);
   ball(oven, "#d6b072", 0.04, 0.38, 0.12, 0.62, 0.5, 0.6);
   box(oven, "#2a1a18", 0, 0.38, 0.74, 0.48, 0.38, 0.12);
   for (let i = 0; i < 7; i++)
-    ball(oven, choose(rocks), 0.92 * cos(i * 0.9 + 1) , 0.08, 0.9 * sin(i * 0.9 + 1), 0.22, 0.14, 0.2, i);
+    ball(
+      oven,
+      choose(rocks),
+      0.92 * cos(i * 0.9 + 1),
+      0.08,
+      0.9 * sin(i * 0.9 + 1),
+      0.22,
+      0.14,
+      0.2,
+      i,
+    );
   for (let i = 0; i < 6; i++)
-    stick(oven, dark, [-1.5 + 0.1 * i, 0.15 + 0.1 * (i % 2), 0.2 + 0.05 * i], [-0.8 + 0.1 * i, 0.14, -0.35 + 0.18 * (i % 3)], 0.08, 0.07);
+    stick(
+      oven,
+      dark,
+      [-1.5 + 0.1 * i, 0.15 + 0.1 * (i % 2), 0.2 + 0.05 * i],
+      [-0.8 + 0.1 * i, 0.14, -0.35 + 0.18 * (i % 3)],
+      0.08,
+      0.07,
+    );
   bake(oven);
   solid(bakerAt.x + 1.2, bakerAt.z - 0.8, 0.95);
   // Her board, with loaves on it, and a cloth to put over them.
-  const board = group(scene, bakerAt.x - 0.8, ground(bakerAt.x - 0.8, bakerAt.z + 0.2), bakerAt.z + 0.2, 0.4);
+  const board = group(
+    scene,
+    bakerAt.x - 0.8,
+    ground(bakerAt.x - 0.8, bakerAt.z + 0.2),
+    bakerAt.z + 0.2,
+    0.4,
+  );
   box(board, wood, 0, 0.62, 0, 1.25, 0.07, 0.62);
   for (const s of [-1, 1]) box(board, dark, s * 0.5, 0.3, 0, 0.08, 0.62, 0.5);
   const loaves = [-0.4, -0.05, 0.3].map((x, i) => {
@@ -149,7 +191,12 @@ export function upperTown() {
   ])
     bush(x, ground(x, z), z, s, x);
   // The wall goes on north of the gate, so that the town has an edge.
-  dry({ x: townGate.x + 0.2, z: townGate.z - 10 }, { x: 43.9, z: -88 }, 1.3, luck);
+  dry(
+    { x: townGate.x + 0.2, z: townGate.z - 10 },
+    { x: 43.9, z: -88 },
+    1.3,
+    luck,
+  );
 
   // ───────── The stable and the heap in front of its doors
   const stable = { x: 20.9, z: -76.4, turn: 0, size: 1.22 },
@@ -162,9 +209,20 @@ export function upperTown() {
   const leaf = group(g, 0.95, 0.86, 1.3);
   leaf.rotation.y = -1.15;
   box(leaf, "#8d5330", -0.45, 0, 0, 0.9, 1.7, 0.07);
-  for (let i = 0; i < 4; i++) box(leaf, "#a35d2f", -0.2 - i * 0.2, 0, 0.05, 0.07, 1.66, 0.04);
+  for (let i = 0; i < 4; i++)
+    box(leaf, "#a35d2f", -0.2 - i * 0.2, 0, 0.05, 0.07, 1.66, 0.04);
   for (let i = 0; i < 5; i++)
-    ball(g, i % 2 ? "#d9b95a" : "#c4a04a", -2.2 + i * 0.15, 0.1 + 0.05 * (i % 3), 0.9 + 0.1 * (i % 2), 0.32, 0.18, 0.28, i);
+    ball(
+      g,
+      i % 2 ? "#d9b95a" : "#c4a04a",
+      -2.2 + i * 0.15,
+      0.1 + 0.05 * (i % 3),
+      0.9 + 0.1 * (i % 2),
+      0.32,
+      0.18,
+      0.28,
+      i,
+    );
   // The heap, laid by whoever mucks out the stalls, with straw in it.
   const heap = placed(stable, 0.9, 2.55);
   Object.assign(heap, { x: argosAt.x, z: argosAt.z });
@@ -173,10 +231,31 @@ export function upperTown() {
   for (let i = 0; i < 9; i++) {
     const a = i * 0.7,
       r = i ? 0.55 + 0.25 * (i % 3) : 0;
-    ball(mound, i % 3 ? "#6f5133" : "#7e6039", r * cos(a), 0.1 + 0.06 * (i % 3), r * sin(a), 0.7 - i * 0.03, 0.26, 0.6 - i * 0.02, i);
+    ball(
+      mound,
+      i % 3 ? "#6f5133" : "#7e6039",
+      r * cos(a),
+      0.1 + 0.06 * (i % 3),
+      r * sin(a),
+      0.7 - i * 0.03,
+      0.26,
+      0.6 - i * 0.02,
+      i,
+    );
   }
   for (let i = 0; i < 9; i++)
-    stick(mound, "#d9b95a", [0.8 * cos(i * 0.9), 0.2, 0.7 * sin(i * 0.9)], [0.8 * cos(i * 0.9) + 0.3, 0.32 + 0.05 * (i % 3), 0.7 * sin(i * 0.9) + 0.2], 0.03, 0.02);
+    stick(
+      mound,
+      "#d9b95a",
+      [0.8 * cos(i * 0.9), 0.2, 0.7 * sin(i * 0.9)],
+      [
+        0.8 * cos(i * 0.9) + 0.3,
+        0.32 + 0.05 * (i % 3),
+        0.7 * sin(i * 0.9) + 0.2,
+      ],
+      0.03,
+      0.02,
+    );
   bake(mound);
 
   // ───────── The palace: what is walled off, and the gate
@@ -189,7 +268,17 @@ export function upperTown() {
     // A leaf of the great gate, swung back against the wall.
     const leafGroup = group(land, gx + s * 1.5, gy, gz + 0.35, s * 0.18);
     box(leafGroup, "#5d3320", s * -0.55, 1.22, 0, 1.3, 2.4, 0.16);
-    for (let i = 0; i < 4; i++) box(leafGroup, "#c9a24a", s * -0.55, 0.5 + i * 0.55, 0.1, 1.24, 0.07, 0.05);
+    for (let i = 0; i < 4; i++)
+      box(
+        leafGroup,
+        "#c9a24a",
+        s * -0.55,
+        0.5 + i * 0.55,
+        0.1,
+        1.24,
+        0.07,
+        0.05,
+      );
     bake(leafGroup);
   }
   // Two jars of oil by the gate, and a lamp bracket with nothing lit in it.
@@ -219,7 +308,8 @@ export function upperTown() {
   // ───────── The two at their work
   const weaver = human("weaver"),
     baker = human("baker");
-  for (const who of [weaver, baker]) who.root.traverse((part) => (part.castShadow = false));
+  for (const who of [weaver, baker])
+    who.root.traverse((part) => (part.castShadow = false));
   const bread = group(baker.root, -0.28, 1.2, 0.62);
   ball(bread, "#d99a48", 0, 0, 0, 0.17, 0.09, 0.13);
   bake(bread, undefined, false);
@@ -231,24 +321,19 @@ export function upperTown() {
     offered = 0,
     covered = 0;
 
-  // ───────── Argos
-  const argos = dog(0),
-    a = argos.parts;
-  a.root.scale.setScalar(1);
-  a.shadow.visible = true;
-  const dogY = hy + 0.46;
-  a.root.position.set(argosAt.x, dogY, argosAt.z);
-  a.root.rotation.y = 2.5;
-  let lift = 0,
-    wag = -9,
-    dead = 0,
-    deadAt = 0;
+  // ───────── Argos: the old game's hound, eyes closed until he knows a step
+  const argos = oldHound({
+    x: argosAt.x,
+    y: hy + 0.2,
+    z: argosAt.z,
+    turn: 0.9,
+  });
 
   return {
     weaver: weaver.root.position,
     baker: baker.root.position,
     boy: boy.root.position,
-    argos: a.root.position,
+    argos: { x: argosAt.x, z: argosAt.z },
     /** How the lane's people stand, for the check. */
     shutAt: () => shut,
     breadAt: () => offered,
@@ -271,7 +356,11 @@ export function upperTown() {
       shutter.position.y = ground(wh.x, wh.z) + 0.72 * wh.size;
       shutter.rotation.y = wh.turn + (-1.45 + 1.45 * shut);
       const seated = far(him, weaverSeat) > 2.2 || !cold;
-      weaver.root.position.set(weaverSeat.x, ground(weaverSeat.x, weaverSeat.z) + 0.1, weaverSeat.z);
+      weaver.root.position.set(
+        weaverSeat.x,
+        ground(weaverSeat.x, weaverSeat.z) + 0.1,
+        weaverSeat.z,
+      );
       weaver.root.rotation.y = turnTo(
         weaver.root.rotation.y,
         near && !cold ? towards(weaverSeat, him) : wh.turn + Math.PI + 0.3,
@@ -290,11 +379,19 @@ export function upperTown() {
         kind = closeBy && (bore === "endured" || bore === "") && beggar,
         afraid = closeBy && bore === "marked";
       offered += (Number(kind || afraid) - offered) * Math.min(1, dt * 5);
-      covered += (Number(closeBy && bore === "answered") - covered) * Math.min(1, dt * 4);
-      baker.root.position.set(bakerAt.x, ground(bakerAt.x, bakerAt.z), bakerAt.z);
+      covered +=
+        (Number(closeBy && bore === "answered") - covered) *
+        Math.min(1, dt * 4);
+      baker.root.position.set(
+        bakerAt.x,
+        ground(bakerAt.x, bakerAt.z),
+        bakerAt.z,
+      );
       baker.root.rotation.y = turnTo(
         baker.root.rotation.y,
-        closeBy && !(covered > 0.5) ? towards(bakerAt, him) : towards(bakerAt, { x: bakerAt.x + 1.2, z: bakerAt.z - 0.8 }),
+        closeBy && !(covered > 0.5)
+          ? towards(bakerAt, him)
+          : towards(bakerAt, { x: bakerAt.x + 1.2, z: bakerAt.z - 0.8 }),
         dt * 3,
       );
       baker.pose(t, 0, dt, speaking === "Baker");
@@ -314,7 +411,13 @@ export function upperTown() {
         gazing ? towards(boyHere, him) : 2.2 + 0.7 * sin(t * 0.2),
         dt * 3,
       );
-      boy.pose(t + 3, 0, dt, speaking === "Goat boy", beggar && gazing && far(him, boyHere) > 1.4);
+      boy.pose(
+        t + 3,
+        0,
+        dt,
+        speaking === "Goat boy",
+        beggar && gazing && far(him, boyHere) > 1.4,
+      );
       flock.forEach((g, i) => {
         const want = {
           x: boyAt.x + 1.6 + i * 1.3 + 0.6 * sin(t * 0.13 + i * 3),
@@ -332,26 +435,11 @@ export function upperTown() {
         g.holder.position.y = ground(g.at.x, g.at.z) - top;
       });
 
-      // ── Argos. He lies with his head on his paws until a step he knows comes
-      // near. Then he lifts it, and the ears, and wags once. Then he is gone.
-      const raised = cue === "lift" || cue === "wag" || cue === "dies";
-      lift += (Number(raised && cue !== "dies") - lift) * Math.min(1, dt * 1.6);
-      if (cue === "wag" && wag < -5) wag = t;
-      if (cue === "dies" && !dead) {
-        dead = 1;
-        deadAt = t;
-      }
-      const breath = dead ? 0 : 0.012 * sin(t * 1.6);
-      a.trunk.position.y = -0.52 + breath;
-      a.head.rotation.x = 0.62 - 0.95 * lift - 0.3 * Math.min(1, dead * (t - deadAt) * 0.7);
-      a.head.rotation.z = 0;
-      a.ears.forEach((e) => (e.rotation.x = 0.7 - 1.0 * lift));
-      const wagging = t - wag,
-        swing = wagging >= 0 && wagging < 1.3 ? sin(wagging * 12) * (1 - wagging / 1.3) * 1.1 : 0;
-      a.tail.rotation.y = swing;
-      a.tail.rotation.x = -0.3;
-      a.legs.forEach((leg, j) => (leg.rotation.x = j < 2 ? 1.25 : -1.15));
-      a.shadow.position.set(argosAt.x, hy + 0.58, argosAt.z);
+      // ── Argos. He lies with his head down until a step he knows comes near.
+      // Then he lifts it and wags once. Then he is gone.
+      const line =
+        cue === "lift" ? 0 : cue === "wag" ? 3 : cue === "dies" ? 5 : -1;
+      argos(t, dt, line, cue === "dies");
     },
   };
 }
