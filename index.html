@@ -51,6 +51,79 @@
         }
       }
     </style>
+    <script>
+      /* Safari without dev tools: say what went wrong on the loading screen. */
+      (function () {
+        if (!Array.prototype.at)
+          Object.defineProperty(Array.prototype, "at", {
+            configurable: true,
+            writable: true,
+            value: function (n) {
+              n = Math.trunc(n) || 0;
+              if (n < 0) n += this.length;
+              return this[n];
+            },
+          });
+        /* Guest sessions can block saving. Then keep the save in memory. */
+        try {
+          localStorage.setItem("odyssey:probe", "1");
+          localStorage.removeItem("odyssey:probe");
+        } catch (e) {
+          var mem = {};
+          Object.defineProperty(window, "localStorage", {
+            configurable: true,
+            value: {
+              getItem: function (k) {
+                return Object.prototype.hasOwnProperty.call(mem, k)
+                  ? mem[k]
+                  : null;
+              },
+              setItem: function (k, v) {
+                mem[k] = String(v);
+              },
+              removeItem: function (k) {
+                delete mem[k];
+              },
+              clear: function () {
+                mem = {};
+              },
+              key: function (i) {
+                return Object.keys(mem)[i] || null;
+              },
+              get length() {
+                return Object.keys(mem).length;
+              },
+            },
+          });
+        }
+        var shown = false;
+        function say(text) {
+          var boot = document.getElementById("boot");
+          if (shown || !boot || boot.classList.contains("done")) return;
+          shown = true;
+          var p = document.createElement("p");
+          p.style.cssText =
+            "max-width:80vw;font:12px/1.5 -apple-system,sans-serif;letter-spacing:0;color:#ffdb8b;word-break:break-word;text-align:center";
+          p.textContent = text + " · " + navigator.userAgent;
+          boot.appendChild(p);
+        }
+        addEventListener("error", function (e) {
+          say("Error: " + (e.message || "script failed to load"));
+        });
+        addEventListener("unhandledrejection", function (e) {
+          say("Error: " + (e.reason && (e.reason.message || e.reason)));
+        });
+        setTimeout(function () {
+          var c = document.createElement("canvas");
+          var gl2 = c.getContext("webgl2");
+          say(
+            gl2
+              ? "Still loading after 15 seconds."
+              : "This browser has no WebGL 2, which the game needs.",
+          );
+        }, 15000);
+      })();
+    </script>
   </head>
   <body>
     <div id="boot" role="status" aria-label="Loading">
