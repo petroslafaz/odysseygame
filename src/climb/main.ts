@@ -713,6 +713,8 @@ function inTheHouse() {
     begin("jars", c.melanthius);
   else if (!facts.in_hall && inHall(pos)) begin("hall");
   else if (facts.in_hall) {
+    // What he sees on coming in is finished before the tables begin.
+    if (playing) return;
     if (!facts.met_prince && far(pos, c.prince) < 2.9) begin("prince", c.prince);
     else if (!facts.fed && deepInHall(pos)) begin("bread");
     else if (facts.fed && !facts.struck && far(pos, c.chief) < 2.9)
@@ -1502,7 +1504,10 @@ function follow(dt: number, snap = false) {
     }
     // At the stable doors the hound is what he looks at. The view comes in close
     // on him and the two of them, as it did in the older game.
-    if (playingName === "argos" || (facts.at_palace && far(pos, argosAt) < 5)) {
+    if (
+      playingName === "argos" ||
+      (facts.at_palace && far(pos, argosAt) < 5 && pos.x > home.x + 11.4)
+    ) {
       goal.lerp(
         spare.set(argosAt.x + 0.5, ground(argosAt.x, argosAt.z), argosAt.z),
         0.8,
