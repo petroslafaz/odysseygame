@@ -156,26 +156,10 @@ function well(x: number, z: number) {
   solid(x + 1.3, z - 1.6, 0.6);
 }
 
-// The Nymphs' altar by the spring, where everyone who passes leaves something
-// (Od. 17), and the water coming down off Raven's Rock.
+// The bushes and rushes round the spring, and the water coming down off
+// Raven's Rock.
 function springSide() {
-  const y = pool.y,
-    a = { x: pool.x - 3.1, z: pool.z - 1.5 };
-  const g = group(land, a.x, y, a.z, 0.3);
-  box(g, "#f3e2cd", 0, 0.42, 0, 0.92, 0.84, 0.62);
-  box(g, "#fff1dc", 0, 0.88, 0, 1.14, 0.14, 0.8);
-  box(g, "#2f8c91", 0, 0.7, 0.32, 0.92, 0.1, 0.02);
-  cyl(g, "#c8662f", 0.22, 1.02, 0, 0.2, 0.09, 0.15);
-  ball(g, "#7a2c56", 0.22, 1.08, 0, 0.14, 0.04, 0.14);
-  for (const [x, z, c] of [
-    [-0.28, 0.1, "#e8a93a"],
-    [-0.14, 0.2, "#d8542f"],
-    [-0.32, -0.12, "#b9c24e"],
-  ] as const)
-    ball(g, c, x, 1.02, z, 0.1);
-  solid(a.x, a.z, 0.7);
-  blossoms(a.x - 0.1, y + 0.12, a.z + 0.75, 0.3, ["#fff6e2"], 4);
-  pot(land, a.x - 0.95, y, a.z + 0.25, 0.62);
+  const y = pool.y;
   for (const [x, z, s] of [
     [-4.4, -3.2, 0.7],
     [-1.4, -4.6, 0.6],

@@ -285,7 +285,7 @@ export function townside() {
   const woman = human("maid"),
     child = human("hand"),
     keeper = human("servant"),
-    womanAt = { x: gx + 3.3, z: gz + 2.8 },
+    womanAt = { x: gx + 2.7, z: gz - 3.6 },
     keeperAt = { x: gx - 1.6, z: gz + 1.5 };
   child.root.scale.multiplyScalar(0.62);
   for (const who of [woman, child, keeper])
@@ -408,7 +408,7 @@ export function townside() {
       const close = far(him, her) < 9;
       let shy = 0;
       if (bore === "answered") shy = close ? 1 : 0;
-      const drawn = { x: womanAt.x + 0.6 * shy, z: womanAt.z + 1.9 * shy };
+      const drawn = { x: womanAt.x + 0.6 * shy, z: womanAt.z - 1.6 * shy };
       her.x += (drawn.x - her.x) * Math.min(1, dt * 3);
       her.z += (drawn.z - her.z) * Math.min(1, dt * 3);
       kid.x += (her.x + 0.5 - kid.x) * Math.min(1, dt * 3);
