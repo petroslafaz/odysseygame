@@ -34,6 +34,12 @@ The first stretch past the reunion. On the last card, *Set out for town* starts 
 
 The second half of Book 17, up to the stable doors. The wall is no longer the end. A lane climbs through a small town with a square halfway, then steeper under the palace walls to the doors where Argos lies (*Homer*, Od. 17). A weaver, a baker and a boy with goats treat the player by what he did at the spring and earlier: a shutter, a cloth over the loaves, bread held out. Nothing says so (*invented*). Preserve: Books 13 to 17 (road) and the five endings; the court, hall and Penelope are not built. Open questions took the plan’s answers: a small town, quiet reactions with one kind act, the stretch ends at Argos, Eumaeus beside him. `?from=town` and `?from=palace` replay it.
 
+## The court and the hall on the hill
+
+25 December 2026 · Issue #77 · Episode · Awaiting Petros’s playthrough
+
+The rest of Book 17. Past Argos the player walks through the court gate into a court with the kitchen on the west and the wine jars on the east, and up onto the porch of a hall open to the court. Two long tables, a hearth between them, Phemius singing, Telemachus by the door on the west, Antinous on the east, as in the older game. The last wine jug can be taken from the kitchen to Melanthius (*invented*). Medon, Melanthius at the jars and Telemachus react to what the spring and the town saw, by a look or a word, never by a message. Going round the tables for bread, Antinous refusing, the stool at the shoulder, and Telemachus holding still are *Homer* (Od. 17). The maid who carries the beggar’s word up to Penelope is *inference*. Eumaeus stays at the porch (*inference*). The roof goes soft when he is under it. Boxes: only Melanthius (if he knows you) and Antinous. Answers to the issue’s open questions were taken from its plan, and are easy to change. `?from=courtyard` and `?from=hall`. **Not built:** Penelope, the stairs and rooms, the night, the bow.
+
 ## Recording frame drops
 
 24 December 2026 · Issue #63 · Tooling, on the climb

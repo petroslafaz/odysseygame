@@ -249,10 +249,39 @@ for (const disguised of [true, false]) {
             assert.ok(here("journal_line", name), name);
           assert.equal(here("journal_place"), "The stable doors");
           assert.match(here("journal_book", 4), /Argos lifted his head/);
-          const card = recall(there)("town_card").split(" / ");
+          // The court and the hall: a box opens only for the two real
+          // conversations, Melanthius if he knows you and Antinous.
+          let house = walked;
+          const spoke = [];
+          for (const name of [
+            "court",
+            "medon",
+            "jars",
+            "hall",
+            "prince",
+            "bread",
+            "footstool",
+            "word",
+          ]) {
+            const scene = perform(name, { ...house });
+            for (let beat; (beat = scene.next());) {
+              if (beat.kind === "speech") spoke.push(name);
+              if (beat.answers.length) scene.answer(0);
+            }
+            [house] = every(name, house);
+          }
+          assert.deepEqual(
+            [...new Set(spoke)],
+            met.bore === "endured" && walked.word !== "spread"
+              ? ["footstool"]
+              : ["jars", "footstool"],
+          );
+          assert.ok(house.struck && house.word_sent && house.in_hall);
+          assert.equal(recall(house)("journal_place"), "The hall");
+          assert.match(recall(house)("journal_book", 4), /footstool/);
+          const card = recall(house)("town_card").split(" / ");
           assert.equal(card.length, 2);
-          // The wall remembers what the spring saw, and nothing more.
-          assert.equal(/answered back/.test(card[1]), met.bore === "answered");
+          assert.match(card[1], /dusk/);
           const say = recall(there);
           assert.ok(say("journal_line", "melanthius"));
           assert.equal(say("journal_book", 4).split(" / ").length, 4);

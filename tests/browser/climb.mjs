@@ -942,11 +942,48 @@ async function upTheTown() {
   assert.equal((await v.facts()).at_palace, false, "not met by walking past");
   await v.seek("Look at the old hound", 8);
   await v.until("Argos", "climb.facts().at_palace", 20);
-  await v.until("the last card", "!document.getElementById('end').hidden", 70);
-  assert.equal((await v.p.evaluate(() => climb.upper())).cue, "dies");
-  assert.match(await v.p.textContent("#ending"), /^The stable doors/);
-  assert.match(await v.p.textContent("#comes"), /courtyard/);
-  assert.equal(await v.p.isHidden("#setout"), true);
+  await v.until("Argos dying", "climb.upper().cue === 'dies'", 70);
+  // The hound is no longer the end. The court is next, and no card comes.
+  await v.pass(8);
+  assert.equal(await v.p.isHidden("#end"), true);
+  assert.deepEqual(v.errors, []);
+}
+
+/** The court and the hall (issue #77): the jug, the roof going soft, Eumaeus at
+ * the porch, the stool, the maid, and a card only at the end. */
+async function theCourtAndTheHall() {
+  const v = await visit();
+  await v.open("courtyard");
+  await v.pass(3);
+  assert.equal((await v.facts()).in_court, true);
+  // The jug goes from the kitchen to the jars, and Melanthius forgets him.
+  await v.seek("Take the jug", 10);
+  await v.until("the jug", "climb.facts().jug === 'carried'", 20);
+  const carried = await v.p.evaluate(() => climb.court());
+  assert.equal(carried.jug.shown, true);
+  const jars = await v.go(13.3, -76.4);
+  assert.notEqual(jars.stopped, "speech", "a box stopped him with the wine");
+  await v.until("the wine given", "climb.facts().jug === 'given'", 20);
+  // Up to the porch: the roof goes soft over him, and Eumaeus stays outside.
+  await v.go(6.5, -79.8);
+  await v.until("the hall", "climb.facts().in_hall", 20);
+  await v.go(5.4, -82.6);
+  await v.pass(4);
+  const inside = await v.p.evaluate(() => climb.court());
+  assert.ok(inside.roof < 0.2, `roof ${inside.roof}`);
+  assert.ok(inside.eumaeus.z > -80, "Eumaeus stays by the porch");
+  // The tables, and then Antinous.
+  await v.until("the bread", "climb.facts().fed", 30);
+  await v.go(8.6, -83);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  await v.talk(0);
+  await v.until("the stool", "climb.court().stool === 'stool'", 20);
+  await v.until("the stool thrown", "climb.facts().struck", 20);
+  assert.equal(await v.p.isHidden("#end"), true);
+  await v.seek("Speak to the maid", 14);
+  await v.until("the card", "!document.getElementById('end').hidden", 70);
+  assert.match(await v.p.textContent("#ending"), /^The queen’s word/);
+  assert.match(await v.p.textContent("#continued"), /To be continued/);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1188,6 +1225,7 @@ try {
     roadToTown,
     roadUpToTown,
     upTheTown,
+    theCourtAndTheHall,
     whatTheLaneSaw,
     whatTheSpringSaw,
     settingOut,

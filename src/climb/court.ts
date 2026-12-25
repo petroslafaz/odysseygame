@@ -161,15 +161,15 @@ export function court() {
   }
   box(g, "#2a1b19", 8.4, 1.15, -0.48, 1.9, 2.2, 0.08);
 
-  // ───────── A tree for the court, and the shade
-  cyl(g, wood, -3.4, 1, 4.2, 0.16, 0.26, 2);
+  // ───────── A small tree in the corner, for shade, out of the way of the door
+  cyl(g, wood, -9, 0.9, 4.6, 0.14, 0.22, 1.8);
   for (const [x, y, z, w] of [
-    [-3.4, 2.6, 4.2, 1.6],
-    [-2.5, 2.2, 4.5, 1.1],
-    [-4.2, 2.3, 4.0, 1.2],
+    [-9, 2.2, 4.6, 1.3],
+    [-8.3, 1.9, 4.9, 0.9],
+    [-9.7, 1.95, 4.4, 1],
   ])
     ball(g, "#7c9a5a", x, y, z, w, w * 0.55, w);
-  solid(home.x - 3.4, home.z + 4.2, 0.35);
+  solid(home.x - 9, home.z + 4.6, 0.35);
 
   // ───────── The great hall, open to the court
   const floor = "#d9b68a";
@@ -185,12 +185,10 @@ export function court() {
   box(g, "#2a1b19", 0, 1.1, -8.55, 1.5, 2.2, 0.1);
   box(g, wood, 0, 2.3, -8.5, 1.9, 0.16, 0.2);
   for (const x of [-3.1, -1.05, 1.05, 3.1]) {
-    cyl(g, "#c23b2a", x, 1.85, -1.55, 0.3, 0.22, 3.4, 10);
-    cyl(g, "#2b2a3d", x, 3.5, -1.55, 0.42, 0.34, 0.24, 10);
-    cyl(g, plaster, x, 0.2, -1.55, 0.34, 0.36, 0.16, 10);
+    cyl(g, "#c23b2a", x, 1.6, -1.55, 0.26, 0.2, 2.9, 10);
+    cyl(g, plaster, x, 0.2, -1.55, 0.3, 0.32, 0.16, 10);
     solid(home.x + x, home.z - 1.55, 0.3);
   }
-  box(g, teal, 0, 3.42, -1.55, 8.8, 0.18, 0.3);
   // Two long tables, and a bench on the wall side of each.
   for (const s of [-1, 1]) {
     const table = group(g, s * 2.95, 0, -5.2);
@@ -243,6 +241,9 @@ export function court() {
     transparent: true,
   });
   const roof = group(scene, home.x, home.y, home.z);
+  box(roof, teal, 0, 3.42, -1.55, 8.8, 0.18, 0.3);
+  for (const x of [-3.1, -1.05, 1.05, 3.1])
+    cyl(roof, "#2b2a3d", x, 3.2, -1.55, 0.38, 0.3, 0.24, 10);
   box(roof, red, 0, 3.78, -5.1, 10, 0.3, 8.8);
   box(roof, cream, 0, 4.0, -5.1, 10.4, 0.2, 9.2);
   box(roof, "#d9a566", 0, 4.14, -5.1, 9.6, 0.08, 8.4);
