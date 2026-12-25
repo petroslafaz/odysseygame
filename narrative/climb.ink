@@ -61,6 +61,12 @@ VAR aged = false          // and then a beggar's face, for the road to town
 VAR early = false         // he left for town before his son knew him
 VAR ended = ""            // secret, household, rumour, uneasy or missed
 
+// The road to town (issue #66). What the town makes of him comes from here.
+VAR set_out = false       // the reunion is over and he has left the farm
+VAR met_goatherd = false
+VAR bore = ""             // endured, answered or marked: what Melanthius saw of him at the spring
+VAR at_town = false       // he has come to the wall
+
 -> the_shore
 
 === play ===
@@ -96,6 +102,9 @@ VAR ended = ""            // secret, household, rumour, uneasy or missed
 - "embrace": -> embrace ->
 - "homeward": -> homeward ->
 - "east_road": -> east_road ->
+- "setout": -> setout ->
+- "melanthius": -> melanthius ->
+- "town_edge": -> town_edge ->
 }
 -> DONE
 
@@ -633,6 +642,80 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
 -
 ->->
 
+// ───────────── Book 17 · the road to town (issue #66)
+// Homer: Telemachus tells Eumaeus to take the stranger to town to beg, the
+// beggar asks for a staff because the road is slippery, and at the spring
+// Melanthius insults them, kicks Odysseus on the hip, and is not struck back.
+// Eumaeus prays to the Nymphs of the spring. Melanthius goes on ahead to the
+// hall (Od. 17.1-260). Invented: that the player can answer him, that a lord's
+// face is seen differently from a beggar's, and what the town makes of it.
+=== function beggar()
+~ return aged or disguised
+
+=== setout ===
+~ set_out = true
+{ early:
+    No one to lead me down. The road is steeper than I remember it. # sight
+- else:
+    { ended == "missed":
+        Telemachus has gone ahead. Come, old man, he said I should take you down to town to beg. # aside:Eumaeus
+    - else:
+        Telemachus says I’m to take you down to town, where a beggar can ask at every door. # aside:Eumaeus
+    }
+    Gladly. Lend me a staff, friend. The road is steep, and I’m not young. # aside:Odysseus
+}
+->->
+
+=== melanthius ===
+~ met_goatherd = true
+{ beggar():
+    -> kicked ->
+- else:
+    A traveller, and a fine one. You’ll be heading for the hall, then. # speaker:Melanthius
+    Whoever you are, they like company up there. I’ll tell them to keep you a place. # speaker:Melanthius
+    ~ bore = "marked"
+    He looks me over, and he isn’t smiling. # sight
+}
+He drives his goats on ahead, to feed the men in my house. # sight
+->->
+
+=== kicked ===
+Look at this. One scoundrel leading another. The gods always pair like with like. # speaker:Melanthius
+Where are you taking this glutton, swineherd? He’ll rub his shoulders on every doorpost in town, begging crusts. # speaker:Melanthius
+His belly is his master. He won’t work for a bowl of whey, and it would do him good. # speaker:Melanthius
+His boot lands on my hip, hard. I don’t move from the road. # sight # kick
+I could crack his head open with this staff. Or I could wait. # speaker:Odysseus
++ [Say nothing]
+    ~ bore = "endured"
+    Not yet. I have borne worse than a goatherd’s boot. # sight
++ [Answer him, quietly]
+    ~ bore = "answered"
+    A man who kicks his master’s guest should hope the house has no master. # speaker:Odysseus
+    A beggar with a tongue. They’ll hear about you in the hall, old man. # speaker:Melanthius
+-
+Nymphs of the spring, daughters of Zeus, hear me. If Odysseus ever burned you offerings, bring him home. # aside:Eumaeus
+Listen to the dog. I’ll put him on a ship one day, and sell him far away. # aside:Melanthius
+->->
+
+=== town_edge ===
+~ at_town = true
+The wall, and white houses stepping down behind it. My own house is above them. # sight
+{ bore:
+- "answered":
+    A woman at the gate pulls her child in beside her. A man spits where I’ll have to walk. # sight
+- "marked":
+    The man at the gate has been told that a stranger is coming. He runs ahead to say that I’m here. # sight
+- else:
+    An old man at the gate nods me through. No one has been told anything about me. # sight
+}
+{ word == "spread":
+    The farmhand’s story is here before me. Two women stop talking as I go by, and watch my face. # sight
+}
+{ not early:
+    That’s the town. Keep close, and say as little as you can. # aside:Eumaeus
+}
+->->
+
 // The last card: "Title / what comes of it".
 === function ending_card()
 { ended:
@@ -747,12 +830,22 @@ The road bends away to the right. A goat path goes straight up.
 {ending_card()}
 -> END
 
+// The card at the town wall: "Title / what comes next".
+=== function town_card()
+{ bore:
+- "answered": ~ return "The town wall / Melanthius is ahead of you, and he has told the hall about the old man who answered back. Argos, the courtyard and the hall come next."
+- "marked": ~ return "The town wall / The hall knows a stranger is coming. Argos, the courtyard and the hall come next."
+}
+~ return "The town wall / No one has been told anything about you. Argos, the courtyard and the hall come next."
+
 // ───────────── The journal
 // It keeps what has happened and whom he has met. It never says what to do.
 // The game asks for one line at a time. An empty line means there is nothing yet.
 
 === function journal_place()
 {
+- at_town: ~ return "At the town wall"
+- set_out: ~ return "The road to town"
 - welcomed: ~ return "At Eumaeus’s farm"
 - climbed: ~ return "On the hill"
 - revealed: ~ return "Phorcys Bay"
@@ -884,6 +977,16 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "You took the road to town alone."
     }
     ~ return "You stood on the road to town, and turned back."
+- "setout": ~ return "You left the farm for town."
+- "melanthius":
+    { bore == "answered":
+        ~ return "At the spring Melanthius kicked you and called you a glutton. You answered, and he went ahead to the hall."
+    }
+    { bore == "endured":
+        ~ return "At the spring Melanthius kicked you and called you a glutton. You said nothing."
+    }
+    ~ return "At the spring a goatherd looked you over. He went ahead to the hall."
+- "town_edge": ~ return "You came to the wall of the town."
 }
 ~ return ""
 
@@ -951,12 +1054,23 @@ The road bends away to the right. A goat path goes straight up.
     { son != "" and son != "ashore" and not early:
         ~ return "15 · The ship before dawn / Athena finds Telemachus in Sparta and warns him that the suitors are waiting for him at sea. He sails home by night, lands far from the town, sends his ship on and walks up to the swineherd’s. / His ship comes into the same bay where you woke. In Homer nobody sees it pass. / " + book_fifteen()
     }
+- 4:
+    { met_goatherd:
+        ~ return "17 · The spring / Telemachus tells Eumaeus to take the stranger to town. At the spring Melanthius insults them and kicks Odysseus, who holds back. Eumaeus prays to the Nymphs. Melanthius goes ahead to the hall. / The goatherd’s answer and what the gate makes of it are invented. / " + book_seventeen()
+    }
 - 3:
     { ended != "":
         ~ return "16 · Father and son / The dogs run to Telemachus without barking, and Eumaeus kisses him like a lost son. Telemachus sends him to Penelope. Athena comes to the door, and only Odysseus and the dogs see her. She gives him back his own looks. Telemachus takes him for a god, and then they weep together. She makes him a beggar again before Eumaeus returns. / In Homer, Odysseus never lets his son go. Leaving for town alone is invented, and so is the warning you could give him. / " + book_sixteen()
     }
 }
 ~ return ""
+
+=== function book_seventeen()
+{ bore:
+- "answered": ~ return "You answered Melanthius, which Homer’s Odysseus does not."
+- "endured": ~ return "You bore the kick, as in Homer."
+}
+~ return "The goatherd saw a lord, not a beggar. In Homer he never does."
 
 === function book_thirteen()
 {

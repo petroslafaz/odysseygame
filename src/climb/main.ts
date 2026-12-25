@@ -20,6 +20,7 @@ import {
   outside as inTheWind,
   seat,
   step,
+  walker,
   type Moment,
 } from "./farmday";
 import { dropRecorder } from "../ui/drops";
@@ -29,6 +30,7 @@ import { book, reading, type Mark } from "./book";
 import {
   cave,
   chestAt,
+  clear,
   cork,
   droving,
   farm,
@@ -43,6 +45,7 @@ import {
   ledge,
   niche,
   onward,
+  openEast,
   overlook,
   pass,
   rounded,
@@ -53,6 +56,8 @@ import {
   shepherdAt,
   shipAt,
   start,
+  townGate,
+  townSpring,
   townward,
   type Spot,
 } from "./land";
@@ -78,7 +83,8 @@ document.body.prepend(renderer.domElement);
 const el = (id: string) => document.getElementById(id)!;
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
-const set = build();
+const set = build(),
+  outskirts = set.town;
 const own = human("king"),
   beggar = human("beggar"),
   // The same two again, upside down under the spring.
@@ -184,6 +190,7 @@ try {
 } catch {
   facts = { ...FACTS };
 }
+openEast(facts.set_out);
 Object.assign(pos, free(pos));
 pos.y = ground(pos.x, pos.z);
 
@@ -232,6 +239,11 @@ function forward() {
   }
   // Long enough to read twice.
   fadesAt = t + Math.max(3.4, beat.words.split(" ").length * 0.42);
+  if (beat.kicks) {
+    outskirts.kick(t);
+    staggered = t;
+    sound.thought();
+  }
   if (beat.reveals) {
     set.gifts.flash(t, local(shepherd.root.position));
     sound.divine();
@@ -717,9 +729,17 @@ let turn = 0,
   side = 1;
 /** What has come of it all, on the last card. */
 function theEnd() {
-  const [title, words] = recall(facts)("ending_card").split(" / ");
+  const town = facts.at_town,
+    [title, words] = recall(facts)(town ? "town_card" : "ending_card").split(
+      " / ",
+    );
   el("ending").textContent = title;
   el("comes").textContent = words;
+  el("continued").innerHTML = town
+    ? "<b>To be continued.</b> Argos, the courtyard and the hall aren’t built on the hill yet. An older game, on a smaller island, goes on to the bow."
+    : "<b>Morning.</b> The road to town is open.";
+  el("setout").hidden = town;
+  el("onward").hidden = !town;
   (el("onward") as HTMLAnchorElement).href = "old/?after=" + facts.ended;
   el("end").hidden = !finished;
 }
@@ -837,7 +857,9 @@ const above = goatPath.getPointAt(0.74),
 let shouted = -1000;
 let vanishing = 0,
   dogsAt = 0,
-  endAt = 0;
+  endAt = 0,
+  // When Melanthius's boot landed.
+  staggered = -9;
 
 // He gets a few steps past the gate before the dogs have him.
 const scented = () =>
@@ -921,6 +943,15 @@ function notice() {
     sound.divine();
   }
   if (vanishes && t > vanishes) visiting = false;
+  if (facts.set_out && !playing && !endAt) {
+    if (!facts.met_goatherd && outskirts.near(pos)) {
+      stop();
+      begin("melanthius", outskirts.herder, () => outskirts.leads());
+    } else if (!facts.at_town && far(pos, townGate) < 2.3) {
+      stop();
+      begin("town_edge", undefined, () => (endAt = t + 2.5));
+    }
+  }
   if (playing || dogsAt || !facts.climbed) return;
   if (facts.son === "ashore" && leg < 0) {
     if (inYard(pos.x, pos.z)) {
@@ -988,6 +1019,31 @@ function comesOut(dt: number, speaks: boolean) {
   );
   swineherd.pose(t, gone, dt, speaks);
 }
+/** On the road, Eumaeus keeps a little behind him and to the side, and waits
+ * for an old man who is slow. */
+const trails = walker(swineherd);
+function escort(dt: number, speaks: boolean) {
+  const p = swineherd.root.position,
+    behind = {
+      x: pos.x - 1.7 * sin(turn) + 1.2 * Math.cos(turn),
+      z: pos.z - 1.7 * Math.cos(turn) - 1.2 * sin(turn),
+    },
+    close = far(p, pos) < (talking() ? 2.6 : 2.3);
+  const gone = close
+    ? 0
+    : trails(
+        clear(behind.x, behind.z) ? behind : { x: pos.x, z: pos.z },
+        dt,
+        pos,
+        far(p, pos) > 5 ? 4.4 : 2.9,
+      );
+  if (!gone) {
+    const a = Math.atan2(pos.x - p.x, pos.z - p.z) - swineherd.root.rotation.y;
+    swineherd.root.rotation.y +=
+      Math.atan2(sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 6));
+  }
+  swineherd.pose(t, gone, dt, speaks);
+}
 function others(dt: number) {
   const speaker = beat && beat.kind !== "sight" ? beat.who : "";
   locals.update(
@@ -1037,9 +1093,11 @@ function others(dt: number) {
     sent: prince.eumaeus(coming),
   });
   work.farmhand(moment(farmhandGoal));
-  if (facts.welcomed && playingName !== "gate")
+  if (facts.set_out && !facts.early) escort(dt, speaker === "Eumaeus");
+  else if (facts.welcomed && playingName !== "gate")
     prince.left = work.eumaeus(moment(eumaeusGoal)) || prince.left;
   else comesOut(dt, speaker === "Eumaeus");
+  outskirts.update(t, dt, pos, speaker, facts.bore, talking());
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = spare.clone().set(pos.x - yard.x, top, pos.z - yard.z);
   const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
@@ -1135,7 +1193,9 @@ function odysseus(dt: number, gone: number) {
     );
     cover.rotation.y = a;
   }
-  const atPool = far(pos, pool) < 5.5;
+  const atPool = far(pos, pool) < 5.5,
+    lurch =
+      t - staggered < 0.9 ? Math.sin(((t - staggered) / 0.9) * Math.PI) : 0;
   // Whichever face Athena has given him last.
   const old = facts.aged
     ? !hugging && facts.son !== "chosen"
@@ -1146,6 +1206,9 @@ function odysseus(dt: number, gone: number) {
     body.root.rotation.y = own.root.rotation.y;
     body.pose(t, gone, dt, speaks, false, crouch, hugging);
     lay(body, lying);
+    body.root.rotation.order = "YXZ";
+    body.root.rotation.z = 0.22 * lurch;
+    body.root.rotation.x += 0.1 * lurch;
     const image = images[i];
     image.root.visible = atPool && body.root.visible;
     image.root.position.set(pos.x, 2 * (pool.y - 0.1) - pos.y, pos.z);
@@ -1193,6 +1256,8 @@ const rooms: [Spot, number][] = [
   [{ x: 19.9, z: -4 }, 4.5],
   [pool, 5],
   [farm, 14],
+  [townSpring, 5],
+  [townGate, 6],
 ];
 let closeness = 1,
   wideOpen = 0,
@@ -1313,6 +1378,10 @@ function placeName() {
   if (!facts.revealed) return "An unknown shore";
   if (inCave()) return "The cave of the Nymphs";
   if (inYard(pos.x, pos.z)) return "Eumaeus’s farm";
+  if (facts.set_out && far(pos, townGate) < 9) return "The wall of the town";
+  if (facts.set_out && far(pos, townSpring) < 6)
+    return "The spring on the road";
+  if (facts.set_out && pos.x > 47) return "The road to town";
   if (far(pos, townward) < 5) return "The road to town";
   if (far(pos, pool) < 7) return "Arethusa’s spring";
   if (far(pos, headland) < 3) return "The headland";
@@ -1339,6 +1408,7 @@ function labels() {
         "Woman at the well": locals.woman,
         "Goat boy": locals.boy,
         Farmhand: work.lad,
+        Melanthius: outskirts.herder,
         Telemachus: leg < 0 || ashoreAt ? prince.at : prince.sea.bow,
       }[beat.who] ?? swineherd.root.position;
     const s = screen(who, who === prince.sea.bow ? 0 : 2.7),
@@ -1432,6 +1502,30 @@ const pages = book(() => ({ facts, lived, marks }), {
 });
 el("again").onclick = pages.restart;
 el("stay").onclick = () => (el("end").hidden = true);
+/** Morning. He leaves the farm for town, and the road past it is open. */
+el("setout").onclick = () => {
+  el("end").hidden = true;
+  finished = false;
+  if (cutTo) return;
+  cut(() => {
+    facts.set_out = true;
+    openEast(true);
+    // The map of where he can walk is drawn again now, behind the dark.
+    survey();
+    evening = seated = hugging = false;
+    morning = true;
+    prince.left = true;
+    // At the gate, facing the way he came, with Eumaeus beside him.
+    const at = free({ x: gate.x + 0.4, z: gate.z + 2.6 });
+    pos.set(at.x, ground(at.x, at.z), at.z);
+    path = [];
+    swineherd.root.position.set(at.x - 1.3, ground(at.x - 1.3, at.z), at.z);
+    consider();
+    remember("road", pos);
+    save();
+    begin("setout", swineherd.root.position);
+  });
+};
 addEventListener("pagehide", () => !leaving && save());
 
 // ───────── Time
@@ -1633,6 +1727,14 @@ if (checking)
       goal: (i: number) => goals[i].open() && approach(goals[i]),
       forward: () => talking() && !beat!.answers.length && forward(),
       reply,
+      set: (some: Partial<Facts>) => {
+        Object.assign(facts, some);
+        consider();
+      },
+      finish: () => {
+        finished = true;
+        theEnd();
+      },
       put: (x: number, z: number) => {
         path = [];
         pos.set(x, ground(x, z), z);

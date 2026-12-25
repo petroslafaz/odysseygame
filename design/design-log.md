@@ -22,6 +22,12 @@
 
 **Dropped:** leading on into the old town, and one set of story files for both games.
 
+## The road to town on the hill
+
+25 December 2026 · Issue #66 · Episode · [Experiment 017](experiments/017-the-road-to-town.md) · Awaiting Petros’s playthrough
+
+The first stretch past the reunion. On the last card, *Set out for town* starts the next morning with Eumaeus beside him. The road runs east and then up the island’s flank to a spring and a town wall. At the spring Melanthius insults and kicks the beggar (*Homer*, Od. 17), and the player can say nothing or answer quietly (*invented*). What he did reaches the people at the gate by a look, a shut door or a man running ahead. Nothing on screen says so. Preserve: Books 13 to 16 and the five endings. The road past the farm stays shut until the reunion is over. `?from=road` replays it. **Not built:** the town inside the wall, Argos and the palace.
+
 ## Recording frame drops
 
 24 December 2026 · Issue #63 · Tooling, on the climb
