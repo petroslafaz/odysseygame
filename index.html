@@ -70,6 +70,22 @@
           localStorage.removeItem("odyssey:probe");
         } catch (e) {
           var mem = {};
+          var WARN =
+            "Saving is unavailable. Reloading or closing this page will lose your progress.";
+          addEventListener("DOMContentLoaded", function () {
+            var bar = document.createElement("p");
+            bar.id = "nosave";
+            bar.setAttribute("role", "alert");
+            bar.textContent = WARN;
+            bar.style.cssText =
+              "position:fixed;left:0;right:0;bottom:0;z-index:98;margin:0;padding:8px 12px;background:#3a2410;color:#ffdb8b;font:12px/1.4 -apple-system,sans-serif;text-align:center;pointer-events:none";
+            document.body.appendChild(bar);
+            ["saveReal", "saveStarts"].forEach(function (id) {
+              var n = document.getElementById(id);
+              if (n) n.textContent = WARN;
+            });
+          });
+
           Object.defineProperty(window, "localStorage", {
             configurable: true,
             value: {
@@ -246,11 +262,15 @@
         </div>
         <div id="real" hidden>
           <h3>You are playing a start</h3>
-          <p>This has its own save. Your real journey is untouched.</p>
+          <p id="saveReal">
+            This has its own save. Your real journey is untouched.
+          </p>
           <button id="toReal">Back to my real journey</button>
         </div>
         <h3>Play a part again</h3>
-        <p>Each start keeps its own save. Your journey stays as it is.</p>
+        <p id="saveStarts">
+          Each start keeps its own save. Your journey stays as it is.
+        </p>
         <div id="starts"></div>
         <h3>Start again</h3>
         <button id="restart">Start again from the shore</button>
