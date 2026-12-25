@@ -671,10 +671,10 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
 { beggar():
     -> kicked ->
 - else:
-    A traveller, and a fine one. You’ll be heading for the hall, then. # speaker:Melanthius
-    Whoever you are, they like company up there. I’ll tell them to keep you a place. # speaker:Melanthius
+    A traveller, and a fine one. You’ll be heading for the hall, then. # aside:Melanthius
+    Whoever you are, they like company up there. I’ll tell them to keep you a place. # aside:Melanthius
     ~ bore = "marked"
-    He looks me over, and he isn’t smiling. # speaker:Odysseus
+    He looks me over, and he isn’t smiling. # sight
 }
 ->->
 
@@ -690,10 +690,10 @@ I could crack his head open with this staff. Or I could wait. # speaker:Odysseus
 + [Answer him, quietly]
     ~ bore = "answered"
     A man who kicks his master’s guest should hope the house has no master. # speaker:Odysseus
-    A beggar with a tongue. They’ll hear about you in the hall, old man. # speaker:Melanthius
+    A beggar with a tongue. They’ll hear about you in the hall, old man. # aside:Melanthius
 -
-Nymphs of the spring, daughters of Zeus, hear me. If Odysseus ever burned you offerings, bring him home. # speaker:Eumaeus
-Listen to the dog. I’ll put him on a ship one day, and sell him far away. # speaker:Melanthius
+Nymphs of the spring, daughters of Zeus, hear me. If Odysseus ever burned you offerings, bring him home. # aside:Eumaeus
+Listen to the dog. I’ll put him on a ship one day, and sell him far away. # aside:Melanthius
 ->->
 
 === town_edge ===

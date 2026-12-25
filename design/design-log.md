@@ -439,3 +439,5 @@ The skiff label and thought, the other two scenery thoughts and the journal's on
 - Test link `?from=spring` starts the morning of setting out a few steps below Melanthius's spring (src/climb/from.ts).
 
 - Text boxes have two looks (Petros chose, Dec 25): the dark box for other people, with their role under the name (from src/people/people.ts), and the parchment box for what Odysseus thinks or decides. Odysseus's role reads "You · King of Ithaca", or "A beggar on the road" while disguised.
+
+- How a line of text is shown (Petros chose, Dec 25): plain floating text for Odysseus's passing thoughts, a small bubble (aside) for others speaking in passing, the dark box for a real conversation with a choice in it, the parchment box for his decisions. In Book 17 the lines after the choice at the spring (Eumaeus's prayer, Melanthius's parting) and the "marked" branch are bubbles. Earlier books still use boxes for some passing talk; ticket #70 covers the rest.
