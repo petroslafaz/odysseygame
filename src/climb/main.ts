@@ -1130,10 +1130,15 @@ function comesOut(dt: number, speaks: boolean) {
 const trails = walker(swineherd);
 function escort(dt: number, speaks: boolean) {
   const p = swineherd.root.position,
-    behind = {
-      x: pos.x - 1.7 * sin(turn) + 1.2 * Math.cos(turn),
-      z: pos.z - 1.7 * Math.cos(turn) - 1.2 * sin(turn),
-    },
+    // At the stable doors he stands off to the east, clear of the hound.
+    atDoors =
+      playingName === "argos" || (facts.at_palace && far(pos, argosAt) < 6),
+    behind = atDoors
+      ? { x: pos.x + 1.9, z: pos.z + 0.7 }
+      : {
+          x: pos.x - 1.7 * sin(turn) + 1.2 * Math.cos(turn),
+          z: pos.z - 1.7 * Math.cos(turn) - 1.2 * sin(turn),
+        },
     close = far(p, pos) < (talking() ? 2.6 : 2.3);
   const gone = close
     ? 0
@@ -1405,6 +1410,14 @@ function follow(dt: number, snap = false) {
       goal.lerp(spare.set(inTheWind.x, farm.y, inTheWind.z), 0.42);
       framing *= Math.min(1, (cam.right * 2) / 12.5);
     }
+    // At the stable doors the hound is what he looks at, whichever way he walks.
+    if (playingName === "argos" || (facts.at_palace && far(pos, argosAt) < 5)) {
+      goal.lerp(
+        spare.set(argosAt.x, ground(argosAt.x, argosAt.z), argosAt.z),
+        0.62,
+      );
+      framing *= Math.min(1, (cam.right * 2) / 13);
+    }
     // On the headland and the ledge there is something further off to see.
     if (still > 0.35 && far(pos, headland) < 2.4) {
       goal.lerp(spare.set(shipAt.x, 0, shipAt.z), 0.5);
@@ -1498,7 +1511,8 @@ function placeName() {
   if (inYard(pos.x, pos.z)) return "Eumaeus’s farm";
   if (facts.set_out && far(pos, argosAt) < 6) return "The stable doors";
   if (facts.set_out && far(pos, townGate) < 9) return "The wall of the town";
-  if (facts.set_out && pos.z < -66 && pos.x > 24 && pos.x < 44) return "The town";
+  if (facts.set_out && pos.z < -66 && pos.x > 24 && pos.x < 44)
+    return "The town";
   if (facts.set_out && pos.z < -66 && pos.x <= 24 && pos.x > -6)
     return "Below the palace walls";
   if (facts.set_out && far(pos, townSpring) < 6)
