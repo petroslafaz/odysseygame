@@ -26,7 +26,13 @@
 
 25 December 2026 · Issue #66 · Episode · [Experiment 017](experiments/017-the-road-to-town.md) · Awaiting Petros’s playthrough
 
-The first stretch past the reunion. On the last card, *Set out for town* starts the next morning with Eumaeus beside him. The road runs east and then up the island’s flank to a spring and a town wall. At the spring Melanthius insults and kicks the beggar (*Homer*, Od. 17), and the player can say nothing or answer quietly (*invented*). What he did reaches the people at the gate by a look, a shut door or a man running ahead. Nothing on screen says so. Preserve: Books 13 to 16 and the five endings. The road past the farm stays shut until the reunion is over. `?from=road` replays it. **Not built:** the town inside the wall, Argos and the palace.
+The first stretch past the reunion. On the last card, *Set out for town* starts the next morning with Eumaeus beside him. The road runs east and then up the island’s flank to a spring and a town wall. At the spring Melanthius insults and kicks the beggar (*Homer*, Od. 17), and the player can say nothing or answer quietly (*invented*). What he did reaches the people at the gate by a look, a shut door or a man running ahead. Nothing on screen says so. Preserve: Books 13 to 16 and the five endings. The road past the farm stays shut until the reunion is over. `?from=road` replays it. The town inside the wall and Argos came next ([experiment 018](experiments/018-the-town-and-the-way-up.md)).
+
+## The town and the way up to the palace
+
+25 December 2026 · Issue #71 · Episode · [Experiment 018](experiments/018-the-town-and-the-way-up.md) · Awaiting Petros’s playthrough
+
+The second half of Book 17, up to the stable doors. The wall is no longer the end. A lane climbs through a small town with a square halfway, then steeper under the palace walls to the doors where Argos lies (*Homer*, Od. 17). A weaver, a baker and a boy with goats treat the player by what he did at the spring and earlier: a shutter, a cloth over the loaves, bread held out. Nothing says so (*invented*). Preserve: Books 13 to 17 (road) and the five endings; the court, hall and Penelope are not built. Open questions took the plan’s answers: a small town, quiet reactions with one kind act, the stretch ends at Argos, Eumaeus beside him. `?from=town` and `?from=palace` replay it.
 
 ## Recording frame drops
 
