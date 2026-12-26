@@ -159,13 +159,13 @@ jobs:
       # The suites of the older game run on its source, not on its frozen page.
       - run: npm run build:old
       - name: Cache Chromium
-        if: matrix.suite != 'ink' && matrix.suite != 'story'
+        if: matrix.suite != 'ink' && matrix.suite != 'story' && matrix.suite != 'words'
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium
-        if: matrix.suite != 'ink' && matrix.suite != 'story'
+        if: matrix.suite != 'ink' && matrix.suite != 'story' && matrix.suite != 'words'
         run: npx playwright-core install --with-deps chromium
       - name: Run ${{ matrix.suite }}
         env:
@@ -173,7 +173,13 @@ jobs:
         run: |
           export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
           case "$SUITE" in
-            ink) npm run test:ink ;;
+            ink) npm run test:ink:old ;;
+            # Both faces at once: each takes over a minute.
+            words)
+              node scripts/ink.mjs --check
+              npm run test:words -- beggar & BEGGAR=$!
+              npm run test:words -- own
+              wait $BEGGAR ;;
             story) npm run test:story && npm run test:agree ;;
             palace) npm run test:palace ;;
             night) npm run test:night ;;
@@ -183,18 +189,18 @@ jobs:
             farm-stranger) node tests/browser/stranger.mjs ;;
             farm-face) node tests/browser/face.mjs ;;
             village-controls) npm run test:village && npm run test:controls ;;
-            climb)
+            climb-1|climb-2|climb-3)
               npx vite preview --outDir site --port 3033 --host 127.0.0.1 &
               for i in 1 2 3 4 5; do curl -sf http://127.0.0.1:3033/ >/dev/null && break; sleep 1; done
-              npm run test:climb ;;
+              npm run test:climb -- "${SUITE#climb-}/3" ;;
           esac
       # The climb test already writes a picture for each scene it checks.
       # Keep them, also when the run fails, since that is when they matter.
       - name: Keep the climb screenshots
-        if: always() && matrix.suite == 'climb'
+        if: always() && startsWith(matrix.suite, 'climb-')
         uses: actions/upload-artifact@v7
         with:
-          name: climb-screenshots
+          name: ${{ matrix.suite }}-screenshots
           path: dist/climb-captures/
           if-no-files-found: warn
           retention-days: 14

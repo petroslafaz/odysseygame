@@ -37,7 +37,9 @@ assert.equal(changedSince("no-such-commit"), null);
 const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
 const steps = workflow.match(/case "\$SUITE" in([\s\S]*?)esac/)[1];
 assert.deepEqual(
-  [...steps.matchAll(/^ +([a-z-]+)\)/gm)].map((m) => m[1]).sort(),
+  [...steps.matchAll(/^ +([a-z0-9|-]+)\)/gm)]
+    .flatMap((m) => m[1].split("|"))
+    .sort(),
   [...all].sort(),
 );
 

@@ -1456,6 +1456,7 @@ async function pages() {
 
 try {
   // Name one to run it alone: npm run test:climb -- byRoad
+  // Or run a share of them, the first of three: npm run test:climb -- 1/3
   const all = [
     byRoad,
     byGoatPath,
@@ -1482,7 +1483,10 @@ try {
     pages,
   ];
   const only = process.argv.slice(2);
-  const run = all.filter((t) => !only.length || only.includes(t.name));
+  const [, share, of] = only[0]?.match(/^(\d+)\/(\d+)$/) ?? [];
+  const run = all.filter((t, i) =>
+    share ? i % of === share - 1 : !only.length || only.includes(t.name),
+  );
   assert.ok(run.length, "no such test");
   // Four visits at a time. A small machine can't draw them all at once.
   const waiting = [...run],
@@ -1490,12 +1494,14 @@ try {
   await Promise.all(
     Array.from({ length: 4 }, async () => {
       for (let test; (test = waiting.shift());) {
-        const open = [];
+        const open = [],
+          began = Date.now();
         await pagesOf.run(open, test).catch((e) => {
           console.error(e);
           failed.push(test.name);
         });
         for (const context of open) await context.close();
+        console.log(`${test.name}: ${Math.round((Date.now() - began) / 1000)} s`);
       }
     }),
   );

@@ -6,8 +6,9 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const HILL = ["climb", "ink"];
+export const HILL = ["climb-1", "climb-2", "climb-3", "words"];
 export const OLDER = [
+  "ink",
   "story",
   "palace",
   "night",

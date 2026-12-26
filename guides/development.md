@@ -19,7 +19,7 @@ The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. 
 
 ## Tests
 
-`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
+`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`, or run a third of them with `npm test -- 1/3`, as CI does. `npm run test:words` plays every route through the hill’s words. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
 
 Run `npm run test:story` to check story transitions. The browser tests use Playwright with an installed Chromium executable. Set `CHROMIUM` if yours is outside `/usr/bin/chromium`.
 
@@ -57,7 +57,7 @@ Verify the main game in a fresh browser with `CLIMB_URL="https://petroslafaz.git
 | Change | What runs |
 | --- | --- |
 | Text only: Markdown, `design/`, `guides/`, issue forms | The wording check. No game tests, no preview, no publishing. |
-| Only the hill: `src/climb/`, `index.html`, `narrative/climb.*` and its tests | `climb` and `ink`, and the preview |
+| Only the hill: `src/climb/`, `index.html`, `narrative/climb.*` and its tests | `climb-1` to `climb-3` and `words`, and the preview |
 | Anything else, including code both games share | Every suite, and the preview |
 
 `tests-passed` is the one check that merging requires. To run every suite on a branch, start the workflow by hand from the Actions tab. `npm run test:checks` tests the rules.

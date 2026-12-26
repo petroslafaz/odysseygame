@@ -145,7 +145,11 @@ for (const disguised of [true, false])
 // The day at the farm: every order he can do things in, from either face.
 const key = (facts) => JSON.stringify(facts);
 let days = 0;
+// Each face takes over a minute. Name one, "beggar" or "own", to walk it alone.
+const face = process.argv[2];
+assert.ok([undefined, "beggar", "own"].includes(face), "no such face");
 for (const disguised of [true, false]) {
+  if (face && disguised !== (face === "beggar")) continue;
   const morning = {
     ...FACTS,
     revealed: true,
