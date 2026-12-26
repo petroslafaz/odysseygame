@@ -336,7 +336,9 @@ async function byRoad() {
   assert.ok((await v.facts()).welcomed);
   await v.pass(4);
   await v.capture("6-bread");
-  assert.ok(boxes <= 12, `${boxes} boxes`);
+  // One more than before: Petros agreed three short boxes from Athena (#90),
+  // where there were two long ones.
+  assert.ok(boxes <= 13, `${boxes} boxes`);
   // The farm is open to him now, and the day waits until he sits down to stay.
   assert.ok(await v.p.locator("#end").isHidden());
   await v.pass(90);
@@ -444,10 +446,10 @@ async function straightUp() {
   const v = await visit();
   await v.meet(0);
   await v.talk();
-  // The way to town ends where the test does, and he says why.
+  // At the fork he thinks of what lies each way.
   const first = await v.go(44.4, -8.2);
   await v.pass(1);
-  assert.match((await v.beat()).words, /^That way is the town/);
+  assert.match((await v.beat()).words, /^That way is my own house/);
   await v.go(1, 0.6);
   const { time } = await v.go(17, -47.5);
   assert.ok(
@@ -1082,19 +1084,23 @@ async function strangerToHisSon() {
   assert.equal(await v.p.textContent("#ending"), "A missed reunion");
   assert.deepEqual(v.errors, []);
 }
-/** He takes the road to town before his son has come. */
+/** He takes the road to town before his son has come. He thinks of him once,
+ * and nothing stops him. */
 async function roadToTown() {
   const v = await visit({ facts: fed, x: 40, z: -8 });
   await v.go(44.4, -8.2);
-  assert.match((await v.beat()).words, /^That’s the road to town/);
-  await v.say("Go back to the farm");
-  await v.pass(3);
-  assert.equal(await v.beat(), undefined, "asked once, not at every step");
+  const thought = await v.beat();
+  assert.match(thought.words, /^That’s the road to town/);
+  assert.equal(thought.kind, "sight", "no box");
   await v.go(34, -8);
+  await v.pass(6);
   await v.go(44.4, -8.2);
-  await v.say("Go to town alone");
-  await v.until("the last card", "!document.getElementById('end').hidden");
-  assert.match(await v.p.textContent("#comes"), /^You took the road to town/);
+  assert.equal(await v.beat(), undefined, "once, not at every step");
+  const out = await v.go(56, -11.4);
+  assert.notEqual(out.stopped, "speech");
+  await v.until("the road alone", "climb.facts().early", 10);
+  await v.pass(5);
+  assert.equal(await v.p.isHidden("#end"), true, "no card");
   assert.deepEqual(v.errors, []);
 }
 
@@ -1140,6 +1146,74 @@ async function roadUpToTown() {
   await v.pass(25);
   assert.equal(await v.p.isHidden("#end"), true);
   assert.equal(await v.beat(), undefined);
+  assert.deepEqual(v.errors, []);
+}
+
+/** Issue #92: the road to town is open from the beach on. He can turn round on
+ * it, and nothing stops him either way. */
+async function farmOrTown() {
+  const v = await visit();
+  await v.open("fork");
+  const out = await v.go(52, -9.4);
+  assert.notEqual(out.stopped, "speech", "a box stopped him at the fork");
+  assert.ok(out.at.x > 51, `he got no further than ${out.at.x}`);
+  await v.until("the road alone", "climb.facts().early", 10);
+  assert.ok(out.seen.some((words) => /my own house/.test(words)));
+  assert.equal(await v.p.isHidden("#end"), true);
+  await v.capture("92-1-alone");
+  // Back again, and the farm is still there for him.
+  await v.go(36, -5.2);
+  await v.until("turned back", "!climb.facts().set_out", 10);
+  const kept = await v.facts();
+  assert.ok(kept.turned_back && !kept.early && !kept.ended);
+  await v.go(19.5, -42);
+  await v.until("the dogs", "climb.facts().met_dogs", 40);
+  await v.talk(0);
+  await v.until("the bread", "climb.facts().welcomed", 20);
+  // After the welcome he may still leave, and no card comes up.
+  await v.pass(20);
+  await v.go(52, -9.4);
+  await v.until("the road again", "climb.facts().early", 30);
+  await v.pass(4);
+  assert.equal(await v.p.isHidden("#end"), true);
+  assert.equal((await v.facts()).ended, "");
+  // On up to the spring, where nobody is beside him.
+  const spring = await v.go(60.8, -30);
+  assert.equal(spring.stopped, "speech");
+  assert.match((await v.beat()).words, /not even another scoundrel/);
+  assert.deepEqual(v.errors, []);
+}
+/** Straight to the hall: his son's place is empty, and the stool staggers him. */
+async function straightToTheHall() {
+  const v = await visit();
+  await v.open("straight");
+  await v.go(6.5, -83.4);
+  await v.until("the hall", "climb.facts().in_hall", 30);
+  // Out again while they mock him. The rest waits until he can see them.
+  await v.until("the mocking", "climb.beat()?.who === 'Eurymachus'", 30);
+  await v.go(6.5, -78);
+  await v.pass(20);
+  assert.equal(await v.beat(), undefined, "nothing of the hall in the court");
+  assert.equal((await v.facts()).heard, false);
+  await v.go(6.5, -83.4);
+  await v.until("the mocking again", "climb.beat()?.who === 'Eurymachus'", 5);
+  await v.until("the empty place", "/place by the door/.test(climb.beat()?.words)", 40);
+  await v.shown("92-2-empty-place");
+  await v.until("the danger", "climb.facts().heard", 20);
+  await v.go(6.5, -86);
+  await v.until("the bread", "climb.facts().fed", 40);
+  await v.pass(16);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  await v.talk(0);
+  await v.until("the stagger", "/I stagger/.test(climb.beat()?.words)", 20);
+  await v.pass(0.4);
+  await v.shown("92-3-stagger");
+  assert.equal((await v.facts()).met_prince, false);
+  await v.until("the end of it", "!climb.beat()", 40);
+  await v.seek("Speak to the maid by the stair", 14);
+  await v.until("the card", "!document.getElementById('end').hidden", 70);
+  assert.match(await v.p.textContent("#comes"), /Your son isn’t home/);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1935,6 +2009,8 @@ async function pages() {
 // Seconds each takes alone, where it is much more than eight. They only
 // keep the shares even, so nothing breaks when they are out of date.
 const SECONDS = {
+  straightToTheHall: 26,
+  farmOrTown: 24,
   byRoad: 32,
   theIntro: 32,
   linksOnward: 28,
@@ -1976,6 +2052,8 @@ try {
     strangerToHisSon,
     roadToTown,
     roadUpToTown,
+    farmOrTown,
+    straightToTheHall,
     savedAtArgos,
     upTheTown,
     theCourtAndTheHall,

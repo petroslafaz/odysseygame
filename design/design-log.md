@@ -482,4 +482,8 @@ The skiff label and thought, the other two scenery thoughts and the journal's on
 
 - Shorter boxes and name plates (#103, polish): Petros found four lines of talk too much on a phone. Seven boxes took four lines at 390 wide. All are now three at most, with the same meaning, and `tests/logic/climb.test.mjs` keeps it so. The second line of a name plate is a few words ("Athena / Goddess, your friend").
 
+- Farm or town (#90 and #92, rule change): Athena now says how things stand and gives no orders, and the road to town is open from the beach. Going straight there costs him his strength (he staggers at the stool), his friend and his son (an empty place in the hall). He can turn back until the court. `?from=fork` and `?from=straight`. See [023](experiments/023-farm-or-town.md).
+
+- The hall, after a Codex playtest of PR 106: Antinous now boasts to Eurymachus and names Telemachus, so he no longer seems to answer a thought. If Odysseus walks out while the hall is being told, the rest waits until he comes back in.
+
 - The Phaeacians’ gold (#28, rule change, [experiment 022](experiments/022-gold-on-the-beach.md)): the chest holds gold cups, a dish and folded cloaks with a bronze tripod, and no coins (Petros, Dec 26). Left on the beach, it reaches the hall first: the weaver talks of it, Medon and Melanthius expect a stranger, and Antinous drinks from the cup and links it to the beggar (*invented*; Petros chose this price). Athena says what the gold would give away and no longer orders him to hide it. `?from=gold` and `?from=goldhall` start with it left behind.

@@ -623,20 +623,13 @@ export function movable(x: number, z: number, r: number) {
 export const wall = (x0: number, z0: number, x1: number, z1: number) => {
   sheds.push([x0, z0, x1, z1]);
 };
-/** The road past the farm is shut until the reunion is over. */
-let eastOpen = false;
-export function openEast(open: boolean) {
-  if (open === eastOpen) return;
-  eastOpen = open;
-  links = undefined;
-}
 export function clear(x: number, z: number) {
   return (
     shore(x, z) > 0.9 &&
     x > west + 2 &&
-    x < (eastOpen ? 66 : 46) &&
+    x < 66 &&
     // The house goes further back than the rest of the island does.
-    z > (eastOpen ? (Math.abs(x - home.x) < 12 ? -99 : -93) : -66) &&
+    z > (Math.abs(x - home.x) < 12 ? -99 : -93) &&
     !squares
       .get(square(x, z))
       ?.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < (r + 0.25) ** 2) &&
