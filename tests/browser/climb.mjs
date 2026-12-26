@@ -336,7 +336,9 @@ async function byRoad() {
   assert.ok((await v.facts()).welcomed);
   await v.pass(4);
   await v.capture("6-bread");
-  assert.ok(boxes <= 12, `${boxes} boxes`);
+  // One more than before: Petros agreed three short boxes from Athena (#90),
+  // where there were two long ones.
+  assert.ok(boxes <= 13, `${boxes} boxes`);
   // The farm is open to him now, and the day waits until he sits down to stay.
   assert.ok(await v.p.locator("#end").isHidden());
   await v.pass(90);
@@ -444,10 +446,10 @@ async function straightUp() {
   const v = await visit();
   await v.meet(0);
   await v.talk();
-  // The way to town ends where the test does, and he says why.
+  // At the fork he thinks of what lies each way.
   const first = await v.go(44.4, -8.2);
   await v.pass(1);
-  assert.match((await v.beat()).words, /^That way is the town/);
+  assert.match((await v.beat()).words, /^That way is my own house/);
   await v.go(1, 0.6);
   const { time } = await v.go(17, -47.5);
   assert.ok(
@@ -1082,19 +1084,23 @@ async function strangerToHisSon() {
   assert.equal(await v.p.textContent("#ending"), "A missed reunion");
   assert.deepEqual(v.errors, []);
 }
-/** He takes the road to town before his son has come. */
+/** He takes the road to town before his son has come. He thinks of him once,
+ * and nothing stops him. */
 async function roadToTown() {
   const v = await visit({ facts: fed, x: 40, z: -8 });
   await v.go(44.4, -8.2);
-  assert.match((await v.beat()).words, /^That’s the road to town/);
-  await v.say("Go back to the farm");
-  await v.pass(3);
-  assert.equal(await v.beat(), undefined, "asked once, not at every step");
+  const thought = await v.beat();
+  assert.match(thought.words, /^That’s the road to town/);
+  assert.equal(thought.kind, "sight", "no box");
   await v.go(34, -8);
+  await v.pass(6);
   await v.go(44.4, -8.2);
-  await v.say("Go to town alone");
-  await v.until("the last card", "!document.getElementById('end').hidden");
-  assert.match(await v.p.textContent("#comes"), /^You took the road to town/);
+  assert.equal(await v.beat(), undefined, "once, not at every step");
+  const out = await v.go(56, -11.4);
+  assert.notEqual(out.stopped, "speech");
+  await v.until("the road alone", "climb.facts().early", 10);
+  await v.pass(5);
+  assert.equal(await v.p.isHidden("#end"), true, "no card");
   assert.deepEqual(v.errors, []);
 }
 
