@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   # What this change can break decides what runs (scripts/what-to-check.mjs).
+  # Started by hand, it runs everything, the older game's suites too.
   # A branch is compared with main as a whole, not push by push. Main is
   # compared with its last run that passed, so a change whose run failed or was
   # replaced in the queue is still tested and published by the next one.
@@ -41,7 +42,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          BASE=""
+          BASE="--all"
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             if [ "$GITHUB_REF_NAME" = "main" ]; then
               BASE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || BASE=""
@@ -156,8 +157,10 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run standalone
-      # The suites of the older game run on its source, not on its frozen page.
+      # The suites of the older game run only by hand, on its source and not on
+      # its frozen page.
       - run: npm run build:old
+        if: github.event_name == 'workflow_dispatch'
       - name: Cache Chromium
         if: matrix.suite != 'ink' && matrix.suite != 'story' && matrix.suite != 'words'
         uses: actions/cache@v6

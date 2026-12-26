@@ -1,7 +1,7 @@
 // Works out what CI has to run for a change (issue #95). A file that no rule
-// below names runs everything, so a new kind of file is never missed.
-// Usage: node scripts/what-to-check.mjs [base]
-// Without a base it asks for every suite.
+// below names counts as the game, so a new kind of file is never missed.
+// Usage: node scripts/what-to-check.mjs [base | --all]
+// The older game is frozen, so its suites run only with --all.
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -22,23 +22,12 @@ export const OLDER = [
 
 // Nothing here is built into a page or read by a test.
 const text = [/\.md$/, /^design\//, /^guides\//, /^\.github\/ISSUE_TEMPLATE\//];
-// Only the main game uses these. tests/logic/checks.test.mjs holds the older
-// game's source to never importing src/climb/.
-const hill = [
-  /^index\.html$/,
-  /^src\/climb\//,
-  /^narrative\/climb\.(ink|json)$/,
-  /^tests\/browser\/climb\.mjs$/,
-  /^tests\/logic\/(climb|drops|steady)\.test\.mjs$/,
-];
-const fits = (rules, file) => rules.some((rule) => rule.test(file));
-
-/** The suites for a list of changed files. Null means the list is unknown. */
+/** The suites for a list of changed files. Null means the list is unknown,
+ * which counts as a change to the game. */
 export function suitesFor(files) {
-  if (!files) return [...HILL, ...OLDER];
-  const game = files.filter((file) => !fits(text, file));
-  if (!game.length) return [];
-  return game.every((file) => fits(hill, file)) ? HILL : [...HILL, ...OLDER];
+  if (!files) return HILL;
+  const isText = (file) => text.some((rule) => rule.test(file));
+  return files.every(isText) ? [] : HILL;
 }
 
 /** Files changed since HEAD left the base, or null when git cannot say. */
@@ -63,15 +52,16 @@ export function changedSince(base) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const files = changedSince(process.argv[2]);
-  const suites = suitesFor(files);
-  const said = !files
-    ? "No base to compare with, so every suite runs."
-    : !suites.length
-      ? "Text only: no game tests, no preview, nothing to publish."
-      : suites.length === HILL.length
-        ? "Only the hill changed: the older game's suites are skipped."
-        : "The older game may be affected: every suite runs.";
+  const everything = process.argv[2] === "--all";
+  const files = everything ? null : changedSince(process.argv[2]);
+  const suites = everything ? [...HILL, ...OLDER] : suitesFor(files);
+  const said = everything
+    ? "Asked for by hand: every suite runs, the older game's too."
+    : !files
+      ? "No base to compare with, so the game's suites run."
+      : !suites.length
+        ? "Text only: no game tests, no preview, nothing to publish."
+        : "The game may be affected: its suites run.";
   console.log(said);
   for (const file of files ?? []) console.log("  " + file);
   if (process.env.GITHUB_OUTPUT)

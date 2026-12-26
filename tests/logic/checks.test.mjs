@@ -1,7 +1,6 @@
 // What CI runs for a change (scripts/what-to-check.mjs, issue #95).
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import {
   HILL,
   OLDER,
@@ -18,15 +17,15 @@ const cases = [
   [["src/climb/main.ts", "design/design-log.md"], HILL],
   [["narrative/climb.ink", "narrative/climb.json", "index.html"], HILL],
   [["tests/browser/climb.mjs", "tests/logic/climb.test.mjs"], HILL],
-  [["src/climb/main.ts", "src/sound.ts"], all],
-  [["narrative/homecoming.ink"], all],
-  [["src/main.ts"], all],
-  [["old/index.html"], all],
-  [["licenses/Three.txt"], all],
-  [["package-lock.json", "README.md"], all],
-  [[".github/workflows/ci.yml"], all],
-  [["something/new.xyz"], all],
-  [null, all],
+  [["src/sound.ts"], HILL],
+  [["narrative/homecoming.ink"], HILL],
+  [["src/main.ts"], HILL],
+  [["old/index.html"], HILL],
+  [["licenses/Three.txt"], HILL],
+  [["package-lock.json", "README.md"], HILL],
+  [[".github/workflows/ci.yml"], HILL],
+  [["something/new.xyz"], HILL],
+  [null, HILL],
 ];
 for (const [files, suites] of cases)
   assert.deepEqual(suitesFor(files), suites, String(files));
@@ -43,15 +42,4 @@ assert.deepEqual(
   [...all].sort(),
 );
 
-// Skipping the older suites for src/climb/ holds only while nothing outside it
-// imports it.
-for (const name of readdirSync("src", { recursive: true })) {
-  const file = join("src", name).replaceAll("\\", "/");
-  if (!/\.(ts|css)$/.test(file) || file.startsWith("src/climb/")) continue;
-  assert.doesNotMatch(
-    readFileSync(file, "utf8"),
-    /["'][^"'\n]*(climb\/|narrative\/climb)[^"'\n]*["']/,
-    file + " uses the hill, so scripts/what-to-check.mjs must change",
-  );
-}
 console.log("What CI runs: rules hold.");

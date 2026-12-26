@@ -15,7 +15,7 @@ Use Node.js 22.12 or newer and a browser with WebGL 2. Run `npm ci` once, then `
 
 ## Two games
 
-The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. The older game is published from `old/frozen.html`, a finished page that is never built again, so no change to shared code reaches it. Its source stays (`old/index.html`, `src/main.ts`, `src/story/`) because the town, the palace and the bow will be rebuilt from it. Its tests run on that source. When a stretch has been rebuilt on the hill, or a shared change would mean mending the older game’s source, retire that suite in its own change and say so.
+The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. The older game is published from `old/frozen.html`, a finished page that is never built again, so no change to shared code reaches it. Its source stays (`old/index.html`, `src/main.ts`, `src/story/`) because the town, the palace and the bow will be rebuilt from it. Its tests run on that source, by hand only ([What CI runs](#what-ci-runs)). A shared change need not mend the older game’s source.
 
 ## Tests
 
@@ -29,7 +29,7 @@ Set variables before the command, such as `GAME_URL`.
 | --- | --- | --- |
 | `OFFLINE=1 npm run test:old` | Single-file game with the browser offline | |
 | `npm run test:controls` | Encounter, lighting, orientation and pinch gestures | `GAME_URL` for a deployed build |
-| `npm run test:farm` | Living farm, The Stranger, The Face of a King and Story desk routes, with save isolation | CI runs it as the `farm` suite |
+| `npm run test:farm` | Living farm, The Stranger, The Face of a King and Story desk routes, with save isolation | CI runs it by hand only, as the `farm` suites |
 | `npm run test:village` | Kitchen and main gate in landscape and portrait |  |
 | `npm run test:palace` | Hall and service passage, replay and reload in both orientations |  |
 | `npm run test:night` | Interview, reload, portrait replay and frame rate toggle |  |
@@ -57,10 +57,12 @@ Verify the main game in a fresh browser with `CLIMB_URL="https://petroslafaz.git
 | Change | What runs |
 | --- | --- |
 | Text only: Markdown, `design/`, `guides/`, issue forms | The wording check. No game tests, no preview, no publishing. |
-| Only the hill: `src/climb/`, `index.html`, `narrative/climb.*` and its tests | `climb-1` to `climb-3` and `words`, and the preview |
-| Anything else, including code both games share | Every suite, and the preview |
+| Anything else | `climb-1` to `climb-3` and `words`, which check the main game, and the preview |
+| Started by hand from the Actions tab | Every suite, the older game’s too |
 
-`tests-passed` is the one check that merging requires. To run every suite on a branch, start the workflow by hand from the Actions tab. `npm run test:checks` tests the rules.
+The older game’s suites stopped running on their own on 26 December 2026 (#95). The page people play is frozen, so no change can break it. Its source can stop working without anyone noticing, so run them by hand before rebuilding something from it. If they fail, the source as of that date passed them all.
+
+`tests-passed` is the one check that merging requires. `npm run test:checks` tests the rules.
 
 ## Publishing
 
