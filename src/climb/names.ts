@@ -145,6 +145,7 @@ export function nameplates(
         for (const p of plates)
           if (!p.on || !ask(p.person.id).startsWith(p.name)) write(p);
       }
+      const heads: { p: Plate; x: number; y: number }[] = [];
       const wanted: { p: Plate; rank: number; x: number; y: number }[] = [];
       for (const p of plates) {
         p.down = p.on ? 0 : p.down + now.dt;
@@ -160,6 +161,7 @@ export function nameplates(
         const over = p.person.head?.getWorldPosition(spot),
           { x, y } = over ? screen(over, OVER) : screen(at, up);
         p.head = over ? screen(over, OVER - ABOVE) : screen(at, up - ABOVE);
+        heads.push({ p, ...p.head });
         if (now.dt > 0) p.drift = Math.abs(x - p.x) / now.dt;
         p.x = x;
         const edge = p.on ? GOING : EDGE,
@@ -225,8 +227,19 @@ export function nameplates(
             top: bottom,
             bottom: p.head.y + 8,
           };
+          // Nor does anyone else, or the name would seem to be theirs.
+          const mistaken =
+            step > 0 &&
+            heads.some(
+              (one) =>
+                one.p !== p &&
+                Math.abs(one.x - x) < 24 &&
+                one.y > tried.top &&
+                one.y < under.bottom - 16,
+            );
           if (
             tried.top > 66 &&
+            !mistaken &&
             !taken.some((other) => meet(other, tried) || meet(other, under))
           ) {
             box = tried;

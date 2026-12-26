@@ -74,6 +74,7 @@ What the older game contains, by episode, scene and beat. An episode is a chapte
 
 - **The fountain.** The goatherd at the spring (endure or call out); the market (water, weaver, baker, neighbours, flock, kitchen door, main gate); six arrivals. Homer for Melanthius at the spring, invented for the market.
 - **Argos and the feast.** Argos at the stables (Homer); the courtyard (wine jug, Medon, Melanthius, service passage, ash threshold); the hall (Telemachus, Phemius, the suitors, a private message, Antinous); a summons. Mostly inference and invented.
+- **The servants’ door** (#81, [experiment 020](experiments/020-the-servants-door.md)). Built on the hill: Eumaeus waits there for a man he and Telemachus both know, and anyone else is sent to the front. The two maids. Invented, with Melantho, Eurymachus and Amphinomus from Homer (Od. 18).
 
 ## Episode 19 · The scar (skeleton)
 

@@ -59,7 +59,7 @@ export function walker(who: Person) {
   };
 }
 /** The same figure in another colour of cloth, so that two men are not twins. */
-function dressed(who: Person, was: string, now: string) {
+export function dressed(who: Person, was: string, now: string) {
   const from = new T.Color(was),
     to = new T.Color(now);
   who.root.traverse((part) => {
