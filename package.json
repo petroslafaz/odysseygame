@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "ink": "node scripts/ink.mjs",
-    "test:ink": "node scripts/ink.mjs --check && node --experimental-strip-types tests/logic/beach.test.mjs && node --experimental-strip-types tests/logic/farm.test.mjs && node --experimental-strip-types tests/logic/story-ink.test.mjs && node --experimental-strip-types tests/logic/rumour.test.mjs && node --experimental-strip-types tests/logic/climb.test.mjs",
+    "test:ink": "npm run test:ink:old && npm run test:words",
+    "test:words": "node --experimental-strip-types tests/logic/climb.test.mjs",
+    "test:ink:old": "node scripts/ink.mjs --check && node --experimental-strip-types tests/logic/beach.test.mjs && node --experimental-strip-types tests/logic/farm.test.mjs && node --experimental-strip-types tests/logic/story-ink.test.mjs && node --experimental-strip-types tests/logic/rumour.test.mjs",
     "predev": "npm run ink",
     "prebuild": "npm run ink",
     "dev": "vite",
@@ -30,6 +32,7 @@
     "test:night": "node --experimental-strip-types tests/browser/night.mjs",
     "test:morning": "node --experimental-strip-types tests/browser/morning.mjs",
     "test:contest": "node tests/browser/contest.mjs",
+    "test:checks": "node tests/logic/checks.test.mjs",
     "check:principles": "node scripts/check-principles.mjs"
   },
   "dependencies": {

@@ -15,11 +15,11 @@ Use Node.js 22.12 or newer and a browser with WebGL 2. Run `npm ci` once, then `
 
 ## Two games
 
-The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. The older game is published from `old/frozen.html`, a finished page that is never built again, so no change to shared code reaches it. Its source stays (`old/index.html`, `src/main.ts`, `src/story/`) because the town, the palace and the bow will be rebuilt from it. Its tests run on that source. When a stretch has been rebuilt on the hill, or a shared change would mean mending the older game’s source, retire that suite in its own change and say so.
+The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. The older game is published from `old/frozen.html`, a finished page that is never built again, so no change to shared code reaches it. Its source stays (`old/index.html`, `src/main.ts`, `src/story/`) because the town, the palace and the bow will be rebuilt from it. Its tests run on that source, by hand only ([What CI runs](#what-ci-runs)). A shared change need not mend the older game’s source.
 
 ## Tests
 
-`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
+`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`, or run an eighth of them with `npm test -- 1/8`, as CI does. `npm run test:words` plays every route through the hill’s words. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
 
 Run `npm run test:story` to check story transitions. The browser tests use Playwright with an installed Chromium executable. Set `CHROMIUM` if yours is outside `/usr/bin/chromium`.
 
@@ -29,7 +29,7 @@ Set variables before the command, such as `GAME_URL`.
 | --- | --- | --- |
 | `OFFLINE=1 npm run test:old` | Single-file game with the browser offline | |
 | `npm run test:controls` | Encounter, lighting, orientation and pinch gestures | `GAME_URL` for a deployed build |
-| `npm run test:farm` | Living farm, The Stranger, The Face of a King and Story desk routes, with save isolation | CI runs it as the `farm` suite |
+| `npm run test:farm` | Living farm, The Stranger, The Face of a King and Story desk routes, with save isolation | CI runs it by hand only, as the `farm` suites |
 | `npm run test:village` | Kitchen and main gate in landscape and portrait |  |
 | `npm run test:palace` | Hall and service passage, replay and reload in both orientations |  |
 | `npm run test:night` | Interview, reload, portrait replay and frame rate toggle |  |
@@ -44,12 +44,28 @@ The island is laid out by hand. The Three.js scene uses original meshes, seeded 
 
 ## GitHub Pages
 
-GitHub Pages serves the root of `gh-pages`. A normal push to `main` updates the source and documentation without publishing the game.
+GitHub Pages serves the root of `gh-pages`. A push to `main` that changes only text updates the source and documentation without publishing the game.
 
 **Preserve the live experiments.** `scripts/publish.mjs` replaces only the folder it is given on `gh-pages`, so previews and earlier experiments stay. CI publishes main and previews; `npm run deploy` is the manual root deploy from a clean `main`.
 
 Verify the main game in a fresh browser with `CLIMB_URL="https://petroslafaz.github.io/odysseygame/?check" npm test -- links`. Check the [experiment links](../design/design-log.md) separately on a signed-out mobile browser.
 
+## What CI runs
+
+`scripts/what-to-check.mjs` reads the changed files. A branch is compared with `main` as a whole, and `main` with its last run that passed.
+
+| Change | What runs |
+| --- | --- |
+| Text only: Markdown, `design/`, `guides/`, issue forms | The wording check. No game tests, no preview, no publishing. The suites are listed as passed within seconds, without running. |
+| Anything else | The main game’s suites, `climb-1` to `climb-8` and `words`, and the preview |
+| Started by hand from the Actions tab | The same, and the older game’s suites |
+
+The climb checks are dealt out over eight machines. A page takes seconds to open there, so a check that opens many of them holds everyone up: split it, and give a slow one its time in `SECONDS` in `tests/browser/climb.mjs`.
+
+The older game’s suites stopped running on their own on 26 December 2026 (#95). The page people play is frozen, so no change can break it. Its source can stop working without anyone noticing, so run them by hand before rebuilding something from it. If they fail, the source as of that date passed them all.
+
+`tests-passed` is the one check that merging requires. `npm run test:checks` tests the rules.
+
 ## Publishing
 
-GitHub Actions (`.github/workflows/ci.yml`) builds, runs the story and browser tests, then publishes. A push to `main` replaces the root game page, `old/` and `climb/` on `gh-pages`. A push to any other branch publishes a preview at `/h/<branch-name>/` (slashes become dashes) and prints the link in the run summary. Closing a pull request deletes that branch's preview. Other folders on `gh-pages`, such as `/awakening/`, are never touched. `npm run deploy` does the same root publish by hand from a clean `main`.
+GitHub Actions (`.github/workflows/ci.yml`) builds, runs the story and browser tests, then publishes. A push to `main` replaces the root game page, `old/` and `climb/` on `gh-pages`. A push to any other branch that changes more than text publishes a preview at `/h/<branch-name>/` (slashes become dashes) and prints the link in the run summary. Closing a pull request deletes that branch's preview. Other folders on `gh-pages`, such as `/awakening/`, are never touched. `npm run deploy` does the same root publish by hand from a clean `main`.

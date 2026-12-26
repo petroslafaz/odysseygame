@@ -29,9 +29,9 @@ Polish and fixes need no experiment file and no principles reading beyond the he
 
 ## Tracking work
 
-- Every piece of work is a GitHub issue, opened with the Work item form. Its status lives on the repo's Project board: Backlog, Todo, In progress, Done. Move the card when you start and when you open the PR.
+- Every piece of work is a GitHub issue, opened with the Work item form. An open issue is waiting or in progress, and a closed one is done. There is no board to keep up to date.
 - An issue labelled `needs-petros` is a design decision. Do not build it until Petros has answered on the issue.
-- Open the PR with "Closes #n" so the issue and card close on merge. Name the [type of work](design/work-types.md) in the issue and the PR.
+- Open the PR with "Closes #n" so the issue closes on merge. Name the [type of work](design/work-types.md) in the issue and the PR.
 
 ## Checks
 

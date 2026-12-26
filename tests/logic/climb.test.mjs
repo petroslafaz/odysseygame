@@ -1,5 +1,6 @@
 // Plays every route through narrative/climb.ink the way the 3D test does.
 import assert from "node:assert/strict";
+import { fork } from "node:child_process";
 import {
   FACTS,
   livedThrough,
@@ -145,7 +146,14 @@ for (const disguised of [true, false])
 // The day at the farm: every order he can do things in, from either face.
 const key = (facts) => JSON.stringify(facts);
 let days = 0;
+// There are too many days for one process, so each face is walked by a few at
+// once. Name a face, "beggar" or "own", to walk it alone. A second argument is
+// the share of the nights that one of those processes takes.
+const SHARES = 4;
+const [face, share] = process.argv.slice(2);
+assert.ok([undefined, "beggar", "own"].includes(face), "no such face");
 for (const disguised of [true, false]) {
+  if (!share || disguised !== (face === "beggar")) continue;
   const morning = {
     ...FACTS,
     revealed: true,
@@ -244,7 +252,8 @@ for (const disguised of [true, false]) {
   }
   // Telemachus, after every night there can be.
   const endings = new Set();
-  for (const slept of nights.values()) {
+  const mine = [...nights.values()].filter((_, i) => i % SHARES === +share);
+  for (const slept of mine) {
     const [landed] = every("voyage", slept);
     assert.equal(landed.son, "ashore");
     const [greeted] = every("footsteps", landed);
@@ -370,15 +379,46 @@ for (const disguised of [true, false]) {
       }
     }
   }
-  assert.deepEqual([...endings].sort(), [
-    "household",
-    "missed",
-    "rumour",
-    "secret",
-    "uneasy",
-  ]);
   assert.deepEqual([...ends.claim].sort(), ["doubted", "known", "none"]);
   assert.deepEqual([...ends.word].sort(), ["quiet", "spread", "stopped"]);
+  process.send({
+    days,
+    nights: mine.length,
+    all: nights.size,
+    endings: [...endings],
+  });
+}
+if (!share)
+  for (const walked of await Promise.all(
+    (face ? [face] : ["beggar", "own"]).map((face) =>
+      Promise.all(
+        Array.from({ length: SHARES }, (_, i) => walk(face, String(i))),
+      ),
+    ),
+  )) {
+    const nights = walked.reduce((sum, part) => sum + part.nights, 0);
+    assert.equal(nights, walked[0].all, "every night was followed");
+    assert.deepEqual([...new Set(walked.flatMap((p) => p.endings))].sort(), [
+      "household",
+      "missed",
+      "rumour",
+      "secret",
+      "uneasy",
+    ]);
+    days += walked[0].days;
+  }
+/** One process, and what it found. */
+function walk(...args) {
+  return new Promise((done, fail) => {
+    let found;
+    fork(process.argv[1], args, {
+      stdio: ["ignore", "ignore", "inherit", "ipc"],
+    })
+      .on("message", (message) => (found = message))
+      .on("exit", (code) =>
+        code || !found ? fail(Error(args.join(" ") + " failed")) : done(found),
+      );
+  });
 }
 console.log(`farm: ${days} ways to reach the night`);
 

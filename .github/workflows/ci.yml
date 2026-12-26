@@ -10,16 +10,52 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: read
 
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  # A change to text alone needs no tests, preview or publishing.
+  changes:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      game: ${{ steps.what.outputs.game }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tests/logic/checks.test.mjs
+      - name: Work out what to run
+        id: what
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/what-to-check.mjs
+
+  # Runs for text-only changes too. A hit holds back the preview.
+  wording:
+    if: github.event_name != 'pull_request' && github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Design principles check
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main || true
+          npm run check:principles
+
   # Branch previews publish right after the build so a phone can open them
   # while the tests are still running.
   preview:
-    if: github.event_name != 'pull_request' && github.actor != 'github-actions[bot]' && github.ref_name != 'main'
+    needs: [changes, wording]
+    if: needs.changes.outputs.game == 'true' && github.event_name != 'pull_request' && github.actor != 'github-actions[bot]' && github.ref_name != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -30,10 +66,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Design principles check
-        run: |
-          git fetch --no-tags origin main:refs/remotes/origin/main || true
-          npm run check:principles
       - run: npm run build
       - run: npm run standalone
       - run: npm run story
@@ -70,10 +102,10 @@ jobs:
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" >/dev/null
           fi
 
-  # The main game page only changes after every suite has passed.
+  # The main game page only changes after every one of its suites has passed.
   publish-main:
-    needs: test
-    if: github.event_name == 'push' && github.ref_name == 'main' && github.actor != 'github-actions[bot]'
+    needs: [changes, test]
+    if: needs.changes.outputs.game == 'true' && github.event_name == 'push' && github.ref_name == 'main' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -92,13 +124,70 @@ jobs:
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
           node scripts/publish.mjs . "Publish Ithaca from ${GITHUB_SHA::7}"
 
+  # The main game's suites, shared over ten machines so that nobody waits long.
+  # Each works out for itself whether it is needed: waiting for another job to
+  # say so takes as long as the shortest of them.
   test:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        suite: [ink, story, palace, night, morning, contest, farm-a, farm-stranger, farm-face, village-controls, climb]
+        suite: [words-beggar, words-own, climb-1, climb-2, climb-3, climb-4, climb-5, climb-6, climb-7, climb-8]
+    env:
+      SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Work out what to run
+        id: what
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/what-to-check.mjs
+      - uses: actions/setup-node@v7
+        if: steps.what.outputs.game == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        if: steps.what.outputs.game == 'true'
+      - name: Run ${{ matrix.suite }}
+        if: steps.what.outputs.game == 'true'
+        run: |
+          case "$SUITE" in
+            words-*)
+              node scripts/ink.mjs --check
+              npm run test:words -- "${SUITE#words-}" ;;
+            climb-*)
+              npm run standalone
+              # GitHub's machines come with Chrome, which saves fetching one.
+              export CHROMIUM=$(which google-chrome)
+              npx vite preview --outDir site --port 3033 --host 127.0.0.1 &
+              for i in 1 2 3 4 5; do curl -sf http://127.0.0.1:3033/ >/dev/null && break; sleep 1; done
+              npm run test:climb -- "${SUITE#climb-}/8" ;;
+          esac
+      # The climb test already writes a picture for each scene it checks.
+      # Keep them, also when the run fails, since that is when they matter.
+      - name: Keep the climb screenshots
+        if: always() && steps.what.outputs.game == 'true' && startsWith(matrix.suite, 'climb-')
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.suite }}-screenshots
+          path: dist/climb-captures/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # The older game is frozen (#61). Its suites run on its source, and only when
+  # someone starts this workflow by hand.
+  older:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [ink, story, palace, night, morning, contest, farm-a, farm-stranger, farm-face, village-controls]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -107,23 +196,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm run standalone
-      # The suites of the older game run on its source, not on its frozen page.
       - run: npm run build:old
-      - name: Cache Chromium
-        if: matrix.suite != 'ink' && matrix.suite != 'story'
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium
         if: matrix.suite != 'ink' && matrix.suite != 'story'
         run: npx playwright-core install --with-deps chromium
       - name: Run ${{ matrix.suite }}
+        env:
+          SUITE: ${{ matrix.suite }}
         run: |
           export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
-          case "${{ matrix.suite }}" in
-            ink) npm run test:ink ;;
+          case "$SUITE" in
+            ink) npm run test:ink:old ;;
             story) npm run test:story && npm run test:agree ;;
             palace) npm run test:palace ;;
             night) npm run test:night ;;
@@ -133,33 +216,23 @@ jobs:
             farm-stranger) node tests/browser/stranger.mjs ;;
             farm-face) node tests/browser/face.mjs ;;
             village-controls) npm run test:village && npm run test:controls ;;
-            climb)
-              npx vite preview --outDir site --port 3033 --host 127.0.0.1 &
-              for i in 1 2 3 4 5; do curl -sf http://127.0.0.1:3033/ >/dev/null && break; sleep 1; done
-              npm run test:climb ;;
           esac
-      # The climb test already writes a picture for each scene it checks.
-      # Keep them, also when the run fails, since that is when they matter.
-      - name: Keep the climb screenshots
-        if: always() && matrix.suite == 'climb'
-        uses: actions/upload-artifact@v7
-        with:
-          name: climb-screenshots
-          path: dist/climb-captures/
-          if-no-files-found: warn
-          retention-days: 14
 
   # One check that stands for every suite. Require this one name in the
   # branch rule, so adding or renaming a suite never changes the rule.
+  # A suite that a text-only change doesn't need passes without running.
   tests-passed:
-    needs: test
+    needs: [changes, test]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Every suite passed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          TESTS: ${{ needs.test.result }}
         run: |
-          echo "Suites: ${{ needs.test.result }}"
-          [ "${{ needs.test.result }}" = "success" ]
+          echo "Changes: $CHANGES, suites: $TESTS"
+          [ "$CHANGES" = "success" ] && [ "$TESTS" = "success" ]
 
   cleanup:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
