@@ -62,7 +62,7 @@ for (const hide of [true, false])
           assert.equal(facts.welcomed, true);
           // The boy runs ahead only from a man who looks like a lord.
           assert.equal(
-            said.some((s) => s.startsWith("The goat boy ran in")),
+            said.some((s) => s.startsWith("The goat boy took you")),
             facts.met_boy && !facts.disguised,
           );
           // The last line he taps. After it, Eumaeus tells him to look round.
