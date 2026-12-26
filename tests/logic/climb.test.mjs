@@ -96,6 +96,41 @@ for (const hide of [true, false])
         }
 console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
 
+// Eumaeus asks once. Keeping the secret and coming back is not the same talk.
+for (const disguised of [true, false])
+  for (const [told, first] of [
+    [{}, /So, who are you/],
+    [{ tale: true }, /more to that story/],
+    [{ claim: "doubted", suspicion: 1, observed: true }, /scar on his leg/],
+  ]) {
+    const facts = { ...FACTS, welcomed: true, disguised, ...told };
+    const visit = () => {
+      const scene = perform("farmer", facts),
+        opening = scene.next(),
+        said = [];
+      const { answers } = opening;
+      scene.answer(answers.length - 1); // "Say nothing" or "Keep my secret"
+      for (let beat; (beat = scene.next());) said.push(beat.words);
+      return { words: opening.words, answers, said };
+    };
+    const visits = [visit(), visit(), visit()];
+    assert.match(visits[0].words, first);
+    assert.match(visits[0].said[0], /won’t ask again/);
+    assert.equal(new Set(visits.map((v) => v.words)).size, 3);
+    for (const later of visits.slice(1)) {
+      assert.ok(!later.words.includes("?"), "he doesn’t ask again");
+      assert.deepEqual(later.answers, visits[0].answers, "he can still tell");
+      assert.deepEqual(later.said, []);
+    }
+  }
+// Nor does he explain the lad twice.
+{
+  const facts = { ...FACTS, welcomed: true, earshot: true };
+  const [one, two] = [0, 1].map(() => perform("farmer", facts).next().words);
+  assert.match(one, /carries every story/);
+  assert.notEqual(one, two);
+}
+
 // The day at the farm: every order he can do things in, from either face.
 const key = (facts) => JSON.stringify(facts);
 let days = 0;
@@ -113,14 +148,17 @@ for (const disguised of [true, false]) {
     waiting = [morning];
   const nights = new Map();
   const ends = { claim: new Set(), word: new Set() };
-  /** Plays a scene with every possible set of answers. */
-  const every = (name, before) => {
+  /** Plays a scene with every possible set of answers. `heard`, if given,
+   * gets the lines of each playing. */
+  const every = (name, before, heard) => {
     const out = [];
     const go = (picks) => {
       const facts = { ...before },
-        scene = perform(name, facts);
+        scene = perform(name, facts),
+        lines = [];
       let i = 0;
       for (let beat; (beat = scene.next());) {
+        lines.push(beat.words);
         if (!beat.answers.length) continue;
         assert.ok(beat.answers.length <= 4, "no long lists");
         if (i < picks.length) scene.answer(picks[i++]);
@@ -130,13 +168,14 @@ for (const disguised of [true, false]) {
         }
       }
       out.push(facts);
+      heard?.push(lines);
     };
     go([]);
     return out;
   };
-  while (waiting.length) {
-    const now = waiting.pop(),
-      say = recall(now)("to_say"),
+  /** Who he can go to now, as the farm offers it. */
+  const offered = (now) => {
+    const say = recall(now)("to_say"),
       // The farmhand is in the yard unless he has gone down the road.
       ladHome = now.word === "quiet" || now.word === "stopped",
       tries = [["fire", now]];
@@ -146,8 +185,23 @@ for (const disguised of [true, false]) {
     if (!now.observed) tries.push(["prayer", now]);
     if (now.word === "overheard" || (!now.heard && now.word !== "spread"))
       tries.push(["farmhand", now]);
-    for (const [name, before] of tries)
-      for (const next of every(name, before)) {
+    return tries;
+  };
+  while (waiting.length) {
+    const now = waiting.pop();
+    for (const [name, before] of offered(now)) {
+      const heard = [];
+      for (const [i, next] of every(name, before, heard).entries()) {
+        // Going straight back to someone never brings the same question again.
+        const asked = heard[i].filter((line) => line.includes("?"));
+        if (asked.length && !next.staying)
+          for (const [again, then] of offered(next)) {
+            if (again !== name || then.earshot !== before.earshot) continue;
+            const lines = [];
+            every(again, then, lines);
+            for (const line of lines.flat())
+              assert.ok(!asked.includes(line), `${name} asks twice: ${line}`);
+          }
         if (next.claim === "known" && before.claim !== "known") {
           assert.equal(before.earshot, false, "the scar is shown in private");
           assert.ok(!disguised || before.observed || before.weaving);
@@ -166,14 +220,16 @@ for (const disguised of [true, false]) {
           ends.claim.add(slept.claim);
           ends.word.add(slept.word);
           days++;
-          nights.set(key(slept), slept);
+          nights.set(key({ ...slept, kept: 0, hushed: false }), slept);
           continue;
         }
-        const settled = { ...next, earshot: false };
+        // These two only choose Eumaeus's words, so they open no new days.
+        const settled = { ...next, earshot: false, kept: 0, hushed: false };
         if (seen.has(key(settled))) continue;
         seen.add(key(settled));
         waiting.push(settled);
       }
+    }
   }
   // Telemachus, after every night there can be.
   const endings = new Set();
@@ -236,10 +292,11 @@ for (const disguised of [true, false]) {
               `${name} opens no box`,
             );
             if (name === "argos")
-              assert.deepEqual(
-                seen.map(([, cue]) => cue).filter(Boolean),
-                ["lift", "wag", "dies"],
-              );
+              assert.deepEqual(seen.map(([, cue]) => cue).filter(Boolean), [
+                "lift",
+                "wag",
+                "dies",
+              ]);
             [walked] = every(name, walked);
           }
           assert.equal(walked.at_palace, true);
