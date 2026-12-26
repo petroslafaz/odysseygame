@@ -167,6 +167,7 @@ export function build() {
     place(p: T.Vector3, angle: number, held: boolean) {
       chest.position.copy(p).sub(giftsMoved);
       chest.rotation.y = angle;
+      gifts.pack(held);
       chestShade.position.set(
         chest.position.x,
         held ? -5 : 0.02,
