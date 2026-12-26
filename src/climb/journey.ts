@@ -75,6 +75,7 @@ export const FACTS = {
   by_passage: false,
   told: false,
   came: "front",
+  maid_waits: false,
   saw_pourer: false,
   betrayed: false,
 };
@@ -134,6 +135,7 @@ export type SceneName =
   | "quern"
   | "window"
   | "store"
+  | "maid_early"
   | "passage"
   | "pourer"
   | "pourer_word"

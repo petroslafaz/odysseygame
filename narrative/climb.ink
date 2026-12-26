@@ -96,6 +96,7 @@ VAR saw_store = false
 VAR by_passage = false    // he has been to the servants' door
 VAR told = false          // Eumaeus has shown him which maid is the queen's
 VAR came = "front"        // the game says so as he comes into the hall: front, or door for the servants' door
+VAR maid_waits = false    // the queen’s maid has told him to go round the tables first
 VAR saw_pourer = false    // he saw the maid with the wine laughing with Melanthius
 VAR betrayed = false      // he gave that maid his word for the queen, and Melanthius has it
 
@@ -159,6 +160,7 @@ VAR betrayed = false      // he gave that maid his word for the queen, and Melan
 - "window": -> window_seen ->
 - "store": -> store_seen ->
 - "passage": -> passage_seen ->
+- "maid_early": -> maid_early ->
 - "pourer": -> pourer_seen ->
 - "pourer_word": -> pourer_word ->
 }
@@ -889,6 +891,8 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // stranger, who asks her to wait until dusk (Od. 17.336 to 17.606).
 // Homer: Eumaeus goes in first and the beggar follows (Od. 17), and one woman is
 // still grinding when the others have finished (Od. 20).
+// Homer: Penelope sees every wanderer who brings news of Odysseus (Od. 14).
+// Inference: that he sets out to reach her, when in Homer she sends for him.
 // Inference: Eumaeus stays by the door, the court and the hall as they are laid out.
 //
 // The servants' door (issue #81). Whoever Eumaeus and Telemachus both know finds
@@ -911,16 +915,16 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 === court ===
 ~ in_court = true
 My own court. I laid these stones, and strangers have walked on them for twenty years. # sight
+Penelope is in the rooms above. I must reach her, as a stranger with news of her husband. Not even she may know me. # sight
 {
 - trusted():
     I’ll be at the servants’ door, left of the porch. Come in that way, and no one will turn round. # aside:Eumaeus
+    Then beg at the tables, until one of the queen’s maids can take her your word. And mind Antinous. # aside:Eumaeus
 - not early:
-    The hall is straight ahead, up the step. I’ll go first and wait by the door. Come in after me, and beg. # aside:Eumaeus
-}
-{ ended == "missed" or ended == "":
-    They are all in there at my tables. I’ll go in with my wallet open, and see what kind of men they are. # sight
+    The hall is straight ahead. Beg at the tables, and look for one of the queen’s maids. The queen sees any wanderer with news of him. # aside:Eumaeus
+    I’ll go first, and wait by the door. And mind Antinous. He’s the worst of them. # aside:Eumaeus
 - else:
-    My son is in there, and so are they. I’ll go in with my wallet open, and see what kind of men they are. # sight
+    The hall is straight ahead. I’ll beg at the tables, until I find someone to take her my word. # sight
 }
 ->->
 
@@ -1096,6 +1100,12 @@ The lyre has stopped. # sight
 - else:
     Two maids are looking at me, one by the stair and one with the wine. Either could take the queen a word. # sight
 }
+->->
+
+// He may go to her before he has been round the tables.
+=== maid_early ===
+~ maid_waits = true
+Not now, old man. They’re watching. Go round every table first, as beggars do, and then come to me. # aside:Maid
 ->->
 
 // He can see it for himself, if he goes near enough to look.
@@ -1285,6 +1295,12 @@ The road bends away to the right. A goat path goes straight up.
 
 === function journal_thought()
 {
+- word_sent: ~ return "She has asked for me. I’ll go to her at dusk, when the fire is low."
+- betrayed: ~ return "I spoke to the wrong maid. The other one has seen it."
+- struck and told: ~ return "The maid by the stair can take Penelope my word."
+- struck: ~ return "Two maids saw the blow. One of them must take Penelope my word."
+- fed: ~ return "Antinous is the only one who hasn’t given. I want to look him in the face."
+- in_court: ~ return "Penelope is upstairs. I’ll beg at the tables, until someone can take her my word."
 - ended == "missed": ~ return "My son is somewhere down there, and he doesn’t know I’m alive."
 - son == "known": ~ return "My son knows me. Now for the others."
 - son == "chosen": ~ return "What do I say to him, after twenty years?"

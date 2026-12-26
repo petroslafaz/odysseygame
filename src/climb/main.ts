@@ -705,7 +705,7 @@ function crosses() {
 /** Whether he is being told something that nobody nearby may talk over. */
 const heardOut = () =>
   (playingName === "passage" && trusted(facts)) ||
-  ["hall", "footstool", "pourer_word", "word"].includes(playingName ?? "");
+  ["hall", "maid_early", "footstool", "pourer_word", "word"].includes(playingName ?? "");
 /** What the house does as he comes into it, in the order it meets him. */
 function inTheHouse() {
   const c = set.court;
@@ -740,6 +740,9 @@ function inTheHouse() {
     // What he sees on coming in is finished before the tables begin.
     if (playing) return;
     if (!facts.met_prince && far(pos, c.prince) < 2.9) begin("prince", c.prince);
+    // Whoever goes straight to her is told to beg first, and why.
+    else if (!facts.struck && !facts.maid_waits && far(pos, c.maid) < 2.4)
+      begin("maid_early", c.maid);
     else if (!facts.fed && deepInHall(pos)) begin("bread");
     else if (
       facts.fed &&

@@ -57,8 +57,9 @@ Both are in the pause menu’s list, and neither touches the real journey.
 
 Petros played it on his phone on 26 December: “Feels too busy”, with “no clarity what to do”. So:
 
-- Odysseus now says why he is going in as soon as he is in the court, and Eumaeus says where. Before, his reason only came up at the tables.
+- Odysseus now says why he is going in as soon as he is in the court, and Eumaeus says where to go. Before, his reason only came up at the tables.
 - After the bread, he notices that only Antinous hasn’t given, and where he sits (*Homer*, Od. 17).
+- He then said that with so much happening in the court, “having a clear goal helps”. The goal is Penelope: Odysseus says on arrival that he must reach her as a stranger with news. That she sees such wanderers is *Homer* (Od. 14). That he sets out to reach her is *inference*, because in Homer she sends for him. Eumaeus says to beg at the tables, look for one of her maids and mind Antinous. If he goes to her maid too soon, she tells him to go round the tables first (*invented*). The journal’s thought keeps up with where he is.
 - One woman is left at the mill (*Homer*, Od. 20), a little further from the kitchen, and one goat is tied up.
 
 ## Questions for the player

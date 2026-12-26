@@ -415,8 +415,12 @@ console.log(`farm: ${days} ways to reach the night`);
         const arrives = lines("court", facts);
         assert.equal(says(arrives, /at the servants’ door/), friend);
         assert.equal(says(arrives, /straight ahead/), !friend);
-        assert.ok(says(arrives, /my wallet open/));
-        assert.equal(says(arrives, /My son is in there/), ended !== "missed");
+        assert.ok(says(arrives, /Penelope is in the rooms above/));
+        assert.ok(says(arrives, /mind Antinous/));
+        // The journal says what he is after, all the way through.
+        const after = (words) =>
+          assert.match(recall(facts)("journal_thought"), words);
+        after(/^Penelope is upstairs/);
         const door = lines("passage", facts);
         assert.ok(door.every((beat) => beat.kind !== "speech"));
         assert.equal(facts.told, friend);
@@ -430,14 +434,17 @@ console.log(`farm: ${days} ways to reach the night`);
           came === "front",
         );
         lines("bread", facts);
+        after(/^Antinous/);
         lines("pourer", facts);
         const blow = lines("footstool", facts);
         assert.ok(!says(blow, /crept in/));
         assert.equal(says(blow, /Two maids/), !friend);
+        after(friend ? /maid by the stair/ : /^Two maids/);
         if (wrong) lines("pourer_word", facts);
         assert.equal(facts.betrayed, wrong);
         assert.equal(says(lines("word", facts), /Not her/), wrong);
         assert.ok(facts.word_sent);
+        after(/at dusk/);
         const card = recall(facts)("town_card");
         assert.equal(card.split(" / ").length, 2);
         assert.equal(/Melanthius knows/.test(card), wrong);

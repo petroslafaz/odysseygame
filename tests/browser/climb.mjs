@@ -1078,7 +1078,7 @@ async function theCourtAndTheHall() {
     if (b) told.push(b.words);
   }
   assert.ok(told.some((words) => /straight ahead/.test(words)));
-  assert.ok(told.some((words) => /My son is in there/.test(words)));
+  assert.ok(told.some((words) => /Penelope is in the rooms above/.test(words)));
   await v.until(
     "Eumaeus by the way in",
     "Math.hypot(climb.court().eumaeus.x - 9.3, climb.court().eumaeus.z + 80.9) < 0.8",
@@ -1125,8 +1125,13 @@ async function theCourtAndTheHall() {
   const inside = await v.p.evaluate(() => climb.court());
   assert.ok(inside.eumaeus.z > -82.4, "Eumaeus stays by the threshold");
   await v.capture("court-4-hall");
-  // The tables, and then Antinous.
+  // The tables, and then Antinous. The queen's maid tells him so herself.
   await v.until("the bread", "climb.facts().fed", 30);
+  await v.pass(14);
+  await v.go(5, -90.2);
+  await v.until("the maid", "climb.facts().maid_waits", 20);
+  await v.shown("court-4b-not-now");
+  await v.pass(6);
   await v.go(10.4, -89.4);
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
   await v.talk(0);
