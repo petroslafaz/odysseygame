@@ -2246,7 +2246,12 @@ if (checking)
         stool: courtDid,
         heads: set.court.heads(),
         maid: { x: set.court.maid.x, z: set.court.maid.z },
-        pourer: { x: set.court.pourer.x, z: set.court.pourer.z },
+        pourer: {
+          x: set.court.pourer.x,
+          z: set.court.pourer.z,
+          at: screen(set.court.pourer, 2.35).x,
+          y: screen(set.court.pourer, 2.35).y,
+        },
       }),
       names: () => names.shown(),
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),

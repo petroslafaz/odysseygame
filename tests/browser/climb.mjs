@@ -665,6 +665,14 @@ async function whoIsHere() {
     }, seconds);
     const [seen, him] = await v.p.evaluate(() => [climb.names(), climb.him()]);
     for (const { name, head, box } of seen) {
+      // Nor on the maid with the wine, who stands beyond the threshold.
+      const { pourer } = await v.p.evaluate(() => climb.court());
+      assert.ok(
+        name !== "Eumaeus" ||
+          !(pourer.y > box.top && pourer.y < head.y - 12) ||
+          Math.abs(pourer.at - head.x) > 24,
+        "Eumaeus’s name is over the maid",
+      );
       assert.ok(head.x > 8 && head.x < 382, `${name} named off the page`);
       // Its pointer doesn't land on Odysseus on the way to whoever it names.
       assert.ok(
