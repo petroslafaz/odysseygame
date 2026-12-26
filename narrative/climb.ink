@@ -211,7 +211,7 @@ I burned offerings to the Nymphs in here, before Troy. The bees never left. # si
 ->->
 
 === athena ===
-Suitors feast in your halls, and Penelope puts them off. Tell no one who you are until they have paid. Not even her. # speaker:Athena
+Suitors feast in your halls, and Penelope puts them off. Until they pay, tell no one who you are. Not even her. # speaker:Athena
 ~ advised = true
 Go first to your swineherd, Eumaeus. He loves you still. I’ll go to Sparta for your son. # speaker:Athena
 + [Give me a face no one knows]
@@ -310,7 +310,7 @@ Four dogs rush out barking. # speaker:The farm
     Back! Away with you! Quick thinking, {stranger()}. They nearly tore you to pieces. # speaker:Eumaeus
 }
 { met_boy and not disguised:
-    The goat boy ran in here shouting that a suitor was coming. You don’t talk like one. There’s bread for you. Zeus watches over strangers. # speaker:Eumaeus
+    The goat boy took you for a suitor. You don’t talk like one. There’s bread for you. Zeus watches over strangers. # speaker:Eumaeus
 - else:
     The suitors eat my master’s pigs. Still, there’s bread for you. Zeus watches over strangers. # speaker:Eumaeus
 }
@@ -525,7 +525,7 @@ They’ll give me supper for this! The king, up at the pig farm! # speaker:Farmh
     I have no bed fit for a king. Take my thick cloak, at least. # speaker:Eumaeus
     Call me {stranger()}, as you did this morning. But I’ll take the cloak. # speaker:Odysseus
 - else:
-    One cold night outside Troy I had no cloak. Odysseus sent a man running to the ships, and I slept in the cloak he left behind. # speaker:Odysseus
+    One cold night at Troy I had no cloak. Odysseus sent a man off to the ships, and I slept in the cloak he left. # speaker:Odysseus
     That’s a clever way to ask. Here, take mine for the night. # speaker:Eumaeus
 }
 He’s gone out to sleep beside the pigs, in the wind. No one told him to. # sight
@@ -618,7 +618,7 @@ I came to you first. Is my mother still holding out? # aside:Telemachus
 Go down to my mother, Eumaeus. Tell her I’m safe, and tell no one else. # speaker:Telemachus
 + {heard and weaving} [Tell him about the ship and the weaving]
     ~ confided = true
-    The suitors have a ship out there, waiting to kill you. Your mother undid her weaving for three years to protect you. # speaker:Odysseus
+    The suitors have a ship out there, waiting to kill you. Your mother undid her weaving for years to protect you. # speaker:Odysseus
 + {heard and not weaving} [Warn him about the suitors’ ship]
     ~ confided = true
     The suitors have a ship out there, waiting to kill you. Don’t let them catch you on the road. # speaker:Odysseus
@@ -784,7 +784,7 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
     Your belly is your master. You won’t work for a bowl of whey, and it would do you good. # speaker:Melanthius
 - else:
     Look at this. One scoundrel leading another. The gods always pair like with like. # speaker:Melanthius
-    Where are you taking this glutton, swineherd? He’ll rub his shoulders on every doorpost in town, begging crusts. # speaker:Melanthius
+    Where are you taking this glutton, swineherd? He’ll rub his back on every doorpost in town, begging crusts. # speaker:Melanthius
     His belly is his master. He won’t work for a bowl of whey, and it would do him good. # speaker:Melanthius
 }
 His boot lands on my hip, hard. I don’t move from the road. # speaker:Odysseus # kick
@@ -1119,7 +1119,7 @@ Only one hasn’t given: Antinous, at the far end of the table across from my so
 }
 + [Answer him, quietly]
     ~ stood = "answered"
-    Give, friend. You don’t look the stingiest of the Achaeans. You would give away another man’s bread, I think, and not miss it. # speaker:Odysseus
+    Give, friend. You don’t look the stingiest here. I think you’d give away another man’s bread and not miss it. # speaker:Odysseus
     ~ struck = true
 + [Say nothing]
     ~ stood = "silent"
@@ -1501,7 +1501,7 @@ The road bends away to the right. A goat path goes straight up.
 // part is shown the first time.
 { who:
 - "shepherd": ~ return "A shepherd"
-- "athena": ~ return "Athena / The goddess who looks after you"
+- "athena": ~ return "Athena / Goddess, your friend"
 - "eumaeus": ~ return "Eumaeus / Your swineherd"
 - "farmhand": ~ return "A farmhand"
 - "herdsman": ~ return "A herdsman"
@@ -1514,15 +1514,15 @@ The road bends away to the right. A goat path goes straight up.
     ~ return "A young man"
 - "melanthius":
     { met_goatherd:
-        ~ return "Melanthius / The goatherd"
+        ~ return "Melanthius / Goatherd"
     }
     ~ return "A goatherd"
 - "weaver": ~ return "A weaver"
 - "baker": ~ return "A baker"
 - "lad": ~ return "A boy with goats"
-- "medon": ~ return "Medon / The herald"
-- "phemius": ~ return "Phemius / The palace bard"
-- "antinous": ~ return "Antinous / Leader of the suitors"
+- "medon": ~ return "Medon / Herald"
+- "phemius": ~ return "Phemius / Palace bard"
+- "antinous": ~ return "Antinous / Leads the suitors"
 - "servant": ~ return "A servant"
 - "maid":
     { told:
@@ -1531,12 +1531,12 @@ The road bends away to the right. A goat path goes straight up.
     ~ return "A maid"
 - "pourer":
     { told:
-        ~ return "Melantho / The maid with the wine"
+        ~ return "Melantho / Pours the wine"
     }
     ~ return "A maid"
 - "cook": ~ return "A kitchen servant"
-- "eurymachus": ~ return "Eurymachus / One of the suitors"
-- "amphinomus": ~ return "Amphinomus / One of the suitors"
+- "eurymachus": ~ return "Eurymachus / Suitor"
+- "amphinomus": ~ return "Amphinomus / Suitor"
 }
 ~ return ""
 
