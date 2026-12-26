@@ -1355,6 +1355,39 @@ The road bends away to the right. A goat path goes straight up.
 ~ return ""
 
 // People, in the order he hears of them: "Name / who they are to him".
+=== function name_of(who)
+// The name over someone's head (issue #89): "Name / who that is to him". Only
+// what Odysseus knows, and nothing about whose side anyone is on. The second
+// part is shown the first time.
+{ who:
+- "shepherd": ~ return "A shepherd"
+- "athena": ~ return "Athena / The goddess who looks after you"
+- "eumaeus": ~ return "Eumaeus / Your swineherd"
+- "farmhand": ~ return "A farmhand"
+- "herdsman": ~ return "A herdsman"
+- "woman": ~ return "A woman at the well"
+- "goat_boy": ~ return "A goat boy"
+- "telemachus":
+    { passed or (son != "" and son != "ashore") or set_out:
+        ~ return "Telemachus / Your son"
+    }
+    ~ return "A young man"
+- "melanthius":
+    { met_goatherd:
+        ~ return "Melanthius / The goatherd"
+    }
+    ~ return "A goatherd"
+- "weaver": ~ return "A weaver"
+- "baker": ~ return "A baker"
+- "lad": ~ return "A boy with goats"
+- "medon": ~ return "Medon / The herald"
+- "phemius": ~ return "Phemius / The palace bard"
+- "antinous": ~ return "Antinous / Leader of the suitors"
+- "servant": ~ return "A servant"
+- "maid": ~ return "A maid"
+}
+~ return ""
+
 === function journal_person(i)
 { i:
 - 0: ~ return "Penelope / Your wife, Queen of Ithaca"

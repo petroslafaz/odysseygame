@@ -35,6 +35,8 @@ Read this at the start of any design or implementation work. The backbone says w
 
 15. **Write down who knows what.** Each scene has a short who-knows-what list: what Odysseus knows, what each other person suspects or believes, and what changes if that shifts. Steer the player with goals, reactions and constraints, not invisible walls. (Schell: Secrets, Indirect Control.)
 
+16. **The player makes Odysseus's decisions. Everyone else makes their own.** He decides whom to trust, what to reveal, when to act and what to risk. Penelope sends for him, Eumaeus carries the message, Telemachus takes the initiative, and the servants have loyalties of their own. If a step is something another character would do by themselves, let them do it. (Petros, 26 December 2026.)
+
 ## Tests for a proposed feature
 
 Ask these before building. A "no" to any is a reason to rethink.
@@ -46,6 +48,7 @@ Ask these before building. A "no" to any is a reason to rethink.
 - What is the biggest risk, and what is the cheapest test of it?
 - Who knows what in this scene, and what does the player wonder about?
 - Is there another way to reach the same goal?
+- Is this Odysseus's decision, or would someone else in Ithaca do it?
 - Does it add something to do, or a reason to do something? Prefer the second.
 - Would a pop-up, a point or a "quest complete" make it clearer? If yes, redesign the scene.
 

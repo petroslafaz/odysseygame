@@ -572,6 +572,79 @@ async function evenly() {
   assert.deepEqual(v.errors, []);
 }
 
+/** Names over people (issue #89): on coming in, on approach, when spoken of. */
+async function whoIsHere() {
+  const v = await visit();
+  const look = async (seconds) => {
+    // The names keep time by what is drawn.
+    await v.p.evaluate((n) => {
+      for (let i = 0; i < n * 4; i++) {
+        climb.pass(0.25);
+        climb.draw();
+      }
+    }, seconds);
+    return v.p.evaluate(() => climb.names());
+  };
+  /** Once the names have come into view. */
+  const shown = async (name) => {
+    await v.p.waitForTimeout(600);
+    await v.p.screenshot({ path: `${dir}/${name}.jpg`, quality: 88 });
+  };
+  const named = (seen) => seen.map((one) => one.name);
+  const until = async (name, seconds = 20) => {
+    for (let i = 0; i < seconds; i++) {
+      const seen = (await look(1)).find((one) => one.name === name);
+      if (seen) return seen;
+    }
+    assert.fail(`${name} was never named`);
+  };
+  // In the hall he can tell the bard from the suitors before he goes to either.
+  await v.open("courtyard");
+  assert.equal((await until("Eumaeus")).role, "Your swineherd");
+  await v.go(6.5, -83.4);
+  const hall = await look(1);
+  for (const name of ["Phemius", "Antinous"])
+    assert.ok(named(hall).includes(name), `${name}, not ${named(hall)}`);
+  assert.equal(hall.find((one) => one.name === "Antinous").role, "Leader of the suitors");
+  await shown("names-1-hall");
+  // None of them covers another, or the way he taps.
+  hall.forEach((a, i) =>
+    hall.slice(i + 1).forEach((b) =>
+      assert.ok(
+        a.box.right <= b.box.left ||
+          b.box.right <= a.box.left ||
+          a.box.bottom <= b.box.top ||
+          b.box.bottom <= a.box.top,
+        `${a.name} over ${b.name}`,
+      ),
+    ),
+  );
+  assert.equal(
+    await v.p.evaluate(({ x, y }) => document.elementFromPoint(x + 9, y + 9).tagName, hall[0].box),
+    "CANVAS",
+  );
+  // They go by themselves, come back without the introduction when someone is
+  // spoken of, and make way for a conversation.
+  await look(8);
+  assert.equal((await until("Telemachus", 30)).role, "");
+  await shown("names-2-spoken-of");
+  assert.deepEqual(named(await look(30)), []);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  await v.p.evaluate(() => climb.draw());
+  assert.deepEqual(named(await v.p.evaluate(() => climb.names())), []);
+  // A stranger stays a stranger until she shows who she is.
+  await v.open("shore");
+  await v.p.evaluate(() => climb.draw());
+  assert.equal((await until("A shepherd")).role, "");
+  await shown("names-3-shepherd");
+  await v.seek("Speak to the shepherd", 20);
+  await v.talk(0);
+  assert.equal((await until("Athena")).role, "The goddess who looks after you");
+  await shown("names-4-athena");
+  assert.deepEqual(v.errors, []);
+}
+
 async function strictPhone() {
   const context = await phone({
     viewport: { width: 390, height: 780 },
@@ -1479,6 +1552,7 @@ try {
     sureFooted,
     evenly,
     strictPhone,
+    whoIsHere,
     pages,
   ];
   const only = process.argv.slice(2);

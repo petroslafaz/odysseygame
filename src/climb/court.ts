@@ -325,6 +325,8 @@ export function court() {
     melanthius: melanthius.root.position,
     prince: prince.root.position,
     chief: chief.root.position,
+    singer: singer.root.position,
+    miller: millers[0].root.position,
     maid: maid.root.position,
     /** For the checks. */
     jugAt: () => ({ x: jug.position.x, z: jug.position.z, shown: jug.visible }),
