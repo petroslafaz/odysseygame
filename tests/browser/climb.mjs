@@ -1189,6 +1189,14 @@ async function straightToTheHall() {
   await v.open("straight");
   await v.go(6.5, -83.4);
   await v.until("the hall", "climb.facts().in_hall", 30);
+  // Out again while they mock him. The rest waits until he can see them.
+  await v.until("the mocking", "climb.beat()?.who === 'Eurymachus'", 30);
+  await v.go(6.5, -78);
+  await v.pass(20);
+  assert.equal(await v.beat(), undefined, "nothing of the hall in the court");
+  assert.equal((await v.facts()).heard, false);
+  await v.go(6.5, -83.4);
+  await v.until("the mocking again", "climb.beat()?.who === 'Eurymachus'", 5);
   await v.until("the empty place", "/place by the door/.test(climb.beat()?.words)", 40);
   await v.shown("92-2-empty-place");
   await v.until("the danger", "climb.facts().heard", 20);

@@ -1111,7 +1111,7 @@ You. The beggar from the spring. Who let you through the gate? # speaker:Melanth
 {
 - away:
     The place by the door is empty. My son should be sitting there. # sight
-    Let it stay empty. Our ship will meet him before he ever sees this hall again. # aside:Antinous
+    Save your wine, Eurymachus. Our ship will reach Telemachus before he reaches home. # aside:Antinous
     { not heard:
         ~ heard = true
         My son. They have sent a ship to kill him, and I’m the last to know. # sight

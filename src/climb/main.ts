@@ -254,6 +254,9 @@ function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
   while (playing && !talking()) forward();
   playing = perform(name, facts);
   playingName = name;
+  if (name === "hall")
+    // The line he walked out on is said again, and the ones before it are not.
+    for (hallTold = 0; hallTold < hallLeft - 1; hallTold++) playing.next();
   if (name !== "lost_in_mist" && !lived.includes(name)) lived.push(name);
   after = then;
   partner = who;
@@ -271,6 +274,7 @@ let courtDid = "";
 function forward() {
   beat = playing?.next();
   saidAt = t;
+  if (playingName === "hall") hallTold++;
   if (beat?.cue === "stool") courtDid = beat.cue;
   else if (beat?.cue === "stagger") staggered = t;
   else if (beat?.cue) argosDid = beat.cue;
@@ -709,11 +713,28 @@ function crosses() {
 const heardOut = () =>
   (playingName === "passage" && trusted(facts)) ||
   ["hall", "maid_early", "footstool", "pourer_word", "word"].includes(playingName ?? "");
+// How many lines of the hall he has been given, and where he walked out on them.
+let hallTold = 0,
+  hallLeft = 0;
 /** What the house does as he comes into it, in the order it meets him. */
 function inTheHouse() {
   const c = set.court;
   if (!facts.in_court) {
     if (inCourt(pos)) begin("court");
+    return;
+  }
+  // If he walks out while the hall is being told, the rest waits for him to come
+  // back, because it is about people he can no longer see.
+  if (playingName === "hall" && inCourt(pos)) {
+    hallLeft = hallTold;
+    playing = beat = playingName = after = partner = undefined;
+    save();
+    paint();
+    return;
+  }
+  if (hallLeft && inHall(pos) && !talking()) {
+    begin("hall");
+    hallLeft = 0;
     return;
   }
   if (heardOut()) return;
