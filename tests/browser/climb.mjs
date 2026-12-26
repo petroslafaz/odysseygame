@@ -914,6 +914,30 @@ async function roadUpToTown() {
   assert.deepEqual(v.errors, []);
 }
 
+/** A journey saved when the story stopped at Argos goes on into the court. */
+async function savedAtArgos() {
+  const v = await visit({
+    facts: {
+      revealed: true,
+      climbed: true,
+      welcomed: true,
+      son: "known",
+      ended: "secret",
+      set_out: true,
+      at_town: true,
+      at_palace: true,
+    },
+    finished: true,
+    lived: ["argos"],
+    x: 22,
+    z: -72,
+  });
+  assert.equal((await v.facts()).at_palace, true);
+  await v.pass(2);
+  assert.equal(await v.p.isHidden("#end"), true, "the old card came back");
+  assert.deepEqual(v.errors, []);
+}
+
 /** Up through the town to the stable doors (issue #71): one walk, no box, and
  * a card only after Argos. */
 async function upTheTown() {
@@ -979,6 +1003,16 @@ async function theCourtAndTheHall() {
   const jars = await v.go(11.6, -79);
   assert.notEqual(jars.stopped, "speech", "a box stopped him with the wine");
   await v.until("the wine given", "climb.facts().jug === 'given'", 30);
+  // He takes it in by the ash threshold, never through the wall beside it.
+  for (let i = 0; i < 40; i++) {
+    const m = (await v.p.evaluate(() => climb.court())).melanthius;
+    const atWall = Math.abs(m.z + 82.1) < 0.3;
+    assert.ok(
+      !atWall || (m.x > 4.6 && m.x < 8.2),
+      `Melanthius in the wall at ${m.x}, ${m.z}`,
+    );
+    await v.pass(0.3);
+  }
   // Through the ash threshold, and Eumaeus stays outside.
   await v.go(6.5, -83.4);
   await v.until("the hall", "climb.facts().in_hall", 30);
@@ -1240,6 +1274,7 @@ try {
     strangerToHisSon,
     roadToTown,
     roadUpToTown,
+    savedAtArgos,
     upTheTown,
     theCourtAndTheHall,
     whatTheLaneSaw,

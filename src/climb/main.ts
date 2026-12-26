@@ -198,8 +198,9 @@ try {
     facts = { ...FACTS, ...kept.facts };
     // The story used to stop at the bread. Now it goes on from there.
     finished = kept.finished && !!facts.ended;
-    // The town used to end at its wall. Now it goes on to the stable doors.
-    if (facts.at_town && !facts.at_palace) finished = false;
+    // The road used to end at the town wall, and later at Argos. Now it goes on
+    // into the house, so a journey saved at either end is not over.
+    if (facts.at_town && !facts.word_sent) finished = false;
     drivenBefore = kept.driven ?? 0;
     pos.set(kept.x, 0, kept.z);
     // The dogs and the bread are one meeting. Take it again from the dogs.

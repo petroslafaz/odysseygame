@@ -62,6 +62,21 @@ export const sights = [
   { scene: "store", seen: "saw_store", at: at(6.2, -13.8), reach: 2 },
   { scene: "passage", seen: "by_passage", at: at(-7, -3.9), reach: 1.3 },
 ] as const;
+/** From the jars to the table by the ash threshold, not through the wall. */
+const wineRoad = [jarsAt, old(34.2, -50.6), old(33.4, -53.4), tableAt];
+const wineLength = wineRoad.slice(1).reduce((n, p, i) => n + far(wineRoad[i], p), 0);
+/** Where he is, `k` of the way along it, and which way he is heading. */
+const wineAt = (k: number) => {
+  let left = k * wineLength,
+    i = 0;
+  while (i < wineRoad.length - 2 && left > far(wineRoad[i], wineRoad[i + 1]))
+    left -= far(wineRoad[i], wineRoad[++i]);
+  const a = wineRoad[i],
+    b = wineRoad[i + 1],
+    u = Math.min(1, left / far(a, b));
+  return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, next: b };
+};
+
 const stoneColours = ["#e3ac77", "#f1be83", "#eec391", "#efbe92", "#fbd097"];
 
 /** In the yard, between the gate and the threshold. */
@@ -389,13 +404,13 @@ export function court() {
       // ── Melanthius at the jars. Wine takes him to the table, and he forgets.
       const cup = f.jug === "given",
         going = cup && wine < 0.98;
-      wine = Math.min(1, Math.max(0, wine + (cup ? dt / 2.4 : 0)));
-      const hereMel = { x: jarsAt.x + (tableAt.x - jarsAt.x) * wine, z: jarsAt.z + (tableAt.z - jarsAt.z) * wine };
+      wine = Math.min(1, wine + (cup ? (dt * 2.4) / wineLength : 0));
+      const hereMel = wineAt(wine);
       melanthius.root.position.set(hereMel.x, ground(hereMel.x, hereMel.z), hereMel.z);
       const watching = far(him, hereMel) < 7 && !cup;
       melanthius.root.rotation.y = turned(
         melanthius.root.rotation.y,
-        going ? toward(hereMel, tableAt) : cup ? -0.9 : watching ? toward(hereMel, him) : -0.5,
+        going ? toward(hereMel, hereMel.next) : cup ? -0.9 : watching ? toward(hereMel, him) : -0.5,
         dt * 3,
       );
       melanthius.pose(t, going ? dt * 1.7 : 0, dt, w.speaker === "Melanthius");
