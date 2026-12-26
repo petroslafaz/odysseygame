@@ -69,6 +69,30 @@
       #intro p {
         margin: 0;
       }
+      /* Asked first, since a browser plays nothing until it is touched. */
+      #begin {
+        position: absolute;
+        top: calc(50% + 104px);
+        display: grid;
+        gap: 12px;
+        width: 220px;
+      }
+      #begin button {
+        min-height: 48px;
+        border: 1px solid #ffdb8b66;
+        border-radius: 24px;
+        background: none;
+        color: inherit;
+        letter-spacing: 0;
+        font:
+          600 16px "DM Sans",
+          sans-serif;
+      }
+      #begin button:first-child {
+        border-color: #ffdb8b;
+        background: #ffdb8b;
+        color: #102536;
+      }
       #skip {
         position: absolute;
         bottom: calc(24px + env(safe-area-inset-bottom));
@@ -143,6 +167,10 @@
         />
       </svg>
       <span>ODYSSEY</span>
+      <div id="begin" hidden>
+        <button>Begin with sound</button>
+        <button>Begin quietly</button>
+      </div>
       <div id="intro" hidden></div>
       <button id="skip" hidden>Skip</button>
     </div>

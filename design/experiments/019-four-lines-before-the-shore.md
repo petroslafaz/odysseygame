@@ -20,6 +20,8 @@ If a new journey opens with four short lines that say who Odysseus is and what i
 
 The lines appear under the gold sun of the loading screen, the way dialogue does, with a second between them. A tap brings the rest of a line and then the next. *Skip* goes to the beach. Left alone, it moves on after about 13 seconds.
 
+**The sea first (#86, polish).** Petros: “I think a sound of sea during the intro would establish the theme better but we start the game with sound off.” A browser plays nothing until it is touched, so the sun first offers *Begin with sound* and *Begin quietly*. With sound, the waves rise alone for two and a half seconds, then the lines come, and the same sea goes on at the same level on the beach. The choice is kept, as if the speaker button had been pressed. It is asked only when a new journey begins.
+
 | Beat | Label |
 | --- | --- |
 | The years, the belief that he is dead, the suitors in his hall | *Homer*, Od. 1 |
@@ -37,7 +39,7 @@ That the shore is Ithaca, that the shepherd is Athena, that Telemachus is in dan
 On a journey with nothing kept, and on *Start again from the shore*. Not on a kept journey, and not on a part played again. It is kept as told once it is over.
 
 - `?from=shore` always opens a new journey, with a save apart from his own.
-- `?intro=off` leaves the lines out, so that people who had them can be compared with people who didn’t.
+- `?intro=off` leaves the lines out but still asks about sound, so that people who had them can be compared with people who didn’t.
 
 ## Decided on the way
 
@@ -47,7 +49,7 @@ On a journey with nothing kept, and on *Start again from the shore*. Not on a ke
 
 ## Scripted evidence
 
-`tests/logic/climb.test.mjs` checks what the lines say and keep back. `theIntro` in `tests/browser/climb.mjs` checks when they play, tapping, skipping, and that they fit a small phone.
+`tests/logic/climb.test.mjs` checks what the lines say and keep back. `theIntro` in `tests/browser/climb.mjs` checks when they play, tapping, skipping, both answers about sound, that the sea comes before the first word, and that it all fits a small phone.
 
 ## Questions for the player
 
@@ -55,4 +57,4 @@ After the beach, before anything is explained: *Who are you, and what is wrong a
 
 ## Decision
 
-Petros to play it.
+Petros merged the lines on 26 December. The sound is for him to hear.
