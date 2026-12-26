@@ -73,6 +73,10 @@ export const FACTS = {
   saw_window: false,
   saw_store: false,
   by_passage: false,
+  told: false,
+  came: "front",
+  saw_pourer: false,
+  betrayed: false,
 };
 export type Facts = typeof FACTS;
 export type SceneName =
@@ -131,6 +135,8 @@ export type SceneName =
   | "window"
   | "store"
   | "passage"
+  | "pourer"
+  | "pourer_word"
   | "word";
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */

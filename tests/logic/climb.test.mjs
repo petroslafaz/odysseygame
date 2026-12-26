@@ -381,3 +381,61 @@ for (const disguised of [true, false]) {
   assert.deepEqual([...ends.word].sort(), ["quiet", "spread", "stopped"]);
 }
 console.log(`farm: ${days} ways to reach the night`);
+
+// ───────── The servants' door (issue #81)
+// Only the household ending has a friend waiting there. Every other one is sent
+// round to the front, and all of them can finish.
+{
+  const lines = (name, facts, pick = 0) => {
+    const said = [],
+      scene = perform(name, facts);
+    for (let beat; (beat = scene.next());) {
+      said.push(beat);
+      if (beat.answers.length) scene.answer(pick);
+    }
+    return said;
+  };
+  const says = (said, words) => said.some((beat) => words.test(beat.words));
+  for (const ended of ["secret", "household", "uneasy", "rumour", "missed"])
+    for (const came of ["front", "door"])
+      for (const wrong of [false, true]) {
+        const friend = ended === "household";
+        if (came === "door" && !friend) continue;
+        const facts = {
+          ...FACTS,
+          revealed: true,
+          climbed: true,
+          aged: true,
+          set_out: true,
+          at_palace: true,
+          bore: "endured",
+          ended,
+        };
+        assert.equal(says(lines("court", facts), /round by the kitchen/), friend);
+        const door = lines("passage", facts);
+        assert.ok(door.every((beat) => beat.kind !== "speech"));
+        assert.equal(facts.told, friend);
+        assert.equal(says(door, /by the front/), !friend);
+        facts.came = came;
+        const seen = lines("hall", facts);
+        // Each way in shows something that the other one doesn't.
+        assert.equal(says(seen, /turned to look at me/), came === "front");
+        assert.equal(
+          seen.some((beat) => beat.who === "Amphinomus"),
+          came === "front",
+        );
+        lines("bread", facts);
+        lines("pourer", facts);
+        const blow = lines("footstool", facts);
+        assert.ok(!says(blow, /crept in/));
+        assert.equal(says(blow, /Two maids/), !friend);
+        if (wrong) lines("pourer_word", facts);
+        assert.equal(facts.betrayed, wrong);
+        assert.equal(says(lines("word", facts), /Not her/), wrong);
+        assert.ok(facts.word_sent);
+        const card = recall(facts)("town_card");
+        assert.equal(card.split(" / ").length, 2);
+        assert.equal(/Melanthius knows/.test(card), wrong);
+      }
+  console.log("court: two ways in, and either can be finished");
+}

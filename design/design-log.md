@@ -48,6 +48,12 @@ On Petros’s feedback that the court felt small, and his question why not go ba
 
 A new journey opens with four lines under the sun of the loading screen: the twenty years, the belief that he is dead, the suitors and Penelope, and a shore he doesn’t recognise (*Homer*, Od. 1 and 13; the storyteller is *invented*). They can be tapped through or skipped. They never say that the shore is Ithaca. Preserve: everything from the beach on. `?from=shore` always opens a new journey, and `?intro=off` leaves the lines out, to compare players with and without them.
 
+## The servants’ door
+
+26 December 2026 · Issue #81 · Rule change · [Experiment 020](experiments/020-the-servants-door.md) · Awaiting Petros’s playthrough
+
+**Decision (Petros).** What happened at the farm changes how he gets into the hall. After *a trusted household*, Eumaeus waits at the servants’ door, as he and Telemachus promised, and shows him which maid is the queen’s. After any other ending a kitchen servant sends him round to the front, where every man turns to look, and he learns which suitor is cruel and which is ashamed. Then he needs a maid to carry his word to Penelope, and one of the two in the hall tells Melanthius everything. Either way can be finished, and only people show the difference. The wine jug as a pretext is kept for later. Preserve: the five endings, the stool and the queen’s word. `?from=trusted` and `?from=courtyard` compare the two.
+
 ## Recording frame drops
 
 24 December 2026 · Issue #63 · Tooling, on the climb

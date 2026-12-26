@@ -93,7 +93,11 @@ VAR saw_beasts = false
 VAR saw_quern = false
 VAR saw_window = false
 VAR saw_store = false
-VAR by_passage = false    // he went round by the servants' way, behind the kitchen
+VAR by_passage = false    // he has been to the servants' door
+VAR told = false          // Eumaeus has shown him which maid is the queen's
+VAR came = "front"        // the game says so as he comes into the hall: front, or door for the servants' door
+VAR saw_pourer = false    // he saw the maid with the wine laughing with Melanthius
+VAR betrayed = false      // he gave that maid his word for the queen, and Melanthius has it
 
 -> opening
 
@@ -155,6 +159,8 @@ VAR by_passage = false    // he went round by the servants' way, behind the kitc
 - "window": -> window_seen ->
 - "store": -> store_seen ->
 - "passage": -> passage_seen ->
+- "pourer": -> pourer_seen ->
+- "pourer_word": -> pourer_word ->
 }
 -> DONE
 
@@ -882,6 +888,14 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // shaking with feeling and not moving; Penelope hearing of it and wanting the
 // stranger, who asks her to wait until dusk (Od. 17.336 to 17.606).
 // Inference: Eumaeus stays by the door, the court and the hall as they are laid out.
+//
+// The servants' door (issue #81). Whoever Eumaeus and Telemachus both know finds
+// Eumaeus there, as they promised at the farm, and learns which maid is safe.
+// Anyone else is sent round to the front, where every head turns, and learns
+// something of the suitors instead. Homer: Melantho is Melanthius's sister and no
+// friend of the house, Eurymachus mocks the beggar, and Amphinomus is kind to him
+// (Od. 18). Inference: meeting them a book early. Invented: the two ways in, and
+// the word that goes to the wrong maid.
 // Invented: the last jug of wine, the kitchen, Melanthius forgetting him over a cup,
 // and how each person treats a man who was talked about at the spring.
 // Nothing here says what the house has heard. The people show it.
@@ -889,11 +903,17 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 === function talked_of()
 ~ return bore == "answered" or bore == "marked" or word == "spread"
 
+=== function trusted()
+~ return ended == "household"
+
 === court ===
 ~ in_court = true
 My own court. I laid these stones, and strangers have walked on them for twenty years. # sight
 Meat on the air, and a voice somewhere calling for wine that no one brings. # sight
-{ not early:
+{
+- trusted():
+    I’ll go round by the kitchen, old man. Nobody minds a swineherd there. # aside:Eumaeus
+- not early:
     Go in as you came: a beggar, asking. I’ll stay by the door, where a swineherd belongs. # aside:Eumaeus
 }
 ->->
@@ -940,7 +960,19 @@ The storeroom. My bow hung in there when I left, if no one has had it down. # si
 
 === passage_seen ===
 ~ by_passage = true
-The servants’ door, beside the threshold. Nobody looks twice at a beggar coming through it. # sight
+{ trusted():
+    -> friend_at_the_door ->
+- else:
+    Not this way, grandfather, it’s all hot pots in here. Go in by the front. No one will stop you. # aside:Kitchen servant
+}
+->->
+
+=== friend_at_the_door ===
+Quick, while no one’s looking. Come close a moment. # aside:Eumaeus
+~ told = true
+See the maid by the stair? She’s the queen’s. You can trust her with a word. # aside:Eumaeus
+The one pouring wine is Melantho. Whatever she hears, Melanthius hears. # aside:Eumaeus
+Twenty years, and someone in this house has kept a door for me. # sight
 ->->
 
 === jug_taken ===
@@ -992,8 +1024,15 @@ You. The beggar from the spring. Who let you through the gate? # speaker:Melanth
 
 === hall ===
 ~ in_hall = true
-The hall. My grandfather’s beams, my father’s tables, and strangers eating at them. # sight
-Phemius sings of the Achaeans’ homecoming, and of the storms that scattered them. The men go quiet to listen, a little uneasily. # sight
+{ came == "door":
+    The hall. My grandfather’s beams, my father’s tables, and strangers eating at them. # sight
+    Phemius sings of the Achaeans’ homecoming, and of the storms that scattered them. No one turns round. # sight
+- else:
+    The hall. My grandfather’s beams, my father’s tables, and every man at them has turned to look at me. # sight
+    Look what’s crawled in! Throw it a bone, and see if it can catch. # aside:Eurymachus
+    Leave him be, Eurymachus. The man is hungry. # aside:Amphinomus
+    They laugh, all but that one. Then Phemius takes up his song of the Achaeans’ homecoming, and they forget me. # sight
+}
 { ended == "missed":
     Telemachus sits by the door with a cup he isn’t drinking. He doesn’t know me. # sight
 - else:
@@ -1013,14 +1052,15 @@ Phemius sings of the Achaeans’ homecoming, and of the storms that scattered th
 === bread ===
 ~ fed = true
 Athena’s word was to go round the tables with my wallet open, and find out which of them has any shame. # sight
-Bread, and a lump of meat. Give the old man something, it costs us nothing. # aside:Suitor
+{ came == "door":
+    Bread, and a lump of meat. Give the old man something, it costs us nothing. # aside:Suitor
+- else:
+    Here, father. I hope your luck turns. # aside:Amphinomus
+}
 The wallet fills. Every man gives, with an easy hand, from what is mine. # sight
 ->->
 
 === footstool ===
-{ by_passage:
-    You. The one who crept in by the servants’ door. # aside:Antinous
-}
 { vouched:
     Look, a swineherd’s stray, and the swineherd brings him to eat at our table. Get away from me, old man. # speaker:Antinous
 - else:
@@ -1038,13 +1078,41 @@ The wallet fills. Every man gives, with an easy hand, from what is mine. # sight
 The stool comes before I have lifted my head. # sight # cue:stool
 It strikes my shoulder, and I stand like a rock. I shake my head once, and say nothing. # sight
 Telemachus’s hand closes on his cup. He keeps his seat. He will not look at me, or at the stool. # sight
-If a god is walking in a stranger’s shape, Antinous, you have done a bad thing. # aside:Suitor
+{ came == "door":
+    If a god is walking in a stranger’s shape, Antinous, you have done a bad thing. # aside:Suitor
+- else:
+    If a god is walking in a stranger’s shape, Antinous, you have done a bad thing. # aside:Amphinomus
+}
 The lyre has stopped. # sight
-A maid by the stair door is looking at me. # sight
+{ told:
+    The maid by the stair is looking at me. The queen’s maid, who could take her a word. # sight
+- else:
+    Two maids are looking at me, one by the stair and one with the wine. Either could take the queen a word. # sight
+}
+->->
+
+// He can see it for himself, if he goes near enough to look.
+=== pourer_seen ===
+~ saw_pourer = true
+{ told:
+    There she is, laughing with Melanthius, as Eumaeus said. # sight
+- else:
+    The maid with the wine bends to Melanthius’s ear. They look at me, and they laugh. # sight
+}
+->->
+
+=== pourer_word ===
+Would you take a word up to your mistress? # aside:Odysseus
+~ betrayed = true
+To the queen? Of course, grandfather. I’ll go this minute. # aside:Maid with the wine
+She goes to Melanthius, and bends to his ear. He puts down his cup and looks round at me. # sight
 ->->
 
 === maid_word ===
 ~ word_sent = true
+{ betrayed:
+    Not her, old man. She tells Melanthius everything. # aside:Maid
+}
 The queen heard it from her rooms. She asks the stranger to come to her when the men are gone. # aside:Maid
 Tell her I’ll come at dusk, when the fire is low. She won’t want it seen that she sent for me. # aside:Odysseus
 ->->
@@ -1173,9 +1241,15 @@ The road bends away to the right. A goat path goes straight up.
 // The card after the hall: "Title / what comes next".
 === function town_card()
 { stood == "answered":
-    ~ return "The queen’s word / You answered Antinous, and the stool came anyway. Penelope will see the beggar at dusk. The night, the scar and the bow come next."
+    ~ return "The queen’s word / You answered Antinous, and the stool came anyway. " + at_dusk()
 }
-~ return "The queen’s word / You took the stool in silence. Penelope will see the beggar at dusk. The night, the scar and the bow come next."
+~ return "The queen’s word / You took the stool in silence. " + at_dusk()
+
+=== function at_dusk()
+{ betrayed:
+    ~ return "Penelope will see the beggar at dusk, and Melanthius knows that he sent her a word. The night, the scar and the bow come next."
+}
+~ return "Penelope will see the beggar at dusk. The night, the scar and the bow come next."
 
 // ───────────── The journal
 // It keeps what has happened and whom he has met. It never says what to do.
@@ -1447,7 +1521,7 @@ The road bends away to the right. A goat path goes straight up.
 
 === function hall_in_homer()
 { struck:
-    ~ return " In the hall Antinous threw a footstool at the beggar’s shoulder, and he stood like a rock, as in Homer. The jug of wine, the jars and what the household makes of a stranger are invented."
+    ~ return " In the hall Antinous threw a footstool at the beggar’s shoulder, and he stood like a rock, as in Homer. The jug of wine, the servants’ door and what the household makes of a stranger are invented."
 }
 ~ return ""
 
