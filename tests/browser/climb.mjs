@@ -1501,7 +1501,9 @@ try {
           failed.push(test.name);
         });
         for (const context of open) await context.close();
-        console.log(`${test.name}: ${Math.round((Date.now() - began) / 1000)} s`);
+        console.log(
+          `${test.name}: ${Math.round((Date.now() - began) / 1000)} s`,
+        );
       }
     }),
   );
