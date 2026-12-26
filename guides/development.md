@@ -44,12 +44,24 @@ The island is laid out by hand. The Three.js scene uses original meshes, seeded 
 
 ## GitHub Pages
 
-GitHub Pages serves the root of `gh-pages`. A normal push to `main` updates the source and documentation without publishing the game.
+GitHub Pages serves the root of `gh-pages`. A push to `main` that changes only text updates the source and documentation without publishing the game.
 
 **Preserve the live experiments.** `scripts/publish.mjs` replaces only the folder it is given on `gh-pages`, so previews and earlier experiments stay. CI publishes main and previews; `npm run deploy` is the manual root deploy from a clean `main`.
 
 Verify the main game in a fresh browser with `CLIMB_URL="https://petroslafaz.github.io/odysseygame/?check" npm test -- links`. Check the [experiment links](../design/design-log.md) separately on a signed-out mobile browser.
 
+## What CI runs
+
+`scripts/what-to-check.mjs` reads the changed files and picks the suites. A branch is compared with `main` as a whole, and `main` with its last run that passed.
+
+| Change | What runs |
+| --- | --- |
+| Text only: Markdown, `design/`, `guides/`, issue forms | The wording check. No game tests, no preview, no publishing. |
+| Only the hill: `src/climb/`, `index.html`, `narrative/climb.*` and its tests | `climb` and `ink`, and the preview |
+| Anything else, including code both games share | Every suite, and the preview |
+
+`tests-passed` is the one check that merging requires. To run every suite on a branch, start the workflow by hand from the Actions tab. `npm run test:checks` tests the rules.
+
 ## Publishing
 
-GitHub Actions (`.github/workflows/ci.yml`) builds, runs the story and browser tests, then publishes. A push to `main` replaces the root game page, `old/` and `climb/` on `gh-pages`. A push to any other branch publishes a preview at `/h/<branch-name>/` (slashes become dashes) and prints the link in the run summary. Closing a pull request deletes that branch's preview. Other folders on `gh-pages`, such as `/awakening/`, are never touched. `npm run deploy` does the same root publish by hand from a clean `main`.
+GitHub Actions (`.github/workflows/ci.yml`) builds, runs the story and browser tests, then publishes. A push to `main` replaces the root game page, `old/` and `climb/` on `gh-pages`. A push to any other branch that changes more than text publishes a preview at `/h/<branch-name>/` (slashes become dashes) and prints the link in the run summary. Closing a pull request deletes that branch's preview. Other folders on `gh-pages`, such as `/awakening/`, are never touched. `npm run deploy` does the same root publish by hand from a clean `main`.

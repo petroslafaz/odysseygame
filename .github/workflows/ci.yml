@@ -10,16 +10,67 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: read
 
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  # What this change can break decides what runs (scripts/what-to-check.mjs).
+  # A branch is compared with main as a whole, not push by push. Main is
+  # compared with its last run that passed, so a change whose run failed or was
+  # replaced in the queue is still tested and published by the next one.
+  changes:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      game: ${{ steps.what.outputs.game }}
+      suites: ${{ steps.what.outputs.suites }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tests/logic/checks.test.mjs
+      - name: Work out what to run
+        id: what
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BASE=""
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            if [ "$GITHUB_REF_NAME" = "main" ]; then
+              BASE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || BASE=""
+              # After a rewound main the last pass proves nothing about this one.
+              git merge-base --is-ancestor "${BASE:-none}" HEAD 2>/dev/null || BASE=""
+            else
+              BASE=origin/main
+            fi
+          fi
+          node scripts/what-to-check.mjs "$BASE"
+
+  # Runs for text-only changes too. A hit holds back the preview.
+  wording:
+    if: github.event_name != 'pull_request' && github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Design principles check
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main || true
+          npm run check:principles
+
   # Branch previews publish right after the build so a phone can open them
   # while the tests are still running.
   preview:
-    if: github.event_name != 'pull_request' && github.actor != 'github-actions[bot]' && github.ref_name != 'main'
+    needs: [changes, wording]
+    if: needs.changes.outputs.game == 'true' && github.event_name != 'pull_request' && github.actor != 'github-actions[bot]' && github.ref_name != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -30,10 +81,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Design principles check
-        run: |
-          git fetch --no-tags origin main:refs/remotes/origin/main || true
-          npm run check:principles
       - run: npm run build
       - run: npm run standalone
       - run: npm run story
@@ -70,7 +117,7 @@ jobs:
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" >/dev/null
           fi
 
-  # The main game page only changes after every suite has passed.
+  # The main game page only changes after every suite it needs has passed.
   publish-main:
     needs: test
     if: github.event_name == 'push' && github.ref_name == 'main' && github.actor != 'github-actions[bot]'
@@ -93,12 +140,13 @@ jobs:
           node scripts/publish.mjs . "Publish Ithaca from ${GITHUB_SHA::7}"
 
   test:
-    if: github.event_name != 'pull_request'
+    needs: changes
+    if: github.event_name != 'pull_request' && needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        suite: [ink, story, palace, night, morning, contest, farm-a, farm-stranger, farm-face, village-controls, climb]
+        suite: ${{ fromJSON(needs.changes.outputs.suites) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -120,9 +168,11 @@ jobs:
         if: matrix.suite != 'ink' && matrix.suite != 'story'
         run: npx playwright-core install --with-deps chromium
       - name: Run ${{ matrix.suite }}
+        env:
+          SUITE: ${{ matrix.suite }}
         run: |
           export CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")
-          case "${{ matrix.suite }}" in
+          case "$SUITE" in
             ink) npm run test:ink ;;
             story) npm run test:story && npm run test:agree ;;
             palace) npm run test:palace ;;
@@ -151,15 +201,21 @@ jobs:
 
   # One check that stands for every suite. Require this one name in the
   # branch rule, so adding or renaming a suite never changes the rule.
+  # Skipped suites count as passed only when the change is text alone.
   tests-passed:
-    needs: test
+    needs: [changes, test]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Every suite passed
+      - name: Every suite this change needs passed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          GAME: ${{ needs.changes.outputs.game }}
+          TESTS: ${{ needs.test.result }}
         run: |
-          echo "Suites: ${{ needs.test.result }}"
-          [ "${{ needs.test.result }}" = "success" ]
+          echo "Changes: $CHANGES, game: $GAME, suites: $TESTS"
+          [ "$CHANGES" = "success" ] || exit 1
+          if [ "$GAME" = "false" ]; then [ "$TESTS" = "skipped" ]; else [ "$TESTS" = "success" ]; fi
 
   cleanup:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
