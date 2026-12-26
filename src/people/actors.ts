@@ -43,7 +43,9 @@ export function human(
       role === "weaver" ||
       role === "son" ||
       role === "hand" ||
-      role === "shepherd";
+      role === "shepherd",
+    // Has a staff in the right hand, and talks with the left.
+    leans = player || role === "shepherd";
 
   const root = group(scene),
     torso = group(root),
@@ -140,7 +142,7 @@ export function human(
     box(leg, "#8d4728", 0, -0.57, 0.085, 0.244, 0.062, 0.076);
     bake(leg, undefined, false);
     legs.push(leg);
-    const reach = s == 1 && player ? 0.475 : 0.197;
+    const reach = s === 1 && leans ? 0.475 : 0.197;
     stick(arm, skin, [0, 0, 0], [s * 0.114, -0.334, 0.076], 0.119, 0.108);
     stick(
       arm,
@@ -171,7 +173,7 @@ export function human(
       }
     }
     bake(arm, undefined, false);
-    if (s === 1 && (player || role === "shepherd")) {
+    if (s === 1 && leans) {
       arm.add(staff);
       stick(
         staff,
@@ -491,7 +493,7 @@ export function human(
         0.74 +
         0.097 * Math.max(0, -lift * side) * walk -
         0.083 * beat * beat * walk;
-      const free = player ? i === 0 : i === 1;
+      const free = leans ? i === 0 : i === 1;
       const gesture = free ? speaking * (0.8 + 0.33 * sin(4 * t)) : 0;
       arms[i].rotation.x =
         -side * beat * (free ? 0.43 : 0.154) * walk - gesture;

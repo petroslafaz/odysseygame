@@ -665,6 +665,29 @@ async function whoIsHere() {
   await v.talk(0);
   assert.equal((await until("Athena")).role, "The goddess who looks after you");
   await shown("names-5-athena");
+  // It stays with her as he walks off, and goes when there is no room for it.
+  const { x, z } = await v.at();
+  const slid = await v.p.evaluate(
+    ([x, z]) => {
+      climb.go(x, z);
+      const from = [];
+      for (let i = 0; i < 60; i++) {
+        climb.pass(0.05);
+        climb.draw();
+        const her = climb.names().find((one) => one.name === "Athena");
+        from.push(her && her.box.x + her.box.width / 2 - her.head.x);
+      }
+      return from;
+    },
+    [x - 4, z - 1],
+  );
+  slid.forEach((now, i) => {
+    if (i && now !== undefined && slid[i - 1] !== undefined)
+      assert.ok(Math.abs(now - slid[i - 1]) < 1.5, `her name slid ${now - slid[i - 1]}`);
+  });
+  assert.ok(slid.some((one) => one !== undefined) && slid.at(-1) === undefined);
+  // Up and down at most once more on the way.
+  assert.ok(slid.filter((one, i) => i && !one !== !slid[i - 1]).length <= 3, "it blinks");
   assert.deepEqual(v.errors, []);
 }
 

@@ -53,7 +53,11 @@ const LONG = 7, // how long a name stays, once it has come up
   // His whole head is on the page before he is named. A name that is up stays
   // until he is nearly off it, so that it doesn't blink at the edge.
   EDGE = 20,
-  GOING = 8;
+  GOING = 8,
+  // How far a plate may go over the edge of the page before it fades.
+  SPILL = 5,
+  FADE = 0.4,
+  STILL = 15;
 const spot = new Vector3();
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 const meet = (a: Box, b: Box) =>
@@ -88,6 +92,14 @@ export function nameplates(
       left: 0,
       greeted: false,
       close: false,
+      /** Where it stands from his head. It keeps to that while it is up. */
+      aside: 0,
+      step: 0,
+      /** How fast he crosses the page, in pixels a second. */
+      x: 0,
+      drift: Infinity,
+      /** How long it has been down. */
+      down: 1,
       /** The top of his head on the page, for the checks. */
       head: { x: 0, y: 0 },
     };
@@ -135,6 +147,7 @@ export function nameplates(
       }
       const wanted: { p: Plate; rank: number; x: number; y: number }[] = [];
       for (const p of plates) {
+        p.down = p.on ? 0 : p.down + now.dt;
         const { at, here, up = 2.75 } = p.person,
           matters =
             p.person.matters && (p.person.place ?? place) === place,
@@ -147,6 +160,8 @@ export function nameplates(
         const over = p.person.head?.getWorldPosition(spot),
           { x, y } = over ? screen(over, OVER) : screen(at, up);
         p.head = over ? screen(over, OVER - ABOVE) : screen(at, up - ABOVE);
+        if (now.dt > 0) p.drift = Math.abs(x - p.x) / now.dt;
+        p.x = x;
         const edge = p.on ? GOING : EDGE,
           inView =
             x > edge && x < innerWidth - edge && y > 96 && y < now.floor;
@@ -179,11 +194,23 @@ export function nameplates(
       wanted.sort((a, b) => a.rank - b.rank);
       let shown = 0;
       for (const { p, x, y } of wanted) {
+        // It goes with him, and never slides along him to stay on the page. If
+        // there is no more room there it fades, and comes up again in another.
         const half = p.wide / 2 + 6,
-          across = clamp(x, half, innerWidth - half);
+          kept = p.on || p.down < FADE,
+          across = kept ? x + p.aside : clamp(x, half, innerWidth - half),
+          // Beside the edge it waits for the page to be still, or it would
+          // come and go at every step.
+          fits = kept
+            ? across > half - SPILL && across < innerWidth - half + SPILL
+            : across === x || p.drift < STILL;
         let box: Box | undefined,
           clear: Box | undefined;
-        for (let step = 0; step < 3 && !box && shown < MOST; step++) {
+        for (
+          let step = kept ? p.step : 0;
+          step < (kept ? p.step + 1 : 3) && !box && fits && shown < MOST;
+          step++
+        ) {
           const bottom = y - step * (p.tall + 9),
             tried = {
               left: across - half,
@@ -204,6 +231,8 @@ export function nameplates(
           ) {
             box = tried;
             clear = under;
+            p.aside = across - x;
+            p.step = step;
           }
         }
         if (!box || !clear) {
