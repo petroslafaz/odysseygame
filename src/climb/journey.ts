@@ -25,6 +25,8 @@ export const FACTS = {
   earshot: false,
   apart: false,
   tale: false,
+  kept: 0,
+  hushed: false,
   claim: "none",
   word: "quiet",
   suspicion: 0,

@@ -40,6 +40,8 @@ VAR welcomed = false
 VAR earshot = false       // the game says so: the farmhand is near enough to hear
 VAR apart = false         // he asked Eumaeus to talk somewhere else
 VAR tale = false
+VAR kept = 0              // times he has kept his secret alone with Eumaeus, since he last told him anything
+VAR hushed = false        // Eumaeus has warned him about the lad
 VAR claim = "none"        // none, doubted or known: what Eumaeus makes of his name
 VAR word = "quiet"        // quiet, overheard, stopped or spread: his name on its way to town
 VAR suspicion = 0
@@ -338,10 +340,19 @@ Look round, if you like. When you’re tired, there’s room by my fire. # aside
 }
 ~ return ""
 
+// Eumaeus asks once. After that he only listens, so coming back is never the
+// same talk again. Homer: he feeds a guest before he asks. Invented: the words.
 === farmer ===
 {
+- earshot and hushed:
+    The lad can still hear us, {stranger()}. # speaker:Eumaeus
 - earshot:
+    ~ hushed = true
     Mind your words. That lad carries every story to town. Now, who are you, {stranger()}? # speaker:Eumaeus
+- kept == 1:
+    I said I wouldn’t ask again, {stranger()}. But I’m listening. # speaker:Eumaeus
+- kept > 1:
+    Still here, {stranger()}. Take your time. # speaker:Eumaeus
 - claim == "doubted":
     No one can hear us now. My king had a scar on his leg, from a boar. A name isn’t enough. # speaker:Eumaeus
 - tale:
@@ -351,6 +362,7 @@ Look round, if you like. When you’re tired, there’s room by my fire. # aside
 }
 + {not tale and claim == "none"} [Tell him I’m from Crete]
     ~ tale = true
+    ~ kept = 0
     I’m a Cretan. I fought at Troy, and I’ve heard that your king is alive. # speaker:Odysseus
     Every wanderer tells me that, and hopes for a cloak. Eat. You owe me no stories. # speaker:Eumaeus
 + {can_prove()} [Show him my scar]
@@ -361,12 +373,23 @@ Look round, if you like. When you’re tired, there’s room by my fire. # aside
     ~ apart = true
     Under the big tree, then. I have to see to the old sow. The lad never goes near her. # aside:Eumaeus
 + [{tale:Keep my secret|Say nothing}]
+    -> keep_quiet ->
 -
+->->
+
+=== keep_quiet ===
+{ not earshot:
+    ~ kept = MIN(2, kept + 1)
+    { kept == 1:
+        Keep it to yourself, then. I won’t ask again. # aside:Eumaeus
+    }
+}
 ->->
 
 === give_name ===
 I’m Odysseus. I’ve come home. # speaker:Odysseus
 ~ claim = "doubted"
+~ kept = 0
 ~ suspicion += 1
 { earshot:
     ~ word = "overheard"

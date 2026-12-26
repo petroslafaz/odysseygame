@@ -704,6 +704,12 @@ async function wordUnderTheTree() {
   assert.ok(!earshot && eumaeus.x > 22, "he waits under the tree");
   await v.seek("Speak to Eumaeus");
   await v.capture("12-under-the-tree");
+  // He keeps quiet and comes back, and isn't asked the same thing again.
+  await v.say("Say nothing");
+  await v.pass(8);
+  await v.seek("Speak to Eumaeus");
+  assert.match((await v.beat()).words, /^I said I wouldn’t ask again/);
+  await v.capture("12b-he-came-back");
   await v.say("Show him my scar");
   assert.equal((await v.facts()).claim, "known");
   await v.seek("Speak to the farmhand");
