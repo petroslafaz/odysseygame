@@ -65,8 +65,10 @@ for (const hide of [true, false])
             said.some((s) => s.startsWith("The goat boy took you")),
             facts.met_boy && !facts.disguised,
           );
-          // The last line he taps. After it, Eumaeus tells him to look round.
-          const last = said.at(-2);
+          // The last line he taps. After it, Eumaeus tells him to look round, and
+          // he wonders whether to tell him.
+          const last = said.at(-3);
+          assert.match(said.at(-1), /Do I tell him/);
           if (!facts.disguised) assert.match(last, /by his name/);
           else assert.equal(/empty stool/.test(last), facts.watched);
           assert.ok(boxes <= 12, `${boxes} boxes to tap`);
@@ -555,6 +557,60 @@ if (!share) {
           );
         }
   console.log("road and court: nobody speaks who isn't there");
+}
+
+// Farm or town (issues #90 and #92). Athena says how things stand and gives no
+// orders. Straight to town costs him his friend, his feet and his son, and
+// leaves him a way to the end. He can turn round until he is in the court.
+{
+  const play = (names, facts, pick = 0) => {
+    const said = [];
+    for (const name of names.split(" ")) {
+      const scene = perform(name, facts);
+      for (let beat; (beat = scene.next());) {
+        said.push(beat);
+        if (beat.answers.length) scene.answer(pick);
+      }
+    }
+    return said;
+  };
+  const has = (said, words) => said.some((beat) => words.test(beat.words));
+  for (const face of [0, 1]) {
+    const facts = { ...FACTS },
+      beach = play("shepherd athena leave_beach", facts, face);
+    assert.ok(!has(beach, /Go first|Tell no one|loves you/), "she gives orders");
+    assert.ok(has(beach, /Eumaeus/) && has(beach, /your house/), "both ways");
+    const out = play("town_road go_alone", facts);
+    assert.ok(facts.early && facts.set_out && !facts.ended);
+    assert.ok(out.every((beat) => beat.kind === "sight"), "nothing stops him");
+    // Back to the farm, and it goes on as if he had never left.
+    const back = { ...facts, early: false, set_out: false, turned_back: true };
+    assert.equal(recall(back)("journal_place"), "On the hill");
+    play("dogs gate", back);
+    assert.equal(recall(back)("journal_place"), "At Eumaeus’s farm");
+    assert.equal(play("go_alone", back).length, 0, "it is said once");
+    // Or on, to the end of what is built.
+    const town = play(
+      "melanthius town_edge weaver baker lad upper argos court medon hall bread footstool word",
+      facts,
+      face,
+    );
+    assert.ok(town.every((beat) => !["Eumaeus", "Telemachus"].includes(beat.who)));
+    assert.ok(!has(town, /Eumaeus/), "nobody he hasn't met is spoken of");
+    assert.ok(facts.away && facts.heard && facts.ended === "missed");
+    assert.ok(has(town, /I stagger/) && !has(town, /like a rock/));
+    assert.ok(town.some((beat) => beat.cue === "stagger"));
+    assert.ok(facts.word_sent);
+    assert.match(recall(facts)("town_card"), /Your son isn’t home/);
+    assert.equal(recall(facts)("journal_book", 3), "", "that is still to come");
+    // Whoever slept at the farm first keeps his feet, and his son is home.
+    const rested = { ...FACTS, revealed: true, climbed: true, welcomed: true };
+    Object.assign(rested, { disguised: !face, slept: true, son: "ashore" });
+    const later = play("go_alone court hall bread footstool", rested);
+    assert.ok(has(later, /like a rock/) && has(later, /Telemachus sits/));
+    assert.equal(rested.away, false);
+  }
+  console.log("farm or town: either way can be walked, and town costs him");
 }
 
 // A box of talk is three lines at most on a phone 390 wide, which is about 116

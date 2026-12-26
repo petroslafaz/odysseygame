@@ -60,11 +60,13 @@ VAR passed = false        // they met on the road, and he didn't know his father
 VAR confided = false      // the stranger told him something worth hearing
 VAR shown = false         // Athena has given Odysseus his own face back
 VAR aged = false          // and then a beggar's face, for the road to town
-VAR early = false         // he left for town before his son knew him
+VAR early = false         // he is on the road to town alone, before his son knows him
+VAR turned_back = false   // he set out alone, and came back to the farm's side of the hill
+VAR away = false          // his son isn't home yet, and his place in the hall is empty
 VAR ended = ""            // secret, household, rumour, uneasy or missed
 
 // The road to town (issue #66). What the town makes of him comes from here.
-VAR set_out = false       // the reunion is over and he has left the farm
+VAR set_out = false       // he is on the road to town, or beyond it
 VAR met_goatherd = false
 VAR bore = ""             // endured, answered or marked: what Melanthius saw of him at the spring
 VAR at_town = false       // he has come to the wall
@@ -135,6 +137,7 @@ VAR betrayed = false      // he gave that maid his word for the queen, and Melan
 - "embrace": -> embrace ->
 - "homeward": -> homeward ->
 - "east_road": -> east_road ->
+- "go_alone": -> go_alone ->
 - "setout": -> setout ->
 - "melanthius": -> melanthius ->
 - "town_edge": -> town_edge ->
@@ -208,10 +211,15 @@ The stone will hold. No one will find them. # aside:Athena
 I burned offerings to the Nymphs in here, before Troy. The bees never left. # sight
 ->->
 
+// Farm or town (issues #90 and #92). She says what is so, and leaves it to him.
+// Homer: three years of suitors, Penelope's tears, how many there are, Eumaeus
+// with the pigs, Sparta (Od. 13 and 16). In Homer she also tells him what to do:
+// go to Eumaeus first, and tell no one. Invented: that she doesn't.
 === athena ===
-Suitors feast in your halls, and Penelope puts them off. Until they pay, tell no one who you are. Not even her. # speaker:Athena
+For three years suitors have feasted in your hall and courted your wife. She still weeps for you. # speaker:Athena
 ~ advised = true
-Go first to your swineherd, Eumaeus. He loves you still. I’ll go to Sparta for your son. # speaker:Athena
+There are more than a hundred of them. Eumaeus keeps your pigs up the hill. The other road goes to your house. # speaker:Athena
+I’ll go to Sparta for your son. What face will you wear? # speaker:Athena
 + [Give me a face no one knows]
     ~ disguised = true
     Then not even your own son will know you. # aside:Athena
@@ -223,8 +231,10 @@ Go first to your swineherd, Eumaeus. He loves you still. I’ll go to Sparta for
 // He sets foot on the hill. She leaves for good.
 === leave_beach ===
 ~ climbed = true
-{ not advised:
-    Then go. Your swineherd Eumaeus is up there. I’m needed in Sparta. # aside:Athena
+{ advised:
+    I could be at my own door by nightfall. Alone, and hungry. # sight
+- else:
+    Then go. Suitors fill your house, courting your wife. Eumaeus keeps your pigs, up there. I’m needed in Sparta. # aside:Athena
 }
 ->->
 
@@ -256,7 +266,8 @@ There. Your place, master, same as every day. # aside:Eumaeus
 
 === town_road ===
 ~ saw_town = true
-That way is the town, and the men in my house. Eumaeus first. # sight
+That way is my own house, and a hundred men in it who want my wife. # sight
+Eumaeus is back up the hill. Bread, a bed, and someone who knows how things stand. # sight
 ->->
 
 // He is driving the day's boar down. He says nothing unless he is spoken to.
@@ -322,6 +333,11 @@ Four dogs rush out barking. # speaker:The farm
 }
 ~ welcomed = true
 Look round, if you like. When you’re tired, there’s room by my fire. # aside:Eumaeus
+{ disguised:
+    He keeps a place for me. Do I tell him? # sight
+- else:
+    He nearly said my name. Do I tell him he’s right? # sight
+}
 ->->
 
 === function stranger()
@@ -458,6 +474,11 @@ I won’t tell a soul. But your son must hear it from you, not from me. # speake
     There’s always room. The nights are cold up here. # speaker:Eumaeus
 - else:
     Sit down. My master used to sit there. His wife still keeps his place, too. # speaker:Eumaeus
+}
+// Homer: he goes to the palace only when Penelope sends for him (Od. 14).
+// Invented: that this makes him the way in.
+{ not sat and not wary():
+    The queen sends for me when there’s news. Nobody in that hall looks twice at a swineherd. # speaker:Eumaeus
 }
 ~ sat = true
 -> by_the_fire ->
@@ -717,23 +738,34 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
 ~ ended = ending()
 ->->
 
-// He has walked out to where the road leaves for town.
+// He has walked out to where the road leaves for town. It is said once, and
+// nothing stops him.
 === east_road ===
 { son == "" or son == "ashore":
-    That’s the road to town. If I go now, I won’t be here when my son comes. # speaker:Odysseus
+    That’s the road to town. If I go now, I won’t be here when my son comes. # sight
 - else:
-    That’s the road to town. If I go now, my son won’t know who I was. # speaker:Odysseus
+    That’s the road to town. If I go now, my son won’t know who I was. # sight
 }
-+ [Go to town alone]
-    ~ early = true
-    ~ son = "gone"
-    { word == "overheard":
-        ~ word = "spread"
+->->
+
+// He is past the bend, with nobody beside him. He can still turn round, until he
+// is in the court. Invented: all of it. In Homer Eumaeus takes him down.
+=== go_alone ===
+~ early = true
+~ set_out = true
+{ word == "overheard":
+    ~ word = "spread"
+}
+{ not turned_back:
+    {
+    - slept:
+        I’ve slept, and I’ve eaten. But I go in alone. # sight
+    - welcomed:
+        Bread, but no sleep, and no friend beside me. Only the shortest way home. # sight
+    - else:
+        No bread, no sleep, and no friend. Only the shortest way home. # sight
     }
-    ~ ended = "missed"
-    Then I’ll look for him in my own house, with the suitors watching. # sight
-+ [Go back to the farm]
--
+}
 ->->
 
 // ───────────── Book 17 · the road to town (issue #66)
@@ -849,7 +881,11 @@ The wall, and white houses stepping down behind it. My own house is above them. 
     She sees me coming, and puts a cloth over her loaves. # sight
 - else:
     You look like you’ve walked since dawn. Here. It’s yesterday’s. # aside:Baker
-    I eat it standing in the lane. It’s the first bread since Eumaeus’s gate. # sight
+    { welcomed:
+        I eat it standing in the lane. It’s the first bread since Eumaeus’s gate. # sight
+    - else:
+        I eat it standing in the lane. It’s the first bread I’ve had on Ithaca for twenty years. # sight
+    }
 }
 ->->
 
@@ -879,7 +915,9 @@ A dog lies on the heap outside the stable doors. His ribs show, and there are ti
 - else:
     He lifts his head. He knew me before I spoke. # sight # cue:lift
 }
-{ not early:
+{ early:
+    Argos. I reared him, and sailed before we ever hunted together. # sight
+- else:
     A fine hound, to be left on a dung heap. Was he as quick as he looks? # aside:Odysseus
     The best on the mountain, once. Odysseus reared him, and never hunted him. Now there’s no master, and the maids won’t feed him. # aside:Eumaeus
 }
@@ -917,6 +955,10 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // the word that goes to the wrong maid.
 // Invented: the last jug of wine, the kitchen, Melanthius forgetting him over a cup,
 // and how each person treats a man who was talked about at the spring.
+// Farm or town (issue #92). Whoever never slept at the farm has no friend here, is
+// too tired to stand up to the stool, and finds his son's place empty. Homer: he
+// stands like a rock, and the suitors' ship lies in wait (Od. 4 and 17). Invented:
+// the stagger, and the empty place on this day.
 // Nothing here says what the house has heard. The people show it.
 
 === function talked_of()
@@ -927,6 +969,13 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 
 === court ===
 ~ in_court = true
+// There is no turning back to the farm from here. If he never slept there, his
+// son is still at sea.
+{ early and ended == "":
+    ~ away = son == ""
+    ~ son = "gone"
+    ~ ended = "missed"
+}
 My own court. I laid these stones, and strangers have walked on them for twenty years. # sight
 Penelope is in the rooms above. I must reach her, as a stranger with news of her husband. Not even she may know me. # sight
 {
@@ -1036,9 +1085,12 @@ It is heavier than it looks. I carry it across my own yard like a servant. # sig
 
 === recognised ===
 You. The beggar from the spring. Who let you through the gate? # speaker:Melanthius
-+ [Say that Eumaeus brought you]
++ {not early} [Say that Eumaeus brought you]
     ~ vouched = true
     The swineherd’s stray, then. Let the swineherd answer for you. # speaker:Melanthius
++ {early} [Say that you came alone]
+    ~ vouched = false
+    Then nobody will miss you. # speaker:Melanthius
 + [Say nothing, and keep walking]
     ~ vouched = false
     Dumb as well as dirty. # speaker:Melanthius
@@ -1056,7 +1108,15 @@ You. The beggar from the spring. Who let you through the gate? # speaker:Melanth
     Leave him be, Eurymachus. The man is hungry. # aside:Amphinomus
     They laugh, all but that one. Then Phemius takes up his song of the Achaeans’ homecoming, and they forget me. # sight
 }
-{ ended == "missed":
+{
+- away:
+    The place by the door is empty. My son should be sitting there. # sight
+    Let it stay empty. Our ship will meet him before he ever sees this hall again. # aside:Antinous
+    { not heard:
+        ~ heard = true
+        My son. They have sent a ship to kill him, and I’m the last to know. # sight
+    }
+- ended == "missed":
     Telemachus sits by the door with a cup he isn’t drinking. He doesn’t know me. # sight
 - else:
     Telemachus sits by the door with a cup he isn’t drinking. He doesn’t look up. # sight
@@ -1074,14 +1134,18 @@ You. The beggar from the spring. Who let you through the gate? # speaker:Melanth
 
 === bread ===
 ~ fed = true
-Athena’s word was to go round the tables with my wallet open, and find out which of them has any shame. # sight
+Round the tables with my wallet open, then, to find out which of them has any shame. # sight
 { came == "door":
     Bread, and a lump of meat. Give the old man something, it costs us nothing. # aside:Suitor
 - else:
     Here, father. I hope your luck turns. # aside:Amphinomus
 }
 The wallet fills. They give with an easy hand, from what is mine. # sight
-Only one hasn’t given: Antinous, at the far end of the table across from my son. # sight
+{ away:
+    Only one hasn’t given: Antinous, at the far end of the table, across from the empty place. # sight
+- else:
+    Only one hasn’t given: Antinous, at the far end of the table across from my son. # sight
+}
 ->->
 
 === footstool ===
@@ -1100,8 +1164,16 @@ Only one hasn’t given: Antinous, at the far end of the table across from my so
     I lower my eyes, and wait. # speaker:Odysseus
 -
 The stool comes before I have lifted my head. # sight # cue:stool
-It strikes my shoulder, and I stand like a rock. I shake my head once, and say nothing. # sight
-Telemachus’s hand closes on his cup. He keeps his seat. He will not look at me, or at the stool. # sight
+{ slept:
+    It strikes my shoulder, and I stand like a rock. I shake my head once, and say nothing. # sight
+- else:
+    It strikes my shoulder, and I stagger. A night’s sleep would have held me up. The whole hall laughs. # sight # cue:stagger
+}
+{ away:
+    No one tells him to stop. There’s no son of mine here to want to. # sight
+- else:
+    Telemachus’s hand closes on his cup. He keeps his seat. He will not look at me, or at the stool. # sight
+}
 { came == "door":
     If a god is walking in a stranger’s shape, Antinous, you have done a bad thing. # aside:Suitor
 - else:
@@ -1206,6 +1278,8 @@ The road bends away to the right. A goat path goes straight up.
     -> herdsman -> road
 + {not saw_town} [Look along the road to town]
     -> town_road -> road
++ [Go straight to town]
+    -> alone_to_town
 + [Go on to the farm]
     -> farm
 
@@ -1259,10 +1333,15 @@ The road bends away to the right. A goat path goes straight up.
     -> leaves -> the_end
 + [Walk out to the road to town]
     -> east_road ->
-    { ended == "missed":
-        -> the_end
-    }
-    -> before_him
+    ++ [Go to town alone]
+        -> alone_to_town
+    ++ [Go back to the farm]
+        -> before_him
+
+=== alone_to_town ===
+-> go_alone -> melanthius -> town_edge -> weaver -> baker -> upper -> argos -> court -> hall -> bread -> footstool -> maid_word ->
+{town_card()}
+-> END
 
 === the_end ===
 {ending_card()}
@@ -1276,6 +1355,9 @@ The road bends away to the right. A goat path goes straight up.
 ~ return "The queen’s word / You took the stool in silence. " + at_dusk()
 
 === function at_dusk()
+{ away:
+    ~ return "Penelope will see the beggar at dusk. Your son isn’t home, and the suitors’ ship is still out there. The night, the scar and the bow come next."
+}
 { betrayed:
     ~ return "Penelope will see the beggar at dusk, and Melanthius knows that he sent her a word. The night, the scar and the bow come next."
 }
@@ -1287,11 +1369,11 @@ The road bends away to the right. A goat path goes straight up.
 
 === function journal_place()
 {
-- in_hall: ~ return "The hall"
-- in_court: ~ return "The court"
-- at_palace: ~ return "The stable doors"
-- saw_hall: ~ return "The way up to the palace"
-- at_town: ~ return "The town"
+- set_out and in_hall: ~ return "The hall"
+- set_out and in_court: ~ return "The court"
+- set_out and at_palace: ~ return "The stable doors"
+- set_out and saw_hall: ~ return "The way up to the palace"
+- set_out and at_town: ~ return "The town"
 - set_out: ~ return "The road to town"
 - welcomed: ~ return "At Eumaeus’s farm"
 - climbed: ~ return "On the hill"
@@ -1314,6 +1396,7 @@ The road bends away to the right. A goat path goes straight up.
 - struck: ~ return "Two maids saw the blow. One of them must take Penelope my word."
 - fed: ~ return "Antinous is the only one who hasn’t given. I want to look him in the face."
 - in_court: ~ return "Penelope is upstairs. I’ll beg at the tables, until someone can take her my word."
+- early and ended == "": ~ return "No one knows I’m coming. No one is there to help me, either."
 - ended == "missed": ~ return "My son is somewhere down there, and he doesn’t know I’m alive."
 - son == "known": ~ return "My son knows me. Now for the others."
 - son == "chosen": ~ return "What do I say to him, after twenty years?"
@@ -1322,10 +1405,10 @@ The road bends away to the right. A goat path goes straight up.
 - slept: ~ return "Athena promised to bring my son home."
 - claim == "known": ~ return "One man on this island knows me now."
 - word == "overheard": ~ return "That lad has my name, and he’s on his way to town with it."
-- welcomed and disguised: ~ return "He feeds a beggar better than they feed on me."
-- welcomed: ~ return "He nearly said my name. How long before someone does?"
-- climbed: ~ return "Twenty years. The hill is steeper than I remember."
-- advised: ~ return "Not even Penelope may know."
+- welcomed and disguised: ~ return "He keeps a place for me. Do I tell him?"
+- welcomed: ~ return "He nearly said my name. Do I tell him he’s right?"
+- climbed: ~ return "Up to Eumaeus, or straight to my own door?"
+- advised: ~ return "A hundred men in my hall. I could be there by nightfall."
 - revealed: ~ return "Twenty years away. What has become of my house?"
 }
 ~ return "Where have they left me? I know nothing of this shore."
@@ -1367,7 +1450,7 @@ The road bends away to the right. A goat path goes straight up.
     }
     ~ return "You saw your face in the spring, twenty years older."
 - "headland": ~ return "A ship lay close in under the headland with her sail down."
-- "town_road": ~ return "You looked along the road to town, and turned back."
+- "town_road": ~ return "You looked along the road to town. It goes to your own house."
 - "ledge": ~ return "From the ledge you watched Eumaeus lay a place for a man who wasn’t there."
 - "dogs":
     { called:
@@ -1425,11 +1508,12 @@ The road bends away to the right. A goat path goes straight up.
     ~ return "You told your son who you were. He has heard that promise all his life."
 - "embrace": ~ return "He believed you. You held each other and wept."
 - "homeward": ~ return "Eumaeus came back at dusk. He had seen the suitors’ ship come in."
-- "east_road":
-    { early:
-        ~ return "You took the road to town alone."
+- "east_road": ~ return "You stood on the road to town, and thought of your son."
+- "go_alone":
+    { turned_back and not early:
+        ~ return "You set out for town alone, and turned back."
     }
-    ~ return "You stood on the road to town, and turned back."
+    ~ return "You took the road to town alone."
 - "setout": ~ return "You left the farm for town."
 - "melanthius":
     { bore == "answered":
@@ -1572,7 +1656,7 @@ The road bends away to the right. A goat path goes straight up.
 { i:
 - 0:
     { climbed:
-        ~ return "13 · The mist lifts / Athena hides Ithaca in mist so that Odysseus does not know his own land. She comes to him as a young shepherd, and he tells her he is a Cretan. They hide his gifts in the cave of the Nymphs. Then she makes him an old beggar and leaves for Sparta. / The mist lifts sooner here. You can climb in your own face, or leave the gifts behind. The fisherman’s hut is invented. / " + book_thirteen()
+        ~ return "13 · The mist lifts / Athena hides Ithaca in mist so that Odysseus does not know his own land. She comes to him as a young shepherd, and he tells her he is a Cretan. They hide his gifts in the cave of the Nymphs. Then she makes him an old beggar and leaves for Sparta. / The mist lifts sooner here. You can climb in your own face, or leave the gifts behind. In Homer Athena sends him to Eumaeus first and tells him to trust no one. Here she leaves that to you. The fisherman’s hut is invented. / " + book_thirteen()
     }
 - 1:
     { welcomed:
@@ -1587,7 +1671,7 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "17 · The spring / Telemachus tells Eumaeus to take the stranger to town. At the spring Melanthius insults them and kicks Odysseus, who holds back. Eumaeus prays to the Nymphs. Melanthius goes ahead to the hall. / The goatherd’s answer and what the gate makes of it are invented. / " + book_seventeen()
     }
 - 3:
-    { ended != "":
+    { ended != "" and not away:
         ~ return "16 · Father and son / The dogs run to Telemachus without barking, and Eumaeus kisses him like a lost son. Telemachus sends him to Penelope. Athena comes to the door, and only Odysseus and the dogs see her. She gives him back his own looks. Telemachus takes him for a god, and then they weep together. She makes him a beggar again before Eumaeus returns. / In Homer, Odysseus never lets his son go. Leaving for town alone is invented, and so is the warning you could give him. / " + book_sixteen()
     }
 }
@@ -1602,6 +1686,9 @@ The road bends away to the right. A goat path goes straight up.
 
 === function hall_in_homer()
 { struck:
+    { not slept:
+        ~ return " In the hall Antinous threw a footstool at the beggar’s shoulder, and you staggered. Homer’s Odysseus had slept at the farm, and stood like a rock. The empty place by the door, the jug of wine and what the household makes of a stranger are invented."
+    }
     ~ return " In the hall Antinous threw a footstool at the beggar’s shoulder, and he stood like a rock, as in Homer. The jug of wine, the servants’ door and what the household makes of a stranger are invented."
 }
 ~ return ""

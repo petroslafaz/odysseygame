@@ -46,7 +46,6 @@ import {
   ledge,
   niche,
   onward,
-  openEast,
   overlook,
   pass,
   rounded,
@@ -226,7 +225,6 @@ try {
 } catch {
   facts = { ...FACTS };
 }
-openEast(facts.set_out);
 set.court.keepDoor(!trusted(facts));
 Object.assign(pos, free(pos));
 pos.y = ground(pos.x, pos.z);
@@ -274,6 +272,7 @@ function forward() {
   beat = playing?.next();
   saidAt = t;
   if (beat?.cue === "stool") courtDid = beat.cue;
+  else if (beat?.cue === "stagger") staggered = t;
   else if (beat?.cue) argosDid = beat.cue;
   if (!beat) {
     const then = after;
@@ -529,7 +528,6 @@ let leg = -1,
   aloneAt = facts.son === "alone" ? 0.01 : 0,
   hugging = false,
   evening = false,
-  warned = false,
   // Athena, for this one scene. She comes only when father and son are alone.
   visiting = false,
   vanishes = 0,
@@ -744,7 +742,7 @@ function inTheHouse() {
   else if (facts.in_hall) {
     // What he sees on coming in is finished before the tables begin.
     if (playing) return;
-    if (!facts.met_prince && far(pos, c.prince) < 2.9) begin("prince", c.prince);
+    if (!facts.met_prince && !facts.away && far(pos, c.prince) < 2.9) begin("prince", c.prince);
     // Whoever goes straight to her is told to beg first, and why.
     else if (!facts.struck && !facts.maid_waits && far(pos, c.maid) < 2.4)
       begin("maid_early", c.maid);
@@ -1159,6 +1157,7 @@ function notice() {
     sound.divine();
   }
   if (vanishes && t > vanishes) visiting = false;
+  goesAlone();
   crosses();
   // Words in the air don't hold him up in the town. The next person speaks over them.
   const wordsDone = !playing || (!talking() && t - saidAt > 1.2);
@@ -1190,20 +1189,14 @@ function notice() {
     } else if (!facts.passed && far(pos, prince.at) < 3.4) begin("passing");
     if (playing) return;
   }
-  // He can still leave them all behind.
-  const leaves = far(pos, townward);
-  if (leaves > 7) warned = false;
-  else if (
+  // What he would be leaving behind comes to him once, and he walks on or not.
+  if (
     facts.welcomed &&
-    leaves < 2.6 &&
-    !warned &&
-    !facts.ended &&
-    ["", "ashore", "greeted", "alone"].includes(facts.son)
+    far(pos, townward) < 2.6 &&
+    !lived.includes("east_road") &&
+    mayGoAlone()
   ) {
-    warned = true;
-    begin("east_road", undefined, () => {
-      if (facts.early) endAt = t + 2;
-    });
+    begin("east_road");
     return;
   }
   if (
@@ -1228,6 +1221,23 @@ function notice() {
     begin("town_road");
   else if (!facts.watched && !facts.met_dogs && looking(ledge, 1.8))
     begin("ledge");
+}
+
+/** The road to town is open to him from the beach on (issue #92). Not while his
+ * son stands waiting for an answer, and not once they know each other. */
+const mayGoAlone = () =>
+  !facts.ended && ["", "ashore", "greeted", "alone"].includes(facts.son);
+/** Past the bend he is on his way to town, alone. Back on this side of it he is
+ * not, and the farm goes on where he left it. In the court it is settled. */
+function goesAlone() {
+  if (!facts.climbed || talking() || !mayGoAlone()) return;
+  if (!facts.set_out && pos.x > 47) begin("go_alone");
+  else if (facts.early && pos.x < 45 && pos.z > -50) {
+    facts.early = facts.set_out = false;
+    facts.turned_back = true;
+    consider();
+    save();
+  }
 }
 
 // ───────── The others
@@ -1744,7 +1754,7 @@ const house = set.court,
       { id: "lad", at: set.upper.boy, here: inTown, up: 2.1 },
       { id: "medon", at: house.medon, here: indoors, place: "The court", matters: true },
       { id: "melanthius", at: house.melanthius, here: indoors, place: "The court", matters: true },
-      { id: "telemachus", at: house.prince, head: house.princeHead, here: indoors, place: "The hall", matters: true },
+      { id: "telemachus", at: house.prince, head: house.princeHead, here: () => indoors() && !facts.away, place: "The hall", matters: true },
       { id: "phemius", at: house.singer, here: indoors, place: "The hall", matters: true },
       { id: "antinous", at: house.chief, head: house.chiefHead, here: indoors, place: "The hall", matters: true },
       {
@@ -1956,10 +1966,7 @@ el("setout").onclick = () => {
   if (cutTo) return;
   cut(() => {
     facts.set_out = true;
-    openEast(true);
     set.court.keepDoor(!trusted(facts));
-    // The map of where he can walk is drawn again now, behind the dark.
-    survey();
     evening = seated = hugging = false;
     morning = true;
     prince.left = true;

@@ -398,6 +398,8 @@ export function court() {
 
       const near = far(him, at(0, -6)) < 34;
       for (const root of everyone) root.visible = near;
+      // His place is empty while he is still at sea.
+      prince.root.visible = near && !f.away;
       disc.visible = near;
       moved.visible = far(him, at(0, -4)) < 75;
       for (const goatling of goats) goatling.holder.visible = near;

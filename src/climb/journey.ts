@@ -44,6 +44,8 @@ export const FACTS = {
   shown: false,
   aged: false,
   early: false,
+  turned_back: false,
+  away: false,
   ended: "",
   set_out: false,
   met_goatherd: false,
@@ -112,6 +114,7 @@ export type SceneName =
   | "embrace"
   | "homeward"
   | "east_road"
+  | "go_alone"
   | "setout"
   | "melanthius"
   | "town_edge"

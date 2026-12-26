@@ -75,6 +75,51 @@ const alone: Moment = {
   },
   lived: [...ship.lived, "voyage", "east_road", "setout"],
 };
+// Below the bend where the road to town leaves the way to the farm. He has been
+// no further than this, and can go either way (issue #92).
+const fork: Moment = { ...hill, x: 38.5, z: -5.6 };
+// At the foot of the hall, if he came straight here from the beach.
+const straight: Moment = {
+  facts: {
+    ...hill.facts,
+    saw_town: true,
+    early: true,
+    set_out: true,
+    met_goatherd: true,
+    bore: "endured",
+    at_town: true,
+    met_weaver: true,
+    met_baker: true,
+    met_lad: true,
+    saw_hall: true,
+    at_palace: true,
+    in_court: true,
+    away: true,
+    son: "gone",
+    ended: "missed",
+    met_medon: true,
+    met_jars: true,
+    jug: "given",
+  },
+  lived: [
+    ...hill.lived,
+    "town_road",
+    "go_alone",
+    "melanthius",
+    "town_edge",
+    "weaver",
+    "baker",
+    "lad",
+    "upper",
+    "argos",
+    "court",
+    "jug",
+    "medon",
+    "jars",
+  ],
+  x: 6.5,
+  z: -80.4,
+};
 // The same morning, just outside the town gate.
 const entrance: Moment = { ...road, x: 43.2, z: -62 };
 // The same morning, just inside the wall. He has borne the kick at the spring.
@@ -136,6 +181,7 @@ const hall: Moment = {
 };
 const moments: Record<string, Moment> = {
   hill,
+  fork,
   farm,
   ship,
   reunion,
@@ -148,11 +194,13 @@ const moments: Record<string, Moment> = {
   courtyard,
   trusted,
   hall,
+  straight,
 };
 
 /** The starts the pause menu offers, in the order of the journey. */
 export const starts: { key: string; label: string }[] = [
   { key: "hill", label: "The shore, after the gifts" },
+  { key: "fork", label: "The fork: farm or town" },
   { key: "farm", label: "The farm gate" },
   { key: "ship", label: "Telemachus’s ship" },
   { key: "reunion", label: "The reunion" },
@@ -165,6 +213,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "courtyard", label: "The court" },
   { key: "trusted", label: "The court, if Eumaeus knows you" },
   { key: "hall", label: "The foot of the hall" },
+  { key: "straight", label: "The hall, if you went straight there" },
 ].filter((s) => s.key in moments);
 
 /** Opens the page at one of those starts. It has its own save, so the real journey stays. */

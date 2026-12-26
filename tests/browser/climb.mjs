@@ -1143,6 +1143,66 @@ async function roadUpToTown() {
   assert.deepEqual(v.errors, []);
 }
 
+/** Issue #92: the road to town is open from the beach on. He can turn round on
+ * it, and nothing stops him either way. */
+async function farmOrTown() {
+  const v = await visit();
+  await v.open("fork");
+  const out = await v.go(52, -9.4);
+  assert.notEqual(out.stopped, "speech", "a box stopped him at the fork");
+  assert.ok(out.at.x > 51, `he got no further than ${out.at.x}`);
+  await v.until("the road alone", "climb.facts().early", 10);
+  assert.ok(out.seen.some((words) => /my own house/.test(words)));
+  assert.equal(await v.p.isHidden("#end"), true);
+  await v.capture("92-1-alone");
+  // Back again, and the farm is still there for him.
+  await v.go(36, -5.2);
+  await v.until("turned back", "!climb.facts().set_out", 10);
+  const kept = await v.facts();
+  assert.ok(kept.turned_back && !kept.early && !kept.ended);
+  await v.go(19.5, -42);
+  await v.until("the dogs", "climb.facts().met_dogs", 40);
+  await v.talk(0);
+  await v.until("the bread", "climb.facts().welcomed", 20);
+  // After the welcome he may still leave, and no card comes up.
+  await v.pass(20);
+  await v.go(52, -9.4);
+  await v.until("the road again", "climb.facts().early", 30);
+  await v.pass(4);
+  assert.equal(await v.p.isHidden("#end"), true);
+  assert.equal((await v.facts()).ended, "");
+  // On up to the spring, where nobody is beside him.
+  const spring = await v.go(60.8, -30);
+  assert.equal(spring.stopped, "speech");
+  assert.match((await v.beat()).words, /not even another scoundrel/);
+  assert.deepEqual(v.errors, []);
+}
+/** Straight to the hall: his son's place is empty, and the stool staggers him. */
+async function straightToTheHall() {
+  const v = await visit();
+  await v.open("straight");
+  await v.go(6.5, -83.4);
+  await v.until("the hall", "climb.facts().in_hall", 30);
+  await v.until("the empty place", "/place by the door/.test(climb.beat()?.words)", 40);
+  await v.shown("92-2-empty-place");
+  await v.until("the danger", "climb.facts().heard", 20);
+  await v.go(6.5, -86);
+  await v.until("the bread", "climb.facts().fed", 40);
+  await v.pass(16);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  await v.talk(0);
+  await v.until("the stagger", "/I stagger/.test(climb.beat()?.words)", 20);
+  await v.pass(0.4);
+  await v.shown("92-3-stagger");
+  assert.equal((await v.facts()).met_prince, false);
+  await v.until("the end of it", "!climb.beat()", 40);
+  await v.seek("Speak to the maid by the stair", 14);
+  await v.until("the card", "!document.getElementById('end').hidden", 70);
+  assert.match(await v.p.textContent("#comes"), /Your son isn’t home/);
+  assert.deepEqual(v.errors, []);
+}
+
 /** A journey saved when the story stopped at Argos goes on into the court. */
 async function savedAtArgos() {
   const v = await visit({
@@ -1914,6 +1974,8 @@ async function pages() {
 // Seconds each takes alone, where it is much more than eight. They only
 // keep the shares even, so nothing breaks when they are out of date.
 const SECONDS = {
+  straightToTheHall: 26,
+  farmOrTown: 24,
   byRoad: 32,
   theIntro: 32,
   linksOnward: 28,
@@ -1955,6 +2017,8 @@ try {
     strangerToHisSon,
     roadToTown,
     roadUpToTown,
+    farmOrTown,
+    straightToTheHall,
     savedAtArgos,
     upTheTown,
     theCourtAndTheHall,
