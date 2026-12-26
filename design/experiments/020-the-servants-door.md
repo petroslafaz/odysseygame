@@ -14,7 +14,7 @@ Trusted means the *trusted household* ending, where Eumaeus and Telemachus both 
 
 | Beat | By the servants’ door, with a friend | By the front | Label |
 | --- | --- | --- | --- |
-| The court | Eumaeus says he will go round by the kitchen, and waits beside the servants’ door. | He stays by the front threshold. | *Inference* |
+| The court | Eumaeus says he will be at the servants’ door, left of the porch, and waits beside it. | He says the hall is straight ahead, goes in front and waits by the way in. | Going ahead of the beggar is *Homer* (Od. 17). The rest is *inference* |
 | The servants’ door | He draws Odysseus in, and shows him two maids: the queen’s, and Melantho, who tells Melanthius everything. | A kitchen servant has the doorway, and sends beggars round to the front. | *Invented* |
 | Coming in | No one turns round. | Every man turns and the talk stops. Eurymachus mocks him. Amphinomus tells him to stop. | The two men’s manners are *Homer* (Od. 18), met a book early (*inference*) |
 | The bread | One of the men gives it, without looking. | Amphinomus gives it, and wishes him better luck. | *Homer* (Od. 18), moved |
@@ -55,7 +55,11 @@ Both are in the pause menu’s list, and neither touches the real journey.
 
 `tests/logic/climb.test.mjs` plays the court and hall after all five endings, by each way in, with the right maid and the wrong one. In `tests/browser/climb.mjs`, `theServantsDoor` walks in with Eumaeus, and `theFrontAndTheWrongMaid` is sent round, stared at, and speaks to Melantho.
 
-Nobody has played it yet.
+Petros played it on his phone on 26 December: “Feels too busy”, with “no clarity what to do”. So:
+
+- Odysseus now says why he is going in as soon as he is in the court, and Eumaeus says where. Before, his reason only came up at the tables.
+- After the bread, he notices that only Antinous hasn’t given, and where he sits (*Homer*, Od. 17).
+- One woman is left at the mill (*Homer*, Od. 20), a little further from the kitchen, and one goat is tied up.
 
 ## Questions for the player
 

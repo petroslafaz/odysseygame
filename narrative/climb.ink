@@ -887,6 +887,8 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // the beggar standing like a rock; the suitors' "if he is a god"; Telemachus
 // shaking with feeling and not moving; Penelope hearing of it and wanting the
 // stranger, who asks her to wait until dusk (Od. 17.336 to 17.606).
+// Homer: Eumaeus goes in first and the beggar follows (Od. 17), and one woman is
+// still grinding when the others have finished (Od. 20).
 // Inference: Eumaeus stays by the door, the court and the hall as they are laid out.
 //
 // The servants' door (issue #81). Whoever Eumaeus and Telemachus both know finds
@@ -909,12 +911,16 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 === court ===
 ~ in_court = true
 My own court. I laid these stones, and strangers have walked on them for twenty years. # sight
-Meat on the air, and a voice somewhere calling for wine that no one brings. # sight
 {
 - trusted():
-    I’ll go round by the kitchen, old man. Nobody minds a swineherd there. # aside:Eumaeus
+    I’ll be at the servants’ door, left of the porch. Come in that way, and no one will turn round. # aside:Eumaeus
 - not early:
-    Go in as you came: a beggar, asking. I’ll stay by the door, where a swineherd belongs. # aside:Eumaeus
+    The hall is straight ahead, up the step. I’ll go first and wait by the door. Come in after me, and beg. # aside:Eumaeus
+}
+{ ended == "missed" or ended == "":
+    They are all in there at my tables. I’ll go in with my wallet open, and see what kind of men they are. # sight
+- else:
+    My son is in there, and so are they. I’ll go in with my wallet open, and see what kind of men they are. # sight
 }
 ->->
 
@@ -939,12 +945,12 @@ I could throw it past that mark with my eyes shut. An old beggar couldn’t. # s
 
 === beasts_seen ===
 ~ saw_beasts = true
-Goats tied up for tonight’s meat. Mine, every one. # sight
+A goat tied up for tonight’s meat. One of mine, like all the others. # sight
 ->->
 
 === quern_seen ===
 ~ saw_quern = true
-The women at the mill. There is barley to grind for more than a hundred men. # sight
+One woman still at the mill. There is barley to grind for more than a hundred men. # sight
 Zeus, let this be the last meal they eat in this house. # aside:Grinding woman
 ->->
 
@@ -1057,7 +1063,8 @@ Athena’s word was to go round the tables with my wallet open, and find out whi
 - else:
     Here, father. I hope your luck turns. # aside:Amphinomus
 }
-The wallet fills. Every man gives, with an easy hand, from what is mine. # sight
+The wallet fills. They give with an easy hand, from what is mine. # sight
+Only one hasn’t given: Antinous, at the far end of the table across from my son. # sight
 ->->
 
 === footstool ===

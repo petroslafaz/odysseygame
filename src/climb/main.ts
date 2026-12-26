@@ -1255,11 +1255,16 @@ function escort(dt: number, speaks: boolean) {
     // For a man he knows, he waits at the servants' door instead, and once
     // they have both gone in that way he stands guard in it.
     waits = facts.in_court && playingName !== "court" && trusted(facts),
+    // Anyone else he goes ahead of, as in Homer, and stands by the way in.
+    leads =
+      facts.in_court &&
+      !trusted(facts) &&
+      (inside || (inCourt(pos) && playingName !== "court")),
     behind = waits
       ? inside && facts.told && playingName !== "passage"
         ? doorAt
         : besideDoor
-      : inside
+      : leads
       ? { x: home.x + 2.8, z: home.z - 2.9 }
       : atDoors
       ? { x: pos.x + 1.9, z: pos.z + 0.7 }
@@ -1267,7 +1272,7 @@ function escort(dt: number, speaks: boolean) {
           x: pos.x - 1.7 * sin(turn) + 1.2 * Math.cos(turn),
           z: pos.z - 1.7 * Math.cos(turn) - 1.2 * sin(turn),
         },
-    close = !inside && !waits && far(p, pos) < (talking() ? 2.6 : 2.3);
+    close = !leads && !waits && far(p, pos) < (talking() ? 2.6 : 2.3);
   const gone = close
     ? 0
     : trails(
@@ -1773,7 +1778,7 @@ for (const type of ["pointerup", "touchend", "click", "keyup"])
   addEventListener(type, touched, true);
 document.addEventListener(
   "visibilitychange",
-  () => audible && sound.rest(document.hidden),
+  () => sound.away(document.hidden),
 );
 let leaving = false;
 function reopen(kept?: object) {
@@ -2082,6 +2087,7 @@ if (checking)
         melanthius: { x: set.court.melanthius.x, z: set.court.melanthius.z },
         eumaeus: { x: swineherd.root.position.x, z: swineherd.root.position.z },
         stool: courtDid,
+        heads: set.court.heads(),
         maid: { x: set.court.maid.x, z: set.court.maid.z },
         pourer: { x: set.court.pourer.x, z: set.court.pourer.z },
       }),

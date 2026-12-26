@@ -24,14 +24,23 @@ export function levels({ him, still, indoors, hearth }: Heard) {
     edge = Math.exp(-inland / 7),
     high = clamp((him.y - 2) / 11),
     fire = Math.exp(-far(him, hearth) / 5),
+    // Walls and roofs keep the wind off him in the town and in his own house.
+    sheltered = him.z < -62 ? 0.25 : 1,
     lookout = far(him, overlook) < 3.4 && still > 0.8;
   return {
     // The hill shuts the surf out, but under the headland it breaks close by.
     sea:
       far(him, headland) < 3
         ? 0.55
-        : Math.exp(-0.1 * inland - 0.09 * Math.max(0, him.y)),
-    wind: indoors ? 0 : high * (0.3 + 0.7 * edge) * (1 - 0.8 * fire),
+        : // Up the hill it is gone, not just faint.
+          clamp(
+            1.04 * Math.exp(-0.1 * inland - 0.09 * Math.max(0, him.y)) - 0.04,
+          ),
+    // Gusts sound like surf from far off, so away from the edge the wind is
+    // hardly there. Otherwise he seems to hear the sea wherever he goes.
+    wind: indoors
+      ? 0
+      : high * (0.05 + 0.95 * edge) * (1 - 0.8 * fire) * sheltered,
     spring: indoors ? 0.25 : Math.exp(-far(him, pool) / 4.5),
     fire,
     // The wind brings the suitors' music down from the house.
@@ -49,12 +58,13 @@ let hill: GainNode | undefined;
 function open(): Desk | undefined {
   const mix = mixer();
   if (!mix) return undefined;
-  if (!hill) {
+  // A new sound after he left the page needs a new one of these.
+  if (hill?.context !== mix.ctx) {
     hill = mix.ctx.createGain();
     hill.gain.value = 1.7;
     hill.connect(mix.out);
   }
-  return { ctx: mix.ctx, out: hill };
+  return { ctx: mix.ctx, out: hill! };
 }
 let noise: AudioBuffer | undefined;
 function hiss({ ctx }: Desk) {
@@ -193,7 +203,10 @@ export function ambience() {
   return (heard: Heard) => {
     const desk = open();
     if (!desk) return;
-    if (!wind) lasting(desk);
+    if (wind?.context !== desk.ctx) {
+      lasting(desk);
+      bells.length = spark = 0;
+    }
     const { him, t, gone, goats, hearth } = heard,
       now = desk.ctx.currentTime,
       at = levels(heard),

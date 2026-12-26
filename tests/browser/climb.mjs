@@ -579,6 +579,79 @@ async function evenly() {
   assert.deepEqual(v.errors, []);
 }
 
+async function soundAfterLeaving() {
+  const context = await phone({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  // An iPhone that never gives the sound back once the page has been left.
+  await context.addInitScript(() => {
+    const Real = window.AudioContext;
+    window.made = [];
+    window.AudioContext = class extends Real {
+      dead = false;
+      constructor() {
+        super();
+        window.made.push(this);
+      }
+      get state() {
+        return this.dead ? "interrupted" : super.state;
+      }
+      resume() {
+        return this.dead ? new Promise(() => {}) : super.resume();
+      }
+    };
+    let hidden = false;
+    Object.defineProperty(document, "hidden", { get: () => hidden });
+    window.leave = (kills) => {
+      hidden = true;
+      document.dispatchEvent(new Event("visibilitychange"));
+      if (kills) window.made.at(-1).dead = true;
+      hidden = false;
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+  });
+  const p = await context.newPage(),
+    errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto(url);
+  await p.waitForSelector("body.ready");
+  const heard = (on) =>
+    p.waitForFunction((on) => {
+      climb.draw();
+      return document.getElementById("audio").ariaPressed === String(on);
+    }, on);
+  const made = () => p.evaluate(() => window.made.length);
+  await p.tap("#audio");
+  await heard(true);
+  // Where the sound does come back, nothing is started again.
+  await p.evaluate(() => leave(false));
+  await heard(true);
+  assert.equal(await made(), 1);
+  // Where it doesn't, the button says so, and turns it on again.
+  await p.evaluate(() => leave(true));
+  await heard(false);
+  await p.tap("#audio");
+  await heard(true);
+  assert.equal(await made(), 2);
+  // A touch anywhere does the same.
+  await p.evaluate(() => leave(true));
+  await heard(false);
+  await p.touchscreen.tap(200, 420);
+  await heard(true);
+  assert.equal(await made(), 3);
+  // Off stays off after leaving, and can still be turned on.
+  await p.tap("#audio");
+  await heard(false);
+  await p.evaluate(() => leave(true));
+  await p.touchscreen.tap(200, 420);
+  await heard(false);
+  await p.tap("#audio");
+  await heard(true);
+  assert.deepEqual(errors, []);
+}
+
 async function strictPhone() {
   const context = await phone({
     viewport: { width: 390, height: 780 },
@@ -997,13 +1070,28 @@ async function theCourtAndTheHall() {
   await v.pass(3);
   assert.equal((await v.facts()).in_court, true);
   await v.capture("court-1-gate");
+  // He hears where to go and why, and then Eumaeus goes ahead to the way in.
+  const told = [];
+  for (let i = 0; i < 24; i++) {
+    await v.pass(1);
+    const b = await v.beat();
+    if (b) told.push(b.words);
+  }
+  assert.ok(told.some((words) => /straight ahead/.test(words)));
+  assert.ok(told.some((words) => /My son is in there/.test(words)));
+  await v.until(
+    "Eumaeus by the way in",
+    "Math.hypot(climb.court().eumaeus.x - 9.3, climb.court().eumaeus.z + 80.9) < 0.8",
+    20,
+  );
+  await v.shown("court-1b-the-way-in");
   // The court is there to be explored. Nothing seen in it stops him.
   for (const [x, z, fact] of [
     [9.9, -76.4, "saw_altar"],
     [13.1, -74, "saw_game"],
     [2.9, -74.8, "saw_discus"],
     [-1.5, -73.4, "saw_beasts"],
-    [2.7, -78, "saw_quern"],
+    [3.9, -78, "saw_quern"],
   ]) {
     const walk = await v.go(x, z);
     assert.notEqual(walk.stopped, "speech", `a box stopped him for ${fact}`);
@@ -1059,7 +1147,7 @@ async function theServantsDoor() {
   const v = await visit();
   await v.open("trusted");
   await v.pass(9);
-  // He is there to be seen from the court, without a word about where to go.
+  // He is there to be seen from the court, where he said he would be.
   await v.go(3, -79);
   await v.pass(5);
   const waiting = (await v.p.evaluate(() => climb.court())).eumaeus;
@@ -1145,6 +1233,39 @@ async function theFrontAndTheWrongMaid() {
   await v.shown("front-5-the-queens-maid");
   await v.until("the card", "!document.getElementById('end').hidden", 40);
   assert.match(await v.p.textContent("#comes"), /Melanthius knows/);
+  assert.deepEqual(v.errors, []);
+}
+
+/** No two people in the house stand or sit so close that their heads become one. */
+async function headsApart() {
+  const v = await visit();
+  await v.open("hall");
+  await v.pass(1);
+  await v.p.evaluate(() => climb.set({ in_hall: true, fed: true, saw_pourer: true }));
+  const close = await v.p.evaluate(() => {
+    const least = {};
+    for (let i = 0; i < 120; i++) {
+      climb.pass(0.25);
+      if (i < 24) continue; // Melanthius is still on his way in
+      const heads = climb.court().heads;
+      heads.forEach((a, m) =>
+        heads.slice(m + 1).forEach((b, n) => {
+          const d = Math.hypot(...a.at.map((x, k) => x - b.at[k])),
+            pair = `${m} ${a.who}, ${m + n + 1} ${b.who}`;
+          least[pair] = Math.min(least[pair] ?? 9, d);
+        }),
+      );
+    }
+    return Object.entries(least).filter(([, d]) => d < 0.9);
+  });
+  assert.deepEqual(close, []);
+  // The sea stays at the shore, and the wind doesn't stand in for it up here.
+  const air = await v.p.evaluate(() => climb.hears());
+  assert.equal(air.sea, 0);
+  assert.ok(air.wind < 0.05, `wind ${air.wind}`);
+  await v.p.evaluate(() => climb.put(13.1, -76.5));
+  await v.pass(4);
+  await v.shown("court-6-stones");
   assert.deepEqual(v.errors, []);
 }
 
@@ -1560,6 +1681,7 @@ try {
     theServantsDoor,
     theFrontAndTheWrongMaid,
     walkingOnWhileTheySpeak,
+    headsApart,
     whatTheLaneSaw,
     whatTheSpringSaw,
     settingOut,
@@ -1571,6 +1693,7 @@ try {
     sureFooted,
     evenly,
     strictPhone,
+    soundAfterLeaving,
     pages,
   ];
   const only = process.argv.slice(2);

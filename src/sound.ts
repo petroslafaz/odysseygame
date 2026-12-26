@@ -1,8 +1,21 @@
 // Filtered surf with a slow, overlapping swell and occasional bird calls.
 let ctx: AudioContext, vol: GainNode, sea: GainNode;
 let enabled = false;
+// An iPhone can stop the sound for good when he leaves the page, and still take
+// every request to go on without an answer. Until the clock is seen to move
+// again after that, it counts as lost, and his next touch starts a new one.
+let lost = false,
+  stoppedAt = 0,
+  birds = 0;
 function init() {
   ctx = new AudioContext();
+  lost = false;
+  nextGrunt = nextNote = lastCue = 0;
+  const mine = ctx;
+  // A phone call or Siri stops it too, and the page stays in view.
+  ctx.onstatechange = () => {
+    if (ctx === mine && (mine.state as string) === "interrupted") loses();
+  };
   vol = ctx.createGain();
   vol.gain.value = 0;
   vol.connect(ctx.destination);
@@ -33,7 +46,7 @@ function init() {
     swell.start();
     src.start();
   }
-  setInterval(() => {
+  birds ||= window.setInterval(() => {
     if (!enabled || document.hidden) return;
     for (let i = 0; i < 3; i++) {
       const o = ctx.createOscillator(),
@@ -51,20 +64,51 @@ function init() {
     }
   }, 12700);
 }
+function loses() {
+  lost = true;
+  stoppedAt = ctx.currentTime;
+}
+/** The page is out of sight, or back in it. */
+export function away(hidden: boolean) {
+  if (!ctx) return;
+  if (hidden) {
+    loses();
+    ctx.suspend().catch(() => {});
+    return;
+  }
+  // It may have gone on for a moment out of sight. Count from here.
+  if (lost) stoppedAt = ctx.currentTime;
+  if (enabled) ctx.resume().catch(() => {});
+}
+/** Everything again from the start, in the middle of his touch. */
+function renew() {
+  const old = ctx;
+  init();
+  old.close().catch(() => {});
+  vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.18);
+}
 export function toggle() {
   if (!ctx) init();
   enabled = !enabled;
-  ctx.resume();
+  if (enabled && !sounding() && lost) renew();
+  ctx.resume().catch(() => {});
   vol.gain.setTargetAtTime(enabled ? 0.8 : 0, ctx.currentTime, 0.18);
   return enabled;
 }
 /** Where to plug in more sounds, or nothing while the sound is off. */
 export const mixer = () => (sounding() ? { ctx, out: vol } : undefined);
 /** Asked for, and really playing. A phone can refuse the first request. */
-export const sounding = () => enabled && ctx.state === "running";
+export const sounding = () => {
+  if (!enabled || ctx.state !== "running") return false;
+  // The clock moves, so it really came back.
+  if (lost && ctx.currentTime > stoppedAt + 0.05) lost = false;
+  return !lost;
+};
 /** Ask again. Only a touch the phone accepts will be answered. */
 export function wake() {
-  if (enabled && !sounding()) ctx.resume().catch(() => {});
+  if (!enabled || sounding()) return;
+  if (lost) renew();
+  ctx.resume().catch(() => {});
 }
 /** Sleeps with the page and wakes with it. */
 export function rest(asleep: boolean) {
