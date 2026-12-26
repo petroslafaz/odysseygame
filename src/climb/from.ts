@@ -90,6 +90,26 @@ const palace: Moment = {
   x: 26.4,
   z: -74.8,
 };
+// Through the gate, in the court, with the stable doors behind him.
+const courtyard: Moment = {
+  facts: { ...palace.facts, at_palace: true },
+  lived: [...palace.lived, "argos"],
+  x: 6.5,
+  z: -74.4,
+};
+// In the court after the wine and the herald, at the foot of the porch.
+const hall: Moment = {
+  facts: {
+    ...courtyard.facts,
+    in_court: true,
+    met_medon: true,
+    met_jars: true,
+    jug: "given",
+  },
+  lived: [...courtyard.lived, "court", "jug", "medon", "jars"],
+  x: 6.5,
+  z: -80.4,
+};
 const moments: Record<string, Moment> = {
   hill,
   farm,
@@ -100,6 +120,8 @@ const moments: Record<string, Moment> = {
   entrance,
   town,
   palace,
+  courtyard,
+  hall,
 };
 
 /** The starts the pause menu offers, in the order of the journey. */
@@ -113,6 +135,8 @@ export const starts: { key: string; label: string }[] = [
   { key: "entrance", label: "The town entrance" },
   { key: "town", label: "Inside the town wall" },
   { key: "palace", label: "Below the stable doors" },
+  { key: "courtyard", label: "The court" },
+  { key: "hall", label: "The foot of the hall" },
 ].filter((s) => s.key in moments);
 
 /** Opens the page at one of those starts. It has its own save, so the real journey stays. */

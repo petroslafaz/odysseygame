@@ -122,8 +122,10 @@ function terraces(env: T.Group) {
     );
   }
 }
-// The hill study builds the court without its flat grounds.
-export function build(grounds = true) {
+// The hill study builds the court without its flat grounds. The climb does too,
+// and moves its gate to the middle of its own way in, with no lean-to inside,
+// because on the hill the old hound lies outside (`hill`).
+export function build(grounds = true, hill = false) {
   const env = group(scene, 0, top, 0);
   if (grounds) terraces(env);
   for (let x = 23; x < 44; x++)
@@ -302,6 +304,7 @@ export function build(grounds = true) {
       cyl(table, gold, -0.46, 1.46, z + 0.23, 0.167, 0.164, 0.044);
     }
   }
+  if (!hill) {
   // Lean-to by the stable doors. Argos rests on old straw outside.
   wall(38.7, -48.29, 5.13, 2.5);
   for (let j = 0; j < 12; j++)
@@ -360,10 +363,11 @@ export function build(grounds = true) {
       0.033,
       j,
     );
+  }
   // Courtyard garden, kitchen jars and the lamps by the feast.
   for (let i = 0; i < 19; i++) {
     const x = 24 + i;
-    if (x >= 30 && x <= 34) continue;
+    if (hill ? x >= 32 && x <= 35 : x >= 30 && x <= 34) continue;
     box(env, choose(stones), x, 0.46, -41.54, 0.98, 0.91, 0.79);
     for (let j = 0; j < 5; j++)
       ball(

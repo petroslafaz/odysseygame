@@ -52,6 +52,25 @@ export const FACTS = {
   met_lad: false,
   saw_hall: false,
   at_palace: false,
+  in_court: false,
+  jug: "",
+  met_medon: false,
+  met_jars: false,
+  vouched: false,
+  in_hall: false,
+  met_prince: false,
+  fed: false,
+  stood: "",
+  struck: false,
+  word_sent: false,
+  saw_altar: false,
+  saw_game: false,
+  saw_discus: false,
+  saw_beasts: false,
+  saw_quern: false,
+  saw_window: false,
+  saw_store: false,
+  by_passage: false,
 };
 export type Facts = typeof FACTS;
 export type SceneName =
@@ -93,7 +112,24 @@ export type SceneName =
   | "baker"
   | "lad"
   | "upper"
-  | "argos";
+  | "argos"
+  | "court"
+  | "jug"
+  | "medon"
+  | "jars"
+  | "hall"
+  | "prince"
+  | "bread"
+  | "footstool"
+  | "altar"
+  | "draughts"
+  | "discus"
+  | "beasts"
+  | "quern"
+  | "window"
+  | "store"
+  | "passage"
+  | "word";
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */
   kind: "speech" | "aside" | "sight";

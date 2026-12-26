@@ -35,46 +35,15 @@ export function palaceAbove() {
     box(g, "#fff3dc", x, up + h + 0.12, z, w + 0.5, 0.26, d + 0.5);
     box(g, "#d9a566", x, up + h + 0.27, z, w - 0.3, 0.08, d - 0.3);
   };
-  // The great hall, the upper rooms behind, a wing on each side.
-  block(0, -3, 8.4, 6, 4.2);
-  block(-0.6, -5.2, 6.2, 3.6, 2.8, 4.2);
-  block(-7, -1.4, 4.4, 8.6, 3);
-  block(7, -1.8, 4.4, 7.8, 3.3);
-  block(7.4, -4.2, 3, 3.2, 1.9, 3.3);
-  const column = (x: number, z: number, h: number, up = 0) => {
-    cyl(g, "#c23b2a", x, up + h / 2, z, 0.3, 0.22, h, 10);
-    cyl(g, "#2b2a3d", x, up + h - 0.1, z, 0.42, 0.34, 0.24, 10);
-    cyl(g, "#ffe9c6", x, up + 0.08, z, 0.34, 0.36, 0.16, 10);
-  };
-  box(g, "#fff3dc", 0, 3.62, 1.2, 8, 0.34, 2.6);
-  box(g, "#2f7f8a", 0, 3.38, 2.42, 8, 0.2, 0.12);
-  for (const x of [-3, -1.05, 1.05, 3]) column(x, 2.1, 3.4);
-  box(g, "#3a2020", 0, 1.35, 0.03, 1.9, 2.7, 0.1);
-  for (const x of [-2.6, -0.6, 1.4])
-    box(g, "#4b2d3b", x, 5.7, -3.36, 0.8, 1.1, 0.08);
-  for (const x of [-8, -6.2, 6.2, 8])
-    box(g, "#4b2d3b", x, 1.8, x < 0 ? 2.94 : 2.14, 0.6, 0.9, 0.08);
-  // Court wall and its gate.
-  for (let i = 0; i < 26; i++) {
-    const x = -10.6 + i * 0.85;
-    if (Math.abs(x) < 1.5) continue;
-    for (let k = 0; k < 3; k++)
-      box(
-        g,
-        choose(rocks),
-        x + (k % 2) * 0.3,
-        0.3 + k * 0.55,
-        6.4,
-        0.86,
-        0.56,
-        0.7,
-        rand(-0.04, 0.04),
-      );
-  }
+  // The upper rooms behind the hall. The court and the hall themselves are the
+  // old game's, moved up here (court.ts).
+  block(0, -21.2, 14, 4.4, 2.8, 4.2);
+  // Her window, with the shutter half open.
+  box(g, "#4b2d3b", 4.5, 5.9, -18.95, 0.9, 1, 0.1);
+  box(g, "#8a4f2e", 4.05, 5.9, -18.88, 0.4, 1.05, 0.07);
+  // The piers of the gate.
   for (const s of [-1, 1]) {
     box(g, "#fff3dc", s * 1.55, 1.3, 6.4, 0.7, 2.7, 0.9);
-    for (let i = 0; i < 9; i++)
-      box(g, choose(rocks), s * 10.4, 0.7, 6 - i * 0.85, 0.7, 1.6, 0.84);
   }
   box(g, "#b5472d", 0, 2.75, 6.4, 4, 0.36, 1);
   for (const [x, z, h] of [
@@ -85,7 +54,7 @@ export function palaceAbove() {
     [12.6, 1.4, 5.6],
     [11.4, -5.4, 7],
   ])
-    cypress(home.x + x, home.z + z, h, ground(home.x + x, home.z + z) - 0.1);
+    cypress(home.x + x * 1.04, home.z + z, h, ground(home.x + x, home.z + z) - 0.1);
   // The town under it: white walls stepping down the hill.
   for (let i = 0; i < 15; i++) {
     const x = home.x + 15 + (i % 5) * 4.1 + rand(-0.6, 0.6),
@@ -121,11 +90,11 @@ export function palaceAbove() {
   return (t: number) =>
     puffs.forEach((m, i) => {
       const u = (t * 0.035 + i / 16) % 1,
-        side = i % 2 ? 6.4 : 0.6;
+        side = i % 2 ? 4.4 : -8;
       m.position.set(
         home.x + side + u * 6 + 0.4 * sin(t * 0.5 + i),
         y + 6 + u * 13,
-        home.z - 4,
+        home.z - 13,
       );
       m.scale.setScalar(sin(Math.min(1, u * 1.1) * Math.PI) * (0.5 + u * 1.7));
     });

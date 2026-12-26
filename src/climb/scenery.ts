@@ -32,6 +32,7 @@ import { offering } from "../story/gifts";
 import { homecoming } from "../story/return";
 import type { Chapter } from "../story/story";
 import { palaceAbove } from "./home";
+import { court as courtyard } from "./court";
 import { bush, waysides } from "./wayside";
 import { townside } from "./town";
 import { upperTown } from "./upper";
@@ -147,7 +148,8 @@ export function build() {
     for (const o of [...layer.children])
       if (onRoad(o.position.x, o.position.z)) layer.remove(o);
   const town = townside(),
-    upper = upperTown();
+    upper = upperTown(),
+    court = courtyard();
   bake(land);
   breeze();
   for (const o of plants.children)
@@ -160,6 +162,7 @@ export function build() {
     nymphs,
     town,
     upper,
+    court,
     /** Put the chest somewhere: in his arms, or down again. */
     place(p: T.Vector3, angle: number, held: boolean) {
       chest.position.copy(p).sub(giftsMoved);
@@ -413,6 +416,7 @@ function growth() {
     [home.x - 5, home.z + 12, 5],
     [home.x + 4, home.z + 12, 5],
     [home.x, home.z + 3, 12],
+    [home.x, home.z - 10, 13],
     [19.9, -5.4, 3],
     [19.9, -1.6, 3.4],
     [herdAt.x - 5.6, herdAt.z + 0.5, 2],
@@ -574,7 +578,7 @@ function growth() {
       z = rand(-98, 0),
       tall = rand(3, 6.2);
     if (!free(x, z, 0.8) || hides(x, z, tall) || !apart(x, z, 1.5)) continue;
-    if (Math.abs(x - home.x) < 13 && Math.abs(z - home.z) < 9) continue;
+    if (Math.abs(x - home.x) < 13 && Math.abs(z - (home.z - 7)) < 16) continue;
     trees.push([x, z]);
     cypress(x, z, tall, ground(x, z) - 0.05);
     grows(x, z, tall * 0.14, 0.35);

@@ -914,6 +914,30 @@ async function roadUpToTown() {
   assert.deepEqual(v.errors, []);
 }
 
+/** A journey saved when the story stopped at Argos goes on into the court. */
+async function savedAtArgos() {
+  const v = await visit({
+    facts: {
+      revealed: true,
+      climbed: true,
+      welcomed: true,
+      son: "known",
+      ended: "secret",
+      set_out: true,
+      at_town: true,
+      at_palace: true,
+    },
+    finished: true,
+    lived: ["argos"],
+    x: 22,
+    z: -72,
+  });
+  assert.equal((await v.facts()).at_palace, true);
+  await v.pass(2);
+  assert.equal(await v.p.isHidden("#end"), true, "the old card came back");
+  assert.deepEqual(v.errors, []);
+}
+
 /** Up through the town to the stable doors (issue #71): one walk, no box, and
  * a card only after Argos. */
 async function upTheTown() {
@@ -942,11 +966,74 @@ async function upTheTown() {
   assert.equal((await v.facts()).at_palace, false, "not met by walking past");
   await v.seek("Look at the old hound", 8);
   await v.until("Argos", "climb.facts().at_palace", 20);
-  await v.until("the last card", "!document.getElementById('end').hidden", 70);
-  assert.equal((await v.p.evaluate(() => climb.upper())).cue, "dies");
-  assert.match(await v.p.textContent("#ending"), /^The stable doors/);
-  assert.match(await v.p.textContent("#comes"), /courtyard/);
-  assert.equal(await v.p.isHidden("#setout"), true);
+  await v.until("Argos dying", "climb.upper().cue === 'dies'", 70);
+  // The hound is no longer the end. The court is next, and no card comes.
+  await v.pass(8);
+  assert.equal(await v.p.isHidden("#end"), true);
+  assert.deepEqual(v.errors, []);
+}
+
+/** The court and the hall (issue #77): the jug, Eumaeus at
+ * the threshold, the stool, the maid, and a card only at the end. */
+async function theCourtAndTheHall() {
+  const v = await visit();
+  await v.open("courtyard");
+  await v.pass(3);
+  assert.equal((await v.facts()).in_court, true);
+  await v.capture("court-1-gate");
+  // The court is there to be explored. Nothing seen in it stops him.
+  for (const [x, z, fact] of [
+    [9.9, -76.4, "saw_altar"],
+    [13.1, -74, "saw_game"],
+    [2.9, -74.8, "saw_discus"],
+    [-1.5, -73.4, "saw_beasts"],
+    [2.7, -78, "saw_quern"],
+  ]) {
+    const walk = await v.go(x, z);
+    assert.notEqual(walk.stopped, "speech", `a box stopped him for ${fact}`);
+    await v.until(fact, `climb.facts().${fact}`, 30);
+    await v.capture(`court-2-${fact.slice(4)}`);
+  }
+  // The jug goes from the kitchen to the jars, and Melanthius forgets him.
+  await v.seek("Take the jug", 20);
+  await v.until("the jug", "climb.facts().jug === 'carried'", 30);
+  const carried = await v.p.evaluate(() => climb.court());
+  assert.equal(carried.jug.shown, true);
+  await v.capture("court-3-jug");
+  const jars = await v.go(11.6, -79);
+  assert.notEqual(jars.stopped, "speech", "a box stopped him with the wine");
+  await v.until("the wine given", "climb.facts().jug === 'given'", 30);
+  // He takes it in by the ash threshold, never through the wall beside it.
+  for (let i = 0; i < 40; i++) {
+    const m = (await v.p.evaluate(() => climb.court())).melanthius;
+    const atWall = Math.abs(m.z + 82.1) < 0.3;
+    assert.ok(
+      !atWall || (m.x > 4.6 && m.x < 8.2),
+      `Melanthius in the wall at ${m.x}, ${m.z}`,
+    );
+    await v.pass(0.3);
+  }
+  // Through the ash threshold, and Eumaeus stays outside.
+  await v.go(6.5, -83.4);
+  await v.until("the hall", "climb.facts().in_hall", 30);
+  await v.go(6.5, -86);
+  await v.pass(5);
+  const inside = await v.p.evaluate(() => climb.court());
+  assert.ok(inside.eumaeus.z > -82.4, "Eumaeus stays by the threshold");
+  await v.capture("court-4-hall");
+  // The tables, and then Antinous.
+  await v.until("the bread", "climb.facts().fed", 30);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  await v.talk(0);
+  await v.until("the stool", "climb.court().stool === 'stool'", 20);
+  await v.capture("court-5-stool");
+  await v.until("the stool thrown", "climb.facts().struck", 20);
+  assert.equal(await v.p.isHidden("#end"), true);
+  await v.seek("Speak to the maid", 14);
+  await v.until("the card", "!document.getElementById('end').hidden", 70);
+  assert.match(await v.p.textContent("#ending"), /^The queen’s word/);
+  assert.match(await v.p.textContent("#continued"), /To be continued/);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1187,7 +1274,9 @@ try {
     strangerToHisSon,
     roadToTown,
     roadUpToTown,
+    savedAtArgos,
     upTheTown,
+    theCourtAndTheHall,
     whatTheLaneSaw,
     whatTheSpringSaw,
     settingOut,
