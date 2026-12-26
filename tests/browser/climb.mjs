@@ -1486,6 +1486,27 @@ async function headsApart() {
   assert.deepEqual(v.errors, []);
 }
 
+/** Issue #28: gold left on the beach is in Antinous's hand, and he says so. */
+async function goldLeftBehind() {
+  const v = await visit();
+  await v.open("goldhall");
+  await v.go(6.5, -83.4);
+  await v.until("the hall", "climb.facts().in_hall", 40);
+  await v.pass(24);
+  await v.go(6.5, -86);
+  await v.until("the bread", "climb.facts().fed", 30);
+  await v.until("his cup", "climb.beat()?.words.includes('gold cup')", 30);
+  await v.shown("gold-1-his-cup");
+  await v.pass(5);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  assert.match((await v.beat()).words, /Foreign gold/);
+  await v.shown("gold-2-antinous");
+  await v.talk(1);
+  assert.ok((await v.facts()).struck);
+  assert.deepEqual(v.errors, []);
+}
+
 /** Walking on while someone is still speaking (Codex playtest, PR 88). A friend's
  * guest is still met at the door, and the wrong maid is still heard out. */
 async function walkingOnWhileTheySpeak() {
@@ -2039,6 +2060,7 @@ try {
     theServantsDoor,
     theFrontAndTheWrongMaid,
     walkingOnWhileTheySpeak,
+    goldLeftBehind,
     headsApart,
     laneAfterEnduring,
     laneAfterAnswering,

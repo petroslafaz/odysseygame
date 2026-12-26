@@ -118,7 +118,13 @@ for (const disguised of [true, false])
     [{ tale: true }, /more to that story/],
     [{ claim: "doubted", suspicion: 1, observed: true }, /scar on his leg/],
   ]) {
-    const facts = { ...FACTS, welcomed: true, disguised, ...told };
+    const facts = {
+      ...FACTS,
+      gifts_hidden: true,
+      welcomed: true,
+      disguised,
+      ...told,
+    };
     const visit = () => {
       const scene = perform("farmer", facts),
         opening = scene.next(),
@@ -140,7 +146,7 @@ for (const disguised of [true, false])
   }
 // Nor does he explain the lad twice.
 {
-  const facts = { ...FACTS, welcomed: true, earshot: true };
+  const facts = { ...FACTS, gifts_hidden: true, welcomed: true, earshot: true };
   const [one, two] = [0, 1].map(() => perform("farmer", facts).next().words);
   assert.match(one, /carries every story/);
   assert.notEqual(one, two);
@@ -159,6 +165,7 @@ for (const disguised of [true, false]) {
   if (!share || disguised !== (face === "beggar")) continue;
   const morning = {
     ...FACTS,
+    gifts_hidden: true,
     revealed: true,
     advised: true,
     climbed: true,
@@ -446,6 +453,7 @@ console.log(`farm: ${days} ways to reach the night`);
         if (came === "door" && !friend) continue;
         const facts = {
           ...FACTS,
+          gifts_hidden: true,
           revealed: true,
           climbed: true,
           aged: true,
@@ -495,6 +503,48 @@ console.log(`farm: ${days} ways to reach the night`);
   console.log("court: two ways in, and either can be finished");
 }
 
+// ───────── The Phaeacians' gold (issue #28)
+// Left on the beach, it is in the hall before him, and the house expects a
+// stranger even if he bore the kick in silence. Hidden, nobody mentions it.
+if (!share) {
+  for (const gifts_hidden of [true, false])
+    for (const bore of ["endured", "answered"]) {
+      const facts = {
+        ...FACTS,
+        gifts_hidden,
+        revealed: true,
+        climbed: true,
+        welcomed: true,
+        disguised: true,
+        son: "known",
+        ended: "secret",
+        met_goatherd: true,
+        bore,
+      };
+      const lines = (name) => {
+        const scene = perform(name, facts),
+          said = [];
+        for (let beat; (beat = scene.next());) {
+          said.push(beat.words);
+          if (beat.answers.length) scene.answer(0);
+        }
+        return said.join(" / ");
+      };
+      const left = !gifts_hidden,
+        expected = left || bore === "answered";
+      assert.equal(/foreign gold/i.test(lines("weaver")), left);
+      assert.equal(/stranger was coming/.test(lines("medon")), expected);
+      assert.equal(/Who let you through/.test(lines("jars")), expected);
+      assert.equal(/gold cup in his hand is mine/.test(lines("bread")), left);
+      assert.equal(/Foreign gold/.test(lines("footstool")), left);
+      // It costs him, and he can still go on to the queen's word.
+      lines("word");
+      assert.ok(facts.struck && facts.word_sent);
+      assert.match(recall(facts)("town_card"), /at dusk/);
+    }
+  console.log("gold: talked of only if he left it on the beach");
+}
+
 // ───────── Nobody speaks who isn't there
 // A man who left the farm alone has no Eumaeus with him, from the gate to the
 // queen's word. Everyone else has him, and hears him.
@@ -512,6 +562,7 @@ if (!share) {
         for (const pick of [0, 1]) {
           const facts = {
             ...FACTS,
+            gifts_hidden: true,
             revealed: true,
             climbed: true,
             welcomed: true,

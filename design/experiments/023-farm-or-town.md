@@ -1,4 +1,4 @@
-# 022 · Farm or town
+# 023 · Farm or town
 
 27 December 2026 · Issues #90 and #92 · Rule change · Follows [014, The climb](014-the-climb.md) and [020, The servants’ door](020-the-servants-door.md)
 

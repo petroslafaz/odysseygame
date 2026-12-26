@@ -179,6 +179,12 @@ const hall: Moment = {
   x: 6.5,
   z: -80.4,
 };
+// The same mornings, but he left the Phaeacians' gold on the beach (issue #28).
+const left = (m: Moment): Moment => ({
+  ...m,
+  facts: { ...m.facts, gifts_hidden: false },
+  lived: m.lived.filter((name) => name !== "gifts"),
+});
 const moments: Record<string, Moment> = {
   hill,
   fork,
@@ -195,6 +201,8 @@ const moments: Record<string, Moment> = {
   trusted,
   hall,
   straight,
+  gold: left(town),
+  goldhall: left(hall),
 };
 
 /** The starts the pause menu offers, in the order of the journey. */
@@ -214,6 +222,8 @@ export const starts: { key: string; label: string }[] = [
   { key: "trusted", label: "The court, if Eumaeus knows you" },
   { key: "hall", label: "The foot of the hall" },
   { key: "straight", label: "The hall, if you went straight there" },
+  { key: "gold", label: "Inside the town wall, if you left the gold" },
+  { key: "goldhall", label: "The foot of the hall, if you left the gold" },
 ].filter((s) => s.key in moments);
 
 /** Opens the page at one of those starts. It has its own save, so the real journey stays. */
