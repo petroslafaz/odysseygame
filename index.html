@@ -4358,13 +4358,13 @@ void main() {
 `,`^You must come from very far away. Even in Troy they know the name of Ithaca. `,`#`,`^speaker:Shepherd`,`/#`,`
 `,`^Ithaca! I heard of it in Crete, before I fled … `,`#`,`^speaker:Odysseus`,`/#`,`
 `,`ev`,!0,`/ev`,{"VAR=":`revealed`,re:!0},`^A Cretan now? Even at home you can’t resist a good lie. Look again. `,`#`,`^speaker:Athena `,`/#`,`#`,`^reveal`,`/#`,`
-`,`^I covered the land in mist, so that you couldn’t know it. Now hide your gifts in the cave of the Nymphs, and come to me. `,`#`,`^speaker:Athena`,`/#`,`
+`,`^I hid the land in mist, so you wouldn’t know it. Now hide your gifts in the cave of the Nymphs, and come to me. `,`#`,`^speaker:Athena`,`/#`,`
 `,`ev`,`void`,`/ev`,`->->`,null],gifts:[`ev`,{"VAR?":`climbed`},`/ev`,[{"->":`.^.b`,c:!0},{b:[`
 `,`^I can’t roll that stone alone. `,`#`,`^sight`,`/#`,`
 `,`ev`,`void`,`/ev`,`->->`,{"->":`gifts.4`},null]}],`nop`,`
 `,`ev`,!0,`/ev`,{"VAR=":`gifts_hidden`,re:!0},`^The stone will hold. No one will find them. `,`#`,`^aside:Athena`,`/#`,`
 `,`ev`,`void`,`/ev`,`->->`,null],cave:[`ev`,!0,`/ev`,{"VAR=":`saw_cave`,re:!0},`^I burned offerings to the Nymphs in here, before Troy. The bees never left. `,`#`,`^sight`,`/#`,`
-`,`ev`,`void`,`/ev`,`->->`,null],athena:[[`^Suitors feast in your halls, and Penelope puts them off. Tell no one who you are until they have paid. Not even her. `,`#`,`^speaker:Athena`,`/#`,`
+`,`ev`,`void`,`/ev`,`->->`,null],athena:[[`^Suitors feast in your halls, and Penelope puts them off. Until they pay, tell no one who you are. Not even her. `,`#`,`^speaker:Athena`,`/#`,`
 `,`ev`,!0,`/ev`,{"VAR=":`advised`,re:!0},`^Go first to your swineherd, Eumaeus. He loves you still. I’ll go to Sparta for your son. `,`#`,`^speaker:Athena`,`/#`,`
 `,`ev`,`str`,`^Give me a face no one knows`,`/str`,`/ev`,{"*":`.^.c-0`,flg:4},`ev`,`str`,`^I’ll go as I am`,`/str`,`/ev`,{"*":`.^.c-1`,flg:4},{"c-0":[`
 `,`ev`,!0,`/ev`,{"VAR=":`disguised`,re:!0},`^Then not even your own son will know you. `,`#`,`^aside:Athena`,`/#`,`
@@ -4409,7 +4409,7 @@ void main() {
 `,`^Back! Away with you! Quick thinking, `,`ev`,{"f()":`stranger`},`out`,`/ev`,`^. They nearly tore you to pieces. `,`#`,`^speaker:Eumaeus`,`/#`,`
 `,{"->":`gate.5`},null]}],`nop`,`
 `,`ev`,{"VAR?":`met_boy`},{"VAR?":`disguised`},`!`,`&&`,`/ev`,[{"->":`.^.b`,c:!0},{b:[`
-`,`^The goat boy ran in here shouting that a suitor was coming. You don’t talk like one. There’s bread for you. Zeus watches over strangers. `,`#`,`^speaker:Eumaeus`,`/#`,`
+`,`^The goat boy took you for a suitor. You don’t talk like one. There’s bread for you. Zeus watches over strangers. `,`#`,`^speaker:Eumaeus`,`/#`,`
 `,{"->":`gate.15`},null]}],[{"->":`.^.b`},{b:[`
 `,`^The suitors eat my master’s pigs. Still, there’s bread for you. Zeus watches over strangers. `,`#`,`^speaker:Eumaeus`,`/#`,`
 `,{"->":`gate.15`},null]}],`nop`,`
@@ -4527,7 +4527,7 @@ void main() {
 `,`^I have no bed fit for a king. Take my thick cloak, at least. `,`#`,`^speaker:Eumaeus`,`/#`,`
 `,`^Call me `,`ev`,{"f()":`stranger`},`out`,`/ev`,`^, as you did this morning. But I’ll take the cloak. `,`#`,`^speaker:Odysseus`,`/#`,`
 `,{"->":`night.9`},null]}],[{"->":`.^.b`},{b:[`
-`,`^One cold night outside Troy I had no cloak. Odysseus sent a man running to the ships, and I slept in the cloak he left behind. `,`#`,`^speaker:Odysseus`,`/#`,`
+`,`^One cold night at Troy I had no cloak. Odysseus sent a man off to the ships, and I slept in the cloak he left. `,`#`,`^speaker:Odysseus`,`/#`,`
 `,`^That’s a clever way to ask. Here, take mine for the night. `,`#`,`^speaker:Eumaeus`,`/#`,`
 `,{"->":`night.9`},null]}],`nop`,`
 `,`^He’s gone out to sleep beside the pigs, in the wind. No one told him to. `,`#`,`^sight`,`/#`,`
@@ -4572,7 +4572,7 @@ void main() {
 `,{"->":`.^.^.^.11`},null]}],`nop`,`
 `,`ev`,`str`,`^alone`,`/str`,`/ev`,{"VAR=":`son`,re:!0},`^Go down to my mother, Eumaeus. Tell her I’m safe, and tell no one else. `,`#`,`^speaker:Telemachus`,`/#`,`
 `,`ev`,`str`,`^Tell him about the ship and the weaving`,`/str`,{"VAR?":`heard`},{"VAR?":`weaving`},`&&`,`/ev`,{"*":`.^.c-0`,flg:5},`ev`,`str`,`^Warn him about the suitors’ ship`,`/str`,{"VAR?":`heard`},{"VAR?":`weaving`},`!`,`&&`,`/ev`,{"*":`.^.c-1`,flg:5},`ev`,`str`,`^Tell him about the weaving`,`/str`,{"VAR?":`weaving`},{"VAR?":`heard`},`!`,`&&`,`/ev`,{"*":`.^.c-2`,flg:5},`ev`,`str`,`^Say nothing`,`/str`,`/ev`,{"*":`.^.c-3`,flg:4},{"c-0":[`
-`,`ev`,!0,`/ev`,{"VAR=":`confided`,re:!0},`^The suitors have a ship out there, waiting to kill you. Your mother undid her weaving for three years to protect you. `,`#`,`^speaker:Odysseus`,`/#`,`
+`,`ev`,!0,`/ev`,{"VAR=":`confided`,re:!0},`^The suitors have a ship out there, waiting to kill you. Your mother undid her weaving for years to protect you. `,`#`,`^speaker:Odysseus`,`/#`,`
 `,{"->":`.^.^.g-0`},null],"c-1":[`
 `,`ev`,!0,`/ev`,{"VAR=":`confided`,re:!0},`^The suitors have a ship out there, waiting to kill you. Don’t let them catch you on the road. `,`#`,`^speaker:Odysseus`,`/#`,`
 `,{"->":`.^.^.g-0`},null],"c-2":[`
@@ -4673,7 +4673,7 @@ void main() {
 `,`^Your belly is your master. You won’t work for a bowl of whey, and it would do you good. `,`#`,`^speaker:Melanthius`,`/#`,`
 `,{"->":`.^.^.^.5`},null]}],[{"->":`.^.b`},{b:[`
 `,`^Look at this. One scoundrel leading another. The gods always pair like with like. `,`#`,`^speaker:Melanthius`,`/#`,`
-`,`^Where are you taking this glutton, swineherd? He’ll rub his shoulders on every doorpost in town, begging crusts. `,`#`,`^speaker:Melanthius`,`/#`,`
+`,`^Where are you taking this glutton, swineherd? He’ll rub his back on every doorpost in town, begging crusts. `,`#`,`^speaker:Melanthius`,`/#`,`
 `,`^His belly is his master. He won’t work for a bowl of whey, and it would do him good. `,`#`,`^speaker:Melanthius`,`/#`,`
 `,{"->":`.^.^.^.5`},null]}],`nop`,`
 `,`^His boot lands on my hip, hard. I don’t move from the road. `,`#`,`^speaker:Odysseus `,`/#`,`#`,`^kick`,`/#`,`
@@ -4839,7 +4839,7 @@ void main() {
 `,`^Another beggar at the feast? Get away from my table before I give you something to remember. `,`#`,`^speaker:Antinous`,`/#`,`
 `,{"->":`.^.^.^.5`},null]}],`nop`,`
 `,`ev`,`str`,`^Answer him, quietly`,`/str`,`/ev`,{"*":`.^.c-0`,flg:4},`ev`,`str`,`^Say nothing`,`/str`,`/ev`,{"*":`.^.c-1`,flg:4},{"c-0":[`
-`,`ev`,`str`,`^answered`,`/str`,`/ev`,{"VAR=":`stood`,re:!0},`^Give, friend. You don’t look the stingiest of the Achaeans. You would give away another man’s bread, I think, and not miss it. `,`#`,`^speaker:Odysseus`,`/#`,`
+`,`ev`,`str`,`^answered`,`/str`,`/ev`,{"VAR=":`stood`,re:!0},`^Give, friend. You don’t look the stingiest here. I think you’d give away another man’s bread and not miss it. `,`#`,`^speaker:Odysseus`,`/#`,`
 `,`ev`,!0,`/ev`,{"VAR=":`struck`,re:!0},{"->":`.^.^.g-0`},null],"c-1":[`
 `,`ev`,`str`,`^silent`,`/str`,`/ev`,{"VAR=":`stood`,re:!0},`ev`,!0,`/ev`,{"VAR=":`struck`,re:!0},`^I lower my eyes, and wait. `,`#`,`^speaker:Odysseus`,`/#`,`
 `,{"->":`.^.^.g-0`},null],"g-0":[`^The stool comes before I have lifted my head. `,`#`,`^sight `,`/#`,`#`,`^cue:stool`,`/#`,`
@@ -5049,7 +5049,7 @@ void main() {
 `,`ev`,`str`,`^ By morning the town had your name.`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.6`},null]}],`pop`,`nop`,`
 `,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],name_of:[{"temp=":`who`},`ev`,{"VAR?":`who`},`/ev`,[`du`,`ev`,`str`,`^shepherd`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^A shepherd`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^athena`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Athena / The goddess who looks after you`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^eumaeus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Athena / Goddess, your friend`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^eumaeus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^Eumaeus / Your swineherd`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^farmhand`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^A farmhand`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^herdsman`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^A herdsman`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^woman`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
@@ -5059,24 +5059,24 @@ void main() {
 `,`ev`,`str`,`^Telemachus / Your son`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.20`},null]}],`nop`,`
 `,`ev`,`str`,`^A young man`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^melanthius`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`met_goatherd`},`/ev`,[{"->":`.^.b`,c:!0},{b:[`
-`,`ev`,`str`,`^Melanthius / The goatherd`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.6`},null]}],`nop`,`
+`,`ev`,`str`,`^Melanthius / Goatherd`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.6`},null]}],`nop`,`
 `,`ev`,`str`,`^A goatherd`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^weaver`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^A weaver`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^baker`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^A baker`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^lad`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^A boy with goats`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^medon`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Medon / The herald`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^phemius`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Phemius / The palace bard`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^antinous`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Antinous / Leader of the suitors`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^servant`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Medon / Herald`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^phemius`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Phemius / Palace bard`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^antinous`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Antinous / Leads the suitors`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^servant`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^A servant`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^maid`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`told`},`/ev`,[{"->":`.^.b`,c:!0},{b:[`
 `,`ev`,`str`,`^The queen’s maid`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.6`},null]}],`nop`,`
 `,`ev`,`str`,`^A maid`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^pourer`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`told`},`/ev`,[{"->":`.^.b`,c:!0},{b:[`
-`,`ev`,`str`,`^Melantho / The maid with the wine`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.6`},null]}],`nop`,`
+`,`ev`,`str`,`^Melantho / Pours the wine`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.6`},null]}],`nop`,`
 `,`ev`,`str`,`^A maid`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^cook`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^A kitchen servant`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^eurymachus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Eurymachus / One of the suitors`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^amphinomus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Amphinomus / One of the suitors`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],`pop`,`nop`,`
+`,`ev`,`str`,`^Eurymachus / Suitor`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],[`du`,`ev`,`str`,`^amphinomus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Amphinomus / Suitor`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.26`},null]}],`pop`,`nop`,`
 `,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],journal_person:[{"temp=":`i`},`ev`,{"VAR?":`i`},`/ev`,[`du`,`ev`,0,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^Penelope / Your wife, Queen of Ithaca`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.18`},null]}],[`du`,`ev`,1,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,[`ev`,{"VAR?":`son`},`str`,`^known`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`
