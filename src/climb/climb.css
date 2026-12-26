@@ -221,6 +221,55 @@ button:focus-visible {
   font-size: 13px;
   color: #8a3b1b;
 }
+/* Names over people's heads, on the older game's plates. Never in a finger's way. */
+#plates {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#plates div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -100%;
+  width: max-content;
+  padding: 5px 10px 6px;
+  border: 1px solid #ffda86;
+  border-radius: 14px;
+  background: #142e3df5;
+  box-shadow: 0 3px 6px #142e3d55;
+  color: #ffe3a6;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.25;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+#plates div.on {
+  opacity: 1;
+}
+#plates b,
+#plates small {
+  display: block;
+  font-weight: 600;
+}
+#plates small {
+  color: #fff7df;
+  font-size: 12px;
+}
+#plates small:empty {
+  display: none;
+}
+#plates div::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% - 4px + var(--to, 0px));
+  border-top: 6px solid #ffda86;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
 #speech,
 #end {
   position: fixed;
@@ -401,7 +450,8 @@ dialog section > button,
 @media (prefers-reduced-motion: reduce) {
   #sight,
   #aside,
-  #hint {
+  #hint,
+  #plates div {
     transition: none;
   }
 }

@@ -165,6 +165,7 @@ export function farmday(eumaeus: Person) {
 
   return {
     lad: lad.root.position,
+    seen: () => lad.root.visible,
     earshot,
     /** He is by the fire, and has been for a breath or two. */
     atFire: (t: number) => stop === FIRE && !!arrived && t - arrived > 1.2,

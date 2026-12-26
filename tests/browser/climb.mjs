@@ -572,6 +572,125 @@ async function evenly() {
   assert.deepEqual(v.errors, []);
 }
 
+/** Names over people (issue #89): on coming in, on approach, when spoken of. */
+async function whoIsHere() {
+  const v = await visit();
+  const look = async (seconds) => {
+    // The names keep time by what is drawn.
+    await v.p.evaluate((n) => {
+      for (let i = 0; i < n * 4; i++) {
+        climb.pass(0.25);
+        climb.draw();
+      }
+    }, seconds);
+    const [seen, him] = await v.p.evaluate(() => [climb.names(), climb.him()]);
+    for (const { name, head, box } of seen) {
+      assert.ok(head.x > 8 && head.x < 382, `${name} named off the page`);
+      // Its pointer doesn't land on Odysseus on the way to whoever it names.
+      assert.ok(
+        Math.abs(head.x - him.head.x) > 18 ||
+          box.bottom > him.feet.y ||
+          head.y < him.head.y,
+        `${name} seems to be over Odysseus`,
+      );
+    }
+    return seen;
+  };
+  /** Once the names have come into view. */
+  const shown = async (name) => {
+    await v.p.waitForTimeout(600);
+    await v.p.screenshot({ path: `${dir}/${name}.jpg`, quality: 88 });
+  };
+  const named = (seen) => seen.map((one) => one.name);
+  const until = async (name, seconds = 20) => {
+    for (let i = 0; i < seconds; i++) {
+      const seen = (await look(1)).find((one) => one.name === name);
+      if (seen) return seen;
+    }
+    assert.fail(`${name} was never named`);
+  };
+  // In the hall he can tell the bard from the suitors before he goes to either.
+  await v.open("courtyard");
+  assert.equal((await until("Eumaeus")).role, "Your swineherd");
+  // Eumaeus passes behind him on the way in.
+  await v.p.evaluate(() => climb.go(6.5, -83.4));
+  for (let i = 0; i < 12; i++) await look(0.25);
+  const hall = await look(1);
+  for (const name of ["Phemius", "Antinous"])
+    assert.ok(named(hall).includes(name), `${name}, not ${named(hall)}`);
+  // His son is past the edge of the page from here, so his name waits.
+  assert.ok(!named(hall).includes("Telemachus"));
+  assert.equal(hall.find((one) => one.name === "Antinous").role, "Leader of the suitors");
+  await shown("names-1-hall");
+  // None of them covers another, or the way he taps.
+  hall.forEach((a, i) =>
+    hall.slice(i + 1).forEach((b) =>
+      assert.ok(
+        a.box.right <= b.box.left ||
+          b.box.right <= a.box.left ||
+          a.box.bottom <= b.box.top ||
+          b.box.bottom <= a.box.top,
+        `${a.name} over ${b.name}`,
+      ),
+    ),
+  );
+  assert.equal(
+    await v.p.evaluate(({ x, y }) => document.elementFromPoint(x + 9, y + 9).tagName, hall[0].box),
+    "CANVAS",
+  );
+  // They go by themselves, come back without the introduction when someone is
+  // spoken of, and make way for a conversation.
+  // The bard keeps his while the page tells of his song.
+  let left = await look(8);
+  for (let i = 0; i < 6 && named(left).includes("Antinous"); i++) left = await look(1);
+  assert.deepEqual(named(left), ["Phemius"]);
+  await shown("names-2-spoken-of");
+  // A step nearer the tables and there he is.
+  await v.go(4.2, -84);
+  assert.equal((await until("Telemachus")).role, "Your son");
+  await shown("names-3-son");
+  assert.deepEqual(named(await look(30)), []);
+  await v.go(6.5, -87);
+  assert.equal((await until("Phemius")).role, "");
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  await v.p.evaluate(() => climb.draw());
+  assert.deepEqual(named(await v.p.evaluate(() => climb.names())), []);
+  // A stranger stays a stranger until she shows who she is.
+  await v.open("shore");
+  await v.p.evaluate(() => climb.draw());
+  assert.equal((await until("A shepherd")).role, "");
+  await shown("names-4-shepherd");
+  await v.seek("Speak to the shepherd", 20);
+  await v.talk(0);
+  assert.equal((await until("Athena")).role, "The goddess who looks after you");
+  await shown("names-5-athena");
+  // It stays with her as he walks off, and goes when there is no room for it.
+  const { x, z } = await v.at();
+  const slid = await v.p.evaluate(
+    ([x, z]) => {
+      climb.go(x, z);
+      const from = [];
+      for (let i = 0; i < 60; i++) {
+        climb.pass(0.05);
+        climb.draw();
+        const her = climb.names().find((one) => one.name === "Athena");
+        from.push(her && her.box.x + her.box.width / 2 - her.head.x);
+      }
+      return from;
+    },
+    [x - 4, z - 1],
+  );
+  slid.forEach((now, i) => {
+    if (i && now !== undefined && slid[i - 1] !== undefined)
+      assert.ok(Math.abs(now - slid[i - 1]) < 1.5, `her name slid ${now - slid[i - 1]}`);
+  });
+  assert.ok(slid.some((one) => one !== undefined) && slid.at(-1) === undefined);
+  // Up and down at most once more on the way.
+  assert.ok(slid.filter((one, i) => i && !one !== !slid[i - 1]).length <= 3, "it blinks");
+  assert.deepEqual(v.errors, []);
+}
+
 async function strictPhone() {
   const context = await phone({
     viewport: { width: 390, height: 780 },
@@ -1479,6 +1598,7 @@ try {
     sureFooted,
     evenly,
     strictPhone,
+    whoIsHere,
     pages,
   ];
   const only = process.argv.slice(2);
