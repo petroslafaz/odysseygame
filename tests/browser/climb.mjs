@@ -719,7 +719,7 @@ async function whoIsInTheHall() {
     assert.ok(named(hall).includes(name), `${name}, not ${named(hall)}`);
   // His son is past the edge of the page from here, so his name waits.
   assert.ok(!named(hall).includes("Telemachus"));
-  assert.equal(hall.find((one) => one.name === "Antinous").role, "Leader of the suitors");
+  assert.equal(hall.find((one) => one.name === "Antinous").role, "Leads the suitors");
   await shown("names-1-hall");
   // None of them covers another, or the way he taps.
   hall.forEach((a, i) =>
@@ -768,7 +768,7 @@ async function whoIsOnTheShore() {
   await shown("names-4-shepherd");
   await v.seek("Speak to the shepherd", 20);
   await v.talk(0);
-  assert.equal((await until("Athena")).role, "The goddess who looks after you");
+  assert.equal((await until("Athena")).role, "Goddess, your friend");
   await shown("names-5-athena");
   // It stays with her as he walks off, and goes when there is no room for it.
   const { x, z } = await v.at();

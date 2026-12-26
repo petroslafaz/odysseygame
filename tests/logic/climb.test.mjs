@@ -1,6 +1,7 @@
 // Plays every route through narrative/climb.ink the way the 3D test does.
 import assert from "node:assert/strict";
 import { fork } from "node:child_process";
+import { readFileSync } from "node:fs";
 import {
   FACTS,
   livedThrough,
@@ -61,7 +62,7 @@ for (const hide of [true, false])
           assert.equal(facts.welcomed, true);
           // The boy runs ahead only from a man who looks like a lord.
           assert.equal(
-            said.some((s) => s.startsWith("The goat boy ran in")),
+            said.some((s) => s.startsWith("The goat boy took you")),
             facts.met_boy && !facts.disguised,
           );
           // The last line he taps. After it, Eumaeus tells him to look round.
@@ -554,4 +555,18 @@ if (!share) {
           );
         }
   console.log("road and court: nobody speaks who isn't there");
+}
+
+// A box of talk is three lines at most on a phone 390 wide, which is about 116
+// letters. Petros found four too long.
+{
+  const ink = readFileSync(
+    new URL("../../narrative/climb.ink", import.meta.url),
+    "utf8",
+  );
+  const long = [...ink.matchAll(/^(?!\s*\/\/)\s*(.+?) *# speaker:/gm)]
+    .map(([, words]) => words)
+    .filter((words) => words.length > 116);
+  assert.deepEqual(long, [], "too long for a box on a phone");
+  console.log("no box of talk is longer than three lines on a phone");
 }
