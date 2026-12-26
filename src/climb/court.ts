@@ -355,6 +355,12 @@ export function court() {
     melanthius: melanthius.root.position,
     prince: prince.root.position,
     chief: chief.root.position,
+    /** They sit and lean, so their names go by the head. */
+    princeHead: prince.head,
+    chiefHead: chief.head,
+    mockerHead: mocker.head,
+    kinderHead: kinder.head,
+    singer: singer.root.position,
     maid: maid.root.position,
     pourer: pourer.root.position,
     cook: cook.root.position,

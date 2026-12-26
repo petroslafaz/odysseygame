@@ -50,6 +50,14 @@ A new journey opens with four lines under the sun of the loading screen: the twe
 
 **The sea (#86, polish).** Before the lines the sun offers *Begin with sound* or *Begin quietly*, because a browser plays nothing until it is touched. With sound, the waves rise before the first word and carry on to the beach.
 
+## Names over people
+
+26 December 2026 · Issue #89 · Rule change · [Experiment 021](experiments/021-names-over-people.md) · Awaiting Petros’s playthrough
+
+**Decision (Petros).** The older game showed who everyone was, and the hill lost that. Names are back on its navy and gold plates. The people who matter are named for a few seconds when they come into view, again when he comes near, and while someone speaks of them. The first time, a second line says who they are to him. Strangers stay strangers until Odysseus knows them, and a name never says whose side anyone is on. Preserve: movement, story, choices, consequences and camera. An Options panel waits until fresh players have been watched.
+
+**Principle 16 (Petros).** The player makes Odysseus’s decisions, and everyone else makes their own.
+
 ## The servants’ door
 
 26 December 2026 · Issue #81 · Rule change · [Experiment 020](experiments/020-the-servants-door.md) · Awaiting Petros’s playthrough

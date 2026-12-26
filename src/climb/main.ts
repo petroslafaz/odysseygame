@@ -73,6 +73,7 @@ import { neighbours } from "./neighbours";
 import { flock } from "./wayside";
 import { saveSlot } from "./from";
 import { introduce, introduced, told } from "./intro";
+import { nameplates } from "./names";
 import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
@@ -168,6 +169,8 @@ let facts: Facts = { ...FACTS },
   drivenBefore = 0,
   // The scenes he has lived through, in order, and moments to go back to.
   lived: SceneName[] = [],
+  // Whom he has been told the names of, and who they are.
+  named: string[] = [],
   marks: Mark[] = [];
 const pos = new T.Vector3(start.x, 0, start.z);
 // What a frame did that most frames don't, for the report on frame drops.
@@ -184,6 +187,7 @@ function save() {
         finished,
         driven,
         lived,
+        named,
         marks,
       }),
     );
@@ -214,6 +218,7 @@ try {
     // The dogs and the bread are one meeting. Take it again from the dogs.
     if (facts.met_dogs && !facts.welcomed) facts.met_dogs = false;
     marks = kept.marks ?? [];
+    named = kept.named ?? [];
     lived = (kept.lived ?? livedThrough(facts)).filter(
       (name: SceneName) => name !== "dogs" || facts.met_dogs,
     );
@@ -1673,6 +1678,131 @@ function placeName() {
   if (far(pos, headland) < 3) return "The headland";
   return pos.y > 0.9 ? "The hill" : "Phorcys Bay";
 }
+// Whoever has a name to show. Where someone is in the story, he is in one of
+// these places and not the other.
+const house = set.court,
+  inTown = () => facts.set_out,
+  indoors = () => facts.set_out && far(pos, home) < 24,
+  names = nameplates(
+    [
+      {
+        id: "shepherd",
+        at: shepherd.root.position,
+        here: () => shepherd.root.visible,
+        matters: true,
+        says: "Shepherd",
+      },
+      {
+        id: "athena",
+        at: goddess.root.position,
+        here: () => facts.revealed && goddess.root.visible,
+        matters: true,
+      },
+      {
+        id: "eumaeus",
+        at: swineherd.root.position,
+        here: () => swineherd.root.visible,
+        matters: true,
+      },
+      {
+        id: "farmhand",
+        at: work.lad,
+        here: () => !inTown() && work.seen(),
+        matters: true,
+        says: "Farmhand",
+      },
+      {
+        id: "herdsman",
+        at: herdsman.root.position,
+        here: () => herdsman.root.visible,
+        says: "Herdsman",
+      },
+      { id: "woman", at: locals.woman, here: () => true, says: "Woman at the well" },
+      {
+        id: "goat_boy",
+        at: locals.boy,
+        here: () => locals.boySeen(),
+        up: 2.1,
+        says: "Goat boy",
+      },
+      {
+        id: "telemachus",
+        at: prince.at,
+        here: () => prince.son.root.visible,
+        matters: true,
+        says: "Telemachus",
+      },
+      {
+        id: "melanthius",
+        at: outskirts.herder,
+        here: () => inTown() && !outskirts.gone(),
+        matters: true,
+        says: "Melanthius",
+      },
+      { id: "weaver", at: set.upper.weaver, here: inTown, says: "Weaver" },
+      { id: "baker", at: set.upper.baker, here: inTown, says: "Baker" },
+      { id: "lad", at: set.upper.boy, here: inTown, up: 2.1 },
+      { id: "medon", at: house.medon, here: indoors, place: "The court", matters: true },
+      { id: "melanthius", at: house.melanthius, here: indoors, place: "The court", matters: true },
+      { id: "telemachus", at: house.prince, head: house.princeHead, here: indoors, place: "The hall", matters: true },
+      { id: "phemius", at: house.singer, here: indoors, place: "The hall", matters: true },
+      { id: "antinous", at: house.chief, head: house.chiefHead, here: indoors, place: "The hall", matters: true },
+      {
+        id: "servant",
+        at: house.servant,
+        here: () => indoors() && facts.jug === "",
+        says: "Servant",
+      },
+      { id: "maid", at: house.maid, here: indoors, says: "Maid" },
+      { id: "pourer", at: house.pourer, here: indoors, says: "Maid with the wine" },
+      {
+        id: "cook",
+        at: house.cook,
+        here: () => indoors() && !trusted(facts),
+        says: "Kitchen servant",
+      },
+      { id: "eurymachus", at: house.mocker, head: house.mockerHead, here: indoors },
+      { id: "amphinomus", at: house.kinder, head: house.kinderHead, here: indoors },
+    ],
+    (who) => recall(facts)("name_of", who),
+    screen,
+    named,
+  );
+/** Where the speech bubble is now. */
+let spoken: { left: number; top: number; right: number; bottom: number },
+  namedAt = 0;
+function nameThem() {
+  const dt = Math.min(0.3, t - namedAt);
+  namedAt = t;
+  const head = screen(pos, 1.9),
+    feet = screen(pos);
+  names.update({
+    dt,
+    him: pos,
+    place: el("place").textContent ?? "",
+    line: beat?.words ?? "",
+    speaker: beat && beat.kind !== "sight" ? beat.who : "",
+    quiet: talking(),
+    // Nothing is written over the ship, the dark, his sleep, an embrace, the
+    // hound or the last card.
+    hushed:
+      !!intro ||
+      !!cutTo ||
+      leg >= 0 ||
+      !!asleepAt ||
+      hugging ||
+      playingName === "argos" ||
+      !el("end").hidden,
+    bubble: beat?.kind === "aside" ? spoken : undefined,
+    his: {
+      left: head.x - 14,
+      right: head.x + 14,
+      top: head.y,
+      bottom: feet.y,
+    },
+    floor: innerHeight - (talking() ? 300 : beat?.kind === "sight" ? 190 : 80),
+  });
+}
 let taught = facts.revealed;
 function labels() {
   const name = placeName();
@@ -1688,22 +1818,22 @@ function labels() {
   taught ||= strides > 2.5;
   el("hint").classList.toggle("on", !taught && !close && t > 0.8);
   if (beat?.kind === "aside") {
-    const c = set.court,
-      inHouse: Record<string, T.Vector3> = {
-        Medon: c.medon,
-        Servant: c.servant,
-        "Kitchen servant": c.cook,
-        "Grinding woman": c.miller,
-        Melanthius: c.melanthius,
-        Telemachus: c.prince,
-        Antinous: c.chief,
-        Eurymachus: c.mocker,
-        Amphinomus: c.kinder,
-        Suitor: c.mocker,
-        Maid: c.maid,
-        "Maid with the wine": c.pourer,
+    const inHouse: Record<string, T.Vector3> = {
+      Medon: house.medon,
+        Servant: house.servant,
+        "Kitchen servant": house.cook,
+        "Grinding woman": house.miller,
+        Melanthius: house.melanthius,
+        Telemachus: house.prince,
+        Antinous: house.chief,
+        Eurymachus: house.mocker,
+        Amphinomus: house.kinder,
+        Suitor: house.mocker,
+        Maid: house.maid,
+        "Maid with the wine": house.pourer,
         Odysseus: pos,
       };
+    // In the house, over whoever is speaking, as his name is.
     const who =
       (facts.in_court ? inHouse[beat.who] : undefined) ??
       {
@@ -1728,10 +1858,17 @@ function labels() {
       left = innerWidth / 2;
       top = innerHeight - 90;
     }
+    spoken = {
+      left: left - bubble.wide / 2,
+      right: left + bubble.wide / 2,
+      top: top - bubble.tall,
+      bottom: top,
+    };
     // Moved, not laid out again, or the whole page is measured every frame.
     el("aside").style.transform =
       `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
   }
+  nameThem();
   const veil = el("mist");
   veil.hidden = mist < 0.01;
   if (!veil.hidden) {
@@ -2111,6 +2248,8 @@ if (checking)
         maid: { x: set.court.maid.x, z: set.court.maid.z },
         pourer: { x: set.court.pourer.x, z: set.court.pourer.z },
       }),
+      names: () => names.shown(),
+      him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),
       draw: (now = performance.now()) => frame(now),
       walking: () => !!path.length,
