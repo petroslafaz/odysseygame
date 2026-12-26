@@ -63,6 +63,18 @@ const hill: Moment = {
   };
 // The same morning, a few steps below the spring where Melanthius waits.
 const spring: Moment = { ...road, x: 61.2, z: -21.5 };
+// The same place, but he left the farm alone, before his son knew him.
+const alone: Moment = {
+  ...spring,
+  facts: {
+    ...ship.facts,
+    son: "gone",
+    early: true,
+    ended: "missed",
+    set_out: true,
+  },
+  lived: [...ship.lived, "voyage", "east_road", "setout"],
+};
 // The same morning, just outside the town gate.
 const entrance: Moment = { ...road, x: 43.2, z: -62 };
 // The same morning, just inside the wall. He has borne the kick at the spring.
@@ -129,6 +141,7 @@ const moments: Record<string, Moment> = {
   reunion,
   road,
   spring,
+  alone,
   entrance,
   town,
   palace,
@@ -145,6 +158,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "reunion", label: "The reunion" },
   { key: "road", label: "The road to town" },
   { key: "spring", label: "The spring" },
+  { key: "alone", label: "The spring, if you left alone" },
   { key: "entrance", label: "The town entrance" },
   { key: "town", label: "Inside the town wall" },
   { key: "palace", label: "Below the stable doors" },
