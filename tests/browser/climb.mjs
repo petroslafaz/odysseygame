@@ -1293,7 +1293,7 @@ async function theCourtAndTheHall() {
     if (b) told.push(b.words);
   }
   assert.ok(told.some((words) => /straight ahead/.test(words)));
-  assert.ok(told.some((words) => /Penelope is in the rooms above/.test(words)));
+  assert.ok(told.some((words) => /Which of them are still mine/.test(words)));
   await v.until(
     "Eumaeus by the way in",
     "Math.hypot(climb.court().eumaeus.x - 9.3, climb.court().eumaeus.z + 80.9) < 0.8",
@@ -1554,7 +1554,7 @@ async function walkingOnWhileTheySpeak() {
     await v.p.evaluate(() => climb.seek("Speak to the maid with the wine")),
   );
   heard = await listen(v, 24);
-  assert.match(heard, /I’ll go this minute/);
+  assert.match(heard, /nobody misses him/);
   assert.match(heard, /She goes to Melanthius/);
   assert.match(heard, /Not her, old man/);
   assert.deepEqual(v.errors, []);

@@ -87,7 +87,7 @@ VAR met_prince = false
 VAR fed = false           // he went round the tables with his wallet open
 VAR stood = ""            // answered or silent: what he did when the stool came
 VAR struck = false        // Antinous's stool
-VAR word_sent = false     // the maid has taken his word up to Penelope
+VAR word_sent = false     // the queen’s maid has told him that Penelope asks for him
 VAR saw_altar = false     // what there is to come upon in the court
 VAR saw_game = false
 VAR saw_discus = false
@@ -100,7 +100,7 @@ VAR told = false          // Eumaeus has shown him which maid is the queen's
 VAR came = "front"        // the game says so as he comes into the hall: front, or door for the servants' door
 VAR maid_waits = false    // the queen’s maid has told him to go round the tables first
 VAR saw_pourer = false    // he saw the maid with the wine laughing with Melanthius
-VAR betrayed = false      // he gave that maid his word for the queen, and Melanthius has it
+VAR betrayed = false      // he asked that maid about the old master, and Melanthius knows
 
 -> opening
 
@@ -948,7 +948,9 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // Homer: Eumaeus goes in first and the beggar follows (Od. 17), and one woman is
 // still grinding when the others have finished (Od. 20).
 // Homer: Penelope sees every wanderer who brings news of Odysseus (Od. 14).
-// Inference: that he sets out to reach her, when in Homer she sends for him.
+// Homer: he means to learn which servants still honour him (Od. 16), and she sends
+// for the stranger herself (Od. 17). Invented: that he asks two maids, and what
+// each of them answers (issue #90).
 // Inference: Eumaeus stays by the door, the court and the hall as they are laid out.
 //
 // The servants' door (issue #81). Whoever Eumaeus and Telemachus both know finds
@@ -957,7 +959,7 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // something of the suitors instead. Homer: Melantho is Melanthius's sister and no
 // friend of the house, Eurymachus mocks the beggar, and Amphinomus is kind to him
 // (Od. 18). Inference: meeting them a book early. Invented: the two ways in, and
-// the word that goes to the wrong maid.
+// the question put to the wrong maid.
 // Invented: the last jug of wine, the kitchen, Melanthius forgetting him over a cup,
 // and how each person treats a man who was talked about at the spring.
 // Farm or town (issue #92). Whoever never slept at the farm has no friend here, is
@@ -989,16 +991,17 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
     ~ ended = "missed"
 }
 My own court. I laid these stones, and strangers have walked on them for twenty years. # sight
-Penelope is in the rooms above. I must reach her, as a stranger with news of her husband. Not even she may know me. # sight
+Strangers eat at my tables, and some of my own people serve them gladly. Which of them are still mine? # sight
+Penelope is upstairs. I can’t go to her until I know who is watching. # sight
 {
 - trusted():
-    I’ll be at the servants’ door, left of the porch. Come in that way, and no one will turn round. # aside:Eumaeus
-    Then beg at the tables, until one of the queen’s maids can take her your word. And mind Antinous. # aside:Eumaeus
+    I’ll be at the servants’ door, left of the porch. No one turns round for a man who comes in that way. # aside:Eumaeus
+    Some in there still pray for their king. Others pour for Antinous, and laugh with him. # aside:Eumaeus
 - not early:
-    The hall is straight ahead. Beg at the tables, and look for one of the queen’s maids. The queen sees any wanderer with news of him. # aside:Eumaeus
-    I’ll go first, and wait by the door. And mind Antinous. He’s the worst of them. # aside:Eumaeus
+    The hall is straight ahead. I’ll go first, and wait by the door. # aside:Eumaeus
+    Some in there still pray for their king. Others pour for Antinous, and laugh with him. # aside:Eumaeus
 - else:
-    The hall is straight ahead. I’ll beg at the tables, until I find someone to take her my word. # sight
+    No one here knows me. So no one will tell me who can be trusted. # sight
 }
 ->->
 
@@ -1208,16 +1211,16 @@ The stool comes before I have lifted my head. # sight # cue:stool
 }
 The lyre has stopped. # sight
 { told:
-    The maid by the stair is looking at me. The queen’s maid, who could take her a word. # sight
+    The maid by the stair saw that. Eumaeus says she’s the queen’s. Is she still mine? # sight
 - else:
-    Two maids are looking at me, one by the stair and one with the wine. Either could take the queen a word. # sight
+    Two maids saw that, one by the stair and one with the wine. What does each of them make of it? # sight
 }
 ->->
 
 // He may go to her before he has been round the tables.
 === maid_early ===
 ~ maid_waits = true
-Not now, old man. They’re watching. Go round every table first, as beggars do, and then come to me. # aside:Maid
+Not now, old man. They’re watching, and you haven’t even begged yet. # aside:Maid
 ->->
 
 // He can see it for himself, if he goes near enough to look.
@@ -1231,9 +1234,9 @@ Not now, old man. They’re watching. Go round every table first, as beggars do,
 ->->
 
 === pourer_word ===
-Would you take a word up to your mistress? # aside:Odysseus
+Do they still speak of the old master here? # aside:Odysseus
 ~ betrayed = true
-To the queen? Of course, grandfather. I’ll go this minute. # aside:Maid with the wine
+Him? Drowned long ago, and nobody misses him. # aside:Maid with the wine
 She goes to Melanthius, and bends to his ear. He puts down his cup and looks round at me. # sight
 ->->
 
@@ -1241,8 +1244,12 @@ She goes to Melanthius, and bends to his ear. He puts down his cup and looks rou
 ~ word_sent = true
 { betrayed:
     Not her, old man. She tells Melanthius everything. # aside:Maid
+    We speak of him every night, upstairs. Keep your voice down. # aside:Maid
+- else:
+    Do they still speak of the old master here? # aside:Odysseus
+    Every night, upstairs. Keep your voice down. # aside:Maid
 }
-The queen heard it from her rooms. She asks the stranger to come to her when the men are gone. # aside:Maid
+The queen heard the stool fall. She wants to see you when the men are gone. # aside:Maid
 Tell her I’ll come at dusk, when the fire is low. She won’t want it seen that she sent for me. # aside:Odysseus
 ->->
 
@@ -1386,7 +1393,7 @@ The road bends away to the right. A goat path goes straight up.
     ~ return "Penelope will see the beggar at dusk. Your son isn’t home, and the suitors’ ship is still out there. The night, the scar and the bow come next."
 }
 { betrayed:
-    ~ return "Penelope will see the beggar at dusk, and Melanthius knows that he sent her a word. The night, the scar and the bow come next."
+    ~ return "Penelope will see the beggar at dusk, and Melanthius knows that he asked about the king. The night, the scar and the bow come next."
 }
 ~ return "Penelope will see the beggar at dusk. The night, the scar and the bow come next."
 
@@ -1417,12 +1424,12 @@ The road bends away to the right. A goat path goes straight up.
 
 === function journal_thought()
 {
-- word_sent: ~ return "She has asked for me. I’ll go to her at dusk, when the fire is low."
-- betrayed: ~ return "I spoke to the wrong maid. The other one has seen it."
-- struck and told: ~ return "The maid by the stair can take Penelope my word."
-- struck: ~ return "Two maids saw the blow. One of them must take Penelope my word."
+- word_sent: ~ return "One of them is still mine, and Penelope has asked for me. I’ll go at dusk."
+- betrayed: ~ return "That one isn’t mine. The other maid saw me ask her."
+- struck and told: ~ return "The maid by the stair is the queen’s. Is she still mine?"
+- struck: ~ return "Two maids saw the blow. Is either of them still mine?"
 - fed: ~ return "Antinous is the only one who hasn’t given. I want to look him in the face."
-- in_court: ~ return "Penelope is upstairs. I’ll beg at the tables, until someone can take her my word."
+- in_court: ~ return "Who in this house is still mine?"
 - early and ended == "": ~ return "No one knows I’m coming. No one is there to help me, either."
 - ended == "missed": ~ return "My son is somewhere down there, and he doesn’t know I’m alive."
 - son == "known": ~ return "My son knows me. Now for the others."

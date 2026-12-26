@@ -466,12 +466,14 @@ console.log(`farm: ${days} ways to reach the night`);
         const arrives = lines("court", facts);
         assert.equal(says(arrives, /at the servants’ door/), friend);
         assert.equal(says(arrives, /straight ahead/), !friend);
-        assert.ok(says(arrives, /Penelope is in the rooms above/));
-        assert.ok(says(arrives, /mind Antinous/));
+        assert.ok(says(arrives, /Which of them are still mine/));
+        assert.ok(says(arrives, /still pray for their king/));
+        // He is told how things are, and never what to do about it (issue #90).
+        assert.ok(!says(arrives, /\b(beg|look for|mind|come in)\b/i));
         // The journal says what he is after, all the way through.
         const after = (words) =>
           assert.match(recall(facts)("journal_thought"), words);
-        after(/^Penelope is upstairs/);
+        after(/^Who in this house is still mine/);
         const door = lines("passage", facts);
         assert.ok(door.every((beat) => beat.kind !== "speech"));
         assert.equal(facts.told, friend);
@@ -493,7 +495,11 @@ console.log(`farm: ${days} ways to reach the night`);
         after(friend ? /maid by the stair/ : /^Two maids/);
         if (wrong) lines("pourer_word", facts);
         assert.equal(facts.betrayed, wrong);
-        assert.equal(says(lines("word", facts), /Not her/), wrong);
+        // He asks one maid or the other, and Penelope sends for him herself.
+        const word = lines("word", facts);
+        assert.equal(says(word, /Not her/), wrong);
+        assert.equal(says(word, /still speak of the old master/), !wrong);
+        assert.ok(says(word, /She wants to see you/));
         assert.ok(facts.word_sent);
         after(/at dusk/);
         const card = recall(facts)("town_card");
