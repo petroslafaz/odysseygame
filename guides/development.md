@@ -19,7 +19,7 @@ The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. 
 
 ## Tests
 
-`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`, or run a third of them with `npm test -- 1/3`, as CI does. `npm run test:words` plays every route through the hill’s words. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
+`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`, or run an eighth of them with `npm test -- 1/8`, as CI does. `npm run test:words` plays every route through the hill’s words. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
 
 Run `npm run test:story` to check story transitions. The browser tests use Playwright with an installed Chromium executable. Set `CHROMIUM` if yours is outside `/usr/bin/chromium`.
 
@@ -52,13 +52,15 @@ Verify the main game in a fresh browser with `CLIMB_URL="https://petroslafaz.git
 
 ## What CI runs
 
-`scripts/what-to-check.mjs` reads the changed files and picks the suites. A branch is compared with `main` as a whole, and `main` with its last run that passed.
+`scripts/what-to-check.mjs` reads the changed files. A branch is compared with `main` as a whole, and `main` with its last run that passed.
 
 | Change | What runs |
 | --- | --- |
-| Text only: Markdown, `design/`, `guides/`, issue forms | The wording check. No game tests, no preview, no publishing. |
-| Anything else | `climb-1` to `climb-3` and `words`, which check the main game, and the preview |
-| Started by hand from the Actions tab | Every suite, the older game’s too |
+| Text only: Markdown, `design/`, `guides/`, issue forms | The wording check. No game tests, no preview, no publishing. The suites are listed as passed within seconds, without running. |
+| Anything else | The main game’s suites, `climb-1` to `climb-8` and `words`, and the preview |
+| Started by hand from the Actions tab | The same, and the older game’s suites |
+
+The climb checks are dealt out over eight machines. A page takes seconds to open there, so a check that opens many of them holds everyone up: split it, and give a slow one its time in `SECONDS` in `tests/browser/climb.mjs`.
 
 The older game’s suites stopped running on their own on 26 December 2026 (#95). The page people play is frozen, so no change can break it. Its source can stop working without anyone noticing, so run them by hand before rebuilding something from it. If they fail, the source as of that date passed them all.
 

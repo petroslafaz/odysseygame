@@ -1,74 +1,77 @@
-// Works out what CI has to run for a change (issue #95). A file that no rule
-// below names counts as the game, so a new kind of file is never missed.
-// Usage: node scripts/what-to-check.mjs [base | --all]
-// The older game is frozen, so its suites run only with --all.
+// Works out whether a change can affect the game (issue #95). Text can't. Any
+// other file counts as the game, so a new kind of file is never missed.
+// Usage: node scripts/what-to-check.mjs [base]
+// On GitHub it finds the base itself.
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const HILL = ["climb-1", "climb-2", "climb-3", "words"];
-export const OLDER = [
-  "ink",
-  "story",
-  "palace",
-  "night",
-  "morning",
-  "contest",
-  "farm-a",
-  "farm-stranger",
-  "farm-face",
-  "village-controls",
-];
+const run = (command, ...args) => {
+  try {
+    return execFileSync(command, args, {
+      encoding: "utf8",
+      maxBuffer: 1 << 28,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return null;
+  }
+};
 
 // Nothing here is built into a page or read by a test.
 const text = [/\.md$/, /^design\//, /^guides\//, /^\.github\/ISSUE_TEMPLATE\//];
-/** The suites for a list of changed files. Null means the list is unknown,
- * which counts as a change to the game. */
-export function suitesFor(files) {
-  if (!files) return HILL;
-  const isText = (file) => text.some((rule) => rule.test(file));
-  return files.every(isText) ? [] : HILL;
-}
+
+/** Whether these files can change the game. Null means the list is unknown. */
+export const affectsGame = (files) =>
+  !files || !files.every((file) => text.some((rule) => rule.test(file)));
 
 /** Files changed since HEAD left the base, or null when git cannot say. */
 export function changedSince(base) {
   if (!base) return null;
-  try {
-    // A renamed file counts under both names.
-    return execFileSync(
-      "git",
-      ["diff", "--name-only", "--no-renames", "-z", `${base}...HEAD`],
-      {
-        encoding: "utf8",
-        maxBuffer: 1 << 28,
-        stdio: ["ignore", "pipe", "ignore"],
-      },
-    )
-      .split("\0")
-      .filter(Boolean);
-  } catch {
-    return null;
-  }
+  // A renamed file counts under both names.
+  const names = ["--name-only", "--no-renames", "-z"];
+  return (
+    run("git", "diff", ...names, `${base}...HEAD`)
+      ?.split("\0")
+      .filter(Boolean) ?? null
+  );
+}
+
+/** What to compare with. A branch is compared with main as a whole, not push by
+ * push. Main is compared with its last run that passed, so a change whose run
+ * failed or was replaced in the queue is still tested and published by the next
+ * one. A run started by hand has no base, so it tests the game. */
+export function baseFor({
+  GITHUB_EVENT_NAME: event,
+  GITHUB_REF_NAME: branch,
+  GITHUB_REPOSITORY: repo,
+}) {
+  if (event !== "push") return null;
+  if (branch !== "main") return "origin/main";
+  const passed = run(
+    "gh",
+    "api",
+    `repos/${repo}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1`,
+    "--jq",
+    ".workflow_runs[0].head_sha // empty",
+  )?.trim();
+  // After a rewound main the last pass proves nothing about this one.
+  return passed &&
+    run("git", "merge-base", "--is-ancestor", passed, "HEAD") !== null
+    ? passed
+    : null;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const everything = process.argv[2] === "--all";
-  const files = everything ? null : changedSince(process.argv[2]);
-  const suites = everything ? [...HILL, ...OLDER] : suitesFor(files);
-  const said = everything
-    ? "Asked for by hand: every suite runs, the older game's too."
-    : !files
-      ? "No base to compare with, so the game's suites run."
-      : !suites.length
-        ? "Text only: no game tests, no preview, nothing to publish."
-        : "The game may be affected: its suites run.";
+  const files = changedSince(process.argv[2] ?? baseFor(process.env));
+  const game = affectsGame(files);
+  const said = !files
+    ? "Nothing to compare with, so the game is tested."
+    : game
+      ? "This can change the game, so it is tested."
+      : "Text only: no game tests, no preview, nothing to publish.";
   console.log(said);
   for (const file of files ?? []) console.log("  " + file);
   if (process.env.GITHUB_OUTPUT)
-    appendFileSync(
-      process.env.GITHUB_OUTPUT,
-      `game=${suites.length > 0}\nsuites=${JSON.stringify(suites)}\n`,
-    );
-  if (process.env.GITHUB_STEP_SUMMARY)
-    appendFileSync(process.env.GITHUB_STEP_SUMMARY, said + "\n");
+    appendFileSync(process.env.GITHUB_OUTPUT, `game=${game}\n`);
 }
