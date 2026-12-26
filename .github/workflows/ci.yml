@@ -12,8 +12,11 @@ permissions:
   pull-requests: write
   actions: read
 
+# A closed pull request counts as main here, and only the newest waiting run of
+# a group is kept, so its cleanup needs a group of its own. In main's group it
+# cancelled the run that tests and publishes the merge.
 concurrency:
-  group: pages-${{ github.ref }}
+  group: ${{ github.event_name == 'pull_request' && format('cleanup-{0}', github.event.number) || format('pages-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
