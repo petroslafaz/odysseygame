@@ -42,6 +42,12 @@ The rest of Book 17. Past Argos the player walks through the court gate into a c
 
 On Petros’s feedback that the court felt small, and his question why not go back to the old version, the court and hall are now the older game’s own set (`src/story/court.ts`) moved up the hill: painted walls, red columns, runner and rosettes, long tables, the servants’ door and the ash threshold, with the prince, singer, Antinous, herald and jars where they were. The eight things to come upon stay, placed inside it. There is no roof any more.
 
+## Four lines before the shore
+
+26 December 2026 · Issue #84 · Rule change · [Experiment 019](experiments/019-four-lines-before-the-shore.md) · Awaiting Petros’s playthrough
+
+A new journey opens with four lines under the sun of the loading screen: the twenty years, the belief that he is dead, the suitors and Penelope, and a shore he doesn’t recognise (*Homer*, Od. 1 and 13; the storyteller is *invented*). They can be tapped through or skipped. They never say that the shore is Ithaca. Preserve: everything from the beach on. `?from=shore` always opens a new journey, and `?intro=off` leaves the lines out, to compare players with and without them.
+
 ## Recording frame drops
 
 24 December 2026 · Issue #63 · Tooling, on the climb

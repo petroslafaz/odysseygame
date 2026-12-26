@@ -72,6 +72,8 @@ import { ambience, levels, pour, type Heard } from "./ambience";
 import { neighbours } from "./neighbours";
 import { flock } from "./wayside";
 import { saveSlot } from "./from";
+import { introduce, introduced } from "./intro";
+import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
 import { doorway, smooth, telemachus, type Coming } from "./telemachus";
@@ -158,6 +160,8 @@ const usual = "ithaca-climb@" + location.pathname,
   slot = saveSlot(usual);
 let facts: Facts = { ...FACTS },
   finished = false,
+  // Nothing is kept yet, so this is the start of a journey.
+  fresh = true,
   drivenBefore = 0,
   // The scenes he has lived through, in order, and moments to go back to.
   lived: SceneName[] = [],
@@ -195,6 +199,7 @@ try {
   }
   const kept = JSON.parse(localStorage.getItem(slot) ?? "null");
   if (kept) {
+    fresh = false;
     facts = { ...FACTS, ...kept.facts };
     // The story used to stop at the bread. Now it goes on from there.
     finished = kept.finished && !!facts.ended;
@@ -301,64 +306,20 @@ function reply(i: number) {
 // The chest carries the sparkle, and it was moved from the game's beach.
 const local = (p: T.Vector3) => p.clone().sub(giftsMoved);
 const bubble = { wide: 0, tall: 0 };
-// Words appear one at a time so the eye moves along the line. The words are
-// all in place from the start (hidden), so the layout never jumps.
+// The words now coming into view, if any.
 let revealing: { finish: () => void; tick: () => void } | null = null;
 function reveal(node: Element, words: string, then?: () => void) {
   revealing?.finish();
-  const parts = words.split(/(\s+)/);
-  const spans: HTMLSpanElement[] = [];
-  node.replaceChildren(
-    ...parts.map((w) => {
-      if (!w.trim()) return document.createTextNode(w);
-      const sp = document.createElement("span");
-      sp.textContent = w;
-      sp.style.opacity = "0";
-      sp.style.transition = "opacity 0.5s ease-out";
-      spans.push(sp);
-      return sp;
-    }),
-  );
-  // Each word is held for a time that follows the speech: longer words take
-  // a little longer, and a comma or full stop leaves a pause. The whole box
-  // still takes 1 to 2 seconds, eased in and out.
-  const weight = spans.map((sp) => {
-    const w = sp.textContent!;
-    const len = w.replace(/\W/g, "").length;
-    return (
-      0.6 +
-      Math.min(len, 9) * 0.1 +
-      (/[.!?…]["”’)]?$/.test(w) ? 1.6 : /[,;:—–]["”’)]?$/.test(w) ? 0.8 : 0)
-    );
-  });
-  const sum = weight.reduce((a, b) => a + b, 0) || 1;
-  const total = Math.min(2, Math.max(1, spans.length * 0.09));
-  // Time at which each word appears, as a share of the whole.
-  let acc = 0;
-  const at = weight.map((w) => {
-    const a = acc / sum;
-    acc += w;
-    return a;
-  });
-  const start = t;
-  let shown = 0;
+  const line = unfold(node, words),
+    start = t;
   const finish = () => {
-    spans.forEach((sp) => (sp.style.opacity = "1"));
+    line.finish();
     if (revealing === me) revealing = null;
     then?.();
   };
-  const tick = () => {
-    // Ease in and out over the line: slow at the start, quicker in the
-    // middle, slowing again at the end (half linear, half smoothstep).
-    const lin = Math.min(1, (t - start) / total);
-    const share = 0.5 * lin + 0.5 * lin * lin * (3 - 2 * lin);
-    while (shown < spans.length && at[shown] <= share)
-      spans[shown++].style.opacity = "1";
-    if (shown >= spans.length) finish();
-  };
-  const me = { finish, tick };
+  const me = { finish, tick: () => void (line.at(t - start) && finish()) };
   revealing = me;
-  tick();
+  me.tick();
 }
 function paint() {
   revealing?.finish();
@@ -1929,13 +1890,17 @@ function rehearse() {
   // The first search for a way is the slowest by far. Let nobody wait for it.
   for (const { at } of goals) route(at, gate);
 }
+let intro: ReturnType<typeof introduce> | undefined;
 function frame(now: number) {
   if (!frames) rehearse();
   const began = performance.now();
-  count(now, reading());
-  drops.begins(now, reading());
+  const paused = reading() || !!intro;
+  count(now, paused);
+  drops.begins(now, paused);
   const dt = steady(clamp((now - last) / 1000, 0, 0.1));
   last = now;
+  // The island is covered, so it isn't drawn.
+  if (intro) return intro.tick(dt);
   // Time stands still while he reads.
   if (!reading()) {
     live(dt);
@@ -1957,9 +1922,26 @@ function frame(now: number) {
   oneOff = [];
   if (frames === 2) {
     document.body.classList.add("ready");
-    el("boot").classList.add("done");
-    if (checking) renderer.setAnimationLoop(null);
+    if (introduced(fresh, checking)) intro = introduce(opening(), begun);
+    else begun();
   }
+}
+/** The lines a new journey opens with. climb.ink has the words. */
+function opening() {
+  const ask = recall(facts),
+    lines: string[] = [];
+  for (let line; (line = ask("intro", lines.length));) lines.push(line);
+  return lines;
+}
+/** The sun gives way to the island, and the time there begins. */
+function begun() {
+  if (intro) {
+    intro = undefined;
+    // Closing the page now must not bring the lines back.
+    save();
+  }
+  el("boot").classList.add("done");
+  if (checking) renderer.setAnimationLoop(null);
 }
 resize();
 paint();

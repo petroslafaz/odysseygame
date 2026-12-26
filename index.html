@@ -37,6 +37,68 @@
         width: 96px;
         height: 96px;
       }
+      #boot > svg,
+      #boot > span {
+        transition: translate 1.1s ease-in-out;
+      }
+      #boot.telling {
+        --up: calc(-1 * min(23.5vh, 200px));
+      }
+      #boot.telling > svg,
+      #boot.telling > span {
+        translate: 0 var(--up);
+      }
+      #boot.telling.done {
+        transition-duration: 1s;
+      }
+      /* The lines a new journey opens with, under the sun. */
+      #intro {
+        position: absolute;
+        top: 43%;
+        width: min(320px, 84vw);
+        display: grid;
+        gap: 18px;
+        text-align: center;
+        text-wrap: balance;
+        letter-spacing: 0;
+        color: #fff7df;
+        font:
+          600 18px/1.45 "DM Sans",
+          sans-serif;
+      }
+      #intro p {
+        margin: 0;
+      }
+      #skip {
+        position: absolute;
+        bottom: calc(24px + env(safe-area-inset-bottom));
+        min-height: 44px;
+        padding: 0 24px;
+        border: 1px solid #ffdb8b66;
+        border-radius: 22px;
+        background: none;
+        color: inherit;
+        letter-spacing: 0;
+        font:
+          600 15px "DM Sans",
+          sans-serif;
+      }
+      #boot [hidden] {
+        display: none;
+      }
+      @media (max-height: 640px) {
+        #boot.telling {
+          --up: -29vh;
+        }
+        #intro {
+          top: 38%;
+          gap: 11px;
+          font-size: 16px;
+        }
+        #skip {
+          bottom: 12px;
+        }
+      }
       #boot .rays {
         animation: boot-glow 2.2s ease-in-out infinite;
       }
@@ -48,6 +110,10 @@
       @media (prefers-reduced-motion: reduce) {
         #boot .rays {
           animation: none;
+        }
+        #boot svg,
+        #boot span {
+          transition: none !important;
         }
       }
     </style>
@@ -77,6 +143,8 @@
         />
       </svg>
       <span>ODYSSEY</span>
+      <div id="intro" hidden></div>
+      <button id="skip" hidden>Skip</button>
     </div>
     <div id="mist"><canvas width="512" height="512"></canvas></div>
     <div id="veil"></div>

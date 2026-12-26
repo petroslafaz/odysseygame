@@ -964,7 +964,10 @@ async function upTheTown() {
     assert.ok(walk.time < 60, `${walk.time} s to ${x}, ${z}`);
   }
   const met = await v.facts();
-  assert.ok(met.met_baker && met.met_weaver && met.saw_hall, "the town was met");
+  assert.ok(
+    met.met_baker && met.met_weaver && met.saw_hall,
+    "the town was met",
+  );
   assert.equal(met.at_palace, false);
   assert.equal(await v.p.isHidden("#end"), true);
   // Walking past the hound is allowed, and nothing happens. He is looked at.
@@ -1053,7 +1056,10 @@ async function whatTheLaneSaw() {
   ]) {
     const v = await visit();
     await v.open("town");
-    await v.p.evaluate((b) => climb.set({ bore: b, met_weaver: true, met_baker: true }), bore);
+    await v.p.evaluate(
+      (b) => climb.set({ bore: b, met_weaver: true, met_baker: true }),
+      bore,
+    );
     // Near the weaver's door, then in the square.
     await v.go(35.8, -72.8);
     await v.pass(4);
@@ -1062,7 +1068,11 @@ async function whatTheLaneSaw() {
     await v.go(30.4, -74);
     await v.pass(3);
     const second = await v.p.evaluate(() => climb.upper());
-    assert.equal(second.bread > 0.8, bread, `${bore}: the bread ${second.bread}`);
+    assert.equal(
+      second.bread > 0.8,
+      bread,
+      `${bore}: the bread ${second.bread}`,
+    );
     assert.deepEqual(v.errors, []);
   }
 }
@@ -1105,6 +1115,113 @@ async function settingOut() {
     "he is beside him",
   );
   assert.deepEqual(v.errors, []);
+}
+
+/** A new journey opens with four lines. Nothing else does, and they can be skipped. */
+async function theIntro() {
+  const context = await phone({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const p = await context.newPage(),
+    errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  const over = () => p.waitForSelector("#boot.done", { state: "attached" });
+  /** Opens the page, and says whether it began with the lines. */
+  const open = async (more = "") => {
+    await p.goto(`${url}&intro=on${more}`);
+    await p.waitForSelector("body.ready");
+    return p.evaluate(() =>
+      document.getElementById("boot").classList.contains("telling"),
+    );
+  };
+  const lines = () => p.locator("#intro p").count();
+  const kept = () =>
+    p.evaluate(() => localStorage["ithaca-climb@" + location.pathname]);
+
+  // Left alone, it says all four and goes on by itself.
+  assert.equal(await open(), true);
+  assert.equal(await kept(), undefined);
+  assert.ok(await p.isVisible("#skip"));
+  // Nothing behind it answers a key.
+  await p.keyboard.press("j");
+  await p.keyboard.press("ArrowUp");
+  await p.waitForFunction(
+    () =>
+      document.querySelectorAll("#intro p").length === 4 &&
+      [...document.querySelectorAll("#intro span")].every(
+        (s) => getComputedStyle(s).opacity === "1",
+      ),
+  );
+  assert.match(await p.innerText("#intro"), /Penelope[^]*recognise/);
+  await p.screenshot({ path: `${dir}/intro.jpg`, quality: 88 });
+  await over();
+  assert.equal(
+    await p.evaluate(() => document.querySelector("#panel").open),
+    false,
+  );
+  assert.equal(await p.evaluate(() => climb.walking()), false);
+  assert.equal(
+    await p.evaluate(() => document.querySelector("header").inert),
+    false,
+  );
+  // Coming back goes on from where he was.
+  assert.ok(await kept());
+  assert.equal(await open(), false);
+  // Starting again tells it again.
+  await p.tap("#pause");
+  await p.tap("#restart");
+  await p.evaluate(() => (window.old = true));
+  await p.tap("#yes");
+  await p.waitForFunction(
+    () => !window.old && document.querySelector("#boot.telling"),
+  );
+  // A tap brings the rest of a line, and the next brings another.
+  await p.waitForSelector("#intro p");
+  const before = await lines();
+  await p.tap("#intro");
+  assert.ok((await lines()) <= before + 1);
+  for (let i = 0; i < 12 && !(await p.$("#boot.done")); i++)
+    await p.evaluate(() => document.getElementById("intro").click());
+  await over();
+
+  // Parts played again have no intro. A new start by link has, on its own save.
+  assert.equal(await open("&from=farm"), false);
+  const own = await kept();
+  assert.equal(await open("&from=shore"), true);
+  await p.tap("#skip");
+  await over();
+  assert.equal(await p.evaluate(() => climb.facts().revealed), false);
+  assert.equal(await open("&from=shore"), true);
+  await p.keyboard.press("Escape");
+  await over();
+  assert.equal(await kept(), own);
+  // The link without it.
+  await p.goto(`${url}&from=shore&intro=off`);
+  await over();
+  assert.equal(await lines(), 0);
+
+  // A small phone that asks for no movement.
+  const small = await phone({
+    viewport: { width: 320, height: 568 },
+    reducedMotion: "reduce",
+  });
+  const s = await small.newPage();
+  await s.goto(`${url}&intro=on`);
+  await s.waitForFunction(
+    () => document.querySelectorAll("#intro p").length === 4,
+  );
+  const [sun, first, last, skip] = await s.evaluate(() =>
+    ["#boot > span", "#intro p", "#intro p:last-child", "#skip"].map((q) => {
+      const { top, bottom } = document.querySelector(q).getBoundingClientRect();
+      return { top, bottom };
+    }),
+  );
+  assert.ok(sun.bottom < first.top && last.bottom < skip.top);
+  assert.ok(skip.bottom <= 568);
+  await s.screenshot({ path: `${dir}/intro-small.jpg`, quality: 88 });
+  assert.deepEqual(errors, []);
 }
 
 /** A link opens the climb partway, and leaves his own journey alone. */
@@ -1286,6 +1403,7 @@ try {
     whatTheLaneSaw,
     whatTheSpringSaw,
     settingOut,
+    theIntro,
     links,
     movedHouse,
     frameDrops,
