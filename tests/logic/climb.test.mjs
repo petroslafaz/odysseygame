@@ -411,7 +411,12 @@ console.log(`farm: ${days} ways to reach the night`);
           bore: "endured",
           ended,
         };
-        assert.equal(says(lines("court", facts), /round by the kitchen/), friend);
+        // Everyone hears which way in is his, and why he is going.
+        const arrives = lines("court", facts);
+        assert.equal(says(arrives, /at the servants’ door/), friend);
+        assert.equal(says(arrives, /straight ahead/), !friend);
+        assert.ok(says(arrives, /my wallet open/));
+        assert.equal(says(arrives, /My son is in there/), ended !== "missed");
         const door = lines("passage", facts);
         assert.ok(door.every((beat) => beat.kind !== "speech"));
         assert.equal(facts.told, friend);
