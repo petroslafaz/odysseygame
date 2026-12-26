@@ -2257,6 +2257,11 @@ if (checking)
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),
       draw: (now = performance.now()) => frame(now),
+      /** What the page writes over the picture, without drawing the picture. */
+      label: () => {
+        cam.updateMatrixWorld();
+        labels();
+      },
       walking: () => !!path.length,
       zoom: () => cam.zoom,
       view: () => ({

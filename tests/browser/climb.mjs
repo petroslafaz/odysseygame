@@ -652,15 +652,15 @@ async function soundAfterLeaving() {
   assert.deepEqual(errors, []);
 }
 
-/** Names over people (issue #89): on coming in, on approach, when spoken of. */
-async function whoIsHere() {
-  const v = await visit();
+/** Watches the names over people (issue #89), and checks where each one stands. */
+function watching(v) {
   const look = async (seconds) => {
-    // The names keep time by what is drawn.
+    // The names keep time by what is written on the page. The picture under
+    // them takes most of a second to draw on a slow machine, so it is left out.
     await v.p.evaluate((n) => {
       for (let i = 0; i < n * 4; i++) {
         climb.pass(0.25);
-        climb.draw();
+        climb.label();
       }
     }, seconds);
     const [seen, him] = await v.p.evaluate(() => [climb.names(), climb.him()]);
@@ -686,6 +686,7 @@ async function whoIsHere() {
   };
   /** Once the names have come into view. */
   const shown = async (name) => {
+    await v.p.evaluate(() => climb.draw());
     await v.p.waitForTimeout(600);
     await v.p.screenshot({ path: `${dir}/${name}.jpg`, quality: 88 });
   };
@@ -697,6 +698,12 @@ async function whoIsHere() {
     }
     assert.fail(`${name} was never named`);
   };
+  return { look, shown, named, until };
+}
+/** Names in the hall: on coming in, on approach, when spoken of. */
+async function whoIsInTheHall() {
+  const v = await visit(),
+    { look, shown, named, until } = watching(v);
   // In the hall he can tell the bard from the suitors before he goes to either.
   await v.open("courtyard");
   assert.equal((await until("Eumaeus")).role, "Your swineherd");
@@ -745,6 +752,12 @@ async function whoIsHere() {
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
   await v.p.evaluate(() => climb.draw());
   assert.deepEqual(named(await v.p.evaluate(() => climb.names())), []);
+  assert.deepEqual(v.errors, []);
+}
+/** Names on the shore: a stranger, and whom she turns out to be. */
+async function whoIsOnTheShore() {
+  const v = await visit(),
+    { shown, until } = watching(v);
   // A stranger stays a stranger until she shows who she is.
   await v.open("shore");
   await v.p.evaluate(() => climb.draw());
@@ -762,7 +775,7 @@ async function whoIsHere() {
       const from = [];
       for (let i = 0; i < 60; i++) {
         climb.pass(0.05);
-        climb.draw();
+        climb.label();
         const her = climb.names().find((one) => one.name === "Athena");
         from.push(her && her.box.x + her.box.width / 2 - her.head.x);
       }
@@ -1917,6 +1930,15 @@ const SECONDS = {
   theIntroByLink: 20,
   theIntroAloud: 18,
   pages: 14,
+  walkingOnWhileTheySpeak: 22,
+  theFrontAndTheWrongMaid: 17,
+  links: 17,
+  theCourtAndTheHall: 15,
+  whoIsInTheHall: 14,
+  theServantsDoor: 14,
+  roadUpToTown: 14,
+  whoIsOnTheShore: 13,
+  upTheTown: 12,
 };
 /** Deals the tests out, longest first, each to whoever has least to do. */
 function shares(tests, count) {
@@ -1967,7 +1989,8 @@ try {
     evenly,
     strictPhone,
     soundAfterLeaving,
-    whoIsHere,
+    whoIsInTheHall,
+    whoIsOnTheShore,
     pages,
   ];
   const only = process.argv.slice(2);
