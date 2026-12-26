@@ -25,6 +25,8 @@ If the people who matter are named as he comes into a place, then players will r
 
 One thing had to change with them: in the court and hall, speech bubbles now hang over whoever is speaking. Most hung over Eumaeus, which a name beside them would have made plain.
 
+**Where a name stands (after a first playtest, 26 December).** A name waits until the whole head is on the page, and until nothing stands between its pointer and that head: not Odysseus, not another name. Someone who sits and leans is named over his head, not his feet. Before this, “Telemachus” hung over the suitor beside him. From the middle of the carpet a phone doesn’t show Telemachus, so he is named a step or two to the left.
+
 ## Questions for the player
 
 - Who are these people?

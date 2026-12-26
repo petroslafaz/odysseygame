@@ -1,4 +1,4 @@
-import type { Vector3 } from "three";
+import { Vector3, type Object3D } from "three";
 import { clamp } from "../world/art";
 import type { Spot } from "./land";
 
@@ -14,6 +14,8 @@ export type Person = {
   here: () => boolean;
   /** How far over his feet the name stands. */
   up?: number;
+  /** The head itself, for someone who sits and leans well away from his feet. */
+  head?: Object3D;
   /** Named as soon as he comes into view, not only from near by. */
   matters?: boolean;
   /** The one place where he is named on sight, if there is more than one near. */
@@ -45,8 +47,14 @@ const LONG = 7, // how long a name stays, once it has come up
   AWAY = 7,
   SEEN = 19,
   MOST = 4,
-  // Someone just past the edge of a phone is still pointed to.
-  EDGE = 50;
+  ABOVE = 0.4, // from a name's foot down to the top of the head
+  OVER = 0.8, // and from its foot to the middle of the head
+
+  // His whole head is on the page before he is named. A name that is up stays
+  // until he is nearly off it, so that it doesn't blink at the edge.
+  EDGE = 20,
+  GOING = 8;
+const spot = new Vector3();
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 const meet = (a: Box, b: Box) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -80,6 +88,8 @@ export function nameplates(
       left: 0,
       greeted: false,
       close: false,
+      /** The top of his head on the page, for the checks. */
+      head: { x: 0, y: 0 },
     };
   });
   type Plate = (typeof plates)[number];
@@ -134,9 +144,12 @@ export function nameplates(
           show(p, false);
           continue;
         }
-        const { x, y } = screen(at, up),
+        const over = p.person.head?.getWorldPosition(spot),
+          { x, y } = over ? screen(over, OVER) : screen(at, up);
+        p.head = over ? screen(over, OVER - ABOVE) : screen(at, up - ABOVE);
+        const edge = p.on ? GOING : EDGE,
           inView =
-            x > -EDGE && x < innerWidth + EDGE && y > 96 && y < now.floor;
+            x > edge && x < innerWidth - edge && y > 96 && y < now.floor;
         if (!inView) {
           show(p, false);
           continue;
@@ -168,7 +181,8 @@ export function nameplates(
       for (const { p, x, y } of wanted) {
         const half = p.wide / 2 + 6,
           across = clamp(x, half, innerWidth - half);
-        let box: Box | undefined;
+        let box: Box | undefined,
+          clear: Box | undefined;
         for (let step = 0; step < 3 && !box && shown < MOST; step++) {
           const bottom = y - step * (p.tall + 9),
             tried = {
@@ -177,15 +191,27 @@ export function nameplates(
               top: bottom - p.tall - 4,
               bottom,
             };
-          if (tried.top > 66 && !taken.some((other) => meet(other, tried)))
+          // Nothing stands between the pointer and the head it points to.
+          const under = {
+            left: x - 6,
+            right: x + 6,
+            top: bottom,
+            bottom: p.head.y + 8,
+          };
+          if (
+            tried.top > 66 &&
+            !taken.some((other) => meet(other, tried) || meet(other, under))
+          ) {
             box = tried;
+            clear = under;
+          }
         }
-        if (!box) {
+        if (!box || !clear) {
           show(p, false);
           continue;
         }
         shown++;
-        taken.push(box);
+        taken.push(box, clear);
         p.left -= now.dt;
         show(p, true);
         p.node.style.transform = `translate(${across.toFixed(1)}px, ${box.bottom.toFixed(1)}px)`;
@@ -203,6 +229,7 @@ export function nameplates(
         .map((p) => ({
           name: p.name,
           role: p.role,
+          head: p.head,
           box: p.node.getBoundingClientRect().toJSON(),
         })),
   };
