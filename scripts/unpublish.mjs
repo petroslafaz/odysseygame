@@ -9,18 +9,29 @@ const dest = process.argv[2];
 if (!/^h\/[a-z0-9][a-z0-9_-]*$/.test(dest || ""))
   throw new Error("Only preview folders such as h/my-branch can be removed.");
 const url = git(".", "remote", "get-url", "origin");
-const work = mkdtempSync(join(tmpdir(), "pages-"));
-try {
-  git(work, "init", "-q");
-  git(work, "remote", "add", "origin", url);
-  git(work, "fetch", "-q", "--depth=1", "origin", "gh-pages");
-  git(work, "checkout", "-q", "-B", "gh-pages", "FETCH_HEAD");
-  if (existsSync(join(work, dest))) {
+for (let attempt = 1; ; attempt++) {
+  const work = mkdtempSync(join(tmpdir(), "pages-"));
+  try {
+    git(work, "init", "-q");
+    git(work, "remote", "add", "origin", url);
+    git(work, "fetch", "-q", "--depth=1", "origin", "gh-pages");
+    git(work, "checkout", "-q", "-B", "gh-pages", "FETCH_HEAD");
+    if (!existsSync(join(work, dest))) {
+      console.log("No preview at " + dest);
+      break;
+    }
     git(work, "rm", "-rq", dest);
     git(work, "-c", "user.name=ithaca-deploy", "-c", "user.email=deploy@users.noreply.github.com", "commit", "-q", "-m", "Remove preview " + dest);
-    git(work, "push", "-q", "origin", "gh-pages");
-    console.log("Removed " + dest);
-  } else console.log("No preview at " + dest);
-} finally {
-  rmSync(work, { recursive: true, force: true });
+    try {
+      git(work, "push", "-q", "origin", "gh-pages");
+      console.log("Removed " + dest);
+      break;
+    } catch (e) {
+      // Another run may have published in the meantime.
+      if (attempt >= 4) throw e;
+      console.log("Push raced, retrying");
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
 }
