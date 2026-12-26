@@ -2257,6 +2257,8 @@ if (checking)
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),
       draw: (now = performance.now()) => frame(now),
+      /** Leaves the island out of the picture, for checks of the page alone. */
+      bare: (on: boolean) => (scene.visible = !on),
       /** What the page writes over the picture, without drawing the picture. */
       label: () => {
         cam.updateMatrixWorld();

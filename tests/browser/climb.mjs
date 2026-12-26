@@ -1794,11 +1794,12 @@ async function frameDrops() {
   const even = (n) => Array(n).fill(100),
     // The first two seconds after a pause are not timed.
     settle = [500, 500, 500, 500, 500];
-  // Every page here is drawn by one program without a graphics chip, so these
-  // seventy frames are small ones. Large ones keep the other tests waiting.
-  await p.setViewportSize({ width: 130, height: 260 });
+  // Every page here is drawn by one program without a graphics chip, and only
+  // the time between these frames matters. Without the island they are quick.
+  const bare = (on) => p.evaluate((on) => climb.bare(on), on);
+  await bare(true);
   await play([...settle, ...even(61), 900, ...even(12)]);
-  await p.setViewportSize({ width: 390, height: 780 });
+  await bare(false);
   // On the same clock as the rest, or it would look like another drop.
   await play([100]);
   assert.equal(await p.getAttribute("#fps", "data-drops"), "1");
@@ -1806,7 +1807,9 @@ async function frameDrops() {
   await p.tap("#pause");
   await play([3000]);
   await p.tap("#close");
+  await bare(true);
   await play([...settle, ...even(3)]);
+  await bare(false);
   await p.tap("#pause");
   await p.tap("#dropsCopy");
   await p.locator("#dropsCopy", { hasText: /^Copied/ }).waitFor();
@@ -1914,7 +1917,7 @@ const SECONDS = {
   byRoad: 32,
   theIntro: 32,
   linksOnward: 28,
-  frameDrops: 27,
+  frameDrops: 11,
   wordUnderTheTree: 21,
   fatherAndSon: 20,
   theIntroByLink: 20,
