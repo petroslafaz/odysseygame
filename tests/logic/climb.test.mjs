@@ -94,6 +94,17 @@ for (const hide of [true, false])
           ])
             assert.equal(!!ask("journal_person", i), met);
         }
+// The intro says who he is and what is wrong at home, and keeps the shore secret.
+{
+  const ask = recall({ ...FACTS }),
+    lines = [];
+  for (let line; (line = ask("intro", lines.length));) lines.push(line);
+  assert.equal(lines.length, 4);
+  const all = lines.join(" ");
+  assert.match(all, /Odysseus/);
+  assert.match(all, /Penelope/);
+  assert.doesNotMatch(all, /Ithaca|Athena|Telemachus|\b[Yy]ou/);
+}
 console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
 
 // Eumaeus asks once. Keeping the secret and coming back is not the same talk.

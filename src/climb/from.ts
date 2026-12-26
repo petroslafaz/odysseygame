@@ -150,15 +150,19 @@ export function playFrom(key: string) {
 /** Where this page keeps its save. A link's moment is put there once. */
 export function saveSlot(usual: string) {
   const asked = new URLSearchParams(location.search),
+    shore = asked.get("from") === "shore",
     moment = moments[asked.get("from") ?? ""];
-  if (!moment && !asked.has("again")) return usual;
+  if (!moment && !shore && !asked.has("again")) return usual;
   const slot = usual + ":again";
-  if (moment)
+  if (moment || shore)
     try {
-      localStorage.setItem(
-        slot,
-        JSON.stringify({ ...moment, facts: { ...FACTS, ...moment.facts } }),
-      );
+      // The shore is a new journey, with nothing kept.
+      if (shore) localStorage.removeItem(slot);
+      else
+        localStorage.setItem(
+          slot,
+          JSON.stringify({ ...moment, facts: { ...FACTS, ...moment.facts } }),
+        );
       // The page reloads to go back to a moment. That must not begin this anew.
       asked.delete("from");
       asked.set("again", "");
