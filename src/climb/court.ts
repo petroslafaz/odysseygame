@@ -18,7 +18,8 @@ import { goat } from "../world/square";
 import { top } from "../world/island";
 import { build } from "../story/court";
 import { flame } from "./lantern";
-import { ground, home, solid, wall, type Spot } from "./land";
+import { dressed, walker } from "./farmday";
+import { ground, home, movable, solid, wall, type Spot } from "./land";
 import type { Facts } from "./journey";
 
 // The court and the great hall (issue #77): the older game's own set
@@ -49,7 +50,17 @@ export const medonAt = old(29.2, -50.1),
   princeAt = old(27.75, -56.7),
   chiefAt = old(38.8, -59.3),
   singerAt = old(33, -59.84),
-  maidAt = old(31.4, -61.4);
+  maidAt = old(31.4, -61.4),
+  // The servants' door (issue #81): the way through it, and where Eumaeus waits
+  // beside it for a man he knows.
+  doorAt = old(26.45, -51.9),
+  besideDoor = old(27.55, -50.8);
+// Melantho with the wine, and where she bends to Melanthius's ear.
+const pourerAt = old(36.7, -56.6),
+  whisperAt = old(37.5, -55.4),
+  // The two who speak when he comes in by the front. One mocks, one doesn't.
+  mockerAt = old(38.8, -57.64),
+  kinderAt = old(27.75, -58.77);
 
 /** What there is to come upon. Each is seen once, by going near. */
 export const sights = [
@@ -57,7 +68,7 @@ export const sights = [
   { scene: "draughts", seen: "saw_game", at: at(6.6, 4), reach: 2.6 },
   { scene: "discus", seen: "saw_discus", at: at(-3.6, 3.2), reach: 2.6 },
   { scene: "beasts", seen: "saw_beasts", at: at(-8, 4.6), reach: 2.4 },
-  { scene: "quern", seen: "saw_quern", at: at(-3.9, 0), reach: 2.2 },
+  { scene: "quern", seen: "saw_quern", at: at(-2.7, 0), reach: 2.2 },
   { scene: "window", seen: "saw_window", at: at(3, -13.4), reach: 2 },
   { scene: "store", seen: "saw_store", at: at(6.2, -13.8), reach: 2 },
   { scene: "passage", seen: "by_passage", at: at(-7, -3.9), reach: 1.3 },
@@ -99,6 +110,8 @@ export type Who = {
   cue: string;
   carrying: boolean;
 };
+/** Whom Eumaeus waits for at the servants' door. climb.ink asks the same. */
+export const trusted = (f: Facts) => f.ended === "household";
 
 export function court() {
   // The old set draws itself round (33, -53). Take what it adds, and move it.
@@ -177,22 +190,20 @@ export function court() {
     cyl(g, c, x, 0.86 + h / 2, z, 0.01, 0.16, h, 6);
   solid(home.x + 3.4, home.z + 1.6, 0.8);
   // The mill: two stones, one on the other, and the meal under them.
-  for (const z of [0.6, -0.9]) {
-    cyl(g, "#cdbb9c", -4.8, 0.22, z, 0.55, 0.64, 0.44, 12);
-    cyl(g, "#8d8f96", -4.8, 0.55, z, 0.42, 0.46, 0.22, 12);
-    cyl(g, wood, -4.8, 0.82, z, 0.05, 0.05, 0.34, 6);
-    ball(g, "#fff3cf", -4.15, 0.1, z + 0.2, 0.32, 0.16, 0.34);
-    solid(home.x - 4.8, home.z + z, 0.6);
-  }
+  cyl(g, "#cdbb9c", -3.6, 0.22, 0.6, 0.55, 0.64, 0.44, 12);
+  cyl(g, "#8d8f96", -3.6, 0.55, 0.6, 0.42, 0.46, 0.22, 12);
+  cyl(g, wood, -3.6, 0.82, 0.6, 0.05, 0.05, 0.34, 6);
+  ball(g, "#fff3cf", -2.95, 0.1, 0.8, 0.32, 0.16, 0.34);
+  solid(home.x - 3.6, home.z + 0.6, 0.6);
   // The game of stones, on the hides of his own oxen.
   for (const [x, a] of [
-    [5.9, 0.3],
-    [7.5, -0.4],
+    [5.3, 0.3],
+    [8.1, -0.4],
   ]) {
     box(g, "#a9744a", x, 0.04, 4.2, 1.1, 0.05, 1.2, a);
     box(g, "#e8d2a8", x, 0.05, 4.2, 0.55, 0.05, 0.45, a);
   }
-  box(g, wood, 6.7, 0.22, 4.2, 0.55, 0.1, 0.55);
+  box(g, wood, 6.7, 0.22, 4.2, 0.9, 0.1, 0.6);
   for (let i = 0; i < 8; i++)
     ball(
       g,
@@ -204,7 +215,8 @@ export function court() {
       0.04,
       0.05,
     );
-  solid(home.x + 6.7, home.z + 4.2, 0.45);
+  // The men sit far enough apart to lean over the board together.
+  for (const x of [5.3, 6.7, 8.1]) solid(home.x + x, home.z + 4.2, 0.45);
   // The beasts for tonight, tied to a post.
   cyl(g, wood, -8.8, 0.5, 5.2, 0.1, 0.14, 1, 7);
   box(g, "#cfab45", -8.2, 0.06, 5.4, 1.1, 0.1, 0.8, 0.4);
@@ -234,13 +246,25 @@ export function court() {
     prince = mk("son", princeAt, Math.PI / 2, true),
     chief = mk("antinous", chiefAt, -Math.PI / 2, true),
     singer = mk("bard", singerAt, 0.2),
-    maid = mk("maid", maidAt, 0.3);
+    maid = mk("maid", maidAt, 0.3),
+    pourer = mk("maid", pourerAt, 0.6),
+    cook = mk("servant", doorAt, 0),
+    mocker = mk("guest", mockerAt, -Math.PI / 2, true),
+    kinder = mk("guest", kinderAt, Math.PI / 2, true);
+  // So that the two maids, and the two men, are not twins.
+  dressed(pourer, "#ba5727", "#97295e");
+  dressed(kinder, "#97589c", "#4286ae");
+  // She stands in the way of anyone but a friend's guest.
+  const inTheWay = movable(doorAt.x, doorAt.z, 0.75);
+  let kept = true;
+  const maidGoes = walker(maid);
   // The rest of the table: men eating and talking, none of them named.
   const seats: { who: ReturnType<typeof human>; at: Spot; face: number; talks: number }[] = [];
   for (const bench of [27.75, 24.67, 38.8, 41.9])
     for (let i = 0; i < 5; i++) {
       const p = old(bench, -59.9 + i * 1.13);
-      if (far(p, princeAt) < 0.9 || far(p, chiefAt) < 0.9) continue;
+      if ([princeAt, chiefAt, mockerAt, kinderAt, tableAt].some((q) => far(p, q) < 0.9))
+        continue;
       // Not every seat is taken, or the benches would look set for a play.
       if ((i + Math.round(bench)) % 3 === 0) continue;
       const face = bench < 26 || (bench > 30 && bench < 40) ? 1 : -1;
@@ -260,26 +284,23 @@ export function court() {
   for (let j = -3; j <= 3; j++)
     stick(harp, cream, [j * 0.084, 0.057, 0], [j * 0.084, 0.78, 0], 0.012);
   bake(harp, undefined, false);
-  // Out in the court: two at stones, one at the discus and one to mark it, two
-  // women at the mill, and the goats that will be eaten.
+  // Out in the court: two at stones, one at the discus and one to mark it, the
+  // last woman at the mill, and a goat that will be eaten. No more than that, so
+  // that the way in to the hall is plain.
   const players = [
-    mk("guest", at(5.9, 4.2), Math.PI / 2, true),
-    mk("guest", at(7.5, 4.2), -Math.PI / 2, true),
+    mk("guest", at(5.3, 4.2), Math.PI / 2, true),
+    mk("guest", at(8.1, 4.2), -Math.PI / 2, true),
   ];
   const thrower = mk("guest", at(-3.2, 3.6), -Math.PI / 2),
     marker = mk("guest", at(-6.6, 3.2), Math.PI / 2);
   solid(home.x - 3.2, home.z + 3.6, 0.4);
   solid(home.x - 6.6, home.z + 3.2, 0.4);
-  const millers = [
-    mk("maid", at(-5.6, 0.6), Math.PI / 2, true),
-    mk("maid", at(-5.6, -0.9), Math.PI / 2, true),
-  ];
+  const miller = mk("maid", at(-4.4, 0.6), Math.PI / 2, true);
   const disc = group(scene);
   cyl(disc, "#8d8f96", 0, 0, 0, 0.2, 0.2, 0.06, 12);
   bake(disc, undefined, false);
   const goats = [
     { x: -8, z: 4.4, turn: 2.4, kind: 0 },
-    { x: -7.6, z: 5.6, turn: 1.2, kind: 1 },
   ].map(({ x, z, turn, kind }) => {
     const before = scene.children.length,
       pose = goat(kind),
@@ -291,7 +312,7 @@ export function court() {
     return { pose, parts, holder, turn, at: p };
   });
   // Seen only when he is near enough for them to be anything.
-  const everyone = [
+  const figures = [
     medon,
     servant,
     melanthius,
@@ -299,16 +320,25 @@ export function court() {
     chief,
     singer,
     maid,
+    pourer,
+    cook,
+    mocker,
+    kinder,
     ...seats.map((s) => s.who),
     ...players,
     thrower,
     marker,
-    ...millers,
-  ].map((who) => who.root);
+    miller,
+  ],
+    everyone = figures.map((who) => who.root);
   // The jug the servant carries, and then he does.
   const jug = group(scene);
   pot(jug, 0, 0, 0, 0.75);
   bake(jug, undefined, false);
+  // The wine Melantho goes round with.
+  const pitcher = group(pourer.root, 0.24, 0.95, 0.42);
+  pot(pitcher, 0, 0, 0, 0.42);
+  bake(pitcher, undefined, false);
   // The stool that Antinous throws.
   const stool = group(scene);
   box(stool, wood, 0, 0.4, 0, 0.5, 0.07, 0.4);
@@ -326,6 +356,29 @@ export function court() {
     prince: prince.root.position,
     chief: chief.root.position,
     maid: maid.root.position,
+    pourer: pourer.root.position,
+    cook: cook.root.position,
+    mocker: mocker.root.position,
+    kinder: kinder.root.position,
+    miller: miller.root.position,
+    /** Who has the servants' door. A friend's guest finds the way clear. */
+    keepDoor(against: boolean) {
+      if (against === kept) return;
+      kept = against;
+      inTheWay(doorAt.x, doorAt.z, against ? 0.75 : -0.25);
+    },
+    /** Melanthius is at the table, not at the jars or on his way in. */
+    settled: () => wine >= 0.98,
+    /** Neither at the jars nor at the table yet. */
+    crossing: () => wine > 0 && wine < 0.98,
+    /** For the checks: where each head is, so that no two melt into one. */
+    heads: () =>
+      figures
+        .filter((who) => who.root.visible)
+        .map((who) => ({
+          who: who.root.name,
+          at: who.head.getWorldPosition(new T.Vector3()).toArray(),
+        })),
     /** For the checks. */
     jugAt: () => ({ x: jug.position.x, z: jug.position.z, shown: jug.visible }),
     update(t: number, dt: number, him: Spot, w: Who) {
@@ -346,7 +399,7 @@ export function court() {
       // ── The court at its pleasures, none of it his.
       players.forEach((who, i) => {
         who.pose(t + i * 3, 0, dt, false, false, true);
-        who.head.rotation.x = 0.45;
+        who.head.rotation.x = 0.3;
         const moves = sin(t * 0.7 + i * Math.PI);
         who.arm.rotation.x = -0.9 - Math.max(0, moves) * 0.7;
       });
@@ -365,11 +418,9 @@ export function court() {
         from.z + (land_.z - from.z) * flight,
       );
       disc.rotation.set(0.2, t * 9 * Number(flight > 0 && flight < 1), 0);
-      millers.forEach((who, i) => {
-        who.pose(t + i, 0, dt, w.speaker === "Grinding woman" && i === 0, false, true);
-        who.arm.rotation.x = -1 + 0.3 * sin(t * 3 + i * 2);
-        who.right.rotation.x = -1 + 0.3 * cos(t * 3 + i * 2);
-      });
+      miller.pose(t, 0, dt, w.speaker === "Grinding woman", false, true);
+      miller.arm.rotation.x = -1 + 0.3 * sin(t * 3);
+      miller.right.rotation.x = -1 + 0.3 * cos(t * 3);
       goats.forEach((one, i) => {
         one.pose(t + i * 4, one.at.x, one.at.z, false, true);
         one.parts[0].rotation.y = one.turn + 0.3 * sin(t * 0.4 + i);
@@ -402,7 +453,7 @@ export function court() {
       } else jug.visible = false;
 
       // ── Melanthius at the jars. Wine takes him to the table, and he forgets.
-      const cup = f.jug === "given",
+      const cup = f.jug === "given" || f.fed,
         going = cup && wine < 0.98;
       wine = Math.min(1, wine + (cup ? (dt * 2.4) / wineLength : 0));
       const hereMel = wineAt(wine);
@@ -410,7 +461,7 @@ export function court() {
       const watching = far(him, hereMel) < 7 && !cup;
       melanthius.root.rotation.y = turned(
         melanthius.root.rotation.y,
-        going ? toward(hereMel, hereMel.next) : cup ? -0.9 : watching ? toward(hereMel, him) : -0.5,
+        going ? toward(hereMel, hereMel.next) : cup ? (f.betrayed ? toward(hereMel, him) : -0.9) : watching ? toward(hereMel, him) : -0.5,
         dt * 3,
       );
       melanthius.pose(t, going ? dt * 1.7 : 0, dt, w.speaker === "Melanthius");
@@ -423,19 +474,69 @@ export function court() {
       if (!f.struck) singer.arm.rotation.x = -1.23 + 0.21 * sin(7 * t);
 
       // ── The maid by the stair waits and watches.
-      maid.root.rotation.y = turned(
-        maid.root.rotation.y,
-        far(him, maidAt) < 5 ? toward(maidAt, him) : 0.3,
+      // If he gave his word to the wrong one, she comes to him.
+      let steps = 0;
+      const maidIs = maid.root.position;
+      if (f.betrayed && !f.word_sent && !w.speaker && far(him, maidIs) > 1.5)
+        steps = maidGoes({ x: him.x, z: him.z }, dt, him, 2.6);
+      else
+        maid.root.rotation.y = turned(
+          maid.root.rotation.y,
+          far(him, maidIs) < 5 || f.struck ? toward(maidIs, him) : 0.3,
+          dt * 3,
+        );
+      maid.pose(t, steps, dt, w.speaker === "Maid");
+
+      // ── Melantho pours, and whatever she hears goes to Melanthius.
+      const she = pourer.root.position,
+        // Now and then she leans over to him, for whoever cares to look.
+        leans = wine >= 0.98 && (f.betrayed || w.cue === "whisper" || sin(t * 0.45) > -0.2),
+        spot = leans ? whisperAt : pourerAt,
+        listens =
+          (w.speaker === "Maid with the wine" || (f.struck && !f.betrayed)) &&
+          far(him, she) < 4,
+        away = far(she, spot),
+        gone = listens || away < 0.05 ? 0 : Math.min(away, dt * 1.5);
+      if (gone) {
+        she.x += ((spot.x - she.x) / away) * gone;
+        she.z += ((spot.z - she.z) / away) * gone;
+      }
+      pourer.root.rotation.y = turned(
+        pourer.root.rotation.y,
+        listens ? toward(she, him) : gone ? toward(she, spot) : leans ? toward(she, tableAt) : 0.9,
+        dt * 4,
+      );
+      pourer.pose(t, gone, dt, w.speaker === "Maid with the wine");
+      pourer.root.rotation.x = leans && !gone && !listens ? 0.16 : 0;
+
+      // ── At the servants' door, a cook with her back to the heat, or nobody.
+      cook.root.visible = near && kept;
+      cook.root.rotation.y = turned(
+        cook.root.rotation.y,
+        far(him, doorAt) < 5 ? toward(doorAt, him) : 0,
         dt * 3,
       );
-      maid.pose(t, 0, dt, w.speaker === "Maid");
+      cook.pose(t, 0, dt, w.speaker === "Kitchen servant");
 
       // ── The tables. A man who has been talked about is looked at.
       const inside = inHall(him);
+      // Whoever comes in by the front is looked at by all of them, until he begs.
+      // By the servants' door, no one turns round before that.
+      const stared = f.in_hall && f.came === "front" && !f.fed,
+        slipped = f.came === "door" && !f.fed;
+      const looks = (from: Spot, face: number) =>
+        stared || (inside && quiet && !slipped && far(him, from) < 7) ? toward(from, him) : face;
+      for (const [who, spot, face, name] of [
+        [mocker, mockerAt, -Math.PI / 2, "Eurymachus"],
+        [kinder, kinderAt, Math.PI / 2, "Amphinomus"],
+      ] as const) {
+        who.root.rotation.y = turned(who.root.rotation.y, looks(spot, face), dt * 2);
+        who.pose(t + spot.x, 0, dt, w.speaker === name, false, true);
+      }
       for (const s of seats) {
-        const turn = inside && quiet && far(him, s.at) < 7 ? toward(s.at, him) : s.face;
+        const turn = looks(s.at, s.face);
         s.who.root.rotation.y = turned(s.who.root.rotation.y, turn, dt * 2);
-        const talk = sin(t * 0.55 + s.talks * 2.1) > 0.55;
+        const talk = !stared && sin(t * 0.55 + s.talks * 2.1) > 0.55;
         s.who.pose(t + s.talks, 0, dt, talk, false, true);
       }
       // Telemachus keeps his eyes on his cup, and does not let anyone see why.

@@ -97,6 +97,18 @@ const courtyard: Moment = {
   x: 6.5,
   z: -74.4,
 };
+// The same, but Eumaeus and Telemachus both know him (issue #81).
+const trusted: Moment = {
+  ...courtyard,
+  facts: {
+    ...courtyard.facts,
+    observed: true,
+    weaving: true,
+    claim: "known",
+    ended: "household",
+  },
+  lived: [...courtyard.lived, "farmer", "prayer"],
+};
 // In the court after the wine and the herald, at the foot of the porch.
 const hall: Moment = {
   facts: {
@@ -121,6 +133,7 @@ const moments: Record<string, Moment> = {
   town,
   palace,
   courtyard,
+  trusted,
   hall,
 };
 
@@ -136,6 +149,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "town", label: "Inside the town wall" },
   { key: "palace", label: "Below the stable doors" },
   { key: "courtyard", label: "The court" },
+  { key: "trusted", label: "The court, if Eumaeus knows you" },
   { key: "hall", label: "The foot of the hall" },
 ].filter((s) => s.key in moments);
 

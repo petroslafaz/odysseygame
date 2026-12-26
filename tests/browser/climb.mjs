@@ -53,6 +53,12 @@ async function visit(kept) {
     await p.evaluate(() => climb.draw());
     await p.screenshot({ path: `${dir}/${name}.jpg`, quality: 88 });
   };
+  /** The same, once the words have come into view. */
+  const shown = async (name) => {
+    await p.evaluate(() => climb.draw());
+    await p.waitForTimeout(700);
+    await capture(name);
+  };
   /** Walk there. Returns seconds taken and every box that opened on the way. */
   const go = (x, z) =>
     p.evaluate(
@@ -204,6 +210,7 @@ async function visit(kept) {
     at,
     pass,
     capture,
+    shown,
     go,
     follow,
     talk,
@@ -570,6 +577,79 @@ async function evenly() {
     assert.ok(worst.moved <= 4, "and seldom");
   }
   assert.deepEqual(v.errors, []);
+}
+
+async function soundAfterLeaving() {
+  const context = await phone({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  // An iPhone that never gives the sound back once the page has been left.
+  await context.addInitScript(() => {
+    const Real = window.AudioContext;
+    window.made = [];
+    window.AudioContext = class extends Real {
+      dead = false;
+      constructor() {
+        super();
+        window.made.push(this);
+      }
+      get state() {
+        return this.dead ? "interrupted" : super.state;
+      }
+      resume() {
+        return this.dead ? new Promise(() => {}) : super.resume();
+      }
+    };
+    let hidden = false;
+    Object.defineProperty(document, "hidden", { get: () => hidden });
+    window.leave = (kills) => {
+      hidden = true;
+      document.dispatchEvent(new Event("visibilitychange"));
+      if (kills) window.made.at(-1).dead = true;
+      hidden = false;
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+  });
+  const p = await context.newPage(),
+    errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto(url);
+  await p.waitForSelector("body.ready");
+  const heard = (on) =>
+    p.waitForFunction((on) => {
+      climb.draw();
+      return document.getElementById("audio").ariaPressed === String(on);
+    }, on);
+  const made = () => p.evaluate(() => window.made.length);
+  await p.tap("#audio");
+  await heard(true);
+  // Where the sound does come back, nothing is started again.
+  await p.evaluate(() => leave(false));
+  await heard(true);
+  assert.equal(await made(), 1);
+  // Where it doesn't, the button says so, and turns it on again.
+  await p.evaluate(() => leave(true));
+  await heard(false);
+  await p.tap("#audio");
+  await heard(true);
+  assert.equal(await made(), 2);
+  // A touch anywhere does the same.
+  await p.evaluate(() => leave(true));
+  await heard(false);
+  await p.touchscreen.tap(200, 420);
+  await heard(true);
+  assert.equal(await made(), 3);
+  // Off stays off after leaving, and can still be turned on.
+  await p.tap("#audio");
+  await heard(false);
+  await p.evaluate(() => leave(true));
+  await p.touchscreen.tap(200, 420);
+  await heard(false);
+  await p.tap("#audio");
+  await heard(true);
+  assert.deepEqual(errors, []);
 }
 
 async function strictPhone() {
@@ -990,13 +1070,28 @@ async function theCourtAndTheHall() {
   await v.pass(3);
   assert.equal((await v.facts()).in_court, true);
   await v.capture("court-1-gate");
+  // He hears where to go and why, and then Eumaeus goes ahead to the way in.
+  const told = [];
+  for (let i = 0; i < 24; i++) {
+    await v.pass(1);
+    const b = await v.beat();
+    if (b) told.push(b.words);
+  }
+  assert.ok(told.some((words) => /straight ahead/.test(words)));
+  assert.ok(told.some((words) => /Penelope is in the rooms above/.test(words)));
+  await v.until(
+    "Eumaeus by the way in",
+    "Math.hypot(climb.court().eumaeus.x - 9.3, climb.court().eumaeus.z + 80.9) < 0.8",
+    20,
+  );
+  await v.shown("court-1b-the-way-in");
   // The court is there to be explored. Nothing seen in it stops him.
   for (const [x, z, fact] of [
     [9.9, -76.4, "saw_altar"],
     [13.1, -74, "saw_game"],
     [2.9, -74.8, "saw_discus"],
     [-1.5, -73.4, "saw_beasts"],
-    [2.7, -78, "saw_quern"],
+    [3.9, -78, "saw_quern"],
   ]) {
     const walk = await v.go(x, z);
     assert.notEqual(walk.stopped, "speech", `a box stopped him for ${fact}`);
@@ -1030,8 +1125,13 @@ async function theCourtAndTheHall() {
   const inside = await v.p.evaluate(() => climb.court());
   assert.ok(inside.eumaeus.z > -82.4, "Eumaeus stays by the threshold");
   await v.capture("court-4-hall");
-  // The tables, and then Antinous.
+  // The tables, and then Antinous. The queen's maid tells him so herself.
   await v.until("the bread", "climb.facts().fed", 30);
+  await v.pass(14);
+  await v.go(5, -90.2);
+  await v.until("the maid", "climb.facts().maid_waits", 20);
+  await v.shown("court-4b-not-now");
+  await v.pass(6);
   await v.go(10.4, -89.4);
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
   await v.talk(0);
@@ -1039,10 +1139,193 @@ async function theCourtAndTheHall() {
   await v.capture("court-5-stool");
   await v.until("the stool thrown", "climb.facts().struck", 20);
   assert.equal(await v.p.isHidden("#end"), true);
-  await v.seek("Speak to the maid", 14);
+  await v.seek("Speak to the maid by the stair", 14);
   await v.until("the card", "!document.getElementById('end').hidden", 70);
   assert.match(await v.p.textContent("#ending"), /^The queen’s word/);
   assert.match(await v.p.textContent("#continued"), /To be continued/);
+  assert.deepEqual(v.errors, []);
+}
+
+/** Issue #81: whoever Eumaeus and Telemachus both know finds Eumaeus at the
+ * servants' door, learns which maid is safe, and comes in without a head turned. */
+async function theServantsDoor() {
+  const v = await visit();
+  await v.open("trusted");
+  await v.pass(9);
+  // He is there to be seen from the court, where he said he would be.
+  await v.go(3, -79);
+  await v.pass(5);
+  const waiting = (await v.p.evaluate(() => climb.court())).eumaeus;
+  assert.ok(
+    Math.hypot(waiting.x - 0.55, waiting.z + 80.9) < 0.8,
+    `Eumaeus waits beside the door, not at ${waiting.x}, ${waiting.z}`,
+  );
+  await v.shown("door-1-waiting");
+  const said = [];
+  const listen = async (seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      await v.pass(1);
+      const b = await v.beat();
+      if (b && !said.includes(b.words)) said.push(b.words);
+      assert.notEqual(b?.kind, "speech", "no box at the door");
+    }
+  };
+  await v.go(-0.55, -81.6);
+  await listen(8);
+  await v.shown("door-2-told");
+  await listen(18);
+  assert.ok((await v.facts()).told);
+  assert.ok(said.some((words) => /the queen’s/.test(words)));
+  await v.go(-0.55, -83.6);
+  await v.until("the hall", "climb.facts().in_hall", 20);
+  assert.equal((await v.facts()).came, "door");
+  await v.pass(2);
+  await v.shown("door-3-inside");
+  await listen(18);
+  assert.ok(said.some((words) => /No one turns round/.test(words)));
+  assert.ok(!said.some((words) => /crawled in/.test(words)));
+  assert.deepEqual(v.errors, []);
+}
+
+/** Everyone else is sent round to the front, is stared at, hears who is cruel
+ * and who is not, and may give his word to the wrong maid. He can still finish. */
+async function theFrontAndTheWrongMaid() {
+  const v = await visit();
+  await v.open("courtyard");
+  await v.pass(6);
+  await v.go(-0.55, -80.9);
+  await v.until("the cook", "climb.beat()?.who === 'Kitchen servant'", 30);
+  await v.shown("front-1-sent-round");
+  // She has the doorway, and nothing gets past her.
+  await v.p.evaluate(() => {
+    for (let i = 0; i < 90; i++) {
+      climb.steer(-0.55, -84);
+      climb.pass(0.033);
+    }
+  });
+  assert.ok((await v.at()).z > -81.5, "not by that door");
+  await v.go(6.5, -83.4);
+  await v.until("the hall", "climb.facts().in_hall", 40);
+  assert.equal((await v.facts()).came, "front");
+  await v.pass(5.5);
+  await v.shown("front-2-stared-at");
+  await v.until("a kind word", "climb.beat()?.who === 'Amphinomus'", 20);
+  await v.shown("front-2b-amphinomus");
+  await v.pass(18);
+  await v.go(6.5, -86);
+  await v.until("the bread", "climb.facts().fed", 30);
+  await v.pass(14);
+  await v.go(8.6, -85.2);
+  await v.until("the maid with the wine", "climb.facts().saw_pourer", 20);
+  await v.shown("front-3-the-pourer");
+  await v.pass(6);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  await v.talk(1);
+  await v.pass(40);
+  await v.seek("Speak to the maid with the wine", 1);
+  await v.until(
+    "her whisper",
+    "climb.beat()?.words.startsWith('She goes to Melanthius')",
+    30,
+  );
+  await v.pass(1.5);
+  assert.ok((await v.facts()).betrayed);
+  await v.shown("front-4-betrayed");
+  // The queen's own maid comes to him, without being asked for.
+  await v.until("the queen's maid", "climb.facts().word_sent", 40);
+  await v.pass(1);
+  await v.shown("front-5-the-queens-maid");
+  await v.until("the card", "!document.getElementById('end').hidden", 40);
+  assert.match(await v.p.textContent("#comes"), /Melanthius knows/);
+  assert.deepEqual(v.errors, []);
+}
+
+/** No two people in the house stand or sit so close that their heads become one. */
+async function headsApart() {
+  const v = await visit();
+  await v.open("hall");
+  await v.pass(1);
+  await v.p.evaluate(() => climb.set({ in_hall: true, fed: true, saw_pourer: true }));
+  const close = await v.p.evaluate(() => {
+    const least = {};
+    for (let i = 0; i < 120; i++) {
+      climb.pass(0.25);
+      if (i < 24) continue; // Melanthius is still on his way in
+      const heads = climb.court().heads;
+      heads.forEach((a, m) =>
+        heads.slice(m + 1).forEach((b, n) => {
+          const d = Math.hypot(...a.at.map((x, k) => x - b.at[k])),
+            pair = `${m} ${a.who}, ${m + n + 1} ${b.who}`;
+          least[pair] = Math.min(least[pair] ?? 9, d);
+        }),
+      );
+    }
+    return Object.entries(least).filter(([, d]) => d < 0.9);
+  });
+  assert.deepEqual(close, []);
+  // The sea stays at the shore, and the wind doesn't stand in for it up here.
+  const air = await v.p.evaluate(() => climb.hears());
+  assert.equal(air.sea, 0);
+  assert.ok(air.wind < 0.05, `wind ${air.wind}`);
+  await v.p.evaluate(() => climb.put(13.1, -76.5));
+  await v.pass(4);
+  await v.shown("court-6-stones");
+  assert.deepEqual(v.errors, []);
+}
+
+/** Walking on while someone is still speaking (Codex playtest, PR 88). A friend's
+ * guest is still met at the door, and the wrong maid is still heard out. */
+async function walkingOnWhileTheySpeak() {
+  const listen = async (v, seconds) => {
+    const said = [];
+    for (let i = 0; i < seconds * 2; i++) {
+      const b = await v.beat();
+      if (b && !said.includes(b.words)) said.push(b.words);
+      await v.pass(0.5);
+    }
+    return said.join(" / ");
+  };
+  const friend = await visit();
+  await friend.open("trusted");
+  await friend.pass(14);
+  await friend.go(1.6, -78.6);
+  await friend.until(
+    "Medon, halfway",
+    "climb.beat()?.words.startsWith('The prince sits')",
+    30,
+  );
+  await friend.p.evaluate(() => climb.go(-0.55, -84));
+  let heard = await listen(friend, 24);
+  assert.match(heard, /She’s the queen’s/);
+  // He goes on in as soon as he can, before the last of it has faded.
+  await friend.p.evaluate(() => climb.go(1.5, -84.2));
+  heard += await listen(friend, 24);
+  assert.equal((await friend.facts()).came, "door");
+  assert.match(heard, /No one turns round/);
+  assert.doesNotMatch(heard, /crawled in/);
+  assert.deepEqual(friend.errors, []);
+
+  const v = await visit();
+  await v.open("courtyard");
+  await v.pass(12);
+  await v.go(6.5, -83.4);
+  await v.until("the hall", "climb.facts().in_hall", 40);
+  await v.pass(30);
+  await v.go(6.5, -86);
+  await v.until("the bread", "climb.facts().fed", 30);
+  await v.pass(14);
+  assert.equal((await v.facts()).met_jars, false);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  await v.talk(1);
+  assert.ok(
+    await v.p.evaluate(() => climb.seek("Speak to the maid with the wine")),
+  );
+  heard = await listen(v, 24);
+  assert.match(heard, /I’ll go this minute/);
+  assert.match(heard, /She goes to Melanthius/);
+  assert.match(heard, /Not her, old man/);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1400,6 +1683,10 @@ try {
     savedAtArgos,
     upTheTown,
     theCourtAndTheHall,
+    theServantsDoor,
+    theFrontAndTheWrongMaid,
+    walkingOnWhileTheySpeak,
+    headsApart,
     whatTheLaneSaw,
     whatTheSpringSaw,
     settingOut,
@@ -1411,6 +1698,7 @@ try {
     sureFooted,
     evenly,
     strictPhone,
+    soundAfterLeaving,
     pages,
   ];
   const only = process.argv.slice(2);

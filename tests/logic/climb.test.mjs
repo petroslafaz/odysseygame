@@ -381,3 +381,73 @@ for (const disguised of [true, false]) {
   assert.deepEqual([...ends.word].sort(), ["quiet", "spread", "stopped"]);
 }
 console.log(`farm: ${days} ways to reach the night`);
+
+// ───────── The servants' door (issue #81)
+// Only the household ending has a friend waiting there. Every other one is sent
+// round to the front, and all of them can finish.
+{
+  const lines = (name, facts, pick = 0) => {
+    const said = [],
+      scene = perform(name, facts);
+    for (let beat; (beat = scene.next());) {
+      said.push(beat);
+      if (beat.answers.length) scene.answer(pick);
+    }
+    return said;
+  };
+  const says = (said, words) => said.some((beat) => words.test(beat.words));
+  for (const ended of ["secret", "household", "uneasy", "rumour", "missed"])
+    for (const came of ["front", "door"])
+      for (const wrong of [false, true]) {
+        const friend = ended === "household";
+        if (came === "door" && !friend) continue;
+        const facts = {
+          ...FACTS,
+          revealed: true,
+          climbed: true,
+          aged: true,
+          set_out: true,
+          at_palace: true,
+          bore: "endured",
+          ended,
+        };
+        // Everyone hears which way in is his, and why he is going.
+        const arrives = lines("court", facts);
+        assert.equal(says(arrives, /at the servants’ door/), friend);
+        assert.equal(says(arrives, /straight ahead/), !friend);
+        assert.ok(says(arrives, /Penelope is in the rooms above/));
+        assert.ok(says(arrives, /mind Antinous/));
+        // The journal says what he is after, all the way through.
+        const after = (words) =>
+          assert.match(recall(facts)("journal_thought"), words);
+        after(/^Penelope is upstairs/);
+        const door = lines("passage", facts);
+        assert.ok(door.every((beat) => beat.kind !== "speech"));
+        assert.equal(facts.told, friend);
+        assert.equal(says(door, /by the front/), !friend);
+        facts.came = came;
+        const seen = lines("hall", facts);
+        // Each way in shows something that the other one doesn't.
+        assert.equal(says(seen, /turned to look at me/), came === "front");
+        assert.equal(
+          seen.some((beat) => beat.who === "Amphinomus"),
+          came === "front",
+        );
+        lines("bread", facts);
+        after(/^Antinous/);
+        lines("pourer", facts);
+        const blow = lines("footstool", facts);
+        assert.ok(!says(blow, /crept in/));
+        assert.equal(says(blow, /Two maids/), !friend);
+        after(friend ? /maid by the stair/ : /^Two maids/);
+        if (wrong) lines("pourer_word", facts);
+        assert.equal(facts.betrayed, wrong);
+        assert.equal(says(lines("word", facts), /Not her/), wrong);
+        assert.ok(facts.word_sent);
+        after(/at dusk/);
+        const card = recall(facts)("town_card");
+        assert.equal(card.split(" / ").length, 2);
+        assert.equal(/Melanthius knows/.test(card), wrong);
+      }
+  console.log("court: two ways in, and either can be finished");
+}
