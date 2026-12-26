@@ -23,7 +23,12 @@ async function phone(options) {
   return context;
 }
 
-async function visit(kept) {
+/** Opens the climb on a phone: at the start, at one of the starts in from.ts, or
+ * from a save. Opening it takes longer than most of what is checked there, so
+ * open it where the check begins. */
+async function visit(begin) {
+  const from = typeof begin === "string" ? begin : undefined,
+    kept = from ? undefined : begin;
   const context = await phone({
     viewport: { width: 390, height: 780 },
     hasTouch: true,
@@ -44,7 +49,7 @@ async function visit(kept) {
     await p.goto(from ? `${url}&from=${from}` : url);
     await p.waitForSelector("body.ready");
   };
-  await open();
+  await open(from);
   const facts = () => p.evaluate(() => climb.facts());
   const beat = () => p.evaluate(() => climb.beat());
   const at = () => p.evaluate(() => climb.at());
@@ -652,15 +657,15 @@ async function soundAfterLeaving() {
   assert.deepEqual(errors, []);
 }
 
-/** Names over people (issue #89): on coming in, on approach, when spoken of. */
-async function whoIsHere() {
-  const v = await visit();
+/** Watches the names over people (issue #89), and checks where each one stands. */
+function watching(v) {
   const look = async (seconds) => {
-    // The names keep time by what is drawn.
+    // The names keep time by what is written on the page. The picture under
+    // them takes most of a second to draw on a slow machine, so it is left out.
     await v.p.evaluate((n) => {
       for (let i = 0; i < n * 4; i++) {
         climb.pass(0.25);
-        climb.draw();
+        climb.label();
       }
     }, seconds);
     const [seen, him] = await v.p.evaluate(() => [climb.names(), climb.him()]);
@@ -686,6 +691,7 @@ async function whoIsHere() {
   };
   /** Once the names have come into view. */
   const shown = async (name) => {
+    await v.p.evaluate(() => climb.draw());
     await v.p.waitForTimeout(600);
     await v.p.screenshot({ path: `${dir}/${name}.jpg`, quality: 88 });
   };
@@ -697,8 +703,13 @@ async function whoIsHere() {
     }
     assert.fail(`${name} was never named`);
   };
+  return { look, shown, named, until };
+}
+/** Names in the hall: on coming in, on approach, when spoken of. */
+async function whoIsInTheHall() {
+  const v = await visit("courtyard"),
+    { look, shown, named, until } = watching(v);
   // In the hall he can tell the bard from the suitors before he goes to either.
-  await v.open("courtyard");
   assert.equal((await until("Eumaeus")).role, "Your swineherd");
   // Eumaeus passes behind him on the way in.
   await v.p.evaluate(() => climb.go(6.5, -83.4));
@@ -745,8 +756,13 @@ async function whoIsHere() {
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
   await v.p.evaluate(() => climb.draw());
   assert.deepEqual(named(await v.p.evaluate(() => climb.names())), []);
+  assert.deepEqual(v.errors, []);
+}
+/** Names on the shore: a stranger, and whom she turns out to be. */
+async function whoIsOnTheShore() {
+  const v = await visit("shore"),
+    { shown, until } = watching(v);
   // A stranger stays a stranger until she shows who she is.
-  await v.open("shore");
   await v.p.evaluate(() => climb.draw());
   assert.equal((await until("A shepherd")).role, "");
   await shown("names-4-shepherd");
@@ -762,7 +778,7 @@ async function whoIsHere() {
       const from = [];
       for (let i = 0; i < 60; i++) {
         climb.pass(0.05);
-        climb.draw();
+        climb.label();
         const her = climb.names().find((one) => one.name === "Athena");
         from.push(her && her.box.x + her.box.width / 2 - her.head.x);
       }
@@ -1104,8 +1120,7 @@ async function through(v, ...answers) {
 
 /** Up the hill to the town (issue #66): the spring, Melanthius, and the wall. */
 async function roadUpToTown() {
-  const v = await visit();
-  await v.open("road");
+  const v = await visit("road");
   assert.equal((await v.facts()).set_out, true);
   // The road runs on past the farm, and nothing stops him on it.
   const first = await v.go(61, -24);
@@ -1155,8 +1170,7 @@ async function savedAtArgos() {
 /** Up through the town to the stable doors (issue #71): one walk, no box, and
  * a card only after Argos. */
 async function upTheTown() {
-  const v = await visit();
-  await v.open("town");
+  const v = await visit("town");
   assert.equal((await v.facts()).at_town, true);
   // From the wall to the square and up the steep lane to the doors.
   const lane = [
@@ -1193,8 +1207,7 @@ async function upTheTown() {
 /** The court and the hall (issue #77): the jug, Eumaeus at
  * the threshold, the stool, the maid, and a card only at the end. */
 async function theCourtAndTheHall() {
-  const v = await visit();
-  await v.open("courtyard");
+  const v = await visit("courtyard");
   await v.pass(3);
   assert.equal((await v.facts()).in_court, true);
   await v.capture("court-1-gate");
@@ -1277,8 +1290,7 @@ async function theCourtAndTheHall() {
 /** Issue #81: whoever Eumaeus and Telemachus both know finds Eumaeus at the
  * servants' door, learns which maid is safe, and comes in without a head turned. */
 async function theServantsDoor() {
-  const v = await visit();
-  await v.open("trusted");
+  const v = await visit("trusted");
   await v.pass(9);
   // He is there to be seen from the court, where he said he would be.
   await v.go(3, -79);
@@ -1318,8 +1330,7 @@ async function theServantsDoor() {
 /** Everyone else is sent round to the front, is stared at, hears who is cruel
  * and who is not, and may give his word to the wrong maid. He can still finish. */
 async function theFrontAndTheWrongMaid() {
-  const v = await visit();
-  await v.open("courtyard");
+  const v = await visit("courtyard");
   await v.pass(6);
   await v.go(-0.55, -80.9);
   await v.until("the cook", "climb.beat()?.who === 'Kitchen servant'", 30);
@@ -1371,8 +1382,7 @@ async function theFrontAndTheWrongMaid() {
 
 /** No two people in the house stand or sit so close that their heads become one. */
 async function headsApart() {
-  const v = await visit();
-  await v.open("hall");
+  const v = await visit("hall");
   await v.pass(1);
   await v.p.evaluate(() => climb.set({ in_hall: true, fed: true, saw_pourer: true }));
   const close = await v.p.evaluate(() => {
@@ -1414,8 +1424,7 @@ async function walkingOnWhileTheySpeak() {
     }
     return said.join(" / ");
   };
-  const friend = await visit();
-  await friend.open("trusted");
+  const friend = await visit("trusted");
   await friend.pass(14);
   await friend.go(1.6, -78.6);
   await friend.until(
@@ -1434,8 +1443,7 @@ async function walkingOnWhileTheySpeak() {
   assert.doesNotMatch(heard, /crawled in/);
   assert.deepEqual(friend.errors, []);
 
-  const v = await visit();
-  await v.open("courtyard");
+  const v = await visit("courtyard");
   await v.pass(12);
   await v.go(6.5, -83.4);
   await v.until("the hall", "climb.facts().in_hall", 40);
@@ -1460,8 +1468,7 @@ async function walkingOnWhileTheySpeak() {
 /** What the spring saw is on the faces in the lane: a shutter, a cloth over
  * the loaves, bread held out. Nothing is said about it. */
 async function whatTheLaneSaw(bore, shut, bread) {
-  const v = await visit();
-  await v.open("town");
+  const v = await visit("town");
   await v.p.evaluate(
     (b) => climb.set({ bore: b, met_weaver: true, met_baker: true }),
     bore,
@@ -1487,8 +1494,7 @@ async function whatTheSpringSaw() {
     [{}, "endured"],
     [{ aged: false, disguised: false, shown: false }, "marked"],
   ]) {
-    const v = await visit();
-    await v.open("road");
+    const v = await visit("road");
     await v.p.evaluate((f) => climb.set(f), facts);
     await v.go(61, -24);
     await v.go(60.8, -30);
@@ -1500,8 +1506,7 @@ async function whatTheSpringSaw() {
 
 /** He sets out from the last card, in the morning, with Eumaeus beside him. */
 async function settingOut() {
-  const v = await visit();
-  await v.open("reunion");
+  const v = await visit("reunion");
   await v.p.evaluate(() =>
     climb.set({ son: "known", aged: true, ended: "secret" }),
   );
@@ -1789,11 +1794,12 @@ async function frameDrops() {
   const even = (n) => Array(n).fill(100),
     // The first two seconds after a pause are not timed.
     settle = [500, 500, 500, 500, 500];
-  // Every page here is drawn by one program without a graphics chip, so these
-  // seventy frames are small ones. Large ones keep the other tests waiting.
-  await p.setViewportSize({ width: 130, height: 260 });
+  // Every page here is drawn by one program without a graphics chip, and only
+  // the time between these frames matters. Without the island they are quick.
+  const bare = (on) => p.evaluate((on) => climb.bare(on), on);
+  await bare(true);
   await play([...settle, ...even(61), 900, ...even(12)]);
-  await p.setViewportSize({ width: 390, height: 780 });
+  await bare(false);
   // On the same clock as the rest, or it would look like another drop.
   await play([100]);
   assert.equal(await p.getAttribute("#fps", "data-drops"), "1");
@@ -1801,7 +1807,9 @@ async function frameDrops() {
   await p.tap("#pause");
   await play([3000]);
   await p.tap("#close");
+  await bare(true);
   await play([...settle, ...even(3)]);
+  await bare(false);
   await p.tap("#pause");
   await p.tap("#dropsCopy");
   await p.locator("#dropsCopy", { hasText: /^Copied/ }).waitFor();
@@ -1903,20 +1911,25 @@ async function pages() {
   assert.deepEqual(v.errors, []);
 }
 
-// Seconds each takes alone, where it is much more or less than ten. They only
+// Seconds each takes alone, where it is much more than eight. They only
 // keep the shares even, so nothing breaks when they are out of date.
 const SECONDS = {
-  byRoad: 26,
-  frameDrops: 20,
-  evenly: 17,
-  whatTheSpringSaw: 18,
-  wordUnderTheTree: 16,
-  fatherAndSon: 16,
-  linksOnward: 20,
-  theIntro: 30,
+  byRoad: 32,
+  theIntro: 32,
+  linksOnward: 28,
+  frameDrops: 11,
+  wordUnderTheTree: 21,
+  fatherAndSon: 20,
   theIntroByLink: 20,
-  theIntroAloud: 18,
-  pages: 14,
+  theIntroAloud: 20,
+  pages: 17,
+  links: 16,
+  walkingOnWhileTheySpeak: 15,
+  evenly: 15,
+  theFrontAndTheWrongMaid: 14,
+  whatTheSpringSaw: 13,
+  theCourtAndTheHall: 12,
+  strictPhone: 12,
 };
 /** Deals the tests out, longest first, each to whoever has least to do. */
 function shares(tests, count) {
@@ -1932,7 +1945,7 @@ function shares(tests, count) {
 
 try {
   // Name one to run it alone: npm run test:climb -- byRoad
-  // Or run a share of them, the first of eight: npm run test:climb -- 1/8
+  // Or run a share of them, the first of ten: npm run test:climb -- 1/10
   const all = [
     byRoad,
     byGoatPath,
@@ -1967,7 +1980,8 @@ try {
     evenly,
     strictPhone,
     soundAfterLeaving,
-    whoIsHere,
+    whoIsInTheHall,
+    whoIsOnTheShore,
     pages,
   ];
   const only = process.argv.slice(2);

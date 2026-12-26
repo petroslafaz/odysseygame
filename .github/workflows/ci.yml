@@ -127,7 +127,7 @@ jobs:
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
           node scripts/publish.mjs . "Publish Ithaca from ${GITHUB_SHA::7}"
 
-  # The main game's suites, shared over ten machines so that nobody waits long.
+  # The main game's suites, shared over twelve machines so that nobody waits long.
   # Each works out for itself whether it is needed: waiting for another job to
   # say so takes as long as the shortest of them.
   test:
@@ -136,7 +136,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [words-beggar, words-own, climb-1, climb-2, climb-3, climb-4, climb-5, climb-6, climb-7, climb-8]
+        suite: [words-beggar, words-own, climb-1, climb-2, climb-3, climb-4, climb-5, climb-6, climb-7, climb-8, climb-9, climb-10]
     env:
       SUITE: ${{ matrix.suite }}
     steps:
@@ -169,7 +169,7 @@ jobs:
               export CHROMIUM=$(which google-chrome)
               npx vite preview --outDir site --port 3033 --host 127.0.0.1 &
               for i in 1 2 3 4 5; do curl -sf http://127.0.0.1:3033/ >/dev/null && break; sleep 1; done
-              npm run test:climb -- "${SUITE#climb-}/8" ;;
+              npm run test:climb -- "${SUITE#climb-}/10" ;;
           esac
       # The climb test already writes a picture for each scene it checks.
       # Keep them, also when the run fails, since that is when they matter.
