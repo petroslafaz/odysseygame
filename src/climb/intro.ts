@@ -1,7 +1,8 @@
 import { unfold } from "./words";
 
-// Four lines under the sun before a new journey (issue #84). The island is ready
-// behind them and stands still until they are over.
+// Before a new journey the sun asks whether to begin with sound (issue #86),
+// since a browser plays none until it is touched. Then come four lines (issue
+// #84). The island is ready behind them and stands still until they are over.
 
 /** How long the last word of a line takes to come into full view. */
 const FADE = 0.5;
@@ -11,17 +12,28 @@ const GAP = 1;
 const HOLD = 2.5;
 /** The sun moves up to make room before the first line. */
 const RISE = 1.2;
+/** The waves are heard alone for this long, and rise as they are. */
+const WAVES = 2.5;
 
-/** Whether this visit opens with the intro. `?intro=off` leaves it out, for
- * comparing how people play with it and without. The checks ask for it. */
-export function introduced(fresh: boolean, checking: boolean) {
-  const asked = new URLSearchParams(location.search).get("intro");
-  return fresh && asked !== "off" && (!checking || asked === "on");
-}
+const asked = new URLSearchParams(location.search).get("intro");
+/** Whether this visit opens with the intro. The checks have to ask for it. */
+export const introduced = (fresh: boolean, checking: boolean) =>
+  fresh && (!checking || asked !== null);
+/** `?intro=off` leaves the lines out, for comparing how people play with them
+ * and without. Both are asked about sound, so that only the words differ. */
+export const told = () => asked !== "off";
 
-/** Begins the lines. Call `tick` with the seconds passed, until `over`. */
-export function introduce(lines: string[], done: () => void) {
+type Ears = {
+  /** He has chosen, with a touch, so sound may begin. */
+  choose: (loud: boolean) => void;
+  /** How much of the sea to hear, from 0 to 1. */
+  sea: (share: number) => void;
+};
+/** Asks, then begins the lines. Call `tick` with the seconds passed. */
+export function introduce(lines: string[], ears: Ears, done: () => void) {
   const boot = document.getElementById("boot")!,
+    ask = boot.querySelector<HTMLElement>("#begin")!,
+    [loudly, quietly] = ask.querySelectorAll("button"),
     box = boot.querySelector<HTMLElement>("#intro")!,
     skip = boot.querySelector<HTMLButtonElement>("#skip")!;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -31,24 +43,44 @@ export function introduce(lines: string[], done: () => void) {
   );
   for (const e of behind) e.inert = true;
   boot.removeAttribute("aria-label");
-  boot.classList.add("telling");
-  box.hidden = skip.hidden = false;
+  ask.hidden = false;
 
   let next = 0,
     clock = 0,
+    // Seconds since the waves began, if he wants them.
+    waves: number | undefined,
     line: ReturnType<typeof unfold> | undefined,
     // When the line now up is all there, or when the first one may begin.
     settled: number | undefined = still ? 0 : RISE - GAP;
   const intro = {
     over: false,
+    asking: true,
     tick(dt: number) {
-      if (intro.over) return;
+      if (intro.over || intro.asking) return;
       clock += dt;
+      if (waves !== undefined) {
+        waves += dt;
+        ears.sea(Math.min(1, waves / WAVES) ** 2);
+      }
       if (settled === undefined) {
         if (line!.at(clock)) settled = clock + (still ? 0 : FADE);
       } else if (clock >= settled + (next < lines.length ? GAP : HOLD)) go();
     },
   };
+  function begin(loud: boolean) {
+    intro.asking = false;
+    ask.hidden = true;
+    ears.choose(loud);
+    if (loud) {
+      waves = 0;
+      settled = WAVES - GAP;
+    }
+    // The sea still goes with him when there is nothing to read.
+    if (!lines.length) return end();
+    boot.classList.add("telling");
+    box.hidden = skip.hidden = false;
+    boot.onclick = tap;
+  }
   /** The next line, or the beach after the last. */
   function go() {
     if (next >= lines.length) return end();
@@ -82,7 +114,7 @@ export function introduce(lines: string[], done: () => void) {
     if (e.key === "Tab" || e.ctrlKey || e.metaKey || e.altKey) return;
     // The island must not hear any of these.
     e.stopImmediatePropagation();
-    if (e.repeat) return;
+    if (e.repeat || intro.asking) return;
     if (e.key === "Escape") end();
     else if (
       e.target !== skip &&
@@ -93,7 +125,11 @@ export function introduce(lines: string[], done: () => void) {
     }
   }
   addEventListener("keydown", pressed, true);
-  boot.onclick = tap;
+  for (const button of [loudly, quietly])
+    button.onclick = (e) => {
+      e.stopPropagation();
+      begin(button === loudly);
+    };
   skip.onclick = (e) => {
     e.stopPropagation();
     end();

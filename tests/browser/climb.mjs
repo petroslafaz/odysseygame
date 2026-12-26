@@ -1128,14 +1128,41 @@ async function theIntro() {
     errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   const over = () => p.waitForSelector("#boot.done", { state: "attached" });
-  /** Opens the page, and says whether it began with the lines. */
-  const open = async (more = "") => {
+  const quietly = "text=Begin quietly",
+    loudly = "text=Begin with sound";
+  /** Opens the page, and says whether it asked how to begin. */
+  const open = async (more = "", answer = quietly) => {
     await p.goto(`${url}&intro=on${more}`);
     await p.waitForSelector("body.ready");
-    return p.evaluate(() =>
-      document.getElementById("boot").classList.contains("telling"),
-    );
+    const asked = await p.isVisible("#begin");
+    if (asked) await p.tap(answer);
+    return asked;
   };
+  /** How loud the page is, and what is kept about sound. */
+  const loud = () => p.evaluate(() => window.loudness());
+  const wants = () =>
+    p.evaluate(
+      () => localStorage["ithaca-climb@" + location.pathname + ":sound"],
+    );
+  await p.addInitScript(() => {
+    // Listen in on whatever is sent to the speaker.
+    const connect = AudioNode.prototype.connect;
+    let ear;
+    AudioNode.prototype.connect = function (to, ...more) {
+      if (to instanceof AudioDestinationNode) {
+        ear = this.context.createAnalyser();
+        ear.fftSize = 32768;
+        connect.call(this, ear);
+      }
+      return connect.call(this, to, ...more);
+    };
+    window.loudness = () => {
+      if (!ear) return 0;
+      const heard = new Float32Array(ear.fftSize);
+      ear.getFloatTimeDomainData(heard);
+      return Math.sqrt(heard.reduce((sum, x) => sum + x * x, 0) / heard.length);
+    };
+  });
   const lines = () => p.locator("#intro p").count();
   const kept = () =>
     p.evaluate(() => localStorage["ithaca-climb@" + location.pathname]);
@@ -1143,6 +1170,7 @@ async function theIntro() {
   // Left alone, it says all four and goes on by itself.
   assert.equal(await open(), true);
   assert.equal(await kept(), undefined);
+  assert.equal(await wants(), "false");
   assert.ok(await p.isVisible("#skip"));
   // Nothing behind it answers a key.
   await p.keyboard.press("j");
@@ -1175,8 +1203,15 @@ async function theIntro() {
   await p.evaluate(() => (window.old = true));
   await p.tap("#yes");
   await p.waitForFunction(
-    () => !window.old && document.querySelector("#boot.telling"),
+    () => !window.old && document.body?.classList.contains("ready"),
   );
+  // Nothing goes on until he answers, and a key or a stray tap is no answer.
+  await p.keyboard.press("Escape");
+  await p.touchscreen.tap(195, 120);
+  await p.waitForTimeout(1500);
+  assert.equal(await lines(), 0);
+  await p.screenshot({ path: `${dir}/intro-begin.jpg`, quality: 88 });
+  await p.tap(quietly);
   // A tap brings the rest of a line, and the next brings another.
   await p.waitForSelector("#intro p");
   const before = await lines();
@@ -1197,10 +1232,34 @@ async function theIntro() {
   await p.keyboard.press("Escape");
   await over();
   assert.equal(await kept(), own);
-  // The link without it.
+  assert.equal(await loud(), 0, "quiet is quiet");
+
+  // With sound, the sea is there before the first word and goes on after the last.
+  assert.equal(await open("&from=shore", loudly), true);
+  await p.waitForFunction(() => window.loudness() > 0.001);
+  assert.equal(await lines(), 0, "the waves come first");
+  await p.waitForSelector("#intro p");
+  await p.tap("#skip");
+  await over();
+  await p.evaluate(() => climb.draw());
+  assert.equal(await p.getAttribute("#audio", "aria-pressed"), "true");
+  assert.ok((await loud()) > 0.001);
+  assert.equal(await wants(), "true");
+  // He had sound on, and now wants none. By keyboard, this time.
+  await p.goto(`${url}&from=shore&intro=on`);
+  await p.waitForSelector("body.ready");
+  await p.keyboard.press("Tab");
+  await p.keyboard.press("Tab");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#intro p");
+  assert.equal(await loud(), 0);
+  assert.equal(await wants(), "false");
+  // The link without the lines still asks, then goes straight to the beach.
   await p.goto(`${url}&from=shore&intro=off`);
+  await p.tap(loudly);
   await over();
   assert.equal(await lines(), 0);
+  assert.equal(await wants(), "true");
 
   // A small phone that asks for no movement.
   const small = await phone({
@@ -1209,6 +1268,15 @@ async function theIntro() {
   });
   const s = await small.newPage();
   await s.goto(`${url}&intro=on`);
+  await s.waitForSelector("#begin", { state: "visible" });
+  const [title, buttons] = await s.evaluate(() =>
+    ["#boot > span", "#begin"].map((q) => {
+      const { top, bottom } = document.querySelector(q).getBoundingClientRect();
+      return { top, bottom };
+    }),
+  );
+  assert.ok(title.bottom < buttons.top && buttons.bottom <= 568);
+  await s.click(quietly);
   await s.waitForFunction(
     () => document.querySelectorAll("#intro p").length === 4,
   );

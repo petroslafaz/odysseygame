@@ -72,6 +72,12 @@ export function rest(asleep: boolean) {
   if (asleep) ctx.suspend();
   else ctx.resume();
 }
+/** No sea at all, from this moment, so that it can come in from nothing. */
+export function stillSea() {
+  if (!ctx) return;
+  sea.gain.cancelScheduledValues(ctx.currentTime);
+  sea.gain.setValueAtTime(0, ctx.currentTime);
+}
 export function seaLevel(level: number) {
   if (ctx && enabled) sea.gain.setTargetAtTime(level, ctx.currentTime, 0.3);
 }

@@ -18,6 +18,8 @@ export type Heard = {
 };
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
+/** The sea's loudest, on the sand. */
+export const SURF = 0.34;
 /** How loud each lasting sound is where he stands, from 0 to 1. */
 export function levels({ him, still, indoors, hearth }: Heard) {
   const inland = Math.max(0, shore(him.x, him.z)),
@@ -205,7 +207,7 @@ export function ambience() {
     whistle.frequency.setTargetAtTime(380 + 330 * gust, now, 0.5);
     ease(spring, 0.075 * at.spring * (0.9 + 0.1 * sin(t * 7)));
     ease(fire, 0.16 * at.fire);
-    seaLevel(0.34 * at.sea);
+    seaLevel(SURF * at.sea);
     lyre(at.lyre > 0, 0.22 * at.lyre);
     if (at.fire > 0.12 && now > spark) {
       spark = now + 0.05 + Math.random() ** 2 * 0.7;
