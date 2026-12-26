@@ -743,6 +743,9 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
 // Eumaeus prays to the Nymphs of the spring. Melanthius goes on ahead to the
 // hall (Od. 17.1-260). Invented: that the player can answer him, that a lord's
 // face is seen differently from a beggar's, and what the town makes of it.
+// A man who went alone has no Eumaeus here, so nobody talks to him or for him.
+// Invented: Melanthius turning the same insults on the beggar. Inference: that
+// Odysseus thinks the prayer himself, as he prays to the Nymphs in Od. 13.
 === function beggar()
 ~ return aged or disguised
 
@@ -773,9 +776,15 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
 ->->
 
 === kicked ===
-Look at this. One scoundrel leading another. The gods always pair like with like. # speaker:Melanthius
-Where are you taking this glutton, swineherd? He’ll rub his shoulders on every doorpost in town, begging crusts. # speaker:Melanthius
-His belly is his master. He won’t work for a bowl of whey, and it would do him good. # speaker:Melanthius
+{ early:
+    Look at this. A scoundrel on the road, and not even another scoundrel to lead him. # speaker:Melanthius
+    Where are you off to, glutton? To rub your shoulders on every doorpost in town, begging crusts? # speaker:Melanthius
+    Your belly is your master. You won’t work for a bowl of whey, and it would do you good. # speaker:Melanthius
+- else:
+    Look at this. One scoundrel leading another. The gods always pair like with like. # speaker:Melanthius
+    Where are you taking this glutton, swineherd? He’ll rub his shoulders on every doorpost in town, begging crusts. # speaker:Melanthius
+    His belly is his master. He won’t work for a bowl of whey, and it would do him good. # speaker:Melanthius
+}
 His boot lands on my hip, hard. I don’t move from the road. # speaker:Odysseus # kick
 I could crack his head open with this staff. Or I could wait. # speaker:Odysseus
 + [Say nothing]
@@ -786,8 +795,12 @@ I could crack his head open with this staff. Or I could wait. # speaker:Odysseus
     A man who kicks his master’s guest should hope the house has no master. # speaker:Odysseus
     A beggar with a tongue. They’ll hear about you in the hall, old man. # aside:Melanthius
 -
-Nymphs of the spring, daughters of Zeus, hear me. If Odysseus ever burned you offerings, bring him home. # aside:Eumaeus
-Listen to the dog. I’ll put him on a ship one day, and sell him far away. # aside:Melanthius
+{ early:
+    Nymphs of the spring, I burned you offerings here once. Bring me the rest of the way home. # sight
+- else:
+    Nymphs of the spring, daughters of Zeus, hear me. If Odysseus ever burned you offerings, bring him home. # aside:Eumaeus
+    Listen to the dog. I’ll put him on a ship one day, and sell him far away. # aside:Melanthius
+}
 ->->
 
 === town_edge ===

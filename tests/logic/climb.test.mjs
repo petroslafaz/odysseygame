@@ -491,3 +491,67 @@ console.log(`farm: ${days} ways to reach the night`);
       }
   console.log("court: two ways in, and either can be finished");
 }
+
+// ───────── Nobody speaks who isn't there
+// A man who left the farm alone has no Eumaeus with him, from the gate to the
+// queen's word. Everyone else has him, and hears him.
+if (!share) {
+  const road = "setout melanthius town_edge baker weaver lad upper argos".split(
+      " ",
+    ),
+    house =
+      "court altar draughts discus beasts quern window store passage jug medon jars hall prince bread pourer footstool pourer_word word".split(
+        " ",
+      );
+  for (const early of [true, false])
+    for (const disguised of [true, false])
+      for (const word of ["quiet", "spread"])
+        for (const pick of [0, 1]) {
+          const facts = {
+            ...FACTS,
+            revealed: true,
+            climbed: true,
+            welcomed: true,
+            disguised,
+            word,
+            early,
+            son: early ? "gone" : "known",
+            ended: early ? "missed" : "household",
+          };
+          const said = {};
+          for (const name of [...road, ...house]) {
+            const scene = perform(name, facts);
+            said[name] = [];
+            for (let beat; (beat = scene.next());) {
+              said[name].push(beat);
+              if (beat.answers.length) scene.answer(pick);
+            }
+            assert.ok(said[name].length, name);
+            if (early)
+              assert.ok(
+                said[name].every((beat) => beat.who !== "Eumaeus"),
+                `Eumaeus speaks in ${name}, and he isn't there`,
+              );
+          }
+          assert.equal(
+            said.setout.some((beat) => beat.who === "Eumaeus"),
+            !early,
+          );
+          // At the spring nobody talks to him or about him either.
+          const spring = said.melanthius;
+          assert.equal(
+            spring.some((beat) => /swineherd|sell him/.test(beat.words)),
+            disguised && !early,
+          );
+          assert.equal(
+            spring.some((beat) => beat.who === "Eumaeus"),
+            disguised && !early,
+          );
+          // He is kicked all the same, and what he did is remembered.
+          assert.equal(
+            facts.bore,
+            disguised ? ["endured", "answered"][pick] : "marked",
+          );
+        }
+  console.log("road and court: nobody speaks who isn't there");
+}
