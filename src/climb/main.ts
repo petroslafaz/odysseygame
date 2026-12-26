@@ -68,11 +68,11 @@ import {
 } from "./land";
 import { daylight } from "./evening";
 import { boar } from "./herd";
-import { ambience, levels, pour, type Heard } from "./ambience";
+import { ambience, levels, pour, SURF, type Heard } from "./ambience";
 import { neighbours } from "./neighbours";
 import { flock } from "./wayside";
 import { saveSlot } from "./from";
-import { introduce, introduced } from "./intro";
+import { introduce, introduced, told } from "./intro";
 import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
@@ -1663,18 +1663,20 @@ function hearing(on: boolean) {
   // Let it fade, then let go of the phone's speaker and its icon.
   else setTimeout(() => !audible && sound.rest(true), 900);
 }
-el("audio").onclick = () => {
-  wanted = !(audible && sound.sounding());
+el("audio").onclick = () => wantSound(!(audible && sound.sounding()));
+/** He has said whether he wants sound, and that is kept. */
+function wantSound(on: boolean) {
+  wanted = on;
   hearing(wanted);
   try {
     localStorage.setItem(kept, String(wanted));
   } catch {
     // He will have to ask again next time.
   }
-};
+}
 function touched(e: Event) {
-  // The button speaks for itself.
-  if (!wanted || el("audio").contains(e.target as Node)) return;
+  // The buttons speak for themselves.
+  if (intro?.asking || !wanted || el("audio").contains(e.target as Node)) return;
   if (audible) sound.wake();
   else hearing(true);
 }
@@ -1922,7 +1924,22 @@ function frame(now: number) {
   oneOff = [];
   if (frames === 2) {
     document.body.classList.add("ready");
-    if (introduced(fresh, checking)) intro = introduce(opening(), begun);
+    if (introduced(fresh, checking)) {
+      const shore = levels(heard(0)).sea;
+      intro = introduce(
+        told() ? opening() : [],
+        {
+          choose(loud) {
+            wantSound(loud);
+            if (loud) sound.stillSea();
+          },
+          // As loud in the end as on the beach, so nothing jumps.
+          sea: (share) => sound.seaLevel(SURF * shore * share),
+        },
+        begun,
+      );
+    }
+
     else begun();
   }
 }
