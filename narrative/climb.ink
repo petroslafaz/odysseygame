@@ -189,8 +189,10 @@ You must come from very far away. Even in Troy they know the name of Ithaca. # s
 Ithaca! I heard of it in Crete, before I fled … # speaker:Odysseus
 // Before her line, not after it: the light, the sound and her true shape come together.
 ~ revealed = true
-A Cretan now? Even at home you can’t resist a good lie. Look again. # speaker:Athena # reveal
-I covered the land in mist, so that you couldn’t know it. Now hide your gifts in the cave of the Nymphs, and come to me. # speaker:Athena
+A Cretan now? You can’t resist a good lie. I hid Ithaca in mist, so you wouldn’t know it. Look again. # speaker:Athena # reveal
+// She says what is so, and he decides (issue #28). Homer: he hides the gifts because
+// she tells him to (Od. 13). Invented: that she leaves it to him.
+That gold isn’t from Ithaca. Whoever finds it will know someone has landed. The cave of the Nymphs is close by. # speaker:Athena
 ->->
 
 === gifts ===
@@ -832,10 +834,13 @@ The wall, and white houses stepping down behind it. My own house is above them. 
 ~ met_weaver = true
 { bore == "answered" or bore == "marked" or word == "spread":
     The weaver looks up, and her shutter closes before I reach it. The loom goes on behind it. # sight
+    { not gifts_hidden:
+        Foreign gold, they say, found on the beach. And no one saw a ship. # aside:Weaver
+    }
 - else:
     Mind the step, grandfather. It’s worn hollow in the middle. # aside:Weaver
     { not gifts_hidden:
-        They say the hall has new gold, a chest of it, and no ship anyone saw come in. # aside:Weaver
+        They found foreign gold on the beach, and the suitors have it now. No one saw a ship. # aside:Weaver
     }
 }
 ->->
@@ -918,9 +923,16 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // Invented: the last jug of wine, the kitchen, Melanthius forgetting him over a cup,
 // and how each person treats a man who was talked about at the spring.
 // Nothing here says what the house has heard. The people show it.
+//
+// The Phaeacians’ gold (issue #28). Left on the beach, it reached the hall before
+// him, so the house expects a stranger however quiet he was on the road. All of it
+// is invented: Homer’s Odysseus hides the gifts and they are never found.
+
+=== function known_on_the_road()
+~ return bore == "answered" or bore == "marked" or word == "spread"
 
 === function talked_of()
-~ return bore == "answered" or bore == "marked" or word == "spread"
+~ return known_on_the_road() or not gifts_hidden
 
 === function trusted()
 ~ return ended == "household"
@@ -1035,7 +1047,11 @@ It is heavier than it looks. I carry it across my own yard like a servant. # sig
 ->->
 
 === recognised ===
-You. The beggar from the spring. Who let you through the gate? # speaker:Melanthius
+{ known_on_the_road():
+    You. The beggar from the spring. Who let you through the gate? # speaker:Melanthius
+- else:
+    Foreign gold turns up on the beach, and now you turn up here. Who let you through the gate? # speaker:Melanthius
+}
 + [Say that Eumaeus brought you]
     ~ vouched = true
     The swineherd’s stray, then. Let the swineherd answer for you. # speaker:Melanthius
@@ -1082,10 +1098,21 @@ Athena’s word was to go round the tables with my wallet open, and find out whi
 }
 The wallet fills. They give with an easy hand, from what is mine. # sight
 Only one hasn’t given: Antinous, at the far end of the table across from my son. # sight
+{ not gifts_hidden:
+    That gold cup in his hand is mine. I left it on the beach. # sight
+}
 ->->
 
 === footstool ===
-{ vouched:
+{
+- not gifts_hidden:
+    Foreign gold on the beach, and now a foreign beggar at my table. I think they came on the same ship. # speaker:Antinous
+    { vouched:
+        And the swineherd brought you? Then we’ll watch you both. Get away from me. # speaker:Antinous
+    - else:
+        Get away from me, old man. We’ll be watching you. # speaker:Antinous
+    }
+- vouched:
     Look, a swineherd’s stray, and the swineherd brings him to eat at our table. Get away from me, old man. # speaker:Antinous
 - else:
     Another beggar at the feast? Get away from my table before I give you something to remember. # speaker:Antinous
@@ -1172,7 +1199,7 @@ Tell her I’ll come at dusk, when the fire is low. She won’t want it seen tha
 -> the_shore
 
 === the_shore ===
-You wake beside a chest of gold. Mist on every side. A shepherd stands near the water.
+You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mist on every side. A shepherd stands near the water.
 + [Go to the shepherd]
     -> shepherd -> beach
 + [Look for a way up]
@@ -1441,6 +1468,9 @@ The road bends away to the right. A goat path goes straight up.
     ~ return "At the spring a goatherd looked you over. He went ahead to the hall."
 - "town_edge": ~ return "You came to the wall of the town."
 - "weaver":
+    { not gifts_hidden:
+        ~ return "A weaver was talking about foreign gold found on the beach. It was yours."
+    }
     { bore == "answered" or bore == "marked" or word == "spread":
         ~ return "A weaver shut her shutter as you came up the lane."
     }
@@ -1602,9 +1632,15 @@ The road bends away to the right. A goat path goes straight up.
 
 === function hall_in_homer()
 { struck:
-    ~ return " In the hall Antinous threw a footstool at the beggar’s shoulder, and he stood like a rock, as in Homer. The jug of wine, the servants’ door and what the household makes of a stranger are invented."
+    ~ return " In the hall Antinous threw a footstool at the beggar’s shoulder, and he stood like a rock, as in Homer. The jug of wine, the servants’ door and what the household makes of a stranger are invented." + gold_in_homer()
 }
 ~ return ""
+
+=== function gold_in_homer()
+{ gifts_hidden:
+    ~ return ""
+}
+~ return " So is the gold cup. In Homer no one ever finds the Phaeacians’ gifts."
 
 === function argos_in_homer()
 { at_palace:

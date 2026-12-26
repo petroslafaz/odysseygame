@@ -17,6 +17,7 @@ import { pot } from "../world/scenery";
 import { goat } from "../world/square";
 import { top } from "../world/island";
 import { build } from "../story/court";
+import { cup as goldCup } from "../story/gifts";
 import { flame } from "./lantern";
 import { dressed, walker } from "./farmday";
 import { ground, home, movable, solid, wall, type Spot } from "./land";
@@ -345,6 +346,10 @@ export function court() {
   for (const x of [-1, 1]) for (const z of [-1, 1]) box(stool, wood, x * 0.2, 0.18, z * 0.14, 0.05, 0.36, 0.05);
   bake(stool, undefined, false);
   stool.visible = false;
+  // His own gold, in Antinous's hand, if he left it on the beach (issue #28).
+  const drinks = group(chief.arm, -0.137, -0.5, 0.27);
+  goldCup(drinks, 0, 0, 0, 1.5);
+  bake(drinks, undefined, false);
   const spare = new T.Vector3();
   let thrownAt = -1;
   let wine = 0;
@@ -389,7 +394,7 @@ export function court() {
     jugAt: () => ({ x: jug.position.x, z: jug.position.z, shown: jug.visible }),
     update(t: number, dt: number, him: Spot, w: Who) {
       const f = w.facts,
-        quiet = f.bore === "answered" || f.bore === "marked" || f.word === "spread";
+        quiet = f.bore === "answered" || f.bore === "marked" || f.word === "spread" || !f.gifts_hidden;
       // ── The lamps flicker.
       lamps(t, spare.set(him.x - shift.x, top, him.z - shift.z));
       lights.forEach((glow, i) => {
@@ -561,6 +566,12 @@ export function court() {
         dt * 3,
       );
       chief.pose(t, 0, dt, w.speaker === "Antinous", false, true);
+      // He holds the cup up, and only puts it down to throw the stool.
+      drinks.visible = !f.gifts_hidden && !f.struck && w.cue !== "stool";
+      if (drinks.visible) {
+        chief.arm.rotation.x = -1.05 - 0.2 * Math.max(0, sin(t * 0.7));
+        drinks.rotation.x = -chief.arm.rotation.x;
+      }
       // ── The stool
       if (w.cue === "stool" && thrownAt < 0) thrownAt = t;
       if (thrownAt >= 0) {
