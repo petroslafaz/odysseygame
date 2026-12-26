@@ -1167,34 +1167,27 @@ async function theCourtAndTheHall() {
 
 /** What the spring saw is on the faces in the lane: a shutter, a cloth over
  * the loaves, bread held out. Nothing is said about it. */
-async function whatTheLaneSaw() {
-  for (const [bore, shut, bread, covered] of [
-    ["endured", false, true],
-    ["answered", true, false],
-    ["marked", true, true],
-  ]) {
-    const v = await visit();
-    await v.open("town");
-    await v.p.evaluate(
-      (b) => climb.set({ bore: b, met_weaver: true, met_baker: true }),
-      bore,
-    );
-    // Near the weaver's door, then in the square.
-    await v.go(35.8, -72.8);
-    await v.pass(4);
-    const first = await v.p.evaluate(() => climb.upper());
-    assert.equal(first.shut > 0.8, shut, `${bore}: the shutter ${first.shut}`);
-    await v.go(30.4, -74);
-    await v.pass(3);
-    const second = await v.p.evaluate(() => climb.upper());
-    assert.equal(
-      second.bread > 0.8,
-      bread,
-      `${bore}: the bread ${second.bread}`,
-    );
-    assert.deepEqual(v.errors, []);
-  }
+async function whatTheLaneSaw(bore, shut, bread) {
+  const v = await visit();
+  await v.open("town");
+  await v.p.evaluate(
+    (b) => climb.set({ bore: b, met_weaver: true, met_baker: true }),
+    bore,
+  );
+  // Near the weaver's door, then in the square.
+  await v.go(35.8, -72.8);
+  await v.pass(4);
+  const first = await v.p.evaluate(() => climb.upper());
+  assert.equal(first.shut > 0.8, shut, `${bore}: the shutter ${first.shut}`);
+  await v.go(30.4, -74);
+  await v.pass(3);
+  const second = await v.p.evaluate(() => climb.upper());
+  assert.equal(second.bread > 0.8, bread, `${bore}: the bread ${second.bread}`);
+  assert.deepEqual(v.errors, []);
 }
+const laneAfterEnduring = () => whatTheLaneSaw("endured", false, true),
+  laneAfterAnswering = () => whatTheLaneSaw("answered", true, false),
+  laneAfterALord = () => whatTheLaneSaw("marked", true, true);
 
 /** A beggar who says nothing is left alone. A lord is looked over. */
 async function whatTheSpringSaw() {
@@ -1236,8 +1229,8 @@ async function settingOut() {
   assert.deepEqual(v.errors, []);
 }
 
-/** A new journey opens with four lines. Nothing else does, and they can be skipped. */
-async function theIntro() {
+/** A page that can be heard, for the lines a new journey opens with. */
+async function introPage() {
   const context = await phone({
     viewport: { width: 390, height: 780 },
     hasTouch: true,
@@ -1285,7 +1278,24 @@ async function theIntro() {
   const lines = () => p.locator("#intro p").count();
   const kept = () =>
     p.evaluate(() => localStorage["ithaca-climb@" + location.pathname]);
+  return {
+    p,
+    errors,
+    over,
+    quietly,
+    loudly,
+    open,
+    loud,
+    wants,
+    lines,
+    kept,
+  };
+}
 
+/** A new journey opens with four lines. Nothing else does, and they can be skipped. */
+async function theIntro() {
+  const { p, errors, over, quietly, open, wants, lines, kept } =
+    await introPage();
   // Left alone, it says all four and goes on by itself.
   assert.equal(await open(), true);
   assert.equal(await kept(), undefined);
@@ -1339,7 +1349,16 @@ async function theIntro() {
   for (let i = 0; i < 12 && !(await p.$("#boot.done")); i++)
     await p.evaluate(() => document.getElementById("intro").click());
   await over();
+  assert.deepEqual(errors, []);
+}
 
+async function theIntroByLink() {
+  const { p, errors, over, open, loud, kept } = await introPage();
+  // A journey of his own, which the links must leave alone.
+  assert.equal(await open(), true);
+  await p.tap("#skip");
+  await over();
+  assert.ok(await kept());
   // Parts played again have no intro. A new start by link has, on its own save.
   assert.equal(await open("&from=farm"), false);
   const own = await kept();
@@ -1352,7 +1371,12 @@ async function theIntro() {
   await over();
   assert.equal(await kept(), own);
   assert.equal(await loud(), 0, "quiet is quiet");
+  assert.deepEqual(errors, []);
+}
 
+async function theIntroAloud() {
+  const { p, errors, over, loudly, open, loud, wants, lines } =
+    await introPage();
   // With sound, the sea is there before the first word and goes on after the last.
   assert.equal(await open("&from=shore", loudly), true);
   await p.waitForFunction(() => window.loudness() > 0.001);
@@ -1379,13 +1403,18 @@ async function theIntro() {
   await over();
   assert.equal(await lines(), 0);
   assert.equal(await wants(), "true");
+  assert.deepEqual(errors, []);
+}
 
-  // A small phone that asks for no movement.
+/** A small phone that asks for no movement. */
+async function theIntroSmall() {
   const small = await phone({
     viewport: { width: 320, height: 568 },
     reducedMotion: "reduce",
   });
-  const s = await small.newPage();
+  const s = await small.newPage(),
+    errors = [];
+  s.on("pageerror", (e) => errors.push(e.message));
   await s.goto(`${url}&intro=on`);
   await s.waitForSelector("#begin", { state: "visible" });
   const [title, buttons] = await s.evaluate(() =>
@@ -1395,7 +1424,7 @@ async function theIntro() {
     }),
   );
   assert.ok(title.bottom < buttons.top && buttons.bottom <= 568);
-  await s.click(quietly);
+  await s.click("text=Begin quietly");
   await s.waitForFunction(
     () => document.querySelectorAll("#intro p").length === 4,
   );
@@ -1423,7 +1452,16 @@ async function links() {
   await v.open("farm");
   await v.seek("Speak to Eumaeus", 8);
   assert.equal((await v.beat()).who, "Eumaeus");
+  assert.equal(await own(), before);
+  assert.deepEqual(v.errors, []);
+}
+
+async function linksOnward() {
+  const v = await visit({ facts: fed, x: 19, z: -44 });
+  const own = () =>
+    v.p.evaluate(() => localStorage["ithaca-climb@" + location.pathname]);
   await v.open("ship");
+  const before = await own();
   await v.dawn();
   // Going back to a moment stays in the visit the link began.
   await v.p.tap("#pause");
@@ -1573,8 +1611,36 @@ async function pages() {
   assert.deepEqual(v.errors, []);
 }
 
+// Seconds each takes alone, where it is much more or less than ten. They only
+// keep the shares even, so nothing breaks when they are out of date.
+const SECONDS = {
+  byRoad: 26,
+  frameDrops: 20,
+  evenly: 17,
+  whatTheSpringSaw: 18,
+  wordUnderTheTree: 16,
+  fatherAndSon: 16,
+  linksOnward: 20,
+  theIntro: 30,
+  theIntroByLink: 20,
+  theIntroAloud: 18,
+  pages: 14,
+};
+/** Deals the tests out, longest first, each to whoever has least to do. */
+function shares(tests, count) {
+  const seconds = (test) => SECONDS[test.name] ?? 8,
+    hands = Array.from({ length: count }, () => ({ total: 0, tests: [] }));
+  for (const test of [...tests].sort((a, b) => seconds(b) - seconds(a))) {
+    const hand = hands.reduce((a, b) => (b.total < a.total ? b : a));
+    hand.total += seconds(test);
+    hand.tests.push(test);
+  }
+  return hands.map((hand) => hand.tests);
+}
+
 try {
   // Name one to run it alone: npm run test:climb -- byRoad
+  // Or run a share of them, the first of eight: npm run test:climb -- 1/8
   const all = [
     byRoad,
     byGoatPath,
@@ -1587,11 +1653,17 @@ try {
     savedAtArgos,
     upTheTown,
     theCourtAndTheHall,
-    whatTheLaneSaw,
+    laneAfterEnduring,
+    laneAfterAnswering,
+    laneAfterALord,
     whatTheSpringSaw,
     settingOut,
     theIntro,
+    theIntroByLink,
+    theIntroAloud,
+    theIntroSmall,
     links,
+    linksOnward,
     movedHouse,
     frameDrops,
     straightUp,
@@ -1602,7 +1674,10 @@ try {
     pages,
   ];
   const only = process.argv.slice(2);
-  const run = all.filter((t) => !only.length || only.includes(t.name));
+  const [, share, of] = only[0]?.match(/^(\d+)\/(\d+)$/) ?? [];
+  const run = share
+    ? shares(all, +of)[share - 1]
+    : all.filter((t) => !only.length || only.includes(t.name));
   assert.ok(run.length, "no such test");
   // Four visits at a time. A small machine can't draw them all at once.
   const waiting = [...run],
@@ -1610,12 +1685,16 @@ try {
   await Promise.all(
     Array.from({ length: 4 }, async () => {
       for (let test; (test = waiting.shift());) {
-        const open = [];
+        const open = [],
+          began = Date.now();
         await pagesOf.run(open, test).catch((e) => {
           console.error(e);
           failed.push(test.name);
         });
         for (const context of open) await context.close();
+        console.log(
+          `${test.name}: ${Math.round((Date.now() - began) / 1000)} s`,
+        );
       }
     }),
   );
