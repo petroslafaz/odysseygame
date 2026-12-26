@@ -680,6 +680,32 @@ function sendWord() {
     endAt = t + 3.4;
   });
 }
+// Which way he last came into the hall. It is noted as he crosses, because by the
+// time the hall is described he may have walked on.
+let cameBy = facts.told ? "door" : "front",
+  within = inHall(pos);
+function crosses() {
+  const now = facts.in_court && inHall(pos);
+  if (now && !within) cameBy = far(pos, doorAt) < 2 ? "door" : "front";
+  within = now;
+  // Eumaeus has been waiting for him. He speaks over whoever is speaking, and
+  // draws him in beside him for a moment.
+  if (
+    facts.in_court &&
+    trusted(facts) &&
+    !facts.in_hall &&
+    !facts.by_passage &&
+    !talking() &&
+    far(pos, doorAt) < 1.3
+  ) {
+    stop();
+    begin("passage");
+  }
+}
+/** Whether he is being told something that nobody nearby may talk over. */
+const heardOut = () =>
+  (playingName === "passage" && trusted(facts)) ||
+  ["hall", "footstool", "pourer_word", "word"].includes(playingName ?? "");
 /** What the house does as he comes into it, in the order it meets him. */
 function inTheHouse() {
   const c = set.court;
@@ -687,10 +713,7 @@ function inTheHouse() {
     if (inCourt(pos)) begin("court");
     return;
   }
-  // What Eumaeus tells him in the doorway, and what the hall makes of him as he
-  // comes in, are heard to the end.
-  if ((playingName === "passage" && trusted(facts)) || playingName === "hall")
-    return;
+  if (heardOut()) return;
   // Whatever he goes near is seen once. None of it has to be.
   const seen =
     !playing &&
@@ -701,11 +724,7 @@ function inTheHouse() {
         // Nobody is sent round to the front from inside.
         !(s.scene === "passage" && facts.in_hall && !trusted(facts)),
     );
-  if (seen) {
-    // Eumaeus draws him into the dark of the doorway for a moment.
-    if (seen.scene === "passage" && trusted(facts)) stop();
-    begin(seen.scene);
-  }
+  if (seen) begin(seen.scene);
   else if (!facts.met_medon && far(pos, medonAt) < 3.2) begin("medon", c.medon);
   else if (
     !facts.met_jars &&
@@ -714,7 +733,7 @@ function inTheHouse() {
   )
     begin("jars", c.melanthius);
   else if (!facts.in_hall && inHall(pos)) {
-    facts.came = far(pos, doorAt) < 2 ? "door" : "front";
+    facts.came = cameBy;
     begin("hall");
   }
   else if (facts.in_hall) {
@@ -1132,6 +1151,7 @@ function notice() {
     sound.divine();
   }
   if (vanishes && t > vanishes) visiting = false;
+  crosses();
   // Words in the air don't hold him up in the town. The next person speaks over them.
   const wordsDone = !playing || (!talking() && t - saidAt > 1.2);
   if (facts.set_out && wordsDone && !endAt) {

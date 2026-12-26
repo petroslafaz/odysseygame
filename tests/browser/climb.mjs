@@ -1148,6 +1148,61 @@ async function theFrontAndTheWrongMaid() {
   assert.deepEqual(v.errors, []);
 }
 
+/** Walking on while someone is still speaking (Codex playtest, PR 88). A friend's
+ * guest is still met at the door, and the wrong maid is still heard out. */
+async function walkingOnWhileTheySpeak() {
+  const listen = async (v, seconds) => {
+    const said = [];
+    for (let i = 0; i < seconds * 2; i++) {
+      const b = await v.beat();
+      if (b && !said.includes(b.words)) said.push(b.words);
+      await v.pass(0.5);
+    }
+    return said.join(" / ");
+  };
+  const friend = await visit();
+  await friend.open("trusted");
+  await friend.pass(14);
+  await friend.go(1.6, -78.6);
+  await friend.until(
+    "Medon, halfway",
+    "climb.beat()?.words.startsWith('The prince sits')",
+    30,
+  );
+  await friend.p.evaluate(() => climb.go(-0.55, -84));
+  let heard = await listen(friend, 24);
+  assert.match(heard, /She’s the queen’s/);
+  // He goes on in as soon as he can, before the last of it has faded.
+  await friend.p.evaluate(() => climb.go(1.5, -84.2));
+  heard += await listen(friend, 24);
+  assert.equal((await friend.facts()).came, "door");
+  assert.match(heard, /No one turns round/);
+  assert.doesNotMatch(heard, /crawled in/);
+  assert.deepEqual(friend.errors, []);
+
+  const v = await visit();
+  await v.open("courtyard");
+  await v.pass(12);
+  await v.go(6.5, -83.4);
+  await v.until("the hall", "climb.facts().in_hall", 40);
+  await v.pass(30);
+  await v.go(6.5, -86);
+  await v.until("the bread", "climb.facts().fed", 30);
+  await v.pass(14);
+  assert.equal((await v.facts()).met_jars, false);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  await v.talk(1);
+  assert.ok(
+    await v.p.evaluate(() => climb.seek("Speak to the maid with the wine")),
+  );
+  heard = await listen(v, 24);
+  assert.match(heard, /I’ll go this minute/);
+  assert.match(heard, /She goes to Melanthius/);
+  assert.match(heard, /Not her, old man/);
+  assert.deepEqual(v.errors, []);
+}
+
 /** What the spring saw is on the faces in the lane: a shutter, a cloth over
  * the loaves, bread held out. Nothing is said about it. */
 async function whatTheLaneSaw() {
@@ -1504,6 +1559,7 @@ try {
     theCourtAndTheHall,
     theServantsDoor,
     theFrontAndTheWrongMaid,
+    walkingOnWhileTheySpeak,
     whatTheLaneSaw,
     whatTheSpringSaw,
     settingOut,
