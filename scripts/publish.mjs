@@ -26,7 +26,7 @@ for (let attempt = 1; ; attempt++) {
     const target = join(work, normalize(dest));
     mkdirSync(target, { recursive: true });
     cpSync(source, join(target, "index.html"));
-    // The story-only reader and the single Ink file (npm run story) go beside the game.
+    // The story map and the older game’s Ink file (npm run story) go beside the game.
     const story = join(root, "site", "story");
     if (existsSync(story)) cpSync(story, join(target, "story"), { recursive: true });
     // The thatch roof comparison page (issue #48), when this branch builds it.
