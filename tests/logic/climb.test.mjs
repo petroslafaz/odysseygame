@@ -448,7 +448,7 @@ console.log(`farm: ${days} ways to reach the night`);
   const says = (said, words) => said.some((beat) => words.test(beat.words));
   for (const ended of ["secret", "household", "uneasy", "rumour", "missed"])
     for (const came of ["front", "door"])
-      for (const wrong of [false, true]) {
+      {
         const friend = ended === "household";
         if (came === "door" && !friend) continue;
         const facts = {
@@ -466,12 +466,14 @@ console.log(`farm: ${days} ways to reach the night`);
         const arrives = lines("court", facts);
         assert.equal(says(arrives, /at the servants’ door/), friend);
         assert.equal(says(arrives, /straight ahead/), !friend);
-        assert.ok(says(arrives, /Penelope is in the rooms above/));
-        assert.ok(says(arrives, /mind Antinous/));
+        assert.ok(says(arrives, /Which of them are still mine/));
+        assert.ok(says(arrives, /still pray for their king/));
+        // He is told how things are, and never what to do about it (issue #90).
+        assert.ok(!says(arrives, /\b(beg|look for|mind|come in)\b/i));
         // The journal says what he is after, all the way through.
         const after = (words) =>
           assert.match(recall(facts)("journal_thought"), words);
-        after(/^Penelope is upstairs/);
+        after(/^Who in this house is still mine/);
         const door = lines("passage", facts);
         assert.ok(door.every((beat) => beat.kind !== "speech"));
         assert.equal(facts.told, friend);
@@ -489,16 +491,17 @@ console.log(`farm: ${days} ways to reach the night`);
         lines("pourer", facts);
         const blow = lines("footstool", facts);
         assert.ok(!says(blow, /crept in/));
-        assert.equal(says(blow, /Two maids/), !friend);
-        after(friend ? /maid by the stair/ : /^Two maids/);
-        if (wrong) lines("pourer_word", facts);
-        assert.equal(facts.betrayed, wrong);
-        assert.equal(says(lines("word", facts), /Not her/), wrong);
+        // The stool has the hall to itself: the maids wait their turn.
+        assert.ok(!says(blow, /maid/i));
+        after(/sorry to see that/);
+        // Nobody is asked for it. Penelope sends for him.
+        const word = lines("word", facts);
+        assert.ok(says(word, /still pray for our king/));
+        assert.ok(says(word, /She wants to see you/));
         assert.ok(facts.word_sent);
         after(/at dusk/);
         const card = recall(facts)("town_card");
         assert.equal(card.split(" / ").length, 2);
-        assert.equal(/Melanthius knows/.test(card), wrong);
       }
   console.log("court: two ways in, and either can be finished");
 }
@@ -553,7 +556,7 @@ if (!share) {
       " ",
     ),
     house =
-      "court altar draughts discus beasts quern window store passage jug medon jars hall prince bread pourer footstool pourer_word word".split(
+      "court altar draughts discus beasts quern window store passage jug medon jars hall prince bread pourer footstool word".split(
         " ",
       );
   for (const early of [true, false])
@@ -642,23 +645,40 @@ if (!share) {
     assert.equal(play("go_alone", back).length, 0, "it is said once");
     // Or on, to the end of what is built.
     const town = play(
-      "melanthius town_edge weaver baker lad upper argos court medon hall bread footstool word",
+      "melanthius town_edge weaver baker lad upper argos court medon hall bread " +
+        (face ? "chair" : "footstool word"),
       facts,
       face,
     );
     assert.ok(town.every((beat) => !["Eumaeus", "Telemachus"].includes(beat.who)));
     assert.ok(!has(town, /Eumaeus/), "nobody he hasn't met is spoken of");
     assert.ok(facts.away && facts.heard && facts.ended === "missed");
-    assert.ok(has(town, /I stagger/) && !has(town, /like a rock/));
-    assert.ok(town.some((beat) => beat.cue === "stagger"));
-    assert.ok(facts.word_sent);
-    assert.match(recall(facts)("town_card"), /Your son isn’t home/);
+    if (face) {
+      // A lord gets a chair and a guard, and Penelope can't send for him.
+      assert.deepEqual(
+        town.map((beat) => beat.cue).filter((cue) => /chair|guards|turns/.test(cue)),
+        ["chair", "guards", "turns"],
+      );
+      assert.ok(facts.guarded && !facts.struck && !facts.word_sent);
+      assert.ok(has(town, /I haven’t slept/));
+      assert.match(recall(facts)("town_card"), /Penelope can’t send for you/);
+    } else {
+      assert.ok(has(town, /I stagger/) && !has(town, /like a rock/));
+      assert.ok(town.some((beat) => beat.cue === "stagger"));
+      assert.ok(facts.word_sent);
+    }
+    assert.match(recall(facts)("town_card"), /[Yy]our son isn’t home/);
     assert.equal(recall(facts)("journal_book", 3), "", "that is still to come");
     // Whoever slept at the farm first keeps his feet, and his son is home.
     const rested = { ...FACTS, revealed: true, climbed: true, welcomed: true };
     Object.assign(rested, { disguised: !face, slept: true, son: "ashore" });
-    const later = play("go_alone court hall bread footstool", rested);
-    assert.ok(has(later, /like a rock/) && has(later, /Telemachus sits/));
+    const later = play(
+      "go_alone court hall bread " + (face ? "footstool" : "chair"),
+      rested,
+    );
+    assert.ok(has(later, /Telemachus sits/));
+    assert.ok(has(later, face ? /like a rock/ : /My own chair/));
+    assert.ok(!has(later, /I haven’t slept/));
     assert.equal(rested.away, false);
   }
   console.log("farm or town: either way can be walked, and town costs him");

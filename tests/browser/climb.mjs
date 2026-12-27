@@ -1287,7 +1287,9 @@ async function straightToTheHall() {
   await v.shown("92-3-stagger");
   assert.equal((await v.facts()).met_prince, false);
   await v.until("the end of it", "!climb.beat()", 40);
-  await v.seek("Speak to the maid by the stair", 14);
+  await oneThingAtATime(v);
+  // He need not move. She comes to him.
+  await v.until("the queen's maid", "climb.facts().word_sent", 40);
   await v.until("the card", "!document.getElementById('end').hidden", 70);
   assert.match(await v.p.textContent("#comes"), /Your son isn’t home/);
   assert.deepEqual(v.errors, []);
@@ -1369,7 +1371,7 @@ async function theCourtAndTheHall() {
     if (b) told.push(b.words);
   }
   assert.ok(told.some((words) => /straight ahead/.test(words)));
-  assert.ok(told.some((words) => /Penelope is in the rooms above/.test(words)));
+  assert.ok(told.some((words) => /Which of them are still mine/.test(words)));
   await v.until(
     "Eumaeus by the way in",
     "Math.hypot(climb.court().eumaeus.x - 9.3, climb.court().eumaeus.z + 80.9) < 0.8",
@@ -1416,13 +1418,9 @@ async function theCourtAndTheHall() {
   const inside = await v.p.evaluate(() => climb.court());
   assert.ok(inside.eumaeus.z > -82.4, "Eumaeus stays by the threshold");
   await v.capture("court-4-hall");
-  // The tables, and then Antinous. The queen's maid tells him so herself.
+  // The tables, and then Antinous.
   await v.until("the bread", "climb.facts().fed", 30);
   await v.pass(14);
-  await v.go(5, -90.2);
-  await v.until("the maid", "climb.facts().maid_waits", 20);
-  await v.shown("court-4b-not-now");
-  await v.pass(6);
   await v.go(10.4, -89.4);
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
   await v.talk(0);
@@ -1430,11 +1428,23 @@ async function theCourtAndTheHall() {
   await v.capture("court-5-stool");
   await v.until("the stool thrown", "climb.facts().struck", 20);
   assert.equal(await v.p.isHidden("#end"), true);
-  await v.seek("Speak to the maid by the stair", 14);
+  await oneThingAtATime(v);
+  // He need not move. She comes to him.
+  await v.until("the queen's maid", "climb.facts().word_sent", 40);
   await v.until("the card", "!document.getElementById('end').hidden", 70);
   assert.match(await v.p.textContent("#ending"), /^The queen’s word/);
   assert.match(await v.p.textContent("#continued"), /To be continued/);
   assert.deepEqual(v.errors, []);
+}
+
+/** From the stool until the queen's maid speaks, no button is offered
+ * (Petros, PR 108). */
+async function oneThingAtATime(v) {
+  for (let i = 0; i < 60; i++) {
+    if ((await v.facts()).word_sent) return;
+    assert.equal(await v.p.isVisible("#action"), false, "a button by the stool");
+    await v.pass(0.5);
+  }
 }
 
 /** Issue #81: whoever Eumaeus and Telemachus both know finds Eumaeus at the
@@ -1478,8 +1488,8 @@ async function theServantsDoor() {
 }
 
 /** Everyone else is sent round to the front, is stared at, hears who is cruel
- * and who is not, and may give his word to the wrong maid. He can still finish. */
-async function theFrontAndTheWrongMaid() {
+ * and who is not. The queen's maid comes to him as he walks away from the stool. */
+async function theFrontAndTheMaid() {
   const v = await visit("courtyard");
   await v.pass(6);
   await v.go(-0.55, -80.9);
@@ -1511,22 +1521,59 @@ async function theFrontAndTheWrongMaid() {
   await v.go(10.4, -89.4);
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
   await v.talk(1);
-  await v.pass(40);
-  await v.seek("Speak to the maid with the wine", 1);
-  await v.until(
-    "her whisper",
-    "climb.beat()?.words.startsWith('She goes to Melanthius')",
-    30,
-  );
-  await v.pass(1.5);
-  assert.ok((await v.facts()).betrayed);
-  await v.shown("front-4-betrayed");
-  // The queen's own maid comes to him, without being asked for.
+  await v.pass(3);
+  await v.shown("front-4-the-stool");
+  await v.p.evaluate(() => climb.go(7.2, -86));
+  await oneThingAtATime(v);
   await v.until("the queen's maid", "climb.facts().word_sent", 40);
   await v.pass(1);
   await v.shown("front-5-the-queens-maid");
   await v.until("the card", "!document.getElementById('end').hidden", 40);
-  assert.match(await v.p.textContent("#comes"), /Melanthius knows/);
+  assert.deepEqual(v.errors, []);
+}
+
+/** A man who kept his own face walks the court and the hall, and no one there
+ * calls him a beggar. */
+async function ownFaceInTheHall() {
+  const v = await visit("lord");
+  await v.pass(6);
+  await v.shown("lord-1-court");
+  await v.go(6.5, -83.4);
+  await v.until("the hall", "climb.facts().in_hall", 60);
+  await v.until("Eurymachus", "climb.beat()?.who === 'Eurymachus'", 20);
+  assert.match((await v.beat()).words, /come to court her/);
+  await v.shown("lord-2-hall");
+  await v.pass(30);
+  await v.go(6.5, -86);
+  await v.until("the bread", "climb.facts().fed", 30);
+  await v.pass(14);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  assert.match((await v.beat()).words, /A chair for him/);
+  await v.shown("lord-3-antinous");
+  await v.pass(2.6);
+  await v.p.tap("#speech");
+  assert.equal((await v.p.evaluate(() => climb.court())).stool, "chair");
+  await v.pass(1.5);
+  await v.shown("lord-4-chair");
+  // He stays in it. There is no walking off while Antinous asks.
+  const sat = await v.at();
+  await v.p.evaluate(() => climb.go(6.5, -84));
+  await v.until("the question", "climb.beat()?.answers.length", 20);
+  await v.shown("lord-5-question");
+  await v.talk(1);
+  await v.until("the guards", "climb.court().stool === 'guards'", 20);
+  await v.pass(3);
+  await v.shown("lord-6-guards");
+  await v.until("the maid turns back", "climb.court().stool === 'turns'", 20);
+  await v.pass(2);
+  await v.shown("lord-7-turned-back");
+  const now = await v.at();
+  assert.ok(Math.hypot(now.x - sat.x, now.z - sat.z) < 0.3, "he keeps his chair");
+  await v.until("the card", "!document.getElementById('end').hidden", 40);
+  const facts = await v.facts();
+  assert.ok(facts.guarded && !facts.struck && !facts.word_sent);
+  assert.match(await v.p.textContent("#comes"), /Penelope can’t send for you/);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1584,7 +1631,7 @@ async function goldLeftBehind() {
 }
 
 /** Walking on while someone is still speaking (Codex playtest, PR 88). A friend's
- * guest is still met at the door, and the wrong maid is still heard out. */
+ * guest is still met at the door, and the queen's maid still finds him. */
 async function walkingOnWhileTheySpeak() {
   const listen = async (v, seconds) => {
     const said = [];
@@ -1626,13 +1673,13 @@ async function walkingOnWhileTheySpeak() {
   await v.go(10.4, -89.4);
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
   await v.talk(1);
-  assert.ok(
-    await v.p.evaluate(() => climb.seek("Speak to the maid with the wine")),
-  );
-  heard = await listen(v, 24);
-  assert.match(heard, /I’ll go this minute/);
-  assert.match(heard, /She goes to Melanthius/);
-  assert.match(heard, /Not her, old man/);
+  // Out of the hall altogether, while it is still being told.
+  await v.p.evaluate(() => climb.go(6.5, -79));
+  heard = await listen(v, 45);
+  assert.match(heard, /stand like a rock/);
+  assert.match(heard, /bad thing/);
+  assert.match(heard, /still pray for our king/);
+  assert.match(heard, /She wants to see you/);
   assert.deepEqual(v.errors, []);
 }
 
@@ -2101,7 +2148,7 @@ const SECONDS = {
   links: 16,
   walkingOnWhileTheySpeak: 15,
   evenly: 15,
-  theFrontAndTheWrongMaid: 14,
+  theFrontAndTheMaid: 14,
   whatTheSpringSaw: 13,
   theCourtAndTheHall: 12,
   strictPhone: 12,
@@ -2136,7 +2183,8 @@ try {
     upTheTown,
     theCourtAndTheHall,
     theServantsDoor,
-    theFrontAndTheWrongMaid,
+    theFrontAndTheMaid,
+    ownFaceInTheHall,
     walkingOnWhileTheySpeak,
     goldLeftBehind,
     headsApart,

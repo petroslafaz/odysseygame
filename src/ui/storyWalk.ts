@@ -4,6 +4,7 @@
 // tests/logic/map.test.mjs fails when a scene in climb.ink is missing.
 import {
   FACTS,
+  looksOld,
   perform,
   recall,
   type Facts,
@@ -359,10 +360,20 @@ export const SCENES: Record<string, Scene> = {
       answer: ["You answer him", "Answer him, quietly"],
     },
   ],
+  chair: [
+    7,
+    3,
+    L,
+    "A chair from Antinous",
+    {
+      cretan: ["“I’m a Cretan”", "Say I’m a Cretan, on my way home"],
+      refuse: ["You refuse your name", "Refuse to give my name"],
+    },
+  ],
   word: [
     7,
     3,
-    M,
+    R,
     "Word to Penelope",
     {
       maid: ["The maid by the stair", "Ask the maid by the stair"],
@@ -376,7 +387,7 @@ export const LINES =
 goat_boy-headland headland-ledge ledge-dogs well-spring spring-herdsman herdsman-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
 farmhand-again fire-evening again-evening evening-night night-voyage voyage-passing voyage-footsteps passing-footsteps footsteps-message message-visit visit-leaves visit-reveal
 reveal-homeward leaves-ended homeward-ended ended-setout setout-melanthius alone-melanthius melanthius-edge edge-weaver edge-baker weaver-lad baker-upper lad-argos upper-argos
-argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-word footstool-word word-end`
+argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-chair footstool-word chair-end word-end`
     .split(/\s+/)
     .map((e) => e.split("-"));
 export const LANE = ["fork", "evening", "footsteps"]; // these can leave for town alone
@@ -403,6 +414,7 @@ export const HOMER: Choices = {
   jars: "vouch",
   passage: "front",
   footstool: "answer",
+  chair: "cretan",
   word: "maid",
 };
 for (const [id, n] of Object.entries(SCENES))
@@ -664,14 +676,17 @@ export function walk(ch: Choices): Journey {
   if (!f.away) maybe("prince", "prince");
   run("bread", "bread");
   maybe("pourer", "pourer");
-  run(
-    "footstool",
-    "footstool",
-    ch.footstool === "answer" ? /Answer/ : /Say nothing/,
-  );
-  if (ch.word === "wine") run("word", "pourer_word");
-  run("word", "word");
-  at.word.did = ch.word;
+  // Antinous throws the stool at a beggar, and gives a lord a chair and a guard.
+  if (looksOld(f)) {
+    run(
+      "footstool",
+      "footstool",
+      ch.footstool === "answer" ? /Answer/ : /Say nothing/,
+    );
+    if (ch.word === "wine") run("word", "pourer_word");
+    run("word", "word");
+    at.word.did = ch.word;
+  } else run("chair", "chair", ch.chair === "refuse" ? /Refuse/ : /Cretan/);
   put("end", undefined, card("town_card", f));
   return at;
 }
