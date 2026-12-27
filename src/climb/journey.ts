@@ -40,6 +40,7 @@ export const FACTS = {
   slept: false,
   son: "",
   passed: false,
+  spoke_with_son: false,
   confided: false,
   shown: false,
   aged: false,
@@ -75,18 +76,23 @@ export const FACTS = {
   saw_window: false,
   saw_store: false,
   by_passage: false,
+  guarded: false,
   told: false,
   came: "front",
-  maid_waits: false,
   saw_pourer: false,
-  betrayed: false,
 };
 export type Facts = typeof FACTS;
+/** Whether he wears the beggar's face now. A man who kept his own can be given
+ * one later, and his son sees him without it. */
+export const looksOld = (f: Facts) =>
+  f.aged ? f.son !== "chosen" : f.disguised && !f.shown;
 export type SceneName =
   | "shepherd"
   | "gifts"
   | "cave"
   | "athena"
+  | "call_back"
+  | "gold_left"
   | "leave_beach"
   | "lost_in_mist"
   | "spring"
@@ -138,10 +144,9 @@ export type SceneName =
   | "quern"
   | "window"
   | "store"
-  | "maid_early"
   | "passage"
   | "pourer"
-  | "pourer_word"
+  | "chair"
   | "word";
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */
@@ -149,6 +154,8 @@ export type Beat = {
   who: string;
   words: string;
   reveals: boolean;
+  /** What a choice will cost him. It stays until it can be read. */
+  warns: boolean;
   /** Melanthius's boot lands on this line. */
   kicks: boolean;
   /** What the world does as this line is said: Argos lifts his head, wags, dies. */
@@ -223,6 +230,7 @@ export function perform(name: SceneName, facts: Facts) {
       who: speaker ?? aside ?? "",
       words,
       reveals: tags.includes("reveal"),
+      warns: tags.includes("warning"),
       kicks: tags.includes("kick"),
       cue: named("cue") ?? "",
       answers: story.canContinue

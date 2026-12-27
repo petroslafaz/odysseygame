@@ -37,6 +37,7 @@ Polish and fixes need no experiment file and no principles reading beyond the he
 
 - `npm run check:principles` rejects banned wording in lines you add. CI runs it, and a Claude Code hook runs it before `git commit`. It catches wording only. Judge the design yourself with the tests in the principles file. Use `principles-ok: reason` on a line for a genuine false hit.
 - `npm test` and the `test:*` scripts are the scripted checks. Run only what failed while fixing.
+- `npm run paths` prints whole journeys to read. The `read-paths` skill has a model read them for lines that don’t fit what the player did. Run it when Petros asks, or once when new scenes are ready for him, not on every change. Add new scenes to `scripts/paths.mjs`.
 
 ## Known debt
 

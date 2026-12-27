@@ -10,6 +10,7 @@ import {
   perform,
   type Beat,
   livedThrough,
+  looksOld,
   recall,
   type Facts,
   type SceneName,
@@ -206,12 +207,18 @@ try {
   const kept = JSON.parse(localStorage.getItem(slot) ?? "null");
   if (kept) {
     fresh = false;
-    facts = { ...FACTS, ...kept.facts };
+    // A fact the game no longer keeps is dropped, or the story would refuse it.
+    facts = {
+      ...FACTS,
+      ...Object.fromEntries(
+        Object.entries(kept.facts ?? {}).filter(([key]) => key in FACTS),
+      ),
+    };
     // The story used to stop at the bread. Now it goes on from there.
     finished = kept.finished && !!facts.ended;
     // The road used to end at the town wall, and later at Argos. Now it goes on
     // into the house, so a journey saved at either end is not over.
-    if (facts.at_town && !facts.word_sent) finished = false;
+    if (facts.at_town && !facts.word_sent && !facts.guarded) finished = false;
     drivenBefore = kept.driven ?? 0;
     pos.set(kept.x, 0, kept.z);
     // The dogs and the bread are one meeting. Take it again from the dogs.
@@ -269,13 +276,21 @@ function remember(name: Mark["name"], { x, z }: Spot) {
 }
 /** What Argos last did: lift, wag or dies. It stays so. */
 let argosDid = "";
-/** What the court last did: the stool Antinous throws. It stays so. */
-let courtDid = "";
+/** What the court last did: the stool Antinous throws, or the chair he gives, his
+ * men getting up, and the maid turning back. It stays so. */
+let courtDid = facts.guarded ? "turns" : "";
+/** He has taken the chair, and stays in it until the last card. */
+const inChair = () =>
+  playingName === "chair" ? !!courtDid : facts.guarded && !!endAt;
 function forward() {
+  const warned = beat?.warns;
   beat = playing?.next();
   saidAt = t;
   if (playingName === "hall") hallTold++;
-  if (beat?.cue === "stool") courtDid = beat.cue;
+  if (["stool", "chair", "guards", "turns"].includes(beat?.cue ?? "")) {
+    courtDid = beat!.cue;
+    stop();
+  }
   else if (beat?.cue === "stagger") staggered = t;
   else if (beat?.cue) argosDid = beat.cue;
   if (!beat) {
@@ -289,7 +304,13 @@ function forward() {
     return;
   }
   // Long enough to read twice.
-  fadesAt = t + Math.max(3.4, beat.words.split(" ").length * 0.42);
+  const length = beat.words.split(" ").length;
+  fadesAt =
+    t +
+    (beat.warns
+      ? // The words take a second or two to come. Then they stay, walk or not.
+        1.6 + Math.max(3.4, length * 0.32)
+      : Math.max(3.4, length * 0.42));
   if (beat.kicks) {
     outskirts.kick(t);
     staggered = t;
@@ -298,6 +319,9 @@ function forward() {
   if (beat.reveals) {
     set.gifts.flash(t, local(shepherd.root.position));
     sound.divine();
+  } else if (beat.warns) {
+    // Two in a row are one warning.
+    if (!warned) sound.owl();
   } else if (beat.kind === "sight") sound.thought();
   else sound.speech(beat.who);
   if (talking()) stop();
@@ -342,6 +366,8 @@ function paint() {
   el("sight").classList.toggle("on", beat?.kind === "sight");
   el("aside").classList.toggle("on", beat?.kind === "aside");
   if (!beat) return;
+  // The words that are fading keep the look they had.
+  if (!talking()) el(beat.kind).classList.toggle("warns", beat.warns);
   if (beat.kind === "sight") reveal(el("sight"), beat.words);
   if (beat.kind === "aside") {
     el("aside").innerHTML = "<b></b><span></span>";
@@ -355,7 +381,7 @@ function paint() {
   el("speaker").textContent = beat.who;
   el("role").textContent =
     beat.who === "Odysseus"
-      ? facts.disguised
+      ? looksOld(facts)
         ? "A beggar on the road"
         : role("Odysseus")
       : role(beat.who);
@@ -655,8 +681,8 @@ const joinGoal: Goal = {
 goals.push(joinGoal, athenaGoal, princeGoal, argosGoal);
 
 // ───────── The court and the hall (issue #77)
-// Nothing here stops him with a box unless he walks up to someone. The jug and
-// the maid are asked for, as the hound is: he takes the one, and she takes his word.
+// Nothing here stops him with a box unless he walks up to someone. The jug
+// is asked for, as the hound is. The queen's maid comes to him.
 goals.push(
   {
     at: set.court.servant,
@@ -666,26 +692,20 @@ goals.push(
       facts.in_court && facts.jug === "" && !facts.met_jars && !talking(),
     begin: () => begin("jug", set.court.servant),
   },
-  {
-    at: set.court.maid,
-    reach: 1.9,
-    label: "Speak to the maid by the stair",
-    open: () => facts.struck && !facts.word_sent && !talking(),
-    begin: sendWord,
-  },
-  {
-    at: set.court.pourer,
-    reach: 1.9,
-    label: "Speak to the maid with the wine",
-    open: () =>
-      facts.struck && !facts.word_sent && !facts.betrayed && !talking(),
-    begin: () => begin("pourer_word", set.court.pourer),
-  },
 );
-function sendWord() {
-  begin("word", set.court.maid, () => {
-    endAt = t + 3.4;
-  });
+// Once the stool is over he is left a moment to take it in. Then the queen's maid
+// comes to him, sooner if he walks away from Antinous. Nothing else speaks until then.
+let hushed = 0,
+  maidComes = false;
+function afterTheStool() {
+  const c = set.court;
+  if (playing) return;
+  hushed ||= t;
+  if (t > hushed + (far(pos, c.chief) > 3.4 ? 2 : 6)) maidComes = true;
+  if (maidComes && far(pos, c.maid) < 1.9)
+    begin("word", c.maid, () => {
+      endAt = t + 3.4;
+    });
 }
 // Which way he last came into the hall. It is noted as he crosses, because by the
 // time the hall is described he may have walked on.
@@ -712,7 +732,7 @@ function crosses() {
 /** Whether he is being told something that nobody nearby may talk over. */
 const heardOut = () =>
   (playingName === "passage" && trusted(facts)) ||
-  ["hall", "maid_early", "footstool", "pourer_word", "word"].includes(playingName ?? "");
+  ["hall", "footstool", "chair", "word"].includes(playingName ?? "");
 // How many lines of the hall he has been given, and where he walked out on them.
 let hallTold = 0,
   hallLeft = 0;
@@ -738,6 +758,11 @@ function inTheHouse() {
     return;
   }
   if (heardOut()) return;
+  if (facts.guarded) return;
+  if (facts.struck) {
+    if (!facts.word_sent) afterTheStool();
+    return;
+  }
   // Whatever he goes near is seen once. None of it has to be.
   const seen =
     !playing &&
@@ -764,24 +789,22 @@ function inTheHouse() {
     // What he sees on coming in is finished before the tables begin.
     if (playing) return;
     if (!facts.met_prince && !facts.away && far(pos, c.prince) < 2.9) begin("prince", c.prince);
-    // Whoever goes straight to her is told to beg first, and why.
-    else if (!facts.struck && !facts.maid_waits && far(pos, c.maid) < 2.4)
-      begin("maid_early", c.maid);
     else if (!facts.fed && deepInHall(pos)) begin("bread");
     else if (
       facts.fed &&
       !facts.saw_pourer &&
-      !facts.betrayed &&
       !heading &&
       c.settled() &&
       far(pos, c.pourer) < 2.8
     )
       begin("pourer");
-    else if (facts.fed && !facts.struck && far(pos, c.chief) < 2.9)
-      begin("footstool", c.chief);
-    // The queen's maid has seen whom he spoke to, and comes over herself.
-    else if (facts.betrayed && !facts.word_sent && far(pos, c.maid) < 1.9)
-      sendWord();
+    else if (facts.fed && far(pos, c.chief) < 2.9)
+      // Antinous throws the stool at a beggar. A lord gets a chair, and a guard.
+      if (looksOld(facts)) begin("footstool", c.chief);
+      else
+        begin("chair", c.chief, () => {
+          endAt = t + 3.4;
+        });
   }
 }
 // He closed the page somewhere in between.
@@ -1011,7 +1034,7 @@ function walk(dt: number) {
     heading = undefined;
     return 0;
   }
-  if (talking() || seated || hugging || leg >= 0) return 0;
+  if (talking() || seated || inChair() || hugging || leg >= 0) return 0;
   let x = 0,
     z = 0;
   for (const key of keys) {
@@ -1117,7 +1140,7 @@ function gifts() {
     chest.copy(pos);
   }
   // She shuts it behind him.
-  if (stowed && !playing && pos.z > cork.shut.z + 1.5) {
+  if (stowed && !playing && pos.z > cork.shut.z + 2) {
     stowed = false;
     set.nymphs.seal();
     begin("gifts");
@@ -1131,10 +1154,45 @@ function gifts() {
     set.place(chest, own.root.rotation.y, true);
   } else set.place(chest, stowed ? 0.1 : -0.4, false);
 }
+// How far off the road to town he starts to think of where it goes. He walks fast,
+// and it should be read before he is past the bend.
+const ASIDE = 9;
+// How far he was from the foot of the steps, and how long he is given to turn back.
+let wasGone = 0,
+  thinksUntil = 0;
 function notice() {
   gifts();
   if (!inYard(pos.x, pos.z)) Object.assign(outside, { x: pos.x, z: pos.z });
-  if (facts.revealed && !facts.climbed && pos.y > 1) {
+  // At the foot of the steps he can still turn round, so what he would be leaving
+  // undone comes to him there. If someone is still speaking, it waits until that
+  // can be read. He has not left while it is owed, nor until he has had a moment
+  // to think, and never while he is on his way back down.
+  const gone = far(pos, road.getPointAt(0)),
+    further = gone > wasGone || gone > 17,
+    onHill = facts.revealed && !facts.climbed && !carried && pos.y > 0.4,
+    owed: SceneName | undefined = !onHill
+      ? undefined
+      : !facts.advised
+        ? lived.includes("call_back")
+          ? undefined
+          : "call_back"
+        : facts.gifts_hidden || stowed || lived.includes("gold_left")
+          ? undefined
+          : "gold_left";
+  wasGone = gone;
+  if (owed && (!playing || (!talking() && !beat?.warns && t - saidAt > 2.4)))
+    begin(owed);
+  if (playingName === "call_back" || playingName === "gold_left")
+    thinksUntil = t + 2.5;
+  // Whoever has come as far as the well or the boy has left the beach.
+  const met = far(pos, locals.boy) < 5 || far(pos, locals.woman) < 4;
+  if (
+    onHill &&
+    pos.y > 1 &&
+    !owed &&
+    !beat?.warns &&
+    (met || (further && t > thinksUntil))
+  ) {
     remember("hill", { x: 1, z: 0.6 });
     begin("leave_beach");
     vanishing = t + (facts.advised ? 0.6 : 4.6);
@@ -1213,7 +1271,7 @@ function notice() {
   // What he would be leaving behind comes to him once, and he walks on or not.
   if (
     facts.welcomed &&
-    far(pos, townward) < 2.6 &&
+    far(pos, townward) < ASIDE &&
     !lived.includes("east_road") &&
     mayGoAlone()
   ) {
@@ -1238,7 +1296,7 @@ function notice() {
   } else if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)
     begin("spring");
   else if (!facts.saw_ship && looking(headland, 2.2)) begin("headland");
-  else if (!facts.saw_town && !facts.welcomed && far(pos, townward) < 2.6)
+  else if (!facts.saw_town && !facts.welcomed && far(pos, townward) < ASIDE)
     begin("town_road");
   else if (!facts.watched && !facts.met_dogs && looking(ledge, 1.8))
     begin("ledge");
@@ -1252,7 +1310,8 @@ const mayGoAlone = () =>
  * not, and the farm goes on where he left it. In the court it is settled. */
 function goesAlone() {
   if (!facts.climbed || talking() || !mayGoAlone()) return;
-  if (!facts.set_out && pos.x > 47) begin("go_alone");
+  // What the fork has to say is finished first, unless he is nearly at the spring.
+  if (!facts.set_out && pos.x > (beat?.warns ? 57 : 47)) begin("go_alone");
   else if (facts.early && pos.x < 45 && pos.z > -50) {
     facts.early = facts.set_out = false;
     facts.turned_back = true;
@@ -1396,6 +1455,8 @@ function others(dt: number) {
     speaker,
     cue: courtDid,
     carrying: facts.jug === "carried",
+    maidComes: maidComes && !facts.word_sent,
+    sitting: inChair(),
   });
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = spare.clone().set(pos.x - yard.x, top, pos.z - yard.z);
@@ -1481,7 +1542,7 @@ function odysseus(dt: number, gone: number) {
     Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 14));
   const speaks = beat?.kind === "speech" && beat.who === "Odysseus",
     lying = asleepAt ? true : playingName === "night" && beat?.kind === "sight",
-    crouch = (playingName === "gate" && !facts.called) || (seated && !lying);
+    crouch = (playingName === "gate" && !facts.called) || (seated && !lying) || inChair();
   cover.visible = lying;
   if (lying) {
     const a = own.root.rotation.y;
@@ -1496,15 +1557,14 @@ function odysseus(dt: number, gone: number) {
     lurch =
       t - staggered < 0.9 ? Math.sin(((t - staggered) / 0.9) * Math.PI) : 0;
   // Whichever face Athena has given him last.
-  const old = facts.aged
-    ? !hugging && facts.son !== "chosen"
-    : facts.disguised && !facts.shown;
+  const old = looksOld(facts) && !(facts.aged && hugging);
   [own, beggar].forEach((body, i) => {
     body.root.visible = old === !!i;
     body.root.position.copy(pos);
     body.root.rotation.y = own.root.rotation.y;
     body.pose(t, gone, dt, speaks, false, crouch, hugging);
     lay(body, lying);
+    if (inChair()) body.root.position.y += 0.34;
     body.root.rotation.order = "YXZ";
     body.root.rotation.z = 0.22 * lurch;
     body.root.rotation.x += 0.1 * lurch;
@@ -1585,6 +1645,9 @@ function follow(dt: number, snap = false) {
     // On the sand he looks up the steps, as he does in the game.
     goal.z -= 1.9 + (pos.y < 2.4 ? 2.3 * clamp(1 - (2.7 - pos.z) * 0.21) : 0);
     framing *= closeness;
+    // The chair and the stair in one view, while he is being hemmed in.
+    if (inChair() && courtDid !== "chair")
+      goal.lerp(spare.set(set.court.stair.x, goal.y, goal.z), 0.45);
     // Two men asleep, one of them outside.
     if (asleepAt || playingName === "night") {
       goal.lerp(spare.set(inTheWind.x, farm.y, inTheWind.z), 0.42);
@@ -1785,7 +1848,7 @@ const house = set.court,
         says: "Servant",
       },
       { id: "maid", at: house.maid, here: indoors, says: "Maid" },
-      { id: "pourer", at: house.pourer, here: indoors, says: "Maid with the wine" },
+      { id: "pourer", at: house.pourer, here: indoors },
       {
         id: "cook",
         at: house.cook,
@@ -1815,7 +1878,7 @@ function nameThem() {
     speaker: beat && beat.kind !== "sight" ? beat.who : "",
     quiet: talking(),
     // Nothing is written over the ship, the dark, his sleep, an embrace, the
-    // hound or the last card.
+    // hound, the stool or the last card.
     hushed:
       !!intro ||
       !!cutTo ||
@@ -1823,6 +1886,8 @@ function nameThem() {
       !!asleepAt ||
       hugging ||
       playingName === "argos" ||
+      playingName === "footstool" ||
+      playingName === "chair" ||
       !el("end").hidden,
     bubble: beat?.kind === "aside" ? spoken : undefined,
     his: {
@@ -1861,7 +1926,6 @@ function labels() {
         Amphinomus: house.kinder,
         Suitor: house.mocker,
         Maid: house.maid,
-        "Maid with the wine": house.pourer,
         Odysseus: pos,
       };
     // In the house, over whoever is speaking, as his name is.
@@ -2056,9 +2120,16 @@ function live(passed: number) {
     pos.z += (seat.z - pos.z) * Math.min(1, dt * 5);
     turn = Math.atan2(hearth.x - pos.x, hearth.z - pos.z);
   }
+  if (inChair()) {
+    const c = set.court;
+    path = [];
+    pos.x += (c.chair.x - pos.x) * Math.min(1, dt * 5);
+    pos.z += (c.chair.z - pos.z) * Math.min(1, dt * 5);
+    turn = Math.atan2(c.chief.x - pos.x, c.chief.z - pos.z);
+  }
   if (playing && !talking()) {
     // Walking on lets go of a thought. Overheard words carry on.
-    if (beat?.kind === "sight" && gone && t - saidAt > 1.4) fadesAt = t;
+    if (beat?.kind === "sight" && !beat.warns && gone && t - saidAt > 1.4) fadesAt = t;
     if (t >= fadesAt && !atSea()) forward();
   }
   notice();
@@ -2272,6 +2343,7 @@ if (checking)
         melanthius: { x: set.court.melanthius.x, z: set.court.melanthius.z },
         eumaeus: { x: swineherd.root.position.x, z: swineherd.root.position.z },
         stool: courtDid,
+        guards: set.court.guards(),
         heads: set.court.heads(),
         maid: { x: set.court.maid.x, z: set.court.maid.z },
         pourer: {

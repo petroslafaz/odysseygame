@@ -21,6 +21,13 @@ const hill: Moment = {
     x: 1,
     z: -3,
   },
+  // The mist has just lifted. The gold, Athena and the steps are all open to him.
+  beach: Moment = {
+    facts: { revealed: true },
+    lived: ["shepherd"],
+    x: 1.6,
+    z: 1.8,
+  },
   farm: Moment = {
     facts: { ...hill.facts, way: "road", met_dogs: true, welcomed: true },
     lived: [...hill.lived, "dogs", "gate"],
@@ -120,6 +127,25 @@ const straight: Moment = {
   x: 6.5,
   z: -80.4,
 };
+// Through the gate, alone, for a man who never took the beggar's face. The
+// goatherd looked him over at the spring and went ahead with the news.
+const lord: Moment = {
+  facts: {
+    ...straight.facts,
+    disguised: false,
+    bore: "marked",
+    in_court: false,
+    away: false,
+    son: "",
+    ended: "",
+    met_medon: false,
+    met_jars: false,
+    jug: "",
+  },
+  lived: straight.lived.slice(0, straight.lived.indexOf("court")),
+  x: 6.5,
+  z: -74.4,
+};
 // The same morning, just outside the town gate.
 const entrance: Moment = { ...road, x: 43.2, z: -62 };
 // The same morning, just inside the wall. He has borne the kick at the spring.
@@ -186,6 +212,7 @@ const left = (m: Moment): Moment => ({
   lived: m.lived.filter((name) => name !== "gifts"),
 });
 const moments: Record<string, Moment> = {
+  beach,
   hill,
   fork,
   farm,
@@ -201,12 +228,14 @@ const moments: Record<string, Moment> = {
   trusted,
   hall,
   straight,
+  lord,
   gold: left(town),
   goldhall: left(hall),
 };
 
 /** The starts the pause menu offers, in the order of the journey. */
 export const starts: { key: string; label: string }[] = [
+  { key: "beach", label: "The shore, when the mist has lifted" },
   { key: "hill", label: "The shore, after the gifts" },
   { key: "fork", label: "The fork: farm or town" },
   { key: "farm", label: "The farm gate" },
@@ -222,6 +251,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "trusted", label: "The court, if Eumaeus knows you" },
   { key: "hall", label: "The foot of the hall" },
   { key: "straight", label: "The hall, if you went straight there" },
+  { key: "lord", label: "The court, if you kept your own face" },
   { key: "gold", label: "Inside the town wall, if you left the gold" },
   { key: "goldhall", label: "The foot of the hall, if you left the gold" },
 ].filter((s) => s.key in moments);
