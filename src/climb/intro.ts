@@ -1,15 +1,16 @@
-import { unfold } from "./words";
-
 // Before a new journey the sun asks whether to begin with sound (issue #86),
 // since a browser plays none until it is touched. Then come three lines (issue
 // #84). The island is ready behind them and stands still until they are over.
 
-/** How long the last word of a line takes to come into full view. */
-const FADE = 0.5;
-/** Between one line and the next, once it is all there. */
+/** How long a line takes to come out of the dark. It comes as one, unlike a
+ * line of dialogue, since nobody is speaking it (issue #117). */
+const FADE = 1.4;
+/** When it can be read. The last of a soft fade is too faint to see. */
+const THERE = FADE * 0.75;
+/** Between one line and the next, once it can be read. */
 const GAP = 0.4;
 /** How long all of them stay up together at the end. */
-const HOLD = 2.5;
+const HOLD = 3.5;
 /** The sun moves up to make room before the first line. */
 const RISE = 1.2;
 /** The waves are heard alone for this long, and rise as they are. */
@@ -49,9 +50,9 @@ export function introduce(lines: string[], ears: Ears, done: () => void) {
     clock = 0,
     // Seconds since the waves began, if he wants them.
     waves: number | undefined,
-    line: ReturnType<typeof unfold> | undefined,
-    // When the line now up is all there, or when the first one may begin.
-    settled: number | undefined = still ? 0 : RISE - GAP;
+    line: Animation | undefined,
+    // When the line now up can be read, or when the first one may begin.
+    settled = still ? 0 : RISE - GAP;
   const intro = {
     over: false,
     asking: true,
@@ -62,9 +63,7 @@ export function introduce(lines: string[], ears: Ears, done: () => void) {
         waves += dt;
         ears.sea(Math.min(1, waves / WAVES) ** 2);
       }
-      if (settled === undefined) {
-        if (line!.at(clock)) settled = clock + (still ? 0 : FADE);
-      } else if (clock >= settled + (next < lines.length ? GAP : HOLD)) go();
+      if (clock >= settled + (next < lines.length ? GAP : HOLD)) go();
     },
   };
   function begin(loud: boolean) {
@@ -86,12 +85,15 @@ export function introduce(lines: string[], ears: Ears, done: () => void) {
     if (next >= lines.length) return end();
     const p = document.createElement("p");
     // A new sentence never leaves its first word alone at the end of a row.
-    line = unfold(p, lines[next++].replace(/([.!?] \S+) /g, "$1\u00a0"));
+    p.textContent = lines[next++].replace(/([.!?] \S+) /g, "$1\u00a0");
     box.append(p);
     clock = 0;
-    settled = undefined;
-    if (still) line.finish();
-    line.at(0);
+    settled = still ? 0 : THERE;
+    if (!still)
+      line = p.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: FADE * 1000,
+        easing: "cubic-bezier(0.4, 0, 0.4, 1)",
+      });
   }
   function end() {
     if (intro.over) return;
@@ -105,9 +107,9 @@ export function introduce(lines: string[], ears: Ears, done: () => void) {
   }
   /** As in a conversation: the rest of the line first, then the next one. */
   function tap() {
-    if (line && settled === undefined) {
+    if (line && clock < settled) {
       line.finish();
-      settled = clock + (still ? 0 : FADE);
+      settled = clock;
     } else go();
   }
   function pressed(e: KeyboardEvent) {

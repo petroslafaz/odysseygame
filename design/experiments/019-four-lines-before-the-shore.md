@@ -16,7 +16,7 @@ If a new journey opens with a few short lines that say who Odysseus is and what 
 >
 > He wakes on a shore he doesn’t recognise.
 
-The lines appear under the gold sun of the loading screen, the way dialogue does, with a short pause between them. A tap brings the rest of a line and then the next. *Skip* goes to the beach. Left alone, it moves on after about 9 seconds.
+The lines appear under the gold sun of the loading screen, each rising out of the dark as one, with a short pause between them. A tap brings the rest of a line and then the next. *Skip* goes to the beach. Left alone, it moves on after about 9 seconds.
 
 **The sea first (#86, polish).** Petros: “I think a sound of sea during the intro would establish the theme better but we start the game with sound off.” A browser plays nothing until it is touched, so the sun first offers *Begin with sound* and *Begin quietly*. With sound, the waves rise alone for two and a half seconds, then the lines come, and the same sea goes on at the same level on the beach. The choice is kept, as if the speaker button had been pressed. It is asked only when a new journey begins.
 
@@ -43,6 +43,7 @@ On a journey with nothing kept, and on *Start again from the shore*. Not on a ke
 
 - **Three lines, not four** (Petros, 27 December, #117). Playtesters said the game has a lot of text. The 108 are Homer’s count of the suitors (Od. 16).
 - **“He” to the end** (Petros, 26 December). An earlier last line said “You wake on a shore you don’t recognise.” The first person to read it who was not making the game found the turn jarring.
+- **Whole lines, not word by word** (Petros, 27 December, choosing from four versions). Word by word felt mechanical here. The dialogue keeps it.
 - **Under half a second between lines** (Petros). Almost three felt too long, and on 27 December one second still felt a bit slow.
 - **No landing page.** It adds a tap before the game starts.
 

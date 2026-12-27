@@ -1699,7 +1699,7 @@ async function theIntro() {
   await p.waitForFunction(
     () =>
       document.querySelectorAll("#intro p").length === 3 &&
-      [...document.querySelectorAll("#intro span")].every(
+      [...document.querySelectorAll("#intro p")].every(
         (s) => getComputedStyle(s).opacity === "1",
       ),
   );
