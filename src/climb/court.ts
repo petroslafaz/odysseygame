@@ -124,6 +124,10 @@ export type Who = {
 /** Whom Eumaeus waits for at the servants' door. climb.ink asks the same. */
 export const trusted = (f: Facts) => f.ended === "household";
 
+/** Whether the house has heard of him before he comes. climb.ink asks the same. */
+export const talkedOf = (f: Facts) =>
+  f.bore === "answered" || f.bore === "marked" || f.word === "spread" || !f.gifts_hidden;
+
 export function court() {
   // The old set draws itself round (33, -53). Take what it adds, and move it.
   const before = scene.children.length,
@@ -402,6 +406,7 @@ export function court() {
     chiefHead: chief.head,
     mockerHead: mocker.head,
     kinderHead: kinder.head,
+    millerHead: miller.head,
     singer: singer.root.position,
     maid: maid.root.position,
     pourer: pourer.root.position,
@@ -431,7 +436,7 @@ export function court() {
     jugAt: () => ({ x: jug.position.x, z: jug.position.z, shown: jug.visible }),
     update(t: number, dt: number, him: Spot, w: Who) {
       const f = w.facts,
-        quiet = f.bore === "answered" || f.bore === "marked" || f.word === "spread" || !f.gifts_hidden;
+        quiet = talkedOf(f);
       // ── The lamps flicker.
       lamps(t, spare.set(him.x - shift.x, top, him.z - shift.z));
       lights.forEach((glow, i) => {

@@ -270,6 +270,36 @@ button:focus-visible {
   border-left: 4px solid transparent;
   border-right: 4px solid transparent;
 }
+/* Over whoever has something new to say. */
+#plates i {
+  position: absolute;
+  left: -8px;
+  top: -20px;
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+#plates i.on {
+  opacity: 1;
+}
+#plates i b {
+  display: block;
+  height: 100%;
+  border: 2px solid #142e3d;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #fff0bf, #ffc84f 55%, #dc9425);
+  box-shadow: 0 0 0 1px #ffe3a6;
+  rotate: 45deg;
+}
+#plates i.on b {
+  animation: bob 2.1s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  to {
+    translate: 0 -3px;
+  }
+}
 #speech,
 #end {
   position: fixed;
@@ -451,7 +481,11 @@ dialog section > button,
   #sight,
   #aside,
   #hint,
-  #plates div {
+  #plates div,
+  #plates i {
     transition: none;
+  }
+  #plates i.on b {
+    animation: none;
   }
 }
