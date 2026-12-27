@@ -162,6 +162,7 @@ jobs:
           case "$SUITE" in
             words-*)
               node scripts/ink.mjs --check
+              npm run test:map
               npm run test:words -- "${SUITE#words-}" ;;
             paths) npm run test:paths ;;
             climb-*)

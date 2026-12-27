@@ -171,13 +171,12 @@ VAR saw_pourer = false    // he saw the maid with the wine laughing with Melanth
 // What a new journey opens with (issue #84), under the sun of the loading
 // screen. A storyteller speaks, so it stays "he" to the end: we know about the
 // suitors, and he doesn’t yet. It never says that the shore is Ithaca.
-// Homer: all of it (Od. 1 and 13). Invented: telling it before he wakes.
+// Homer: all of it (Od. 1 and 13, and the 108 are counted in Od. 16). Invented: telling it before he wakes.
 === function intro(i)
 { i:
-- 0: ~ return "Ten years at war. Ten more trying to get home."
-- 1: ~ return "At home, many believe Odysseus is dead."
-- 2: ~ return "Men feast in his hall. Each wants to marry his wife, Penelope."
-- 3: ~ return "He wakes on a shore he doesn’t recognise."
+- 0: ~ return "Twenty years away from home. Most think Odysseus is dead."
+- 1: ~ return "108 men feast in his palace. Each wants his wife, Penelope."
+- 2: ~ return "He wakes on a shore he doesn’t recognise."
 }
 ~ return ""
 
@@ -1326,7 +1325,6 @@ Tell her I’ll come at dusk, when the fire is low. She won’t want it seen tha
 {intro(0)}
 {intro(1)}
 {intro(2)}
-{intro(3)}
 -> the_shore
 
 === the_shore ===
