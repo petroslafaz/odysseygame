@@ -716,7 +716,7 @@ With Athena and Zeus beside us. Go home tomorrow. I’ll come after you, as a be
 - "household":
     Eumaeus can let you in by the servants’ door. The three of us will keep the secret. # speaker:Telemachus
 - "rumour":
-    Your name is already on its way to town. They’ll watch the gate. I’ll look for another way in. # speaker:Telemachus
+    Your name is already on its way to town. They’ll be watching the gate. Let them see only a beggar. # speaker:Telemachus
 - "uneasy":
     You took too many risks here, Father. I won’t bring Eumaeus into this. You’ll have to come in alone. # speaker:Telemachus
 - else:
@@ -742,7 +742,7 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
 - "household":
     Then watch the servants’ door for us tomorrow, old friend. # speaker:Telemachus
 - "rumour":
-    Then keep our guest away from the main gate. Word travels fast. # speaker:Telemachus
+    Then stay close to our guest at the gate, and let him say little. Word travels fast. # speaker:Telemachus
 - "uneasy":
     I’ll go on ahead in the morning. Our guest can find his own way. # speaker:Telemachus
 - else:
@@ -1311,7 +1311,7 @@ Tell her I’ll come at dusk, when the fire is low. She won’t want it seen tha
 - "secret": ~ return "The secret reunion / Your son will go ahead. Eumaeus will bring a beggar to the palace. Only Telemachus knows who the beggar is."
 - "household": ~ return "A trusted household / Eumaeus and Telemachus both know you. The servants’ door will be open, with a friend beside it."
 - "uneasy": ~ return "An uneasy alliance / Your son believes you, but he doesn’t trust your judgement. You’ll have to get into the palace alone."
-- "rumour": ~ return "A dangerous rumour / The farmhand took your name to town, and the suitors are watching the gate. Your son will have to find you another way in."
+- "rumour": ~ return "A dangerous rumour / The farmhand took your name to town, and the suitors are watching the gate. They must see only a beggar there."
 - "missed":
     { early:
         ~ return "A missed reunion / You took the road to town alone. Your son came to the farm and found only a story about you."
