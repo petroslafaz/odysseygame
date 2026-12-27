@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#102434" />
+    <link rel="icon" href="data:," />
+    <title>Story map · Odyssey</title>
+  </head>
+  <body>
+    <div id="top">
+      <h1>Story map</h1>
+      <p>
+        Tap any scene to read it. In a <i>gold</i> scene you make a decision.
+        Try a different one, and every later scene it changes gets a red
+        “changed” label.
+      </p>
+      <p>
+        This map gives the whole story away.
+        <a href="../">Play the game</a> first.
+      </p>
+      <label for="journey">Start from a journey</label>
+      <select id="journey"></select>
+    </div>
+    <main id="map"><p id="wait">Loading the story…</p></main>
+    <aside id="sheet" hidden></aside>
+    <script type="module" src="../src/ui/storyMap.ts"></script>
+  </body>
+</html>
