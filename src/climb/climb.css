@@ -221,6 +221,15 @@ button:focus-visible {
   font-size: 13px;
   color: #8a3b1b;
 }
+/* What a choice will cost him, for whoever plays without sound too. */
+#sight.warns {
+  color: var(--gold);
+}
+#aside.warns {
+  box-shadow:
+    0 0 0 2px #e0a93c,
+    0 4px 16px #10242e88;
+}
 /* Names over people's heads, on the older game's plates. Never in a finger's way. */
 #plates {
   position: fixed;

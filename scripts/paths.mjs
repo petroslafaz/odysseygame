@@ -100,6 +100,9 @@ export function walk({ face, gold, farm, leaves, kick, jug, door }) {
   play("shepherd");
   if (gold === "hidden") play("gifts");
   if (FACES[face]) play("athena", FACES[face]);
+  // What he would leave undone comes to him at the foot of the steps.
+  if (!facts.advised) play("call_back");
+  else if (!facts.gifts_hidden) play("gold_left");
   play("leave_beach");
   if (!farm) {
     play("herdsman");

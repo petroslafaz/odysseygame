@@ -449,7 +449,7 @@ async function straightUp() {
   // At the fork he thinks of what lies each way.
   const first = await v.go(44.4, -8.2);
   await v.pass(1);
-  assert.match((await v.beat()).words, /^That way is my own house/);
+  assert.match((await v.beat()).words, /^That way is my house/);
   await v.go(1, 0.6);
   const { time } = await v.go(17, -47.5);
   assert.ok(
@@ -465,6 +465,82 @@ async function straightUp() {
       ((await v.p.evaluate((w) => climb.length(w), way)) / 3.63).toFixed(0),
       "s",
     );
+  assert.deepEqual(v.errors, []);
+}
+
+/** Players missed what a choice would cost them, because the words went as they
+ * walked on, and came when it was too late to turn round. */
+async function warned() {
+  const v = await visit("beach");
+  // With sound on, so that the owl is asked to call.
+  await v.p.tap("#audio");
+  /** Seconds the words stay while he walks to a place. */
+  const walk = (x, z, seconds) =>
+    v.p.evaluate(
+      ([x, z, seconds]) => {
+        const stayed = {};
+        climb.go(x, z);
+        for (let s = 0; s < seconds; s += 0.033) {
+          climb.pass(0.03);
+          const b = climb.beat();
+          if (b?.warns) stayed[b.words] = (stayed[b.words] ?? 0) + 0.033;
+        }
+        return stayed;
+      },
+      [x, z, seconds],
+    );
+  const readable = (stayed, words) => {
+    const line = Object.keys(stayed).find((w) => words.test(w));
+    assert.ok(line, `${words} in ${JSON.stringify(stayed)}`);
+    assert.ok(
+      stayed[line] > 1.5 + line.split(" ").length * 0.25,
+      `"${line}" went after ${stayed[line].toFixed(1)} s`,
+    );
+  };
+  // She calls after him, and he can still turn round.
+  readable(await walk(9, -6, 5.7), /know that face/);
+  assert.equal((await v.facts()).climbed, false);
+  await v.go(2.4, 1.4);
+  await v.pass(5);
+  assert.equal((await v.facts()).climbed, false);
+  await v.seek("Speak to Athena");
+  await v.talk(1);
+  readable(await walk(2.4, 1.4, 7), /careful who sees you/);
+  // The gold is still lying there, and that can be mended too.
+  readable(await walk(9, -6, 5.2), /gold is still/);
+  await v.go(2.4, 1.4);
+  assert.equal((await v.facts()).climbed, false);
+  await v.seek("Take up the gifts");
+  // Straight up the steps while she is still speaking (a playtest of PR 114).
+  await v.open("beach");
+  await v.seek("Speak to Athena");
+  await v.talk(0);
+  assert.match((await v.beat()).words, /your own son/);
+  readable(await walk(20, -8, 7.2), /gold is still/);
+  assert.equal((await v.facts()).climbed, false);
+  await v.go(2.4, 1.4);
+  await v.pass(4);
+  assert.equal((await v.facts()).climbed, false);
+  assert.deepEqual(v.errors, []);
+}
+
+async function readAtTheFork() {
+  const v = await visit("fork");
+  const stayed = await v.p.evaluate(() => {
+    const stayed = {};
+    climb.go(60.8, -30);
+    for (let i = 0; i < 600 && climb.beat()?.kind !== "speech"; i++) {
+      climb.pass(0.03);
+      const b = climb.beat();
+      if (b?.warns) stayed[b.words] = (stayed[b.words] ?? 0) + 0.033;
+    }
+    return stayed;
+  });
+  const [fork, alone] = Object.entries(stayed);
+  assert.match(fork[0], /my house/);
+  assert.ok(fork[1] > 5.5, `the fork: ${fork[1]} s`);
+  assert.match(alone[0], /shortest way home/);
+  assert.ok(alone[1] > 3, `the road alone: ${alone[1]} s`);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1231,7 +1307,7 @@ async function farmOrTown() {
   assert.notEqual(out.stopped, "speech", "a box stopped him at the fork");
   assert.ok(out.at.x > 51, `he got no further than ${out.at.x}`);
   await v.until("the road alone", "climb.facts().early", 10);
-  assert.ok(out.seen.some((words) => /my own house/.test(words)));
+  assert.ok(out.seen.some((words) => /my house/.test(words)));
   assert.equal(await v.p.isHidden("#end"), true);
   await v.capture("92-1-alone");
   // Back again, and the farm is still there for him.
@@ -2132,6 +2208,8 @@ const SECONDS = {
   straightToTheHall: 26,
   farmOrTown: 24,
   byRoad: 32,
+  warned: 14,
+  readAtTheFork: 12,
   theIntro: 32,
   linksOnward: 28,
   frameDrops: 11,
@@ -2197,6 +2275,8 @@ try {
     movedHouse,
     frameDrops,
     straightUp,
+    warned,
+    readAtTheFork,
     sureFooted,
     evenly,
     strictPhone,
