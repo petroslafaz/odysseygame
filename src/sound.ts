@@ -374,3 +374,36 @@ export function thought() {
   amp.connect(vol);
   src.start(t);
 }
+
+// A warning: a little owl, twice, over the sound of the sea. It is Athena's bird,
+// and it calls by day. Nothing else in the game sounds like it.
+export function owl() {
+  if (!enabled) return;
+  for (const [wait, level] of [
+    [0.05, 0.11],
+    [0.8, 0.085],
+  ]) {
+    const t = ctx.currentTime + wait,
+      long = 0.5;
+    for (const [ratio, share] of [
+      [1, 1],
+      [2, 0.16],
+      [3, 0.05],
+    ]) {
+      const voice = ctx.createOscillator(),
+        amp = ctx.createGain();
+      // Nearly level, then up at the end, as if it asked something.
+      voice.frequency.setValueAtTime(930 * ratio, t);
+      voice.frequency.linearRampToValueAtTime(1010 * ratio, t + long * 0.7);
+      voice.frequency.exponentialRampToValueAtTime(1330 * ratio, t + long);
+      amp.gain.setValueAtTime(0.00001, t);
+      amp.gain.linearRampToValueAtTime(level * share * 0.7, t + 0.07);
+      amp.gain.linearRampToValueAtTime(level * share, t + long * 0.75);
+      amp.gain.exponentialRampToValueAtTime(0.00001, t + long + 0.09);
+      voice.connect(amp);
+      amp.connect(vol);
+      voice.start(t);
+      voice.stop(t + long + 0.12);
+    }
+  }
+}

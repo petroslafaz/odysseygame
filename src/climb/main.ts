@@ -272,6 +272,7 @@ let argosDid = "";
 /** What the court last did: the stool Antinous throws. It stays so. */
 let courtDid = "";
 function forward() {
+  const warned = beat?.warns;
   beat = playing?.next();
   saidAt = t;
   if (playingName === "hall") hallTold++;
@@ -289,7 +290,13 @@ function forward() {
     return;
   }
   // Long enough to read twice.
-  fadesAt = t + Math.max(3.4, beat.words.split(" ").length * 0.42);
+  const length = beat.words.split(" ").length;
+  fadesAt =
+    t +
+    (beat.warns
+      ? // The words take a second or two to come. Then they stay, walk or not.
+        1.6 + Math.max(3.4, length * 0.32)
+      : Math.max(3.4, length * 0.42));
   if (beat.kicks) {
     outskirts.kick(t);
     staggered = t;
@@ -298,6 +305,9 @@ function forward() {
   if (beat.reveals) {
     set.gifts.flash(t, local(shepherd.root.position));
     sound.divine();
+  } else if (beat.warns) {
+    // Two in a row are one warning.
+    if (!warned) sound.owl();
   } else if (beat.kind === "sight") sound.thought();
   else sound.speech(beat.who);
   if (talking()) stop();
@@ -342,6 +352,8 @@ function paint() {
   el("sight").classList.toggle("on", beat?.kind === "sight");
   el("aside").classList.toggle("on", beat?.kind === "aside");
   if (!beat) return;
+  // The words that are fading keep the look they had.
+  if (!talking()) el(beat.kind).classList.toggle("warns", beat.warns);
   if (beat.kind === "sight") reveal(el("sight"), beat.words);
   if (beat.kind === "aside") {
     el("aside").innerHTML = "<b></b><span></span>";
@@ -1117,7 +1129,7 @@ function gifts() {
     chest.copy(pos);
   }
   // She shuts it behind him.
-  if (stowed && !playing && pos.z > cork.shut.z + 1.5) {
+  if (stowed && !playing && pos.z > cork.shut.z + 2) {
     stowed = false;
     set.nymphs.seal();
     begin("gifts");
@@ -1131,10 +1143,45 @@ function gifts() {
     set.place(chest, own.root.rotation.y, true);
   } else set.place(chest, stowed ? 0.1 : -0.4, false);
 }
+// How far off the road to town he starts to think of where it goes. He walks fast,
+// and it should be read before he is past the bend.
+const ASIDE = 9;
+// How far he was from the foot of the steps, and how long he is given to turn back.
+let wasGone = 0,
+  thinksUntil = 0;
 function notice() {
   gifts();
   if (!inYard(pos.x, pos.z)) Object.assign(outside, { x: pos.x, z: pos.z });
-  if (facts.revealed && !facts.climbed && pos.y > 1) {
+  // At the foot of the steps he can still turn round, so what he would be leaving
+  // undone comes to him there. If someone is still speaking, it waits until that
+  // can be read. He has not left while it is owed, nor until he has had a moment
+  // to think, and never while he is on his way back down.
+  const gone = far(pos, road.getPointAt(0)),
+    further = gone > wasGone || gone > 17,
+    onHill = facts.revealed && !facts.climbed && !carried && pos.y > 0.4,
+    owed: SceneName | undefined = !onHill
+      ? undefined
+      : !facts.advised
+        ? lived.includes("call_back")
+          ? undefined
+          : "call_back"
+        : facts.gifts_hidden || stowed || lived.includes("gold_left")
+          ? undefined
+          : "gold_left";
+  wasGone = gone;
+  if (owed && (!playing || (!talking() && !beat?.warns && t - saidAt > 2.4)))
+    begin(owed);
+  if (playingName === "call_back" || playingName === "gold_left")
+    thinksUntil = t + 2.5;
+  // Whoever has come as far as the well or the boy has left the beach.
+  const met = far(pos, locals.boy) < 5 || far(pos, locals.woman) < 4;
+  if (
+    onHill &&
+    pos.y > 1 &&
+    !owed &&
+    !beat?.warns &&
+    (met || (further && t > thinksUntil))
+  ) {
     remember("hill", { x: 1, z: 0.6 });
     begin("leave_beach");
     vanishing = t + (facts.advised ? 0.6 : 4.6);
@@ -1213,7 +1260,7 @@ function notice() {
   // What he would be leaving behind comes to him once, and he walks on or not.
   if (
     facts.welcomed &&
-    far(pos, townward) < 2.6 &&
+    far(pos, townward) < ASIDE &&
     !lived.includes("east_road") &&
     mayGoAlone()
   ) {
@@ -1238,7 +1285,7 @@ function notice() {
   } else if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)
     begin("spring");
   else if (!facts.saw_ship && looking(headland, 2.2)) begin("headland");
-  else if (!facts.saw_town && !facts.welcomed && far(pos, townward) < 2.6)
+  else if (!facts.saw_town && !facts.welcomed && far(pos, townward) < ASIDE)
     begin("town_road");
   else if (!facts.watched && !facts.met_dogs && looking(ledge, 1.8))
     begin("ledge");
@@ -1252,7 +1299,8 @@ const mayGoAlone = () =>
  * not, and the farm goes on where he left it. In the court it is settled. */
 function goesAlone() {
   if (!facts.climbed || talking() || !mayGoAlone()) return;
-  if (!facts.set_out && pos.x > 47) begin("go_alone");
+  // What the fork has to say is finished first, unless he is nearly at the spring.
+  if (!facts.set_out && pos.x > (beat?.warns ? 57 : 47)) begin("go_alone");
   else if (facts.early && pos.x < 45 && pos.z > -50) {
     facts.early = facts.set_out = false;
     facts.turned_back = true;
@@ -2058,7 +2106,7 @@ function live(passed: number) {
   }
   if (playing && !talking()) {
     // Walking on lets go of a thought. Overheard words carry on.
-    if (beat?.kind === "sight" && gone && t - saidAt > 1.4) fadesAt = t;
+    if (beat?.kind === "sight" && !beat.warns && gone && t - saidAt > 1.4) fadesAt = t;
     if (t >= fadesAt && !atSea()) forward();
   }
   notice();
