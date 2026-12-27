@@ -1,7 +1,7 @@
 import { unfold } from "./words";
 
 // Before a new journey the sun asks whether to begin with sound (issue #86),
-// since a browser plays none until it is touched. Then come four lines (issue
+// since a browser plays none until it is touched. Then come three lines (issue
 // #84). The island is ready behind them and stands still until they are over.
 
 /** How long the last word of a line takes to come into full view. */

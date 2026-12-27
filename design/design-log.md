@@ -48,6 +48,8 @@ On Petros’s feedback that the court felt small, and his question why not go ba
 
 A new journey opens with four lines under the sun of the loading screen: the twenty years, the belief that he is dead, the suitors and Penelope, and a shore he doesn’t recognise (*Homer*, Od. 1 and 13; the storyteller is *invented*). They can be tapped through or skipped. They never say that the shore is Ithaca. Preserve: everything from the beach on. `?from=shore` always opens a new journey, and `?intro=off` leaves the lines out, to compare players with and without them.
 
+**Three lines (#117, polish, 27 December).** Petros cut the four lines to three, since playtesters found a lot of text: twenty years away and thought dead, 108 men in his palace who want his wife, and a shore he doesn’t recognise.
+
 **The sea (#86, polish).** Before the lines the sun offers *Begin with sound* or *Begin quietly*, because a browser plays nothing until it is touched. With sound, the waves rise before the first word and carry on to the beach.
 
 ## Names over people

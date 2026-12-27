@@ -1684,11 +1684,11 @@ async function introPage() {
   };
 }
 
-/** A new journey opens with four lines. Nothing else does, and they can be skipped. */
+/** A new journey opens with three lines. Nothing else does, and they can be skipped. */
 async function theIntro() {
   const { p, errors, over, quietly, open, wants, lines, kept } =
     await introPage();
-  // Left alone, it says all four and goes on by itself.
+  // Left alone, it says all three and goes on by itself.
   assert.equal(await open(), true);
   assert.equal(await kept(), undefined);
   assert.equal(await wants(), "false");
@@ -1698,7 +1698,7 @@ async function theIntro() {
   await p.keyboard.press("ArrowUp");
   await p.waitForFunction(
     () =>
-      document.querySelectorAll("#intro p").length === 4 &&
+      document.querySelectorAll("#intro p").length === 3 &&
       [...document.querySelectorAll("#intro span")].every(
         (s) => getComputedStyle(s).opacity === "1",
       ),
@@ -1818,7 +1818,7 @@ async function theIntroSmall() {
   assert.ok(title.bottom < buttons.top && buttons.bottom <= 568);
   await s.click("text=Begin quietly");
   await s.waitForFunction(
-    () => document.querySelectorAll("#intro p").length === 4,
+    () => document.querySelectorAll("#intro p").length === 3,
   );
   const [sun, first, last, skip] = await s.evaluate(() =>
     ["#boot > span", "#intro p", "#intro p:last-child", "#skip"].map((q) => {
