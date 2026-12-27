@@ -61,7 +61,7 @@ export function oldHound(
   stick(tail, pale, [0, 0.03, -0.54], [0.17, 0.06, -0.85], 0.074, 0.053);
   bake(tail, undefined, false);
   bake(body, undefined, false);
-  shade(at.x, at.y + 0.16, at.z, 1.61, 0.76, 0.56);
+  shade(at.x, at.y + 0.16, at.z, 1.61 * at.scale, 0.76 * at.scale, 0.56);
   let raise = 0,
     alert = 0;
   return (t: number, dt: number, line: number, done: boolean) => {
