@@ -23,7 +23,7 @@ Three players, 27 December. All hid the treasure. None took the disguise first. 
 | Beat | What happens | Label |
 | --- | --- | --- |
 | The owl | A little owl calls twice when a line warns him. Nothing else sounds like it. | Athena’s owl is later Greek tradition, not in this scene of Homer. Its call here is *invented* |
-| The foot of the steps, without her advice | Athena calls after him that the suitors would know his face. He can turn back until a moment after the words are over, or until he is well up the hill. | The suitors are *Homer* (Od. 13). Calling after him is *invented* |
+| The foot of the steps, without her advice | Athena calls after him that the suitors would know his face. He can turn back until a moment after the words are over, or until he meets someone on the hill. | The suitors are *Homer* (Od. 13). Calling after him is *invented* |
 | The foot of the steps, with the gold still out | He thinks of it lying in the open. He can turn back. | *Invented* |
 | The fork | One line where there were two: his house and a hundred men, or Eumaeus with bread and a bed. It comes a little earlier. | As in 023 |
 | The cave | The stone fills the mouth. | Athena sets the stone in *Homer* (Od. 13) |

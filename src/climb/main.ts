@@ -1153,30 +1153,35 @@ function notice() {
   gifts();
   if (!inYard(pos.x, pos.z)) Object.assign(outside, { x: pos.x, z: pos.z });
   // At the foot of the steps he can still turn round, so what he would be leaving
-  // undone comes to him there. He has not left until the words are over and he has
-  // had a moment to think, or he has walked well up the hill. He never has while
-  // he is on his way back down.
-  const steps = road.getPointAt(0),
-    gone = far(pos, steps),
-    left =
-      gone > 21 ||
-      (!beat?.warns && (gone > 17 || (gone > wasGone && t > thinksUntil)));
+  // undone comes to him there. If someone is still speaking, it waits until that
+  // can be read. He has not left while it is owed, nor until he has had a moment
+  // to think, and never while he is on his way back down.
+  const gone = far(pos, road.getPointAt(0)),
+    further = gone > wasGone || gone > 17,
+    onHill = facts.revealed && !facts.climbed && !carried && pos.y > 0.4,
+    owed: SceneName | undefined = !onHill
+      ? undefined
+      : !facts.advised
+        ? lived.includes("call_back")
+          ? undefined
+          : "call_back"
+        : facts.gifts_hidden || stowed || lived.includes("gold_left")
+          ? undefined
+          : "gold_left";
   wasGone = gone;
+  if (owed && (!playing || (!talking() && !beat?.warns && t - saidAt > 2.4)))
+    begin(owed);
   if (playingName === "call_back" || playingName === "gold_left")
     thinksUntil = t + 2.5;
-  const leaving =
-    facts.revealed && !facts.climbed && !playing && !carried && pos.y > 0.4;
-  if (leaving && !facts.advised && !lived.includes("call_back"))
-    begin("call_back");
-  else if (
-    leaving &&
-    facts.advised &&
-    !facts.gifts_hidden &&
-    !stowed &&
-    !lived.includes("gold_left")
-  )
-    begin("gold_left");
-  if (facts.revealed && !facts.climbed && pos.y > 1 && left) {
+  // Whoever has come as far as the well or the boy has left the beach.
+  const met = far(pos, locals.boy) < 5 || far(pos, locals.woman) < 4;
+  if (
+    onHill &&
+    pos.y > 1 &&
+    !owed &&
+    !beat?.warns &&
+    (met || (further && t > thinksUntil))
+  ) {
     remember("hill", { x: 1, z: 0.6 });
     begin("leave_beach");
     vanishing = t + (facts.advised ? 0.6 : 4.6);

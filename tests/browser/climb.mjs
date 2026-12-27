@@ -511,6 +511,16 @@ async function warned() {
   await v.go(2.4, 1.4);
   assert.equal((await v.facts()).climbed, false);
   await v.seek("Take up the gifts");
+  // Straight up the steps while she is still speaking (a playtest of PR 114).
+  await v.open("beach");
+  await v.seek("Speak to Athena");
+  await v.talk(0);
+  assert.match((await v.beat()).words, /your own son/);
+  readable(await walk(20, -8, 7.2), /gold is still/);
+  assert.equal((await v.facts()).climbed, false);
+  await v.go(2.4, 1.4);
+  await v.pass(4);
+  assert.equal((await v.facts()).climbed, false);
   assert.deepEqual(v.errors, []);
 }
 
