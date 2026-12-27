@@ -44,7 +44,7 @@ On a journey with nothing kept, and on *Start again from the shore*. Not on a ke
 - **Three lines, not four** (Petros, 27 December, #117). Playtesters said the game has a lot of text. The 108 are Homer’s count of the suitors (Od. 16).
 - **“He” to the end** (Petros, 26 December). An earlier last line said “You wake on a shore you don’t recognise.” The first person to read it who was not making the game found the turn jarring.
 - **Whole lines, not word by word** (Petros, 27 December, choosing from four versions). Word by word felt mechanical here. The dialogue keeps it.
-- **0.9 seconds between lines** (Petros, 27 December). Word by word, almost three seconds and then one felt slow, and 0.4 was tried. Whole lines need more room, so he added half a second.
+- **1.2 seconds between lines** (Petros, 27 December). Word by word, almost three seconds and then one felt slow, and 0.4 was tried. Whole lines need more room, so he tried 0.9 and settled on 1.2.
 - **No landing page.** It adds a tap before the game starts.
 
 ## Scripted evidence
