@@ -103,7 +103,7 @@ for (const hide of [true, false])
   const ask = recall({ ...FACTS }),
     lines = [];
   for (let line; (line = ask("intro", lines.length));) lines.push(line);
-  assert.equal(lines.length, 4);
+  assert.equal(lines.length, 3);
   const all = lines.join(" ");
   assert.match(all, /Odysseus/);
   assert.match(all, /Penelope/);

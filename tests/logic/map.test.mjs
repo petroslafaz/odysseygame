@@ -1,0 +1,81 @@
+// The story map (/story/) takes its words from climb.ink, but its places and the
+// names of its choices are written by hand in src/ui/storyWalk.ts. This fails
+// when climb.ink has a scene or an answer that the map can't reach.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  compare,
+  HOMER,
+  JOURNEYS,
+  LANE,
+  LINES,
+  performed,
+  SCENES,
+  walk,
+} from "../../src/ui/storyWalk.ts";
+
+// Not on the map: she only sends him away if he wanders up to her too soon.
+const LEFT_OUT = ["maid_early"];
+
+const choices = Object.entries(SCENES).filter(([, scene]) => scene[4]);
+for (const [id, scene] of choices)
+  assert.ok(scene[4][HOMER[id]], `the first journey has no answer at ${id}`);
+for (const id of [...LINES.flat(), ...LANE])
+  assert.ok(SCENES[id], `a line on the map leads to ${id}, which isn't there`);
+
+// Each ready-made journey, and each again with one choice changed.
+const seen = new Set(),
+  did = new Set();
+const go = (journey) => {
+  const at = walk(journey);
+  for (const [id, scene] of Object.entries(at)) {
+    assert.ok(SCENES[id], `${id} isn't on the map`);
+    seen.add(id);
+    did.add(`${id}: ${scene.did}`);
+  }
+  return at;
+};
+const ends = JOURNEYS.map(([, set]) => {
+  const journey = { ...HOMER, ...set };
+  for (const [id, scene] of choices)
+    for (const answer of Object.keys(scene[4]))
+      go({ ...journey, [id]: answer });
+  return go(journey).ended?.name;
+});
+assert.deepEqual(ends, [
+  "The secret reunion",
+  undefined,
+  "A trusted household",
+  "A dangerous rumour",
+  "An uneasy alliance",
+  "A missed reunion",
+  undefined,
+]);
+for (const id in SCENES) assert.ok(seen.has(id), `no journey comes to ${id}`);
+for (const [id, scene] of choices)
+  for (const answer of Object.keys(scene[4]))
+    assert.ok(did.has(`${id}: ${answer}`), `${id}: ${answer} never happens`);
+
+const ink = readFileSync("narrative/climb.ink", "utf8");
+const scenes = [
+  ...ink.split("=== play ===")[1].split("-> DONE")[0].matchAll(/^- "(\w+)":/gm),
+].map(([, name]) => name);
+assert.ok(scenes.length > 50, "the scenes in climb.ink were found");
+for (const scene of scenes)
+  assert.ok(
+    performed.has(scene) || LEFT_OUT.includes(scene),
+    `climb.ink has a scene "${scene}" that the story map doesn't show: add it to src/ui/storyWalk.ts`,
+  );
+
+// The point of the map: a choice shows what it changes later.
+const { words } = compare(
+  walk(HOMER),
+  walk({ ...HOMER, gifts: "leave" }),
+  "gifts",
+);
+for (const id of ["weaver", "bread", "footstool"])
+  assert.ok(words.includes(id), `gold left on the beach changes ${id}`);
+
+console.log(
+  `Story map: ${seen.size} scenes, ${did.size} outcomes, ${scenes.length} scenes in climb.ink.`,
+);

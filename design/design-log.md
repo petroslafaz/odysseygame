@@ -48,6 +48,8 @@ On Petros’s feedback that the court felt small, and his question why not go ba
 
 A new journey opens with four lines under the sun of the loading screen: the twenty years, the belief that he is dead, the suitors and Penelope, and a shore he doesn’t recognise (*Homer*, Od. 1 and 13; the storyteller is *invented*). They can be tapped through or skipped. They never say that the shore is Ithaca. Preserve: everything from the beach on. `?from=shore` always opens a new journey, and `?intro=off` leaves the lines out, to compare players with and without them.
 
+**Three lines (#117, polish, 27 December).** Petros cut the four lines to three, since playtesters found a lot of text: twenty years away and thought dead, 108 men in his palace who want his wife, and a shore he doesn’t recognise.
+
 **The sea (#86, polish).** Before the lines the sun offers *Begin with sound* or *Begin quietly*, because a browser plays nothing until it is touched. With sound, the waves rise before the first word and carry on to the beach.
 
 ## Names over people
@@ -460,6 +462,9 @@ The skiff label and thought, the other two scenery thoughts and the journal's on
 
 ### Story-only reader and one Ink file
 `npm run story` writes `site/story/`: `Ithaca-single.ink` (one file Inky opens directly) and `index.html` (a browser reader of the same story, no 3D). CI rebuilds both and publishes them beside the game, so they follow `main` and every preview: `<game url>/story/` and `<game url>/story/Ithaca-single.ink`. Raw `homecoming.ink` is a library and shows "End of story" alone in Inky.
+
+### Story map in place of the reader (#115, tooling)
+`story/` beside the game used to play the older game's text, so Petros read words that the main game no longer has, and found plain text hard to follow. It is now a map of the main game from the beach to the word from Penelope. Tapping a scene shows its lines, and another answer marks every later scene that changes. The game doesn't link to it, because it gives the story away. `npm run story` builds it, and still writes `Ithaca-single.ink` of the older game for Inky.
 
 ### Words appear one at a time (#67, polish)
 **Question.** Does revealing each word in turn invite the eye to read, where a whole box at once invites a tap past it? **Prompt.** Petros: the text appears in one go, which invites the player to move on; one word at a time over 1 to 2 seconds would draw the eye along the line, not letter by letter. **Change.** Speech, asides and sights reveal word by word over 1 to 2 seconds. The pace follows speech: longer words are held a little, and commas and full stops leave a pause, each line eases in and out, and each word fades in softly instead of popping on (Petros found an even pace monotonous). All words are in place from the start, hidden, so nothing reflows. A tap during the reveal shows the rest, and a second tap moves on. Choices appear only when their line has finished. Wording, choices and consequences are unchanged. **Evidence.** Scripted climb checks, updated to wait out the reveal. Petros has not played it yet. **Open.** Whether 1 to 2 seconds is right on a phone.
