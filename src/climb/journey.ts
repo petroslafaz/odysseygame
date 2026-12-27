@@ -87,6 +87,8 @@ export type SceneName =
   | "gifts"
   | "cave"
   | "athena"
+  | "call_back"
+  | "gold_left"
   | "leave_beach"
   | "lost_in_mist"
   | "spring"
@@ -149,6 +151,8 @@ export type Beat = {
   who: string;
   words: string;
   reveals: boolean;
+  /** What a choice will cost him. It stays until it can be read. */
+  warns: boolean;
   /** Melanthius's boot lands on this line. */
   kicks: boolean;
   /** What the world does as this line is said: Argos lifts his head, wags, dies. */
@@ -223,6 +227,7 @@ export function perform(name: SceneName, facts: Facts) {
       who: speaker ?? aside ?? "",
       words,
       reveals: tags.includes("reveal"),
+      warns: tags.includes("warning"),
       kicks: tags.includes("kick"),
       cue: named("cue") ?? "",
       answers: story.canContinue

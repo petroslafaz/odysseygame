@@ -8,6 +8,9 @@
 //  # aside:Name     a line spoken aloud in the world. It fades without a tap.
 //  # sight          something Odysseus sees when he stops to look. It fades too.
 //  # reveal         the mist lifts on this line.
+//  # warning        with one of the others: what a choice will cost him. An owl
+//                   calls, and the line stays until it can be read, even if he
+//                   walks on. Keep these few, or nobody will listen for the owl.
 // Play the text version in Inky from the top: -> the_shore.
 //
 // Homer: Athena's mist, the shepherd, the Cretan lie, the cave, her advice, the
@@ -110,6 +113,8 @@ VAR betrayed = false      // he gave that maid his word for the queen, and Melan
 - "gifts": -> gifts ->
 - "cave": -> cave ->
 - "athena": -> athena ->
+- "call_back": -> call_back ->
+- "gold_left": -> gold_left ->
 - "leave_beach": -> leave_beach ->
 - "lost_in_mist": -> lost_in_mist ->
 - "spring": -> spring ->
@@ -195,7 +200,7 @@ Ithaca! I heard of it in Crete, before I fled … # speaker:Odysseus
 A Cretan now? You can’t resist a good lie. I hid Ithaca in mist, so you wouldn’t know it. Look again. # speaker:Athena # reveal
 // She says what is so, and he decides (issue #28). Homer: he hides the gifts because
 // she tells him to (Od. 13). Invented: that she leaves it to him.
-That gold isn’t from Ithaca. Whoever finds it will know someone has landed. The cave of the Nymphs is close by. # speaker:Athena
+That gold isn’t from Ithaca. Whoever finds it will know someone has landed. The cave of the Nymphs is close by. # speaker:Athena # warning
 ->->
 
 === gifts ===
@@ -226,17 +231,31 @@ I’ll go to Sparta for your son. What face will you wear? # speaker:Athena
     ~ disguised = true
     Then not even your own son will know you. # aside:Athena
 + [I’ll go as I am]
-    Then be careful who sees you. # aside:Athena
+    Then be careful who sees you. # aside:Athena # warning
 -
+->->
+
+// At the foot of the steps, while he can still turn round. Each is said once, and
+// only if it is so. Neither stops him. Invented: that she calls after him, and
+// that he looks back at the gold.
+=== call_back ===
+Wait. Suitors fill your house, courting your wife. They’d know that face. # aside:Athena # warning
+->->
+
+=== gold_left ===
+The gold is still in the open. Someone will find it. # sight # warning
 ->->
 
 // He sets foot on the hill. She leaves for good.
 === leave_beach ===
 ~ climbed = true
-{ advised:
-    I could be at my own door by nightfall. Alone, and hungry. # sight
+{
+- advised and not gifts_hidden:
+    // He has just thought of the gold. One warning at a time.
+- advised:
+    I could be at my own door by nightfall. Alone, and hungry. # sight # warning
 - else:
-    Then go. Suitors fill your house, courting your wife. Eumaeus keeps your pigs, up there. I’m needed in Sparta. # aside:Athena
+    Then go. Eumaeus keeps your pigs, up there. I’m needed in Sparta. # aside:Athena
 }
 ->->
 
@@ -268,8 +287,7 @@ There. Your place, master, same as every day. # aside:Eumaeus
 
 === town_road ===
 ~ saw_town = true
-That way is my own house, and a hundred men in it who want my wife. # sight
-Eumaeus is back up the hill. Bread, a bed, and someone who knows how things stand. # sight
+That way is my house, and a hundred men. Back up the hill, Eumaeus has bread and a bed. # sight # warning
 ->->
 
 // He is driving the day's boar down. He says nothing unless he is spoken to.
@@ -744,9 +762,9 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
 // nothing stops him.
 === east_road ===
 { son == "" or son == "ashore":
-    That’s the road to town. If I go now, I won’t be here when my son comes. # sight
+    That’s the road to town. If I go now, I won’t be here when my son comes. # sight # warning
 - else:
-    That’s the road to town. If I go now, my son won’t know who I was. # sight
+    That’s the road to town. If I go now, my son won’t know who I was. # sight # warning
 }
 ->->
 
@@ -761,11 +779,11 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
 { not turned_back:
     {
     - slept:
-        I’ve slept, and I’ve eaten. But I go in alone. # sight
+        I’ve slept, and I’ve eaten. But I go in alone. # sight # warning
     - welcomed:
-        Bread, but no sleep, and no friend beside me. Only the shortest way home. # sight
+        Bread, but no sleep, and no friend beside me. Only the shortest way home. # sight # warning
     - else:
-        No bread, no sleep, and no friend. Only the shortest way home. # sight
+        No bread, no sleep, and no friend. Only the shortest way home. # sight # warning
     }
 }
 ->->
@@ -1285,6 +1303,12 @@ You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mis
 + {not advised} [Go to Athena]
     -> athena -> beach
 + [Climb]
+    { not advised:
+        -> call_back ->
+    }
+    { advised and not gifts_hidden:
+        -> gold_left ->
+    }
     -> leave_beach -> hill
 
 === hill ===
