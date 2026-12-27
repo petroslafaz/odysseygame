@@ -69,6 +69,8 @@ select {
   font-size: 16px;
 }
 #map {
+  /* Keeps the place names under the pop-up. */
+  isolation: isolate;
   position: relative;
   overflow: hidden;
 }
