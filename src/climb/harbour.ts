@@ -219,7 +219,9 @@ export function harbour() {
     bee.scale.z = 1.6;
     scene.add(bee);
     // In at the mouth, round the jars and out to the flowers again.
-    return (t: number) => {
+    return (t: number, within: boolean) => {
+      // Behind the stone, nobody sees them.
+      bee.visible = !within;
       const a = t * (0.5 + 0.05 * i) + i * 2.1,
         u = 0.5 + 0.5 * sin(a);
       bee.position.set(
@@ -232,7 +234,7 @@ export function harbour() {
   });
 
   const stone = group(scene, cork.open.x, 0.9, cork.open.z);
-  ball(stone, "#e3b48f", 0, 0, 0, 1.15, 1.08, 0.72);
+  ball(stone, "#e3b48f", 0, 0, 0, 1.3, 1.22, 0.8);
   bake(stone);
   const block = movable(cork.open.x, cork.open.z, 0.8);
   let shut = 0,
@@ -243,7 +245,7 @@ export function harbour() {
       if (sealed) return;
       sealed = true;
       shut = at;
-      block(cork.shut.x, cork.shut.z, 1.15);
+      block(cork.shut.x, cork.shut.z, 1.6);
     },
     update(t: number, dt: number, inside: boolean) {
       const to = inside ? 0 : 1;
@@ -252,12 +254,17 @@ export function harbour() {
       (beam.material as T.MeshBasicMaterial).opacity =
         (1 - cover.opacity) * (0.3 + 0.04 * sin(t * 1.1));
       glimmer.intensity = (1 - cover.opacity) * 9;
-      for (const bee of bees) bee(t);
+      for (const bee of bees) bee(t, shut > 0.6);
       if (sealed) shut = Math.min(1, shut + dt * 0.75);
       const e = shut * shut * (3 - 2 * shut);
       stone.position.x = cork.open.x + (cork.shut.x - cork.open.x) * e;
       stone.position.z = cork.open.z + (cork.shut.z - cork.open.z) * e;
       stone.children[0].rotation.z = -(cork.shut.x - cork.open.x) * e * 0.9;
+      // It stands half sunk in the sand beside the way in, and comes up out of it
+      // as it rolls, as wide and as high as the mouth it has to fill.
+      stone.scale.set(1 + 0.58 * e, 1 + 0.5 * e, 1 + 0.2 * e);
+      stone.position.y = 0.9 + 0.55 * e;
+      spring.visible = shut < 0.9;
     },
   };
 }

@@ -12,7 +12,7 @@ export const start = { x: 0.9, z: 2.7 },
   cave = { x: -2.4, z: -7.1 },
   /** Where he can set the gifts down, and the stone that shuts them in. */
   niche = { x: -2.4, z: -7.7 },
-  cork = { open: { x: 0.75, z: -4.7 }, shut: { x: -2.4, z: -4.95 } },
+  cork = { open: { x: 0.95, z: -4.75 }, shut: { x: -2.25, z: -4.75 } },
   shepherdAt = { x: 3.9, z: 2.6 },
   /** The fisherman's hut, where the two ways part. */
   hutAt = { x: 5.4, z: -9.3 },

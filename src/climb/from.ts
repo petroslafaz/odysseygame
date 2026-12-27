@@ -21,6 +21,13 @@ const hill: Moment = {
     x: 1,
     z: -3,
   },
+  // The mist has just lifted. The gold, Athena and the steps are all open to him.
+  beach: Moment = {
+    facts: { revealed: true },
+    lived: ["shepherd"],
+    x: 1.6,
+    z: 1.8,
+  },
   farm: Moment = {
     facts: { ...hill.facts, way: "road", met_dogs: true, welcomed: true },
     lived: [...hill.lived, "dogs", "gate"],
@@ -205,6 +212,7 @@ const left = (m: Moment): Moment => ({
   lived: m.lived.filter((name) => name !== "gifts"),
 });
 const moments: Record<string, Moment> = {
+  beach,
   hill,
   fork,
   farm,
@@ -227,6 +235,7 @@ const moments: Record<string, Moment> = {
 
 /** The starts the pause menu offers, in the order of the journey. */
 export const starts: { key: string; label: string }[] = [
+  { key: "beach", label: "The shore, when the mist has lifted" },
   { key: "hill", label: "The shore, after the gifts" },
   { key: "fork", label: "The fork: farm or town" },
   { key: "farm", label: "The farm gate" },
