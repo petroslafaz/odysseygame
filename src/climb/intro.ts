@@ -8,7 +8,7 @@ const FADE = 1.4;
 /** When it can be read. The last of a soft fade is too faint to see. */
 const THERE = FADE * 0.75;
 /** Between one line and the next, once it can be read. */
-const GAP = 1.2;
+const GAP = 1.5;
 /** How long all of them stay up together at the end. */
 const HOLD = 3.5;
 /** The sun moves up to make room before the first line. */
