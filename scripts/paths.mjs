@@ -172,8 +172,11 @@ export function walk({ face, gold, farm, leaves, kick, jug, door }) {
   if (!facts.away) play("prince");
   play("bread");
   play("pourer");
-  play("footstool", kick);
-  play("word");
+  // Antinous throws the stool at a beggar, and gives a lord a chair and a guard.
+  if (looksOld(facts)) {
+    play("footstool", kick);
+    play("word");
+  } else play("chair", kick === BEAR ? /Cretan/ : /Refuse/);
   if (lost) return;
   const ask = recall(facts);
   lines.push({

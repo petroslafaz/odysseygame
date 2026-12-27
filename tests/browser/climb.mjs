@@ -1473,8 +1473,31 @@ async function ownFaceInTheHall() {
   await v.pass(14);
   await v.go(10.4, -89.4);
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
-  assert.match((await v.beat()).words, /Another guest/);
+  assert.match((await v.beat()).words, /A chair for him/);
   await v.shown("lord-3-antinous");
+  await v.pass(2.6);
+  await v.p.tap("#speech");
+  assert.equal((await v.p.evaluate(() => climb.court())).stool, "chair");
+  await v.pass(1.5);
+  await v.shown("lord-4-chair");
+  // He stays in it. There is no walking off while Antinous asks.
+  const sat = await v.at();
+  await v.p.evaluate(() => climb.go(6.5, -84));
+  await v.until("the question", "climb.beat()?.answers.length", 20);
+  await v.shown("lord-5-question");
+  await v.talk(1);
+  await v.until("the guards", "climb.court().stool === 'guards'", 20);
+  await v.pass(3);
+  await v.shown("lord-6-guards");
+  await v.until("the maid turns back", "climb.court().stool === 'turns'", 20);
+  await v.pass(2);
+  await v.shown("lord-7-turned-back");
+  const now = await v.at();
+  assert.ok(Math.hypot(now.x - sat.x, now.z - sat.z) < 0.3, "he keeps his chair");
+  await v.until("the card", "!document.getElementById('end').hidden", 40);
+  const facts = await v.facts();
+  assert.ok(facts.guarded && !facts.struck && !facts.word_sent);
+  assert.match(await v.p.textContent("#comes"), /Penelope can’t send for you/);
   assert.deepEqual(v.errors, []);
 }
 

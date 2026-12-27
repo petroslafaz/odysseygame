@@ -76,6 +76,7 @@ export const FACTS = {
   saw_window: false,
   saw_store: false,
   by_passage: false,
+  guarded: false,
   told: false,
   came: "front",
   saw_pourer: false,
@@ -143,6 +144,7 @@ export type SceneName =
   | "store"
   | "passage"
   | "pourer"
+  | "chair"
   | "word";
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */

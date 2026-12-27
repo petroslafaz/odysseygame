@@ -645,23 +645,40 @@ if (!share) {
     assert.equal(play("go_alone", back).length, 0, "it is said once");
     // Or on, to the end of what is built.
     const town = play(
-      "melanthius town_edge weaver baker lad upper argos court medon hall bread footstool word",
+      "melanthius town_edge weaver baker lad upper argos court medon hall bread " +
+        (face ? "chair" : "footstool word"),
       facts,
       face,
     );
     assert.ok(town.every((beat) => !["Eumaeus", "Telemachus"].includes(beat.who)));
     assert.ok(!has(town, /Eumaeus/), "nobody he hasn't met is spoken of");
     assert.ok(facts.away && facts.heard && facts.ended === "missed");
-    assert.ok(has(town, /I stagger/) && !has(town, /like a rock/));
-    assert.ok(town.some((beat) => beat.cue === "stagger"));
-    assert.ok(facts.word_sent);
-    assert.match(recall(facts)("town_card"), /Your son isn’t home/);
+    if (face) {
+      // A lord gets a chair and a guard, and Penelope can't send for him.
+      assert.deepEqual(
+        town.map((beat) => beat.cue).filter((cue) => /chair|guards|turns/.test(cue)),
+        ["chair", "guards", "turns"],
+      );
+      assert.ok(facts.guarded && !facts.struck && !facts.word_sent);
+      assert.ok(has(town, /I haven’t slept/));
+      assert.match(recall(facts)("town_card"), /Penelope can’t send for you/);
+    } else {
+      assert.ok(has(town, /I stagger/) && !has(town, /like a rock/));
+      assert.ok(town.some((beat) => beat.cue === "stagger"));
+      assert.ok(facts.word_sent);
+    }
+    assert.match(recall(facts)("town_card"), /[Yy]our son isn’t home/);
     assert.equal(recall(facts)("journal_book", 3), "", "that is still to come");
     // Whoever slept at the farm first keeps his feet, and his son is home.
     const rested = { ...FACTS, revealed: true, climbed: true, welcomed: true };
     Object.assign(rested, { disguised: !face, slept: true, son: "ashore" });
-    const later = play("go_alone court hall bread footstool", rested);
-    assert.ok(has(later, /like a rock/) && has(later, /Telemachus sits/));
+    const later = play(
+      "go_alone court hall bread " + (face ? "footstool" : "chair"),
+      rested,
+    );
+    assert.ok(has(later, /Telemachus sits/));
+    assert.ok(has(later, face ? /like a rock/ : /My own chair/));
+    assert.ok(!has(later, /I haven’t slept/));
     assert.equal(rested.away, false);
   }
   console.log("farm or town: either way can be walked, and town costs him");
