@@ -127,7 +127,7 @@ jobs:
           git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
           node scripts/publish.mjs . "Publish Ithaca from ${GITHUB_SHA::7}"
 
-  # The main game's suites, shared over twelve machines so that nobody waits long.
+  # The main game's suites, shared over thirteen machines so that nobody waits long.
   # Each works out for itself whether it is needed: waiting for another job to
   # say so takes as long as the shortest of them.
   test:
@@ -136,7 +136,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [words-beggar, words-own, climb-1, climb-2, climb-3, climb-4, climb-5, climb-6, climb-7, climb-8, climb-9, climb-10]
+        suite: [words-beggar, words-own, paths, climb-1, climb-2, climb-3, climb-4, climb-5, climb-6, climb-7, climb-8, climb-9, climb-10]
     env:
       SUITE: ${{ matrix.suite }}
     steps:
@@ -163,6 +163,7 @@ jobs:
             words-*)
               node scripts/ink.mjs --check
               npm run test:words -- "${SUITE#words-}" ;;
+            paths) npm run test:paths ;;
             climb-*)
               npm run standalone
               # GitHub's machines come with Chrome, which saves fetching one.

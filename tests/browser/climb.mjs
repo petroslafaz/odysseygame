@@ -1456,6 +1456,28 @@ async function theFrontAndTheMaid() {
   assert.deepEqual(v.errors, []);
 }
 
+/** A man who kept his own face walks the court and the hall, and no one there
+ * calls him a beggar. */
+async function ownFaceInTheHall() {
+  const v = await visit("lord");
+  await v.pass(6);
+  await v.shown("lord-1-court");
+  await v.go(6.5, -83.4);
+  await v.until("the hall", "climb.facts().in_hall", 60);
+  await v.until("Eurymachus", "climb.beat()?.who === 'Eurymachus'", 20);
+  assert.match((await v.beat()).words, /come to court her/);
+  await v.shown("lord-2-hall");
+  await v.pass(30);
+  await v.go(6.5, -86);
+  await v.until("the bread", "climb.facts().fed", 30);
+  await v.pass(14);
+  await v.go(10.4, -89.4);
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
+  assert.match((await v.beat()).words, /Another guest/);
+  await v.shown("lord-3-antinous");
+  assert.deepEqual(v.errors, []);
+}
+
 /** No two people in the house stand or sit so close that their heads become one. */
 async function headsApart() {
   const v = await visit("hall");
@@ -2061,6 +2083,7 @@ try {
     theCourtAndTheHall,
     theServantsDoor,
     theFrontAndTheMaid,
+    ownFaceInTheHall,
     walkingOnWhileTheySpeak,
     goldLeftBehind,
     headsApart,

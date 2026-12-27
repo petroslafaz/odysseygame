@@ -40,6 +40,7 @@ export const FACTS = {
   slept: false,
   son: "",
   passed: false,
+  spoke_with_son: false,
   confided: false,
   shown: false,
   aged: false,
@@ -80,6 +81,10 @@ export const FACTS = {
   saw_pourer: false,
 };
 export type Facts = typeof FACTS;
+/** Whether he wears the beggar's face now. A man who kept his own can be given
+ * one later, and his son sees him without it. */
+export const looksOld = (f: Facts) =>
+  f.aged ? f.son !== "chosen" : f.disguised && !f.shown;
 export type SceneName =
   | "shepherd"
   | "gifts"

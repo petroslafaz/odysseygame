@@ -10,6 +10,7 @@ import {
   perform,
   type Beat,
   livedThrough,
+  looksOld,
   recall,
   type Facts,
   type SceneName,
@@ -361,7 +362,7 @@ function paint() {
   el("speaker").textContent = beat.who;
   el("role").textContent =
     beat.who === "Odysseus"
-      ? facts.disguised
+      ? looksOld(facts)
         ? "A beggar on the road"
         : role("Odysseus")
       : role(beat.who);
@@ -1494,9 +1495,7 @@ function odysseus(dt: number, gone: number) {
     lurch =
       t - staggered < 0.9 ? Math.sin(((t - staggered) / 0.9) * Math.PI) : 0;
   // Whichever face Athena has given him last.
-  const old = facts.aged
-    ? !hugging && facts.son !== "chosen"
-    : facts.disguised && !facts.shown;
+  const old = looksOld(facts) && !(facts.aged && hugging);
   [own, beggar].forEach((body, i) => {
     body.root.visible = old === !!i;
     body.root.position.copy(pos);
