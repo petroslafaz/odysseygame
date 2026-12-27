@@ -7,7 +7,7 @@ import { unfold } from "./words";
 /** How long the last word of a line takes to come into full view. */
 const FADE = 0.5;
 /** Between one line and the next, once it is all there. */
-const GAP = 1;
+const GAP = 0.4;
 /** How long all of them stay up together at the end. */
 const HOLD = 2.5;
 /** The sun moves up to make room before the first line. */
