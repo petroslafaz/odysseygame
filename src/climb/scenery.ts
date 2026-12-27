@@ -152,11 +152,16 @@ export function build() {
     court = courtyard();
   bake(land);
   breeze();
-  for (const o of plants.children)
-    if (o instanceof T.Mesh) thinning(o.material as T.Material);
   for (const o of [...hill, ...land.children, ...plants.children])
-    if (o instanceof T.Mesh && o.name !== "sea" && o.geometry.attributes.color)
-      tiled(o);
+    if (
+      o instanceof T.Mesh &&
+      o.name !== "sea" &&
+      o.geometry.attributes.color
+    ) {
+      const leafy = o.parent === plants,
+        tiles = tiled(o);
+      if (leafy) thinning(tiles);
+    }
   return {
     gifts,
     nymphs,

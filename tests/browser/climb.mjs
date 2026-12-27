@@ -1926,6 +1926,24 @@ async function frameDrops() {
   assert.deepEqual(v.errors, []);
 }
 
+/** Leaves are see-through only where they can hide him. When every tree on the
+ * island was, each was drawn twice and a phone fell behind (#121). */
+async function leavesDrawnOnce() {
+  const v = await visit("hill");
+  const { triangles } = await v.p.evaluate(() => {
+    climb.put(16, -22);
+    climb.pass(3);
+    // Twice, as the shadows may be drawn again in the first.
+    climb.draw();
+    climb.draw();
+    return climb.cost();
+  });
+  // 166,000 as it should be, and 216,000 with every tree see-through.
+  assert.ok(triangles < 190000, `${triangles} triangles in one picture`);
+  await v.capture("22-leaves");
+  assert.deepEqual(v.errors, []);
+}
+
 // ───────── The journal and the pause menu, and a journey kept before they existed
 async function pages() {
   const v = await visit();
@@ -2075,6 +2093,7 @@ try {
     linksOnward,
     movedHouse,
     frameDrops,
+    leavesDrawnOnce,
     straightUp,
     sureFooted,
     evenly,

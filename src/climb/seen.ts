@@ -5,12 +5,42 @@ import * as T from "three";
 const him = { value: new T.Vector3() },
   toCamera = { value: new T.Vector3(0, 28, 31).normalize() };
 
+// See-through leaves cost a phone far more than solid ones: it has to paint
+// everything behind them too. So only the squares of leaves that can hide him
+// are see-through, and the rest of the island's trees are solid.
+type Leaves = {
+  tile: T.Mesh;
+  /** The square, grown by as far as the fade reaches. */
+  reach: T.Box3;
+  solid: T.Material;
+  thin: T.Material;
+};
+const all: Leaves[] = [],
+  sight = new T.Ray(him.value, toCamera.value);
+
 export function followHim(p: T.Vector3) {
   him.value.set(p.x, p.y + 0.95, p.z);
+  for (const { tile, reach, solid, thin } of all)
+    tile.material = sight.intersectsBox(reach) ? thin : solid;
 }
-/** Teaches a material of leaves to let him show through. */
-export function thinning(material: T.Material) {
-  const before = material.onBeforeCompile;
+/** Lets him show through these squares of leaves, which share a material. */
+export function thinning(tiles: T.Mesh[]) {
+  if (!tiles.length) return;
+  const solid = tiles[0].material as T.Material,
+    thin = seeThrough(solid);
+  for (const tile of tiles) {
+    tile.geometry.computeBoundingBox();
+    // The fade is 2.2 wide, and the breeze moves the leaves a little.
+    const reach = tile.geometry.boundingBox!.clone().expandByScalar(2.3);
+    all.push({ tile, reach, solid, thin });
+  }
+  // Both kinds are then drawn once behind the loading screen, so that neither
+  // is new in the middle of a walk.
+  tiles[0].material = thin;
+}
+function seeThrough(leaves: T.Material) {
+  const material = leaves.clone(),
+    before = leaves.onBeforeCompile;
   material.onBeforeCompile = (s, renderer) => {
     before.call(material, s, renderer);
     Object.assign(s.uniforms, { him, toCamera });
@@ -34,5 +64,8 @@ export function thinning(material: T.Material) {
   };
   // The fade is true transparency, so it is smooth rather than dotted.
   material.transparent = true;
-  material.needsUpdate = true;
+  // Otherwise three.js draws both sides of the leaves in turn, and prepares the
+  // material again for each, on every frame.
+  material.forceSinglePass = true;
+  return material;
 }
