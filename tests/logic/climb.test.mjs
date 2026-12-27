@@ -448,7 +448,7 @@ console.log(`farm: ${days} ways to reach the night`);
   const says = (said, words) => said.some((beat) => words.test(beat.words));
   for (const ended of ["secret", "household", "uneasy", "rumour", "missed"])
     for (const came of ["front", "door"])
-      for (const wrong of [false, true]) {
+      {
         const friend = ended === "household";
         if (came === "door" && !friend) continue;
         const facts = {
@@ -491,20 +491,17 @@ console.log(`farm: ${days} ways to reach the night`);
         lines("pourer", facts);
         const blow = lines("footstool", facts);
         assert.ok(!says(blow, /crept in/));
-        assert.equal(says(blow, /Two maids/), !friend);
-        after(friend ? /maid by the stair/ : /^Two maids/);
-        if (wrong) lines("pourer_word", facts);
-        assert.equal(facts.betrayed, wrong);
-        // He asks one maid or the other, and Penelope sends for him herself.
+        // The stool has the hall to itself: the maids wait their turn.
+        assert.ok(!says(blow, /maid/i));
+        after(/sorry to see that/);
+        // Nobody is asked for it. Penelope sends for him.
         const word = lines("word", facts);
-        assert.equal(says(word, /Not her/), wrong);
-        assert.equal(says(word, /still speak of the old master/), !wrong);
+        assert.ok(says(word, /still pray for our king/));
         assert.ok(says(word, /She wants to see you/));
         assert.ok(facts.word_sent);
         after(/at dusk/);
         const card = recall(facts)("town_card");
         assert.equal(card.split(" / ").length, 2);
-        assert.equal(/Melanthius knows/.test(card), wrong);
       }
   console.log("court: two ways in, and either can be finished");
 }
@@ -559,7 +556,7 @@ if (!share) {
       " ",
     ),
     house =
-      "court altar draughts discus beasts quern window store passage jug medon jars hall prince bread pourer footstool pourer_word word".split(
+      "court altar draughts discus beasts quern window store passage jug medon jars hall prince bread pourer footstool word".split(
         " ",
       );
   for (const early of [true, false])

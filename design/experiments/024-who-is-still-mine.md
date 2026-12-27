@@ -15,16 +15,18 @@ If Odysseus comes into the court asking who in his house is still his, players w
 | The court | He asks himself which of his people are still his. He can’t go to Penelope until he knows who is watching. | Testing the servants is *Homer* (Od. 16). The words are *invented* |
 | Eumaeus | Some still pray for their king, and others pour for Antinous. He says so, and gives no orders. | *Inference* |
 | Alone | No one here knows him, so no one will tell him who can be trusted. | *Inference* |
-| After the stool | Two maids saw it. What does each of them make of it? | *Invented* |
-| The question | “Do they still speak of the old master here?” | *Invented* |
-| The maid with the wine | Nobody misses him. She goes to Melanthius, who looks round. | That she sides with the suitors is *Homer* (Od. 18). The answer is *invented* |
-| The maid by the stair | They speak of him every night. The queen heard the stool, and wants to see the stranger. | Penelope sending for him is *Homer* (Od. 17). Sending the maid is *invented* |
+| The stool | The stool has the hall to itself: the blow, his son’s hand on the cup, and one man’s rebuke. No button, no name plates and nobody else until it is over, and the maid with the wine keeps out of the way. | *Homer* (Od. 17) |
+| The answer | He is left a moment. Then the queen’s maid comes to him, sooner if he walks away: “Some of us still pray for our king.” The queen heard the stool, and wants to see the stranger. | Penelope sending for him is *Homer* (Od. 17). In the poem she sends Eumaeus, so the maid is *invented* |
+
+## Tried and taken out
+
+The first version let him ask either maid whether they still spoke of the old master, and the wrong one told Melanthius. Petros played it (Dec 27): Antinous and a button to speak to a maid at the same moment were hard to take in, and speaking to the maids isn’t in Homer. He liked that walking on brought the queen’s maid to him, so that is what stayed. The wrong maid’s cost and the maid who told him to beg first went with it.
 
 ## What stays
 
-The court, the people, the two ways in, the stool, and what asking the wrong maid costs him. A friend at the servants’ door still tells him which maid is the queen’s.
+The court, the people, the two ways in and the stool. Anyone can still see the maid with the wine laughing with Melanthius. A friend at the servants’ door still tells him who both maids are.
 
-**Who knows what.** Neither maid knows him. After the wrong one, Melanthius knows that a beggar asked about the king.
+**Who knows what.** Neither maid knows him.
 
 ## How to judge it
 

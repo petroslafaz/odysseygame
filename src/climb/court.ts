@@ -110,6 +110,8 @@ export type Who = {
   /** What the world is asked to do on the line he is at: stool. */
   cue: string;
   carrying: boolean;
+  /** The queen’s maid is on her way to him. */
+  maidComes: boolean;
 };
 /** Whom Eumaeus waits for at the servants' door. climb.ink asks the same. */
 export const trusted = (f: Facts) => f.ended === "household";
@@ -474,7 +476,7 @@ export function court() {
       const watching = far(him, hereMel) < 7 && !cup;
       melanthius.root.rotation.y = turned(
         melanthius.root.rotation.y,
-        going ? toward(hereMel, hereMel.next) : cup ? (f.betrayed ? toward(hereMel, him) : -0.9) : watching ? toward(hereMel, him) : -0.5,
+        going ? toward(hereMel, hereMel.next) : cup ? -0.9 : watching ? toward(hereMel, him) : -0.5,
         dt * 3,
       );
       melanthius.pose(t, going ? dt * 1.7 : 0, dt, w.speaker === "Melanthius");
@@ -487,10 +489,10 @@ export function court() {
       if (!f.struck) singer.arm.rotation.x = -1.23 + 0.21 * sin(7 * t);
 
       // ── The maid by the stair waits and watches.
-      // If he gave his word to the wrong one, she comes to him.
+      // After the stool she comes to him.
       let steps = 0;
       const maidIs = maid.root.position;
-      if (f.betrayed && !f.word_sent && !w.speaker && far(him, maidIs) > 1.5)
+      if (w.maidComes && far(him, maidIs) > 1.5)
         steps = maidGoes({ x: him.x, z: him.z }, dt, him, 2.6);
       else
         maid.root.rotation.y = turned(
@@ -502,25 +504,25 @@ export function court() {
 
       // ── Melantho pours, and whatever she hears goes to Melanthius.
       const she = pourer.root.position,
-        // Now and then she leans over to him, for whoever cares to look.
-        leans = wine >= 0.98 && (f.betrayed || w.cue === "whisper" || sin(t * 0.45) > -0.2),
+        // Now and then she leans over to him, for whoever cares to look. She stays
+        // there while Antinous has the stranger before him, or she would hide him.
+        leans =
+          wine >= 0.98 &&
+          (f.struck || far(him, chiefAt) < 3.6 || sin(t * 0.45) > -0.2),
         spot = leans ? whisperAt : pourerAt,
-        listens =
-          (w.speaker === "Maid with the wine" || (f.struck && !f.betrayed)) &&
-          far(him, she) < 4,
         away = far(she, spot),
-        gone = listens || away < 0.05 ? 0 : Math.min(away, dt * 1.5);
+        gone = away < 0.05 ? 0 : Math.min(away, dt * 1.5);
       if (gone) {
         she.x += ((spot.x - she.x) / away) * gone;
         she.z += ((spot.z - she.z) / away) * gone;
       }
       pourer.root.rotation.y = turned(
         pourer.root.rotation.y,
-        listens ? toward(she, him) : gone ? toward(she, spot) : leans ? toward(she, tableAt) : 0.9,
+        gone ? toward(she, spot) : leans ? toward(she, tableAt) : 0.9,
         dt * 4,
       );
-      pourer.pose(t, gone, dt, w.speaker === "Maid with the wine");
-      pourer.root.rotation.x = leans && !gone && !listens ? 0.16 : 0;
+      pourer.pose(t, gone, dt, false);
+      pourer.root.rotation.x = leans && !gone ? 0.16 : 0;
 
       // ── At the servants' door, a cook with her back to the heat, or nobody.
       cook.root.visible = near && kept;

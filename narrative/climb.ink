@@ -98,9 +98,7 @@ VAR saw_store = false
 VAR by_passage = false    // he has been to the servants' door
 VAR told = false          // Eumaeus has shown him which maid is the queen's
 VAR came = "front"        // the game says so as he comes into the hall: front, or door for the servants' door
-VAR maid_waits = false    // the queen’s maid has told him to go round the tables first
 VAR saw_pourer = false    // he saw the maid with the wine laughing with Melanthius
-VAR betrayed = false      // he asked that maid about the old master, and Melanthius knows
 
 -> opening
 
@@ -163,9 +161,7 @@ VAR betrayed = false      // he asked that maid about the old master, and Melant
 - "window": -> window_seen ->
 - "store": -> store_seen ->
 - "passage": -> passage_seen ->
-- "maid_early": -> maid_early ->
 - "pourer": -> pourer_seen ->
-- "pourer_word": -> pourer_word ->
 }
 -> DONE
 
@@ -949,8 +945,8 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // still grinding when the others have finished (Od. 20).
 // Homer: Penelope sees every wanderer who brings news of Odysseus (Od. 14).
 // Homer: he means to learn which servants still honour him (Od. 16), and she sends
-// for the stranger herself (Od. 17). Invented: that he asks two maids, and what
-// each of them answers (issue #90).
+// for the stranger herself (Od. 17). Invented: that she sends a maid, and what
+// the maid says of the household (issue #90).
 // Inference: Eumaeus stays by the door, the court and the hall as they are laid out.
 //
 // The servants' door (issue #81). Whoever Eumaeus and Telemachus both know finds
@@ -958,8 +954,7 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // Anyone else is sent round to the front, where every head turns, and learns
 // something of the suitors instead. Homer: Melantho is Melanthius's sister and no
 // friend of the house, Eurymachus mocks the beggar, and Amphinomus is kind to him
-// (Od. 18). Inference: meeting them a book early. Invented: the two ways in, and
-// the question put to the wrong maid.
+// (Od. 18). Inference: meeting them a book early. Invented: the two ways in.
 // Invented: the last jug of wine, the kitchen, Melanthius forgetting him over a cup,
 // and how each person treats a man who was talked about at the spring.
 // Farm or town (issue #92). Whoever never slept at the farm has no friend here, is
@@ -1057,7 +1052,7 @@ The storeroom. My bow hung in there when I left, if no one has had it down. # si
 === friend_at_the_door ===
 Quick, while no one’s looking. Come close a moment. # aside:Eumaeus
 ~ told = true
-See the maid by the stair? She’s the queen’s. You can trust her with a word. # aside:Eumaeus
+See the maid by the stair? She’s the queen’s, and she still prays for you. # aside:Eumaeus
 The one pouring wine is Melantho. Whatever she hears, Melanthius hears. # aside:Eumaeus
 Twenty years, and someone in this house has kept a door for me. # sight
 ->->
@@ -1209,18 +1204,6 @@ The stool comes before I have lifted my head. # sight # cue:stool
 - else:
     If a god is walking in a stranger’s shape, Antinous, you have done a bad thing. # aside:Amphinomus
 }
-The lyre has stopped. # sight
-{ told:
-    The maid by the stair saw that. Eumaeus says she’s the queen’s. Is she still mine? # sight
-- else:
-    Two maids saw that, one by the stair and one with the wine. What does each of them make of it? # sight
-}
-->->
-
-// He may go to her before he has been round the tables.
-=== maid_early ===
-~ maid_waits = true
-Not now, old man. They’re watching, and you haven’t even begged yet. # aside:Maid
 ->->
 
 // He can see it for himself, if he goes near enough to look.
@@ -1233,22 +1216,10 @@ Not now, old man. They’re watching, and you haven’t even begged yet. # aside
 }
 ->->
 
-=== pourer_word ===
-Do they still speak of the old master here? # aside:Odysseus
-~ betrayed = true
-Him? Drowned long ago, and nobody misses him. # aside:Maid with the wine
-She goes to Melanthius, and bends to his ear. He puts down his cup and looks round at me. # sight
-->->
-
+// Nobody is asked for this. She comes to him once the stool is over (issue #90).
 === maid_word ===
 ~ word_sent = true
-{ betrayed:
-    Not her, old man. She tells Melanthius everything. # aside:Maid
-    We speak of him every night, upstairs. Keep your voice down. # aside:Maid
-- else:
-    Do they still speak of the old master here? # aside:Odysseus
-    Every night, upstairs. Keep your voice down. # aside:Maid
-}
+Not all of us pour for Antinous, old man. Some of us still pray for our king. # aside:Maid
 The queen heard the stool fall. She wants to see you when the men are gone. # aside:Maid
 Tell her I’ll come at dusk, when the fire is low. She won’t want it seen that she sent for me. # aside:Odysseus
 ->->
@@ -1392,9 +1363,6 @@ The road bends away to the right. A goat path goes straight up.
 { away:
     ~ return "Penelope will see the beggar at dusk. Your son isn’t home, and the suitors’ ship is still out there. The night, the scar and the bow come next."
 }
-{ betrayed:
-    ~ return "Penelope will see the beggar at dusk, and Melanthius knows that he asked about the king. The night, the scar and the bow come next."
-}
 ~ return "Penelope will see the beggar at dusk. The night, the scar and the bow come next."
 
 // ───────────── The journal
@@ -1425,9 +1393,7 @@ The road bends away to the right. A goat path goes straight up.
 === function journal_thought()
 {
 - word_sent: ~ return "One of them is still mine, and Penelope has asked for me. I’ll go at dusk."
-- betrayed: ~ return "That one isn’t mine. The other maid saw me ask her."
-- struck and told: ~ return "The maid by the stair is the queen’s. Is she still mine?"
-- struck: ~ return "Two maids saw the blow. Is either of them still mine?"
+- struck: ~ return "Who in this hall was sorry to see that?"
 - fed: ~ return "Antinous is the only one who hasn’t given. I want to look him in the face."
 - in_court: ~ return "Who in this house is still mine?"
 - early and ended == "": ~ return "No one knows I’m coming. No one is there to help me, either."
