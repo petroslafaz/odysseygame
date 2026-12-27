@@ -326,7 +326,7 @@ export function upperTown() {
     y: hy + 0.2,
     z: argosAt.z,
     turn: 0.9,
-    scale: 0.74,
+    scale: 0.85,
   });
 
   return {
