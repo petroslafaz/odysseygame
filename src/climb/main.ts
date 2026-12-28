@@ -29,6 +29,7 @@ import { dropRecorder } from "../ui/drops";
 import { steadyClock } from "../ui/steady";
 import { frameCounter } from "../ui/framerate";
 import { book, reading } from "./book";
+import { follower, type Shot } from "./camera";
 import { keepJourney, openJourney } from "./save";
 import {
   cave,
@@ -48,7 +49,6 @@ import {
   ledge,
   niche,
   onward,
-  overlook,
   pass,
   rounded,
   pool,
@@ -60,7 +60,6 @@ import {
   start,
   townGate,
   townSpring,
-  townSquare,
   townward,
   home,
   argosAt,
@@ -79,7 +78,7 @@ import { diamonds, type Speaker } from "./marks";
 import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
-import { doorway, smooth, telemachus, type Coming } from "./telemachus";
+import { doorway, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
 import {
   besideDoor,
@@ -540,15 +539,8 @@ let leg = -1,
   // Athena, for this one scene. She comes only when father and son are alone.
   visiting = false,
   vanishes = 0,
-  jump = false,
   cutAt = 0,
   cutTo: (() => void) | undefined;
-// One long look, from the fire to the ship or from the shore to the fire. It
-// draws back on the way, so that the hill between them can be seen.
-let glide:
-  { from: T.Vector3; zoom: number; at: number; long: number } | undefined;
-const glideTo = (long: number) =>
-  (glide = { from: look.clone(), zoom: cam.zoom, at: t, long });
 /** Darkness for half a breath, and then somewhere else. */
 function cut(then: () => void) {
   if (cutTo) return;
@@ -566,7 +558,7 @@ function rest() {
   if (cutTo && t > cutAt) {
     const then = cutTo;
     cutTo = undefined;
-    jump = true;
+    camera.jump();
     then();
     el("veil").classList.remove("on");
   }
@@ -574,7 +566,7 @@ function rest() {
   if (asleepAt && leg < 0 && t > asleepAt + 3.4) {
     leg = 0;
     sailedAt = t;
-    glideTo(6);
+    camera.glide(t, 6);
   }
   if (leg === 0) {
     if (!playing && t > sailedAt + 3.6)
@@ -593,9 +585,9 @@ function rest() {
   if (leg === 1 && ashoreAt && t > ashoreAt + 3.4) {
     leg = 2;
     haste = false;
-    glideTo(6.5);
+    camera.glide(t, 6.5);
   }
-  if (leg === 2 && !glide) {
+  if (leg === 2 && !camera.gliding()) {
     leg = -1;
     haste = false;
     ashoreAt = asleepAt = 0;
@@ -776,16 +768,8 @@ if (facts.slept && !facts.son) {
 }
 if (["alone", "chosen", "gone"].includes(facts.son)) prince.left = true;
 let heading: Bound | undefined;
-const spare = new T.Vector3();
-function screen(p: T.Vector3, up = 0) {
-  spare.copy(p);
-  spare.y += up;
-  spare.project(cam);
-  return {
-    x: ((spare.x + 1) / 2) * innerWidth,
-    y: ((1 - spare.y) / 2) * innerHeight,
-  };
-}
+const camera = follower(cam),
+  { screen } = camera;
 
 function comesToGate() {
   visiting = true;
@@ -875,7 +859,6 @@ const pace = 3.63,
   stepping = () => (carried ? pace * 0.72 : pace);
 let path: Spot[] = [],
   finger: { x: number; y: number; since: number; moved: boolean } | undefined,
-  zoom = 1,
   span = 0,
   still = 0,
   strides = 0;
@@ -886,20 +869,6 @@ function stop() {
   heading = undefined;
   finger = undefined;
   keys.clear();
-}
-const ray = new T.Raycaster(),
-  pointer = new T.Vector2();
-/** The spot of ground under a point on the glass. */
-function under(x: number, y: number) {
-  pointer.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
-  ray.setFromCamera(pointer, cam);
-  const p = ray.ray.origin.clone(),
-    d = ray.ray.direction.clone().multiplyScalar(0.25);
-  for (let i = 0; i < 600; i++) {
-    p.add(d);
-    if (p.y <= Math.max(0, ground(p.x, p.z))) break;
-  }
-  return p;
 }
 const canvas = renderer.domElement;
 const spread = () => {
@@ -934,7 +903,7 @@ canvas.onpointermove = (e) => {
   Object.assign(f, { x: e.clientX, y: e.clientY });
   if (fingers.size === 2) {
     const now = spread();
-    if (span) zoom = clamp((zoom * now) / span, 0.7, 1.8);
+    if (span) camera.pinch(now / span);
     span = now;
   }
 };
@@ -951,7 +920,7 @@ canvas.addEventListener(
   "wheel",
   (e) => {
     e.preventDefault();
-    zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0012), 0.7, 1.8);
+    camera.pinch(Math.exp(-e.deltaY * 0.0012));
   },
   { passive: false },
 );
@@ -978,7 +947,7 @@ function tap(x: number, y: number) {
   if (goal) approach(goal);
   else {
     heading = undefined;
-    const to = under(x, y);
+    const to = camera.under(x, y);
     // Tapping the water brings him to the side he can see himself from.
     path = way(
       far(to, pool) < pool.r + 0.5
@@ -1099,7 +1068,7 @@ function walk(dt: number) {
     // The way his thumb lies from his feet on the glass. The ground under the
     // thumb would rise and fall as he walked, and bend his line.
     // Measured from where he stands once the camera has caught up with him.
-    const feet = screen(spare.copy(pos).sub(goal).add(look), 0.3);
+    const feet = camera.settled(pos, 0.3);
     x = finger!.x - feet.x;
     z = (finger!.y - feet.y) / slant;
     if (Math.hypot(x, z) < 16) return 0;
@@ -1504,7 +1473,7 @@ function others(dt: number) {
     sitting: inChair(),
   });
   // The dogs were made for the game's yard, so tell them where he is in it.
-  const inTheirs = spare.clone().set(pos.x - yard.x, top, pos.z - yard.z);
+  const inTheirs = new T.Vector3(pos.x - yard.x, top, pos.z - yard.z);
   const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
   const theirs = (p: Spot) => new T.Vector3(p.x - yard.x, top, p.z - yard.z),
     // They know the boy, and they know a god when they see one.
@@ -1621,11 +1590,8 @@ function odysseus(dt: number, gone: number) {
   });
 }
 
-// ───────── The camera: the game's angle, a little wider for looking about
+// ───────── The mist, the light, and what the camera is told
 
-const offset = new T.Vector3(0, 28, 31).multiplyScalar(1.6),
-  look = new T.Vector3(),
-  goal = new T.Vector3();
 let mist = facts.revealed ? 0 : 1;
 // The mist round him, painted once. Painting it anew at every step, as large as
 // the screen, was too much for a phone. It reaches this many times as far as he
@@ -1643,139 +1609,80 @@ const MURK = 6.5,
   g.fillRect(0, 0, fog.width, fog.height);
 }
 function resize() {
-  const aspect = innerWidth / innerHeight,
-    h = Math.max(16.95, 10.3 / aspect);
-  cam.top = h / 2;
-  cam.bottom = -cam.top;
-  cam.right = cam.top * aspect;
-  cam.left = -cam.right;
-  cam.updateProjectionMatrix();
+  camera.resize();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener("resize", resize);
-// Close in where the land closes in, and further off out on the hill.
-const rooms: [Spot, number][] = [
-  [{ x: 1, z: -1 }, 9.5],
-  [{ x: 19.9, z: -4 }, 4.5],
-  [pool, 5],
-  [farm, 14],
-  [townSpring, 5],
-  [townGate, 6],
-  [townSquare, 7],
-  [argosAt, 6],
-  [{ x: home.x, z: home.z - 1 }, 11],
-  [{ x: home.x, z: home.z - 10 }, 9],
-];
-let closeness = 1,
-  wideOpen = 0,
-  zooming = 0;
-const drift = new T.Vector3(),
-  pull = new T.Vector3();
-function follow(dt: number, snap = false) {
-  snap ||= jump;
-  jump = false;
-  const open = rooms.some(([p, near]) => far(pos, p) < near) ? 1 : 0.87;
-  closeness += (open - closeness) * (snap ? 1 : 1 - Math.exp(-dt * 0.9));
-  let framing = zoom;
-  if (talking() && partner) {
-    framing = clamp((cam.right * 1.5) / (far(pos, partner) + 2.4), 1.15, 2.1);
-    goal.copy(pos).lerp(partner, 0.5);
-    // Keep both of them clear of the words below.
-    goal.y += 1 - (cam.top * 0.3) / framing;
-  } else {
-    goal.copy(pos);
-    goal.x += 0.6;
-    goal.y += 0.9;
-    // On the sand he looks up the steps, as he does in the game.
-    goal.z -= 1.9 + (pos.y < 2.4 ? 2.3 * clamp(1 - (2.7 - pos.z) * 0.21) : 0);
-    framing *= closeness;
-    // The chair and the stair in one view, while he is being hemmed in.
-    if (inChair() && courtDid !== "chair")
-      goal.lerp(spare.set(set.court.stair.x, goal.y, goal.z), 0.45);
-    // Two men asleep, one of them outside.
-    if (asleepAt || playingName === "night") {
-      goal.lerp(spare.set(inTheWind.x, farm.y, inTheWind.z), 0.42);
-      framing *= Math.min(1, (cam.right * 2) / 12.5);
-    }
-    // At the stable doors the hound is what he looks at. The view comes in close
-    // on him and the two of them, as it did in the older game.
-    if (
-      playingName === "argos" ||
-      (facts.at_palace && far(pos, argosAt) < 5 && pos.x > home.x + 11.4)
-    ) {
-      goal.lerp(
-        spare.set(argosAt.x + 0.5, ground(argosAt.x, argosAt.z), argosAt.z),
-        0.8,
-      );
-      framing *= 1.5;
-    }
-    // On the headland and the ledge there is something further off to see.
-    if (still > 0.35 && far(pos, headland) < 2.4) {
-      goal.lerp(spare.set(shipAt.x, 0, shipAt.z), 0.5);
-      framing *= Math.min(1, (cam.right * 2) / 15.5);
-    } else if (still > 0.35 && far(pos, ledge) < 2 && !facts.welcomed) {
-      goal.lerp(spare.set(atStool.x, farm.y, atStool.z), 0.6);
-      framing *= Math.min(1, (cam.right * 2) / 17.5);
-    }
-  }
-  // Where the goat path opens, the whole island comes into view: the bay he
-  // woke in, and his own roof. Nobody tells him what it is.
-  let quick = 3.4;
-  const opens = talking()
-    ? 0
-    : clamp((6.5 - far(pos, overlook)) / 4.5) * (still > 0.4 ? 1 : 0.42);
-  // It opens and closes gently, and never in one frame.
-  wideOpen += (opens - wideOpen) * (snap ? 1 : 1 - Math.exp(-dt * 1.8));
-  if (wideOpen > 0.002) {
-    const wide = Math.min(1, (cam.right * 2) / 40, (cam.top * 2) / 89);
-    goal.lerp(spare.set(3.5, 12, -48), wideOpen);
-    framing = framing * Math.pow(wide, wideOpen);
-    quick -= 1.9 * Math.min(1, wideOpen * 3);
-  }
-  if (leg === 0 || leg === 1) {
-    const { x, z, wide } = prince.sea.view(
-      ashoreAt ? t - ashoreAt : 0,
-      prince.at,
-    );
-    goal.set(x, 0.6 + (ashoreAt ? prince.at.y : 0), z);
-    framing = Math.min(1, (cam.right * 2) / wide);
-    quick = 4;
-  }
-  if (glide) {
-    const u = (t - glide.at) / glide.long,
-      k = smooth(u);
-    look.lerpVectors(glide.from, goal, k);
-    cam.zoom =
-      glide.zoom ** (1 - k) * framing ** k * (1 - 0.42 * sin(Math.PI * k));
-    drift.set(0, 0, 0);
-    zooming = 0;
-    if (u >= 1) glide = undefined;
-  } else if (snap) {
-    look.copy(goal);
-    cam.zoom = framing;
-    drift.set(0, 0, 0);
-    zooming = 0;
-  } else {
-    // It gathers speed and loses it again, as if it had some weight. When a
-    // talk began it used to be off at full speed in one frame.
-    const w = quick * 2,
-      left = Math.exp(-w * dt);
-    spare.copy(look).sub(goal);
-    pull.copy(spare).multiplyScalar(w).add(drift).multiplyScalar(dt);
-    look.copy(goal).addScaledVector(spare.add(pull), left);
-    drift.addScaledVector(pull, -w).multiplyScalar(left);
-    const off = cam.zoom - framing,
-      by = (zooming + w * off) * dt;
-    cam.zoom = framing + (off + by) * left;
-    zooming = (zooming - w * by) * left;
-  }
-  cam.position.copy(look).add(offset);
-  cam.lookAt(look);
-  cam.updateProjectionMatrix();
-  cam.updateMatrixWorld();
+/** What is to be seen in what he is living through now. */
+function shots() {
+  const list: Shot[] = [];
+  // The chair and the stair in one view, while he is being hemmed in.
+  if (inChair() && courtDid !== "chair")
+    list.push({
+      at: { x: set.court.stair.x, z: set.court.stair.z },
+      share: 0.45,
+    });
+  // Two men asleep, one of them outside.
+  if (asleepAt || playingName === "night")
+    list.push({
+      at: { x: inTheWind.x, y: farm.y, z: inTheWind.z },
+      share: 0.42,
+      across: 12.5,
+    });
+  // At the stable doors the hound is what he looks at. The view comes in close
+  // on him and the two of them, as it did in the older game.
+  if (
+    playingName === "argos" ||
+    (facts.at_palace && far(pos, argosAt) < 5 && pos.x > home.x + 11.4)
+  )
+    list.push({
+      at: {
+        x: argosAt.x + 0.5,
+        y: ground(argosAt.x, argosAt.z),
+        z: argosAt.z,
+      },
+      share: 0.8,
+      closer: 1.5,
+    });
+  // On the headland and the ledge there is something further off to see.
+  if (still > 0.35 && far(pos, headland) < 2.4)
+    list.push({
+      at: { x: shipAt.x, y: 0, z: shipAt.z },
+      share: 0.5,
+      across: 15.5,
+    });
+  else if (still > 0.35 && far(pos, ledge) < 2 && !facts.welcomed)
+    list.push({
+      at: { x: atStool.x, y: farm.y, z: atStool.z },
+      share: 0.6,
+      across: 17.5,
+    });
+  return list;
 }
-cam.far = 160;
+/** The ship, and then the bay, while he sleeps. */
+function atTheShip() {
+  if (leg !== 0 && leg !== 1) return;
+  const { x, z, wide } = prince.sea.view(
+    ashoreAt ? t - ashoreAt : 0,
+    prince.at,
+  );
+  return { x, y: 0.6 + (ashoreAt ? prince.at.y : 0), z, wide };
+}
+const follow = (dt: number, snap = false) =>
+  camera.follow(
+    dt,
+    {
+      t,
+      him: pos,
+      still,
+      talking: talking(),
+      partner: talking() ? partner : undefined,
+      shots: shots(),
+      away: atTheShip(),
+    },
+    snap,
+  );
 sun.position.set(-32, 92, 16);
 sun.target.position.set(15, 6, -33);
 Object.assign(sun.shadow.camera, {
@@ -2203,7 +2110,7 @@ addEventListener("pagehide", () => !leaving && save());
 const hear = ambience();
 const heard = (gone: number): Heard => ({
   // While he sleeps, the sound is of wherever the ship is.
-  him: leg === 0 || leg === 1 ? look : pos,
+  him: leg === 0 || leg === 1 ? camera.look : pos,
   t,
   gone,
   still,
@@ -2319,7 +2226,7 @@ const drops = dropRecorder(
   usual + ":drops",
   () => ({
     // The camera's own moves are listed apart from the place they start from.
-    place: placeName() + (glide || leg >= 0 ? ", camera moving" : ""),
+    place: placeName() + (camera.gliding() || leg >= 0 ? ", camera moving" : ""),
     doing: [
       `(${pos.x.toFixed(0)}, ${pos.z.toFixed(0)})`,
       leg >= 0
@@ -2375,7 +2282,7 @@ function frame(now: number) {
     follow(dt, !frames);
   }
   labels();
-  shine(look);
+  shine(camera.look);
   renderer.shadowMap.needsUpdate = frames++ < 1 || turned;
   if (turned) oneOff.push("shadows redrawn");
   turned = false;
@@ -2506,7 +2413,7 @@ if (checking)
       walking: () => !!path.length,
       zoom: () => cam.zoom,
       view: () => ({
-        look: look.toArray(),
+        look: camera.look.toArray(),
         sun: sun.position.x,
         shadows: sun.shadow.intensity,
       }),

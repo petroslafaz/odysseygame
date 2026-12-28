@@ -46,7 +46,7 @@ Older text already uses "errand" (`src/story/village.ts`, `src/story/morning.ts`
 
 ## Where things are
 
-The root `index.html` is the main game, the hilly island: `src/climb/`, with its words in `narrative/climb.ink`. It covers Books 13 to 16. What a save holds, and how older saves are mended, is in `src/climb/save.ts`, checked by `npm run test:save`. `src/climb/main.ts` is being split like this in small steps (#127). The older game, on the small island, is frozen (#61): `old/frozen.html` is published at `old/` and never rebuilt. Don’t change it. Its source, described next, stays as the guide for rebuilding the town, the palace and the bow on the hill.
+The root `index.html` is the main game, the hilly island: `src/climb/`, with its words in `narrative/climb.ink`. It covers Books 13 to 16. What a save holds, and how older saves are mended, is in `src/climb/save.ts`, checked by `npm run test:save`. The camera is in `src/climb/camera.ts`: a scene that wants something seen adds a shot to `shots()` in `src/climb/main.ts`, and the camera itself never asks what is going on in the story. The goal and limits of this splitting are in #127. The older game, on the small island, is frozen (#61): `old/frozen.html` is published at `old/` and never rebuilt. Don’t change it. Its source, described next, stays as the guide for rebuilding the town, the palace and the bow on the hill.
 
 The story map at `story/` beside the game shows every scene of `narrative/climb.ink` and what each choice changes later. Its words follow the Ink by themselves. A new scene or answer must be added to `src/ui/storyWalk.ts` by hand, and `npm run test:map` fails until it is.
 
