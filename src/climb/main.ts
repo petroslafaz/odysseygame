@@ -2481,6 +2481,8 @@ if (checking)
           y: screen(set.court.pourer, 2.35).y,
         },
       }),
+      /** For scripts/same-game, which writes down all that can be seen. */
+      world: () => ({ scene, cam }),
       names: () => names.shown(),
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),
