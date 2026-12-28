@@ -20,8 +20,8 @@ import { smooth } from "./telemachus";
 
 /** What a scene wants to be seen, while nobody is talking to him. */
 export type Shot = {
-  /** Where to look. Without a height, it stays at his. */
-  at: { x: number; y?: number; z: number };
+  /** Where to look. What is left out stays as it is with him. */
+  at: { x: number; y?: number; z?: number };
   /** How far from him to there the view moves, from 0 to 1. */
   share: number;
   /** How much nearer than usual. */
@@ -149,7 +149,7 @@ export function follower(cam: T.OrthographicCamera) {
           1.9 + (him.y < 2.4 ? 2.3 * clamp(1 - (2.7 - him.z) * 0.21) : 0);
         framing *= closeness;
         for (const { at, share, closer = 1, across } of now.shots) {
-          goal.lerp(spare.set(at.x, at.y ?? goal.y, at.z), share);
+          goal.lerp(spare.set(at.x, at.y ?? goal.y, at.z ?? goal.z), share);
           framing *= closer;
           if (across) framing *= Math.min(1, (cam.right * 2) / across);
         }

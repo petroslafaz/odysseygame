@@ -1619,10 +1619,7 @@ function shots() {
   const list: Shot[] = [];
   // The chair and the stair in one view, while he is being hemmed in.
   if (inChair() && courtDid !== "chair")
-    list.push({
-      at: { x: set.court.stair.x, z: set.court.stair.z },
-      share: 0.45,
-    });
+    list.push({ at: { x: set.court.stair.x }, share: 0.45 });
   // Two men asleep, one of them outside.
   if (asleepAt || playingName === "night")
     list.push({
