@@ -42,6 +42,8 @@ export type Now = {
   floor: number;
   /** The diamonds, and whose they are. */
   marks: { at: Vector3; box: Box }[];
+  /** Whose name stands already in what he can do there. */
+  offered?: Vector3;
 };
 
 const LONG = 7, // how long a name stays, once it has come up
@@ -191,7 +193,8 @@ export function nameplates(
         }
         // His name is on his words already.
         const speaks = now.speaker === (p.person.says ?? p.name);
-        if (!speaks && (said || (p.left > 0 && !now.quiet)))
+        if (p.person.at === now.offered) show(p, false);
+        else if (!speaks && (said || (p.left > 0 && !now.quiet)))
           wanted.push({ p, rank: said ? -1 : away + (p.role ? 0 : SEEN), x, y });
         else show(p, false);
       }

@@ -75,7 +75,7 @@ import { flock } from "./wayside";
 import { saveSlot } from "./from";
 import { introduce, introduced, told } from "./intro";
 import { nameplates } from "./names";
-import { diamonds, type Speaker } from "./marks";
+import { diamonds, wordsOver, type Speaker } from "./marks";
 import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
@@ -375,6 +375,9 @@ type Goal = {
   at: T.Vector3;
   reach: number;
   label: string;
+  /** How far over its foot the words stand, where they stand on the thing itself
+   * and not at the foot of the page. Only on the beach so far (issue #141). */
+  over?: number;
   open: () => boolean;
   begin: () => void;
 };
@@ -386,6 +389,7 @@ const goals: Goal[] = [
     at: shepherd.root.position,
     reach: 1.75,
     label: "Speak to the shepherd",
+    over: 2.75,
     open: () => !facts.revealed,
     begin: () => begin("shepherd", shepherd.root.position),
   },
@@ -393,6 +397,7 @@ const goals: Goal[] = [
     at: goddess.root.position,
     reach: 1.75,
     label: "Speak to Athena",
+    over: 2.75,
     open: () => facts.revealed && !facts.advised && !facts.climbed,
     begin: () => asking.athena(),
   },
@@ -400,6 +405,7 @@ const goals: Goal[] = [
     at: chest,
     reach: 1.5,
     label: "Take up the gifts",
+    over: 1.3,
     open: () =>
       facts.revealed &&
       !facts.gifts_hidden &&
@@ -828,6 +834,10 @@ canvas.addEventListener(
   { passive: false },
 );
 function tap(x: number, y: number) {
+  if (offer?.touched(x, y)) {
+    el("action").click();
+    return;
+  }
   // A finger on someone's diamond means him, not the ground behind his head.
   const marked = news.under(x, y);
   if (marked) {
@@ -1708,6 +1718,31 @@ const unheard: Speaker[] = [
   news = diamonds(unheard, ({ at, head }) =>
     head ? screen(head.getWorldPosition(spot), 0.8) : screen(at, 2.75),
   );
+/** The words over what he stands beside, where they have taken the place of the
+ * box at the foot of the page. */
+const words = wordsOver(el("action"));
+let offer: ReturnType<typeof words> | undefined;
+function offered(goal: Goal | undefined) {
+  const action = el("action");
+  action.hidden = !goal;
+  if (goal && action.textContent !== goal.label)
+    action.textContent = goal.label;
+  const head = screen(pos, 1.9),
+    feet = screen(pos);
+  offer = words(
+    goal?.over === undefined
+      ? undefined
+      : {
+          at: goal.at,
+          top: screen(goal.at, goal.over),
+          foot: screen(goal.at),
+          clear: [
+            { left: head.x - 14, right: head.x + 14, top: head.y, bottom: feet.y },
+            ...(beat?.kind === "aside" && spoken ? [spoken] : []),
+          ],
+        },
+  );
+}
 /** Where the speech bubble is now. */
 let spoken: { left: number; top: number; right: number; bottom: number },
   namedAt = 0;
@@ -1746,7 +1781,8 @@ function nameThem() {
       bottom: feet.y,
     },
     floor,
-    marks: news.boxes(),
+    marks: offer ? [...news.boxes(), offer] : news.boxes(),
+    offered: offer?.at,
   });
   news.update({
     dt,
@@ -1755,6 +1791,7 @@ function nameThem() {
     floor,
     bubble,
     named: names.top,
+    offer,
   });
 }
 let taught = facts.revealed;
@@ -1764,11 +1801,8 @@ function labels() {
   // The button shows what he hears, not what was asked for.
   const on = String(sound.sounding());
   if (el("audio").ariaPressed !== on) el("audio").ariaPressed = on;
-  const action = el("action"),
-    close = talking() || heading || dogsAt || seated ? undefined : beside();
-  action.hidden = !close;
-  if (close && action.textContent !== close.label)
-    action.textContent = close.label;
+  const close =
+    talking() || heading || dogsAt || seated ? undefined : beside();
   taught ||= strides > 2.5;
   el("hint").classList.toggle("on", !taught && !close && t > 0.8);
   if (beat?.kind === "aside") {
@@ -1808,6 +1842,7 @@ function labels() {
     el("aside").style.transform =
       `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
   }
+  offered(close);
   nameThem();
   const veil = el("mist");
   veil.hidden = mist < 0.01;
@@ -2214,6 +2249,11 @@ if (checking)
       world: () => ({ scene, cam, playing: playingName }),
       names: () => names.shown(),
       diamonds: () => news.boxes(),
+      beach: () => ({
+        shepherd: { x: shepherd.root.position.x, z: shepherd.root.position.z },
+        athena: { x: goddess.root.position.x, z: goddess.root.position.z },
+        chest: { ...chestAt },
+      }),
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),
       draw: (now = performance.now()) => frame(now),

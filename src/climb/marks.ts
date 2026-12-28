@@ -68,12 +68,18 @@ export function diamonds(
       bubble: Box | undefined;
       /** The top of the name that is up over someone, if one is. */
       named: (at: Vector3) => number | undefined;
+      /** The words that stand in place of a diamond, if any do. */
+      offer?: { at: Vector3; box: Box };
     }) {
       const wanted: { mark: Mark; rank: number }[] = [];
       for (const mark of all) {
         const { who } = mark,
           away = Math.hypot(who.at.x - now.him.x, who.at.z - now.him.z),
-          has = now.calm && away < SEEN && who.news();
+          has =
+            now.calm &&
+            away < SEEN &&
+            who.at !== now.offer?.at &&
+            who.news();
         mark.down = mark.on ? 0 : mark.down + now.dt;
         // One that is fading still goes with him.
         if (!has && mark.down > FADE) continue;
@@ -93,7 +99,8 @@ export function diamonds(
           x < innerWidth - edge &&
           box.top > 66 &&
           y < now.floor &&
-          !(now.bubble && meet(now.bubble, box))
+          !(now.bubble && meet(now.bubble, box)) &&
+          !(now.offer && meet(now.offer.box, box))
         )
           wanted.push({ mark, rank: away - (mark.on ? KEEPS : 0) });
       }
@@ -134,5 +141,79 @@ export function diamonds(
           by = Math.min(1, Math.max(0, along));
         return Math.hypot(foot.x + up.x * by - x, foot.y + up.y * by - y) < 22;
       })?.who,
+  };
+}
+
+/** What he can do here, written over the person or the thing itself once he is
+ * beside it (issue #141). It takes the diamond's place, so that there is one
+ * thing to look at, and no thumb at the foot of the page lies over it. */
+export function wordsOver(node: HTMLElement) {
+  let of = "",
+    wide = 0,
+    tall = 0,
+    below = false;
+  return (
+    now:
+      | {
+          at: Vector3;
+          /** Where the words stand on the page, and the foot of what they are about. */
+          top: Point;
+          foot: Point;
+          /** What they must not cover: himself, and what is being said. */
+          clear: Box[];
+        }
+      | undefined,
+  ) => {
+    node.classList.toggle("over", !!now);
+    if (!now) {
+      node.style.transform = of = "";
+      return;
+    }
+    // Measured once for each of them, not in every frame.
+    if (of !== node.textContent) {
+      of = node.textContent!;
+      wide = node.offsetWidth;
+      tall = node.offsetHeight;
+      below = false;
+    }
+    const x = Math.min(
+        innerWidth - wide / 2 - 8,
+        Math.max(wide / 2 + 8, now.top.x),
+      ),
+      stands = (under: boolean): Box => {
+        const bottom = under ? now.foot.y + tall + 12 : now.top.y;
+        return {
+          left: x - wide / 2,
+          right: x + wide / 2,
+          top: bottom - tall,
+          bottom,
+        };
+      },
+      // With a little room to spare before it goes back up, or it would jump
+      // up and down as he moves.
+      covers = (box: Box, room: number) =>
+        box.top < 66 + room ||
+        now.clear.some((one) =>
+          meet(one, {
+            left: box.left - room,
+            right: box.right + room,
+            top: box.top - room,
+            bottom: box.bottom + room,
+          }),
+        );
+    below = covers(stands(false), below ? 10 : 0) && !covers(stands(true), 0);
+    const box = stands(below);
+    node.classList.toggle("below", below);
+    node.style.setProperty("--to", `${(now.top.x - x).toFixed(1)}px`);
+    node.style.transform = `translate(${x.toFixed(1)}px, ${box.bottom.toFixed(1)}px)`;
+    return {
+      at: now.at,
+      box,
+      touched: (x: number, y: number) =>
+        x > box.left - 6 &&
+        x < box.right + 6 &&
+        y > box.top - 6 &&
+        y < box.bottom + 6,
+    };
   };
 }

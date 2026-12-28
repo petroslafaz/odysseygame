@@ -173,6 +173,44 @@ button:focus-visible {
   translate: -50%;
   white-space: nowrap;
 }
+/* On the beach it stands over the person or the thing itself, in the diamond's
+   gold. The page takes the tap, so a thumb held down there still steers him. */
+#action.over {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  translate: -50% -100%;
+  border: 2px solid #142e3d;
+  background: linear-gradient(160deg, #fff0bf, #ffc84f 60%, #f0b03c);
+  box-shadow:
+    0 0 0 1px #ffe3a6,
+    0 4px 10px #142e3d66;
+  color: #142e3d;
+  font-weight: 600;
+  pointer-events: none;
+  animation: unfold 0.25s ease-out;
+}
+#action.over::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: calc(50% - 7px + var(--to, 0px));
+  border-top: 9px solid #142e3d;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+}
+#action.over.below::after {
+  bottom: auto;
+  top: -9px;
+  border-top: 0;
+  border-bottom: 9px solid #142e3d;
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    scale: 0.4 0.7;
+  }
+}
 /* Words that come and go by themselves. */
 #sight,
 #aside,
@@ -494,6 +532,7 @@ dialog section > button,
   #plates i {
     transition: none;
   }
+  #action.over,
   #plates i.on b {
     animation: none;
   }
