@@ -35,6 +35,9 @@ for (let attempt = 1; ; attempt++) {
     // The hilly Ithaca concept page, when this branch builds it.
     const hills = join(root, "site", "hills");
     if (existsSync(hills)) cpSync(hills, join(target, "hills"), { recursive: true });
+    // The palace as a climb (issue #144), an experiment beside the game.
+    const walk = join(root, "site", "walk");
+    if (existsSync(walk)) cpSync(walk, join(target, "walk"), { recursive: true });
     // The older game, frozen, and the climb's address before it was the main game.
     for (const page of ["old", "climb"]) {
       rmSync(join(target, page), { recursive: true, force: true });
