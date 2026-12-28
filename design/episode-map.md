@@ -78,6 +78,8 @@ What the older game contains, by episode, scene and beat. An episode is a chapte
 
 ## Episode 19 · The scar (skeleton)
 
+*Built on the hill so far:* the talk by the fire (#136, [experiment 027](experiments/027-penelope-by-the-fire.md)). The nurse, the scar and the dream are not.
+
 Nightfall in the palace; meet Penelope as Aethon of Crete or by name; a memory test; the bath and Eurycleia's recognition; Penelope's dream. Homer for the scar, the dream and the Cretan tale.
 
 ## Episode 20 · Signs at dawn (skeleton)

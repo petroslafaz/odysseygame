@@ -4,7 +4,7 @@ import { recall, type Facts, type SceneName } from "./journey";
 // The journal and the pause menu. The journal holds what has happened and
 // whom he has met. Neither says what to do next.
 export type Mark = {
-  name: "mist" | "hill" | "gate" | "evening" | "morning" | "alone" | "road";
+  name: "mist" | "hill" | "gate" | "evening" | "morning" | "alone" | "road" | "dusk";
   facts: Facts;
   x: number;
   z: number;
@@ -19,6 +19,7 @@ const when: Record<Mark["name"], string> = {
   morning: "The morning your son came home",
   alone: "Alone with your son",
   road: "Setting out for town",
+  dusk: "Waiting for Penelope",
 };
 const el = (id: string) => document.getElementById(id)!;
 const panel = el("panel") as HTMLDialogElement;

@@ -35,7 +35,7 @@ const FITS = [
   },
   {
     what: "gold found on the beach",
-    words: /foreign gold|gold cup in his hand/i,
+    words: /foreign gold|gold cup in his hand|drank from a gold cup/i,
     fits: (l) => !l.facts.gifts_hidden,
   },
   {
@@ -52,6 +52,16 @@ const FITS = [
     what: "bread at the farm",
     words: /since Eumaeus’s gate/,
     fits: (l) => l.facts.welcomed && !l.facts.slept,
+  },
+  {
+    what: "his son at sea",
+    words: /They’ve sent a ship to kill him, and I can only wait/,
+    fits: (l) => l.facts.away,
+  },
+  {
+    what: "what Eumaeus told him by the fire",
+    words: /Eumaeus told me about the shroud/,
+    fits: (l) => l.facts.weaving,
   },
   {
     what: "his son not knowing him",

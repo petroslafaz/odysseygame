@@ -106,6 +106,13 @@ VAR told = false          // Eumaeus has shown him which maid is the queen's
 VAR came = "front"        // the game says so as he comes into the hall: front, or door for the servants' door
 VAR saw_pourer = false    // he saw the maid with the wine laughing with Melanthius
 
+// The evening with Penelope (issue #136).
+VAR dusk = false          // the men have gone home, and he waits in the hall
+VAR queen_down = false    // she has come down, and asked him to sit with her
+VAR gave = ""             // cretan or name: who he told her he was. If name, Melantho heard it
+VAR clasp = ""            // told or kept: whether he let her see that he knew it
+VAR met_queen = false     // they have talked
+
 -> opening
 
 === play ===
@@ -161,6 +168,8 @@ VAR saw_pourer = false    // he saw the maid with the wine laughing with Melanth
 - "bread": -> bread ->
 - "footstool": -> footstool ->
 - "word": -> maid_word ->
+- "dusk": -> dusk_falls ->
+- "queen": -> by_the_queen ->
 - "chair": -> chair ->
 - "altar": -> altar_seen ->
 - "draughts": -> draughts_seen ->
@@ -1376,6 +1385,123 @@ The queen heard the stool fall. She wants to see you when the men are gone. # as
 Tell her I’ll come at dusk, when the fire is low. She won’t want it seen that she sent for me. # aside:Odysseus
 ->->
 
+// ───────────── Book 19 · Penelope by the fire (issue #136)
+// Homer: the suitors go home to sleep (Od. 18). Telemachus goes up by torchlight,
+// Melantho tells the beggar to get out, and Penelope hears her and has a seat
+// brought for him. She asks who he is, tells him of the shroud and of the maids who
+// gave her away, and tests his Cretan tale by asking what her husband wore. He
+// describes the clasp with the hound and the fawn, she weeps, and he keeps his eyes
+// still. She calls Eurycleia to wash his feet (Od. 19). She has heard many false
+// tales of him (Od. 14 and 23), and knows of the ship that waits for her son (Od. 4).
+// Inference: that she tells the guest about the ship and about the bow so soon.
+// Invented: Melantho staying to listen, his giving his own name and what comes of
+// that, his keeping the clasp to himself, and Antinous's cup.
+// Petros, 28 December: he may say his name, she doubts him, and Melantho hears.
+
+=== dusk_falls ===
+The men have gone home to sleep. Until morning, the hall is mine again. # sight
+{ son == "known":
+    Telemachus goes up with a torch. He doesn’t look back at me, and he’s right not to. # sight
+}
+Still here, {old_man()}? Get out, before someone throws a torch at you too. # aside:Melantho
+I heard that, Melantho. He’s my guest. Clear the cups, and hold your tongue. # aside:Penelope # cue:comes
+Penelope. Twenty years, and I’d still know her step in the dark. # sight
+~ queen_down = true
+Come and sit by the fire, stranger. I want to ask you something. # aside:Penelope
+->->
+
+=== by_the_queen ===
+A man threw a stool at you in my house today. I heard it fall, and I was ashamed. # speaker:Penelope
+{
+- told:
+    By the wall, Melantho has stopped clearing the cups. Whatever she hears, Melanthius hears. # sight # warning
+- saw_pourer:
+    By the wall, Melantho has stopped clearing the cups. She was laughing with Melanthius today. # sight # warning
+- else:
+    By the wall, Melantho has stopped clearing the cups. She’s listening, and she’s no friend of mine. # sight # warning
+}
+Now tell me who you are, and where you come from. # speaker:Penelope
++ [Say I’m a Cretan]
+    ~ gave = "cretan"
+    I’m a Cretan. Odysseus stayed in my house, on his way to Troy. # speaker:Odysseus
+    Many men have sat there and told me that. I cried for every one of them. # speaker:Penelope
+    -> her_years ->
+    If he was your guest, you saw him. Tell me what he was wearing. # speaker:Penelope
++ [Tell her I’m Odysseus]
+    ~ gave = "name"
+    Penelope. It’s me. I’ve come home. # speaker:Odysseus
+    Melantho puts down the cups, and goes out by the servants’ door. She isn’t walking slowly. # sight # cue:leaves
+    Other men have sat there and said that. One of them had even learned to weep. # speaker:Penelope
+    -> her_troubles ->
+    My husband would know what he wore on the day he sailed. Do you? # speaker:Penelope
+-
+A gold clasp: a hound, with a fawn between its paws. She pinned it on me herself, and her hands shook. # sight
+You’ve gone quiet, stranger. # speaker:Penelope
++ [Describe the clasp]
+    ~ clasp = "told"
+    A purple cloak, and a gold clasp. A hound held a fawn in its paws, and the fawn was still kicking. # speaker:Odysseus
+    -> she_knows_it ->
++ [Say it was too long ago]
+    ~ clasp = "kept"
+    It was twenty years ago. I don’t remember what he wore. # speaker:Odysseus
+    { gave == "name":
+        My husband would remember. Don’t use that name in this house again. # speaker:Penelope
+    - else:
+        No. No one ever does. Thank you for the story, stranger. # speaker:Penelope
+        I had one true thing to give her, and I kept it. # sight
+    }
+-
+~ met_queen = true
+{ gave == "name":
+    Whoever you are, you’re still a guest. Eurycleia! Bring warm water, and wash this man’s feet. # speaker:Penelope
+- else:
+    Eurycleia! Bring warm water, and wash our guest’s feet. He must be my husband’s age. # speaker:Penelope
+}
+Eurycleia nursed me when I was a baby. She knows every mark on me. # sight
+->->
+
+// What the years have been like. She tells a guest, and not a man who claims to be her husband.
+=== her_years ===
+I kept these men waiting for three years. I wove a shroud by day, and unpicked it every night. # speaker:Penelope
+Then my own maids gave me away. Now I have nothing left to put them off with. # speaker:Penelope
+{ weaving:
+    Eumaeus told me about the shroud. He didn’t say what it had cost her. # sight
+- else:
+    Three years, with a thread. And I’m the one they call cunning. # sight
+}
+-> her_troubles ->
+->->
+
+// What she has heard today that he could have a part in.
+=== her_troubles ===
+{ away:
+    My son has gone to look for his father. They’ve sent a ship to kill him, and I can only wait. # speaker:Penelope
+    She knows. She has been carrying that alone. # sight
+}
+{ not gifts_hidden:
+    Antinous drank from a gold cup today. They say it was lying on the beach. Did it come with you? # speaker:Penelope
+    { gave == "name":
+        It was a gift from the men who brought me home. # speaker:Odysseus
+        There’s always gold in a good story. # speaker:Penelope
+    - else:
+        I came with nothing but this cloak. # speaker:Odysseus
+    }
+}
+->->
+
+=== she_knows_it ===
+{ gave == "name":
+    Her hand goes to her own shoulder, where she would have pinned it. # sight # cue:weeps
+    Then you’ve met him. Anyone who stood near him that day could tell me that. # speaker:Penelope
+    There are things only he would know. When I’m ready, I’ll ask you one of them. # speaker:Penelope
+    ->->
+}
+I folded that cloak for him. I pinned the clasp on it myself. # speaker:Penelope # cue:weeps
+She is crying for me, and I’m sitting beside her. I look at the fire. # sight
+I pitied you before. Now you’re a friend in this house. Leave us, Melantho. # speaker:Penelope # cue:leaves
+I’m going to bring out his bow. Whoever can string it may marry me. I don’t think any of them can. # speaker:Penelope
+->->
+
 // The last card: "Title / what comes of it".
 === function ending_card()
 { ended:
@@ -1503,7 +1629,7 @@ The road bends away to the right. A goat path goes straight up.
 === alone_to_town ===
 -> go_alone -> melanthius -> town_edge -> weaver -> baker -> upper -> argos -> court -> hall -> bread ->
 { beggar():
-    -> footstool -> maid_word ->
+    -> footstool -> maid_word -> dusk_falls -> by_the_queen ->
 - else:
     -> chair ->
 }
@@ -1519,10 +1645,27 @@ The road bends away to the right. A goat path goes straight up.
 { guarded:
     ~ return "A chair in your own hall / Antinous took you for a rival. You have a seat, wine and a man to watch you, and another stands by the stair. " + no_word()
 }
+{ met_queen:
+    ~ return evening_card()
+}
 { stood == "answered":
     ~ return "The queen’s word / You answered Antinous, and the stool came anyway. " + at_dusk()
 }
 ~ return "The queen’s word / You took the stool in silence. " + at_dusk()
+
+=== function evening_card()
+{
+- gave == "name" and clasp == "told": ~ return "A name by the fire / Penelope doesn’t believe you, but the clasp shook her, and she’ll test you again. Melantho heard your name. By morning the suitors will have heard it too. " + son_at_sea()
+- gave == "name": ~ return "A name by the fire / Penelope doesn’t believe you. Melantho heard your name. By morning the suitors will have heard it too. " + son_at_sea()
+- clasp == "told": ~ return "A friend in the house / Penelope believes you knew her husband, and she has told you about the bow. " + son_at_sea()
+}
+~ return "One more story / Penelope has heard many men say they knew her husband. She thanked you, and kept her plans to herself. " + son_at_sea()
+
+=== function son_at_sea()
+{ away:
+    ~ return "Your son is still at sea. The old nurse is bringing the water."
+}
+~ return "The old nurse is bringing the water."
 
 === function no_word()
 { away:
@@ -1564,6 +1707,10 @@ The road bends away to the right. A goat path goes straight up.
 === function journal_thought()
 {
 - guarded: ~ return "A chair, wine, and a man to watch me. How do I reach Penelope now?"
+- met_queen and gave == "name": ~ return "I told her, and she has heard it before. What would make her believe me?"
+- met_queen and clasp == "told": ~ return "She cried for me, and I let her. How long can I keep this up?"
+- met_queen: ~ return "She asked me for one true thing, and I kept it."
+- dusk: ~ return "She’s here. How close to the truth can I come?"
 - word_sent: ~ return "One of them is still mine, and Penelope has asked for me. I’ll go at dusk."
 - struck: ~ return "Who in this hall was sorry to see that?"
 - fed and not beggar(): ~ return "Antinous hasn’t taken his eyes off me. I want to look him in the face."
@@ -1714,8 +1861,19 @@ The road bends away to the right. A goat path goes straight up.
 - "lad": ~ return "A boy was minding two of Melanthius’s goats."
 - "upper": ~ return "Above the roofs you saw your own walls, with smoke over the court and a lyre under it."
 - "argos": ~ return "Argos lay on the dung heap at the stable doors. He knew you, and died."
+- "queen":
+    { gave == "name":
+        ~ return "You told Penelope who you were. She has heard other men say it, and she didn’t believe you." + clasp_line()
+    }
+    ~ return "You told Penelope you were a Cretan who had once sheltered her husband." + clasp_line()
 }
 ~ return ""
+
+=== function clasp_line()
+{ clasp == "told":
+    ~ return " You described the clasp she had pinned on him."
+}
+~ return " You said you had forgotten what he wore."
 
 === function farmhand_silence()
 { word:
@@ -1751,6 +1909,8 @@ The road bends away to the right. A goat path goes straight up.
 - "baker": ~ return "A baker"
 - "lad": ~ return "A boy with goats"
 - "medon": ~ return "Medon / Herald"
+- "penelope": ~ return "Penelope / Your wife"
+- "melantho": ~ return "Melantho / A maid"
 - "phemius": ~ return "Phemius / Palace bard"
 - "antinous": ~ return "Antinous / Leads the suitors"
 - "servant": ~ return "A servant"
@@ -1772,7 +1932,13 @@ The road bends away to the right. A goat path goes straight up.
 
 === function journal_person(i)
 { i:
-- 0: ~ return "Penelope / Your wife, Queen of Ithaca"
+- 0:
+    {
+    - gave == "name": ~ return "Penelope / Your wife. She doesn’t believe you’re her husband."
+    - met_queen and clasp == "told": ~ return "Penelope / Your wife. To her, you’re a stranger who once met her husband."
+    - met_queen: ~ return "Penelope / Your wife. To her, you’re one more stranger with a story."
+    }
+    ~ return "Penelope / Your wife, Queen of Ithaca"
 - 1:
     {
     - son == "known": ~ return "Telemachus / Your son. He knows you now."
@@ -1846,12 +2012,24 @@ The road bends away to the right. A goat path goes straight up.
     { met_goatherd:
         ~ return "17 · The spring / Telemachus tells Eumaeus to take the stranger to town. At the spring Melanthius insults them and kicks Odysseus, who holds back. Eumaeus prays to the Nymphs. Melanthius goes ahead to the hall. / The goatherd’s answer and what the gate makes of it are invented. / " + book_seventeen()
     }
+- 5:
+    { met_queen:
+        ~ return "19 · The stranger by the fire / When the suitors have gone home, Penelope sends for the beggar and asks who he is. He says he is a Cretan who once sheltered Odysseus. She asks what her husband wore. He describes the clasp, and she weeps while he keeps his eyes still. Then she has the old nurse wash his feet. / In Homer he never tells her his name that night. Her doubt and the maid who listens are invented, and so is keeping the clasp to yourself. In Homer she speaks of the bow later the same evening. / " + book_nineteen()
+    }
 - 3:
     { ended != "" and not away:
         ~ return "16 · Father and son / The dogs run to Telemachus without barking, and Eumaeus kisses him like a lost son. Telemachus sends him to Penelope. Athena comes to the door, and only Odysseus and the dogs see her. She gives him back his own looks. Telemachus takes him for a god, and then they weep together. She makes him a beggar again before Eumaeus returns. / In Homer, Odysseus never lets his son go. Leaving for town alone is invented, and so is the warning you could give him. / " + book_sixteen()
     }
 }
 ~ return ""
+
+=== function book_nineteen()
+{
+- gave == "name" and clasp == "told": ~ return "You told her your name, and described the clasp. She thinks you met her husband."
+- gave == "name": ~ return "You told her your name, and she didn’t believe you."
+- clasp == "told": ~ return "You told the Cretan tale and described the clasp, as in Homer."
+}
+~ return "You told the Cretan tale, as in Homer, but kept the clasp to yourself."
 
 === function book_seventeen()
 { bore:

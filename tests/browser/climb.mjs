@@ -902,7 +902,9 @@ function marking(v) {
     }, seconds);
   /** Tap the one over this person, as a finger would. */
   const tap = async (who) => {
-    const one = (await v.p.evaluate(() => climb.diamonds())).find((d) => d.who === who);
+    const one = (await v.p.evaluate(() => climb.diamonds())).find(
+      (d) => d.who === who,
+    );
     assert.ok(one, `no diamond over ${who}`);
     await v.p.touchscreen.tap(one.box.left + 11, one.box.top + 12);
   };
@@ -933,7 +935,8 @@ async function diamondsInTheHouse() {
   await v.p.evaluate(() => climb.go(4.5, -77));
   // Never more than two, however many there are to hear.
   let most = 0;
-  for (let i = 0; i < 12; i++) most = Math.max(most, (await settle(0.5)).length);
+  for (let i = 0; i < 12; i++)
+    most = Math.max(most, (await settle(0.5)).length);
   assert.equal(most, 2);
   await v.shown("diamond-2-court");
   await tap("medon");
@@ -958,7 +961,10 @@ async function diamondsInTheHouse() {
   // Once he is there it stays away until Antinous speaks, though others speak first.
   await settle(4);
   for (let i = 0; i < 60 && (await v.beat())?.kind !== "speech"; i++)
-    assert.ok(!over(await settle(0.5)).includes("antinous"), "it came back too soon");
+    assert.ok(
+      !over(await settle(0.5)).includes("antinous"),
+      "it came back too soon",
+    );
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 60);
   assert.deepEqual(await settle(1), []);
   await v.talk(0);
@@ -1387,8 +1393,10 @@ async function straightToTheHall() {
   await oneThingAtATime(v);
   // He need not move. She comes to him.
   await v.until("the queen's maid", "climb.facts().word_sent", 40);
-  await v.until("the card", "!document.getElementById('end').hidden", 70);
-  assert.match(await v.p.textContent("#comes"), /Your son isn’t home/);
+  // She waits for the son who is still at sea.
+  await v.until("dusk", "climb.facts().dusk", 40);
+  assert.match(await byTheFire(v, 0, 0), /They’ve sent a ship to kill him/);
+  assert.match(await v.p.textContent("#comes"), /Your son is still at sea/);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1528,9 +1536,10 @@ async function theCourtAndTheHall() {
   await oneThingAtATime(v);
   // He need not move. She comes to him.
   await v.until("the queen's maid", "climb.facts().word_sent", 40);
-  await v.until("the card", "!document.getElementById('end').hidden", 70);
-  assert.match(await v.p.textContent("#ending"), /^The queen’s word/);
-  assert.match(await v.p.textContent("#continued"), /To be continued/);
+  // No card. The men go home, and nobody of the day is left in the hall.
+  await v.until("dusk", "climb.facts().dusk", 40);
+  assert.equal(await v.p.isHidden("#end"), true);
+  assert.deepEqual((await v.p.evaluate(() => climb.court())).heads, []);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1629,7 +1638,91 @@ async function theFrontAndTheMaid() {
   await v.until("the queen's maid", "climb.facts().word_sent", 40);
   await v.pass(1);
   await v.shown("front-5-the-queens-maid");
-  await v.until("the card", "!document.getElementById('end').hidden", 40);
+  await v.until("dusk", "climb.facts().dusk", 40);
+  assert.deepEqual(v.errors, []);
+}
+
+/** Waits for Penelope, sits down with her, and gives these answers, up to the
+ * last card. Gives all that was said. */
+async function byTheFire(v, ...answers) {
+  await v.until("Penelope", "climb.evening().seated && !climb.beat()", 60);
+  await v.seek("Sit with Penelope");
+  await v.until("her question", "climb.beat()?.who === 'Penelope'", 10);
+  const said = await v.p.evaluate((answers) => {
+    const said = [];
+    for (let i = 0; i < 400 && document.getElementById("end").hidden; i++) {
+      const b = climb.beat();
+      if (b && said.at(-1) !== b.words) said.push(b.words);
+      climb.pass(0.5);
+      if (b?.kind !== "speech") continue;
+      if (b.answers.length) climb.reply(answers.shift());
+      else climb.forward();
+    }
+    return said;
+  }, answers);
+  assert.ok(await v.p.isVisible("#end"), "the evening never ends");
+  return said.join(" / ");
+}
+
+/** Issue #136: Penelope comes down to him, and he sits with her until the card.
+ * Melantho listens, and goes when she has something to carry. */
+async function penelopeByTheFire() {
+  const v = await visit("dusk");
+  const evening = () => v.p.evaluate(() => climb.evening());
+  await v.until("Melantho", "climb.beat()?.who === 'Melantho'", 30);
+  assert.equal((await evening()).seated, false, "one thing at a time");
+  await v.shown("dusk-1-melantho");
+  await v.until("Penelope", "climb.evening().seated && !climb.beat()", 60);
+  await v.shown("dusk-2-she-waits");
+  // Nothing begins until he goes to her.
+  await v.pass(8);
+  assert.equal(await v.beat(), undefined);
+  assert.equal(
+    await v.p.evaluate(() => climb.diamonds().length),
+    1,
+    "only Penelope has something new to say",
+  );
+  assert.match(await byTheFire(v, 1, 0), /Then you’ve met him/);
+  assert.equal((await evening()).listens, false, "Melantho has gone with it");
+  assert.match(await v.p.textContent("#ending"), /^A name by the fire/);
+  assert.match(await v.p.textContent("#comes"), /suitors will have heard/);
+  await v.shown("dusk-3-card");
+  // The journal has it, and opening the page again finds the same evening.
+  await reload(v);
+  assert.ok(await v.p.isVisible("#end"));
+  assert.equal((await evening()).listens, false);
+  assert.deepEqual(v.errors, []);
+}
+
+/** A journey saved on the card that used to follow the maid goes on to dusk. An
+ * answer holds if the page closes on the next line. */
+async function onFromTheMaidsWord() {
+  const v = await atTable(
+    "hall",
+    { struck: true, stood: "silent", word_sent: true },
+    7.2,
+    -86,
+  );
+  await v.until("dusk", "climb.facts().dusk", 10);
+  await v.until("Penelope", "climb.evening().seated && !climb.beat()", 60);
+  await reload(v);
+  assert.ok((await v.p.evaluate(() => climb.evening())).seated);
+  await v.seek("Sit with Penelope");
+  const question = "climb.beat()?.answers.length || climb.forward()";
+  await v.until("who he is", question, 30);
+  await v.p.evaluate(() => climb.reply(1));
+  await v.until(
+    "Melantho goes",
+    "/puts down the cups/.test(climb.beat()?.words) || climb.forward()",
+    9,
+  );
+  await reload(v);
+  // He is with her again, and she has his name.
+  await v.until("the clasp", question, 40);
+  assert.equal((await v.facts()).gave, "name");
+  assert.equal((await v.p.evaluate(() => climb.evening())).listens, false);
+  await v.p.evaluate(() => climb.reply(1));
+  await v.pass(1);
   assert.deepEqual(v.errors, []);
 }
 
@@ -2297,7 +2390,15 @@ async function atTable(from, facts, x, z) {
 }
 async function cutOffByTheMaid() {
   const v = await atTable("hall", { struck: true, stood: "silent" }, 7.2, -86);
-  await cutOff(v, /Not all of us pour/, async () => {});
+  // No card follows her now, but the evening, however soon the page is closed.
+  await v.until("the maid", "/Not all of us/.test(climb.beat()?.words)", 60);
+  await reload(v);
+  await v.until("her again", "/Not all of us/.test(climb.beat()?.words)", 60);
+  await savingAtEveryLine(v);
+  assert.ok(!(await v.facts()).dusk, "closed before dusk");
+  await reload(v);
+  await v.until("dusk", "climb.facts().dusk", 10);
+  assert.deepEqual(v.errors, []);
 }
 async function cutOffInTheChair() {
   const v = await atTable("lord", {}, 8.6, -86);
@@ -2674,6 +2775,8 @@ const SECONDS = {
   cutOffInTheEvening: 26,
   cutOffAsHisSonLeaves: 26,
   cutOffByTheMaid: 22,
+  penelopeByTheFire: 24,
+  onFromTheMaidsWord: 26,
   cutOffInTheChair: 22,
   cutOffOnTheWay: 22,
   cutOffAtTheFarm: 20,
@@ -2714,6 +2817,8 @@ try {
     theServantsDoor,
     theFrontAndTheMaid,
     ownFaceInTheHall,
+    penelopeByTheFire,
+    onFromTheMaidsWord,
     walkingOnWhileTheySpeak,
     goldLeftBehind,
     headsApart,

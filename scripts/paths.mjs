@@ -1,5 +1,5 @@
 // Walks whole journeys through narrative/climb.ink, from the shore to the
-// queen's word, and keeps every line with who said it and what was true then.
+// talk with Penelope, and keeps every line with who said it and what was true then.
 // Two things use it:
 //  - tests/logic/paths.test.mjs checks on every change that what people call
 //    him fits the face he wears, on every journey.
@@ -87,7 +87,17 @@ function act(scene, before, answers) {
 }
 
 /** One journey, or undefined if one of its answers is never offered to him. */
-export function walk({ face, gold, farm, leaves, kick, jug, door }) {
+export function walk({
+  face,
+  gold,
+  farm,
+  leaves,
+  kick,
+  jug,
+  door,
+  name = /Cretan/,
+  clasp = /Describe/,
+}) {
   const facts = { ...FACTS },
     lines = [];
   let lost = false;
@@ -179,6 +189,9 @@ export function walk({ face, gold, farm, leaves, kick, jug, door }) {
   if (looksOld(facts)) {
     play("footstool", kick);
     play("word");
+    facts.dusk = true;
+    play("dusk");
+    play("queen", name, clasp);
   } else play("chair", kick === BEAR ? /Cretan/ : /Refuse/);
   if (lost) return;
   const ask = recall(facts);
@@ -192,11 +205,25 @@ export function walk({ face, gold, farm, leaves, kick, jug, door }) {
   return lines;
 }
 const BEAR = /Say nothing/,
-  ANSWER = /Answer/;
+  ANSWER = /Answer/,
+  // What he tells Penelope, and what he tells her about the clasp.
+  TELLS = [
+    { says: "tells her the clasp", name: /Cretan/, clasp: /Describe/ },
+    { says: "gives her his name", name: /Odysseus/, clasp: /too long/ },
+    { says: "keeps the clasp from her", name: /Cretan/, clasp: /too long/ },
+    {
+      says: "gives her his name and the clasp",
+      name: /Odysseus/,
+      clasp: /Describe/,
+    },
+    // Five, so that they don't keep step with the choices above.
+    { says: "tells her the clasp", name: /Cretan/, clasp: /Describe/ },
+  ];
 
 /** Every journey there is to walk, with a name that says what he did. */
 export function journeys() {
   const all = [];
+  let turn = 0;
   for (const face of Object.keys(FACES))
     for (const gold of ["hidden", "left on the beach"])
       for (const [farm, leaves] of [
@@ -206,8 +233,20 @@ export function journeys() {
         for (const kick of [BEAR, ANSWER])
           for (const jug of [true, false])
             for (const door of ["front", "servants’ door"]) {
-              const lines = walk({ face, gold, farm, leaves, kick, jug, door });
+              const tells = TELLS[turn++ % TELLS.length];
+              const lines = walk({
+                face,
+                gold,
+                farm,
+                leaves,
+                kick,
+                jug,
+                door,
+                ...tells,
+              });
               if (!lines) continue;
+              // What he tells Penelope goes round with the rest, or there would
+              // be four times as many journeys and no new lines in most of them.
               const name = [
                 face,
                 `gold ${gold}`,
@@ -218,6 +257,7 @@ export function journeys() {
                 door === "front"
                   ? "comes in by the front"
                   : "comes in by the servants’ door",
+                lines.some((l) => l.scene === "queen") && tells.says,
               ];
               all.push({ name: name.filter(Boolean).join(", "), lines });
             }

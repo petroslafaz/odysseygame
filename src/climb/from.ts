@@ -211,6 +211,22 @@ const hall: Moment = {
   x: 6.5,
   z: -80.4,
 };
+// That evening. The men have gone home, and Penelope is about to come down.
+const dusk: Moment = {
+  facts: {
+    ...hall.facts,
+    in_hall: true,
+    met_prince: true,
+    fed: true,
+    struck: true,
+    stood: "silent",
+    word_sent: true,
+    dusk: true,
+  },
+  lived: [...hall.lived, "hall", "prince", "bread", "footstool", "word"],
+  x: 6.2,
+  z: -85.3,
+};
 // The same mornings, but he left the Phaeacians' gold on the beach (issue #28).
 const left = (m: Moment): Moment => ({
   ...m,
@@ -235,6 +251,7 @@ const moments: Record<string, Moment> = {
   hall,
   straight,
   lord,
+  dusk,
   gold: left(town),
   goldhall: left(hall),
 };
@@ -258,6 +275,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "hall", label: "The foot of the hall" },
   { key: "straight", label: "The hall, if you went straight there" },
   { key: "lord", label: "The court, if you kept your own face" },
+  { key: "dusk", label: "Penelope by the fire" },
   { key: "gold", label: "Inside the town wall, if you left the gold" },
   { key: "goldhall", label: "The foot of the hall, if you left the gold" },
 ].filter((s) => s.key in moments);

@@ -44,6 +44,8 @@ type Stage = {
   leaveOff: () => void;
   /** The last card, after this many seconds. */
   end: (after: number) => void;
+  /** The men go home, after this many seconds, and scenes/penelope.ts goes on. */
+  nightfall: (after: number) => void;
   /** The last card is on its way. */
   ending: () => boolean;
 };
@@ -93,7 +95,7 @@ export function courtStory(
     hushed ||= t;
     if (t > hushed + (far(him, house.chief) > 3.4 ? 2 : 6)) maidComes = true;
     if (maidComes && far(him, house.maid) < 1.9)
-      begin("word", house.maid, () => stage.end(3.4));
+      begin("word", house.maid, () => stage.nightfall(3.4));
   }
 
   // Each is marked while going up to him would bring what he has to say, so the
@@ -108,11 +110,14 @@ export function courtStory(
       !facts.guarded &&
       far(him, who) > 2.9,
     mill = sights.find((s) => s.scene === "quern")!,
-    near = () => facts.set_out && far(him, home) < 24;
+    near = () => facts.set_out && !facts.dusk && far(him, home) < 24;
 
   return {
     asking,
     inChair,
+    /** Where he sits, and whom he looks at. */
+    seat: () =>
+      inChair() ? { at: house.chair, face: house.chief } : undefined,
     heardOut,
     /** What the house did last, for its people to go on with. */
     did: () => did,
@@ -227,7 +232,7 @@ export function courtStory(
         reach: 1.9,
         label: "Take the jug",
         open: () =>
-          facts.in_court && facts.jug === "" && !facts.met_jars && !talking(),
+          facts.in_court && !facts.dusk && facts.jug === "" && !facts.met_jars && !talking(),
         begin: () => begin("jug", house.servant),
       },
     ],

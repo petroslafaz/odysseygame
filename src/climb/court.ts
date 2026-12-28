@@ -39,7 +39,8 @@ const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 const luck = randomSequence(1777),
   pick = <A>(from: A[]) => from[Math.floor(luck(0, from.length))];
 
-const old = (x: number, z: number) => at(x - 33.5, z + 47.9);
+/** The older set's own places, moved up here. */
+export const old = (x: number, z: number) => at(x - 33.5, z + 47.9);
 /** Where the old set's own (0, 0, 0) is now. */
 const shift = { x: home.x - 33.5, y: home.y - top + 0.03, z: home.z + 47.9 };
 
@@ -443,7 +444,8 @@ export function court() {
         glow.intensity = 7 * (0.85 + 0.15 * sin(t * 9.3 + i) * sin(t * 5.1));
       });
 
-      const near = far(him, at(0, -6)) < 34;
+      // At dusk the men have gone home, and fireside.ts has whoever is left.
+      const near = far(him, at(0, -6)) < 34 && !f.dusk;
       for (const root of everyone) root.visible = near;
       // His place is empty while he is still at sea.
       prince.root.visible = near && !f.away;
@@ -489,7 +491,7 @@ export function court() {
       medon.pose(t, 0, dt, w.speaker === "Medon");
 
       // ── The servant holds the jug until someone takes it.
-      servant.root.visible = f.jug === "";
+      servant.root.visible = f.jug === "" && !f.dusk;
       servant.root.rotation.y = turned(
         servant.root.rotation.y,
         far(him, servantAt) < 5 ? toward(servantAt, him) : 0.4,
@@ -497,7 +499,7 @@ export function court() {
       );
       servant.pose(t, 0, dt, w.speaker === "Servant");
       servant.root.rotation.x = 0.06 + 0.04 * sin(t * 1.4);
-      if (f.jug === "" || w.carrying) {
+      if (!f.dusk && (f.jug === "" || w.carrying)) {
         // In her hands, or in his.
         if (f.jug === "") {
           jug.position.set(servantAt.x + 0.22, ground(servantAt.x, servantAt.z) + 0.95, servantAt.z + 0.35);
@@ -640,7 +642,8 @@ export function court() {
       }
       // ── The stool
       if (w.cue === "stool" && thrownAt < 0) thrownAt = t;
-      if (thrownAt >= 0) {
+      if (f.dusk) stool.visible = false;
+      else if (thrownAt >= 0) {
         const u = Math.min(1, (t - thrownAt) / 0.55),
           to = { x: him.x - 0.3, z: him.z - 0.2 };
         stool.visible = true;
