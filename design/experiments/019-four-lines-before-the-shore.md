@@ -12,7 +12,7 @@ If a new journey opens with a few short lines that say who Odysseus is and what 
 
 > Twenty years away from home. Most think Odysseus is dead.
 >
-> 108 men court his wife, Penelope. They want his son Telemachus dead.
+> 108 men feast in his palace. They court his wife, Penelope, and want his son Telemachus dead.
 >
 > He wakes on a shore he doesn’t recognise.
 
@@ -22,7 +22,7 @@ The lines appear under the gold sun of the loading screen, each rising out of th
 
 | Beat | Label |
 | --- | --- |
-| The years, the belief that he is dead, the suitors who court his wife | *Homer*, Od. 1 |
+| The years, the belief that he is dead, the suitors in his hall, who court his wife | *Homer*, Od. 1 |
 | The suitors’ plan to kill Telemachus | *Homer*, Od. 4 and 16 |
 | Waking on a shore he doesn’t know | *Homer*, Od. 13 |
 | A storyteller saying it before he wakes | *Invented* |
@@ -43,7 +43,7 @@ On a journey with nothing kept, and on *Start again from the shore*. Not on a ke
 ## Decided on the way
 
 - **Three lines, not four** (Petros, 27 December, #117). Playtesters said the game has a lot of text. The 108 are Homer’s count of the suitors (Od. 16).
-- **Telemachus is named, and in danger** (Petros, 28 December, #145). It was held back before. The feast made room for it, since the hall shows that later, and the verse stays at two lines.
+- **Telemachus is named, and in danger** (Petros, 28 December, #145). It was held back before. At first the feast made room for it, but without it nothing said that the men are in his house, so that verse has three rows.
 - **“Court”, not “want”** (Petros, 28 December). “Want his wife” left him asking what they want with her.
 - **“He” to the end** (Petros, 26 December). An earlier last line said “You wake on a shore you don’t recognise.” The first person to read it who was not making the game found the turn jarring.
 - **Whole lines, not word by word** (Petros, 27 December, choosing from four versions). Word by word felt mechanical here. The dialogue keeps it.

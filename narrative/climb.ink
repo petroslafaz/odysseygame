@@ -198,7 +198,7 @@ VAR met_nurse = false     // she has gone for more water
 === function intro(i)
 { i:
 - 0: ~ return "Twenty years away from home. Most think Odysseus is dead."
-- 1: ~ return "108 men court his wife, Penelope. They want his son Telemachus dead."
+- 1: ~ return "108 men feast in his palace. They court his wife, Penelope, and want his son Telemachus dead."
 - 2: ~ return "He wakes on a shore he doesn’t recognise."
 }
 ~ return ""

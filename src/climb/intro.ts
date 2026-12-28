@@ -84,8 +84,8 @@ export function introduce(lines: string[], ears: Ears, done: () => void) {
   function go() {
     if (next >= lines.length) return end();
     const p = document.createElement("p");
-    // A new sentence never leaves its first word alone at the end of a row.
-    p.textContent = lines[next++].replace(/([.!?] \S+) /g, "$1\u00a0");
+    // A new sentence, or an "and", never ends a row with its first word alone.
+    p.textContent = lines[next++].replace(/([.!?] \S+|, and) /g, "$1\u00a0");
     box.append(p);
     clock = 0;
     settled = still ? 0 : THERE;
