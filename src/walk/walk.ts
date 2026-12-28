@@ -1,4 +1,6 @@
 import * as T from "three";
+import { thatch, ridgeSpars } from "../world/thatch";
+import { dog } from "../people/hounds";
 import { scene, land, plants, box, ball, cyl, stick, faces, group, bake, randomSequence } from "../world/art";
 import { human, pigs } from "../people/actors";
 import { cow } from "../world/yard";
@@ -71,6 +73,32 @@ const settle = (n: number, y: number, x: number, z: number, turn = 0, make: () =
 const who = (role: any, x: number, y: number, z: number, turn = 0) => { const p = human(role); p.root.position.set(x, y + 0.05, z); p.root.rotation.y = turn; p.pose(x + z, 0, 0.1); return p; };
 
 /** A small old house: laid stone, flat earth roof on poles. `gap` leaves an opening in the front: where, how wide, how high. */
+/** A pitched roof of tied reeds, the farm hut’s own, cut to the size of the house. */
+function reedroof(x0: number, x1: number, back: number, front: number, y: number) {
+  const mid = (x0 + x1) / 2, half = (front - back) / 2, deep = (half + 0.35) / 3.3, squat = deep * 0.95, ridge = y + 1.56 * squat;
+  const top = group(land, mid, ridge, (back + front) / 2); top.scale.set((x1 - x0 + 0.5) / 7.5, squat, deep);
+  for (const side of [-1, 1]) { const slope = group(top); slope.rotation.x = side * 0.499; thatch(slope, "c", side); }
+  ridgeSpars(group(top, 0, -4.2, 0), "c");
+  // A dark bundle lashed along the ridge, so the two slopes read apart from above.
+  stick(land, "#9a6f3a", [x0 - 0.25, ridge + 0.16, (back + front) / 2], [x1 + 0.25, ridge + 0.16, (back + front) / 2], 0.13, 0.13, 8);
+  for (let x = x0 + 0.15; x < x1; x += 0.6) box(land, "#5e361b", x, ridge + 0.18, (back + front) / 2, 0.08, 0.28, 0.32);
+  for (const x of [x0 + 0.1, x1 - 0.1]) for (const d of [-1, 1]) stick(land, "#6a3b1f", [x, ridge - 0.15, (back + front) / 2 - d * 0.45], [x, ridge + 0.75, (back + front) / 2 + d * 0.2], 0.05);
+  for (const x of [x0, x1]) faces(land, "#eccfa8", [[x, y, back], [x, y, front], [x, ridge - 0.05, (back + front) / 2]]);
+}
+/** A plank door in a wooden frame, a step before it and jars beside it. */
+function door(x: number, y: number, z: number) {
+  box(land, "#76381f", x, y + 0.98, z + 0.14, 1.25, 1.96, 0.1); box(land, "#3b2020", x, y + 0.9, z + 0.2, 0.96, 1.8, 0.05);
+  for (let i = 0; i < 4; i++) box(land, i % 2 ? "#9b522a" : "#8a4724", x - 0.36 + i * 0.24, y + 0.9, z + 0.24, 0.22, 1.76, 0.05);
+  box(land, "#6b3420", x, y + 2.02, z + 0.22, 1.55, 0.2, 0.22); box(land, "#f6e6d4", x, y + 0.1, z + 0.4, 1.45, 0.2, 0.6);
+  pot(land, x + 0.95, y, z + 0.55, 0.62); pot(land, x - 0.9, y, z + 0.45, 0.45);
+}
+/** A vine on two poles, with grapes. */
+function vine(x: number, y: number, z: number, w: number) {
+  for (const s of [-1, 1]) stick(land, "#6a3b1f", [x + s * w / 2, y, z], [x + s * w / 2 + luck(-0.08, 0.08), y + 2.25, z], 0.07);
+  stick(land, "#6a3b1f", [x - w / 2 - 0.2, y + 2.2, z], [x + w / 2 + 0.2, y + 2.28, z], 0.06);
+  for (let i = 0; i < w * 9; i++) ball(plants, pick(["#8f9a4e", "#a9ab5c", "#7c8a43", "#b9bd66"]), x + luck(-w / 2 - 0.3, w / 2 + 0.3), y + 2.28 + luck(-0.16, 0.24), z + luck(-0.3, 0.35), luck(0.2, 0.36), luck(0.14, 0.24), luck(0.2, 0.3), i, true);
+  for (let i = 0; i < w * 2; i++) { const gx = x + luck(-w / 2, w / 2), gz = z + luck(0.1, 0.36); for (let j = 0; j < 5; j++) ball(plants, "#6e3b6c", gx + (j % 2 - 0.5) * 0.1, y + 2.06 - j * 0.055, gz, 0.07); }
+}
 function house(x0: number, x1: number, back: number, front: number, y: number, h: number, windows: [number, number][] = [], gap?: { x: number; w: number; low: number; high: number }) {
   const w = x1 - x0, mid = (x0 + x1) / 2, clay = ["#f3dcb8", "#f7e3c2", "#eed2ab", "#e8c9a4"];
   if (!gap) { box(land, clay[2], mid, y + h / 2, (back + front) / 2, w, h, front - back); face(x0, x1, front, y, y + h, clay); }
@@ -82,9 +110,7 @@ function house(x0: number, x1: number, back: number, front: number, y: number, h
     box(land, W, gap.x, y + gap.low, front + 0.22, gap.w + 0.4, 0.12, 0.4); box(land, W, gap.x, y + gap.high, front + 0.18, gap.w + 0.4, 0.14, 0.3); }
   for (const [x, up] of windows) { box(land, "#3b2020", x, y + up, front + 0.2, 0.5, 0.62, 0.16); box(land, W, x, y + up + 0.36, front + 0.24, 0.72, 0.1, 0.2); }
   box(land, "#a9765c", mid, y + h - 0.1, front + 0.14, w - 0.06, 0.2, 0.1);
-  box(land, "#d9b483", mid, y + h + 0.1, (back + front) / 2, w + 0.3, 0.24, front - back + 0.35); box(land, "#e6c592", mid, y + h + 0.2, (back + front) / 2, w - 0.35, 0.12, front - back - 0.3);
-  // reeds on the roof, laid by hand
-  for (let z = back + 0.1; z < front - 0.05; z += 0.42) for (let x = x0 + 0.1; x < x1 - 0.2; ) { const l = Math.min(x1 - 0.1 - x, luck(0.7, 1.5)); box(land, pick(["#d2a86c", "#dcb67c", "#c99d62", "#e2c08a"]), x + l / 2, y + h + 0.24 + luck(0, 0.05), z + 0.2, l - 0.04, 0.1, 0.4, luck(-0.03, 0.03)); x += l; }
+  reedroof(x0, x1, back, front, y + h);
   for (let x = x0 + 0.4; x < x1; x += luck(0.75, 1.1)) stick(land, W, [x, y + h - 0.14, front], [x + luck(-0.04, 0.04), y + h - 0.16, front + luck(0.38, 0.52)], 0.075);
 }
 const L0 = 0, L1 = 3.2, L2 = 9.2, L3 = 10.2;
@@ -99,8 +125,9 @@ for (const [x, z, y, w, h, d] of [[-14.5, -13, 0, 9, 4.6, 9], [14.5, -14, 0, 9, 
 }
 // ── 1 · The lower yard: beasts and herdsmen, inside the gate
 level(-9.5, 9.5, 1, -13, L0 + 0.05, -1, earth, rocks, true);
-house(-9.4, -0.35, 1.5, 5.6, -0.1, 4.3, [[-6.8, 2.9], [-4.1, 1.5], [-2, 3]]); house(2.35, 9.3, 1.5, 4.5, -0.1, 3.8, [[3.9, 2.6], [5.2, 1.2], [7.4, 2.5]]);
+house(-9.4, -0.35, 1.5, 5.6, -0.1, 3.4, [[-6.8, 2.3], [-4.1, 1.3], [-2, 2.4]]); house(2.35, 9.3, 1.5, 4.5, -0.1, 3.1, [[3.9, 2.1], [5.2, 1.1], [7.4, 2.1]]);
 for (const x of [-0.25, 2.25]) box(land, "#fff0d4", x, 1.3, 1.5, 0.35, 2.7, 0.7);
+door(-5.4, -0.1, 5.6); door(6.4, -0.1, 4.5); vine(-2.2, -0.05, 6.1, 2.4); vine(3.9, -0.05, 4.95, 1.6);
 box(land, "#b3402a", 1, 2.8, 1.5, 3.1, 0.34, 0.8);
 for (const [a, b] of [[-9.5, -2.1], [4.1, 9.5]]) face(a, b, 1.2, 0, 1);
 const pen = (x: number, z: number, w: number, d: number) => { for (let i = 0; i <= 8; i++) for (const s of [0, 1]) { stick(land, W, [x + w * i / 8, 0, z + d * s], [x + w * i / 8 + luck(-.05,.05), 0.85, z + d * s], 0.07); if (i < 8) stick(land, "#9b522a", [x + w * i / 8, 0.62, z + d * s], [x + w * (i + 1) / 8, 0.62, z + d * s], 0.05); } };
@@ -190,6 +217,29 @@ cyl(land, "#fbe2b4", 4.6, L2 + 0.035, -31.6, 3.05, 3.05, 0.05, 28); cyl(land, "#
 for (const s of [-1, 1]) { box(land, "#f0b04a", 4.6 + s * 1.82, L3 + 0.09, -45, 0.14, 0.06, 13); for (let z = -38.8; z > -51.3; z -= 0.62) box(land, "#ffd98a", 4.6 + s * 1.5, L3 + 0.11, z, 0.24, 0.03, 0.24, Math.PI / 4); }
 cyl(land, "#f0b04a", 4.6, L3 + 0.11, -43, 1.3, 1.3, 0.04, 24); cyl(land, "#1d6467", 4.6, L3 + 0.13, -43, 1.14, 1.14, 0.04, 24); for (let i = 0; i < 12; i++) box(land, "#f0b04a", 4.6 + 0.6 * Math.sin(i * Math.PI / 6), L3 + 0.16, -43 + 0.6 * Math.cos(i * Math.PI / 6), 0.14, 0.02, 0.8, i * Math.PI / 6);
 for (const x of [2.2, 7]) brazier(x, L3, -39.2);
+// Nothing on a farm has a straight edge: grass leans over the way, and a few flowers hold on by the walls.
+function verge(y: number, ...through: [number, number][]) {
+  for (let i = 1; i < through.length; i++) { const [ax, az] = through[i - 1], [bx, bz] = through[i], long = Math.hypot(bx - ax, bz - az), px = -(bz - az) / long, pz = (bx - ax) / long;
+    for (let u = 0.2; u < long; u += luck(0.3, 0.6)) { const side = luck() < 0.5 ? -1 : 1, off = luck(0.75, 1.15), x = mix_(ax, bx, u / long) + px * side * off, z = mix_(az, bz, u / long) + pz * side * off;
+      tuft(x, y + 0.02, z, luck(0.22, 0.42)); if (luck() < 0.3) ball(land, pick(capstone), x + luck(-0.2, 0.2), y + 0.05, z, luck(0.08, 0.18), 0.07, 0.11, u);
+      ball(land, pick(["#d9b861", "#e3c46e", "#cdac55"]), x - px * side * 0.35, y + 0.022, z - pz * side * 0.35, luck(0.22, 0.4), 0.015, luck(0.2, 0.34), u); } }
+}
+/** A patch of grass that has taken hold where few feet go. */
+function patch(x: number, y: number, z: number, w: number) {
+  for (let i = 0; i < 6; i++) ball(land, pick(["#a8a046", "#97973f", "#b5a94b", "#bda443"]), x + luck(-w, w) * 0.7, y + 0.008 + i * 0.003, z + luck(-w, w) * 0.4, w * luck(0.45, 0.75), 0.012, w * luck(0.3, 0.5), luck(0, 3));
+  for (let i = 0; i < w * 9; i++) tuft(x + luck(-w, w), y + 0.02, z + luck(-w, w) * 0.6, luck(0.2, 0.42));
+  if (w > 0.8) for (let i = 0; i < 3; i++) ball(land, pick(capstone), x + luck(-w, w), y + 0.08, z + luck(-w, w) * 0.5, luck(0.12, 0.26), 0.13, 0.17, i);
+}
+function drift(x: number, y: number, z: number, wide: number, colour: string) { for (let i = 0; i < wide * 16; i++) { const fx = x + luck(-wide, wide), fz = z + luck(-wide, wide) * 0.45, h = luck(0.14, 0.34); stick(plants, "#78922d", [fx, y, fz], [fx + luck(-0.05, 0.05), y + h, fz], 0.016); ball(plants, colour, fx, y + h, fz, 0.075, 0.065, 0.075, i, true); } }
+stays(() => { verge(L0 + 0.05, [1, 0.6], [1.2, -4], [0.8, -8.6]); verge(L1, [1, -13.4], [0.4, -17], [-2.6, -18.6], [-4.2, -20.8]); verge(L1, [0.4, -17], [3, -18.6], [4.6, -20.8]);
+  for (const [x, z, w, c] of [[-3.2, -11.9, 0.7, "#fff6e2"], [6.8, -12, 0.8, "#c4465a"], [-7.6, -19.6, 0.8, "#f2c23e"]] as const) drift(x, L1, z, w, c);
+  for (const [x, z, w, c] of [[-6.8, -0.3, 0.8, "#c4465a"], [7.4, -9.8, 0.9, "#fff6e2"]] as const) drift(x, L0 + 0.05, z, w, c);
+  for (const [x, z, w] of [[-7, -0.9, 1.4], [-3.4, -0.4, 0.8], [6.6, -0.6, 1.1], [-8.2, -5, 1], [8.2, -3.6, 1.2], [7.6, -9.6, 1.3], [-7.6, -9.8, 1.1], [3.6, -5.4, 0.7], [-3.4, -7.2, 0.6], [5, -11, 0.8]] as const) patch(x, L0 + 0.05, z, w);
+  for (const [x, z, w] of [[-3.4, -12.2, 1], [6.6, -12.4, 1.1], [-7.8, -19.2, 1.2], [7.6, -19.4, 1], [-7.6, -13, 0.9], [3.4, -14, 0.6], [-1.8, -15.6, 0.6], [7.8, -15, 0.8]] as const) patch(x, L1, z, w);
+  silverOlive(-8.6, L0, -1.6, 1.15); silverOlive(8.5, L0, -10.4, 1.05); silverOlive(8.2, L1, -18.4, 1.1);
+  vine(-6.6, L1, -21.1, 2.6);
+  for (let k = 0; k < 4; k++) for (let i = 0; i < 7 - k; i++) stick(land, i % 2 ? "#8a4f2e" : "#a2653c", [8.5, L0 + 0.18 + k * 0.23, -6.6 - i * 0.26 - k * 0.13], [9.4, L0 + 0.18 + k * 0.23, -6.6 - i * 0.26 - k * 0.13], 0.13); });
+vine(-7.4, L2, -37.3, 2.2);
 // ── 4 · The hall
 stair(4.6, 4.2, -36.4, L2, -38, L3, ["#b3402a", "#c9512f"]); stair(-6, 1.5, -36.8, L2, -38, L3, limestone);
 level(-9.6, 10.2, -38, -52, L3, L2 - 1, ["#e9b98a", "#f0c79b", "#e6b083"]);
@@ -228,7 +278,7 @@ function height(x: number, z: number): number | undefined {
   if (between(x, -9.3, 9.9) && between(z, -51.5, -38)) return z > -38.7 && !(between(x, -6.8, -5.2) || between(x, 2.2, 7)) ? undefined : L3;
 }
 // What stands in the way: rounds, and squares.
-const rounds: [number, number, number][] = [[-2.2, -19.6, .45], [-2.8, -19.1, .45], [2.3, -19.5, .45], [-7.4, -15.6, .55], [5.6, -14.2, .9], [7.9, -20.2, .7], [8.6, -13, .6],
+const rounds: [number, number, number][] = [[-8.6, -1.6, .55], [8.5, -10.4, .55], [8.2, -18.4, .55], [8.9, -7.5, .8], [-2.2, -19.6, .45], [-2.8, -19.1, .45], [2.3, -19.5, .45], [-7.4, -15.6, .55], [5.6, -14.2, .9], [7.9, -20.2, .7], [8.6, -13, .6],
   [-5.4, -30.4, 1], [-3.2, -34.6, 1.2], [8.6, -31, .95], [9.4, -29.2, .5], [7.2, -29.4, .5], [.2, -39, .6], [9, -39, .6], [.2, -44.5, .6], [9, -44.5, .6], [2.55, -26.2, .3], [6.65, -26.2, .3], [2.55, -21.2, .3], [6.65, -21.2, .3], ...[0,1,2,3,4].map((i): [number, number, number] => [-8.9 + (i % 2) * .7, -33 + i * .75, .5])];
 const squares: [number, number, number, number][] = [[-9, -4, -7.8, -3.8], [-9.6, -6.1, -12.4, -10.1], [-1.8, 2, -21.6, -19.5], [-1.8, -1, -36.6, -28.1], [-1.8, -1, -26.5, -23.4], [6.1, 8.1, -41.7, -40.9], [-9.7, -6.95, -38.5, -36.1]];
 for (const r of rounds) r[1] = Z(r[1]);
@@ -372,6 +422,37 @@ Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 38, bottom: -38, f
 scene.add(sun, sun.target, new T.HemisphereLight(0xf3e4f6, 0xd99a78, 1.3)); scene.background = new T.Color("#cdb878");
 { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!, fade = g.createRadialGradient(32, 32, 0, 32, 32, 32); fade.addColorStop(0, "#ffffffcc"); fade.addColorStop(1, "#ffffff00"); g.fillStyle = fade; g.fillRect(0, 0, 64, 64);
   const map = new T.CanvasTexture(c); for (const [x, y, z, k] of [[2.2, L2 + 1.3, Z(-36.5), 2.6], [7, L2 + 1.3, Z(-36.5), 2.6], [2.2, L3 + 1.3, Z(-39.2), 2.6], [7, L3 + 1.3, Z(-39.2), 2.6], [8.6, L2 + 1.3, Z(-31), 2.4], [-3.2, L2 + 0.7, Z(-33.4), 2]]) { const m = new T.Sprite(new T.SpriteMaterial({ map, color: "#ff9a35", transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.55 })); m.position.set(x, y, z); m.scale.set(k, k, 1); scene.add(m); } }
+const fire = (x: number, y: number, z: number) => { for (let i = 0; i < 9; i++) ball(land, pick(capstone), x + 0.4 * Math.cos(i * 0.7), y + 0.08, z + 0.4 * Math.sin(i * 0.7), 0.14, 0.1, 0.14, i);
+  for (const [dx, h, c] of [[-0.11, 0.3, "#ff8a22"], [0.1, 0.42, "#ffb12e"], [0, 0.24, "#ffe58a"]] as const) cyl(land, c, x + dx, y + 0.1 + h / 2, z, 0.01, 0.12, h, 6); };
+// Smoke rises from the fire by the pigs and from the bread oven in the servants’ yard.
+const hearths = [{ x: -5.6, y: L0, z: -1.6 }], oven = { x: -3.2, y: L2 + 0.8, z: Z(-34.6) };
+const embers = group(scene); for (const h of hearths) fire(h.x, h.y + 0.05, h.z); { const inside = land.children.filter((o) => (o as T.Mesh).userData.c); embers.add(...inside); bake(embers, undefined, false); }
+rounds.push(...hearths.map((h): [number, number, number] => [h.x, h.z, 0.55]));
+const smoke = [...hearths, oven].flatMap((h, n) => Array.from({ length: 8 }, (_, i) => { const m = new T.Mesh(new T.IcosahedronGeometry(1), new T.MeshBasicMaterial({ color: "#fff3df", transparent: true, opacity: 0.2, depthWrite: false })); m.name = "shade"; scene.add(m); return { m, h, u: i / 8 + n * 0.06 }; }));
+const specks = Array.from({ length: 44 }, (_, i) => { const m = new T.Mesh(new T.OctahedronGeometry(0.035), new T.MeshBasicMaterial({ color: "#fff3b0", transparent: true, opacity: 0.8, depthWrite: false, blending: T.AdditiveBlending })); m.name = "shade"; scene.add(m);
+  return { m, x: luck(-9, 9), y: i < 22 ? luck(0.5, 2.6) : L1 + luck(0.5, 2.6), z: i < 22 ? luck(-12, 0) : luck(-21, -12), p: luck(0, 7) }; });
+const doves = [[-2.6, L0, -8.2], [-1.9, L0, -8.9], [-3.3, L0, -9.1], [3.6, L1, -15.2], [4.2, L1, -16], [3, L1, -16.3]].map(([x, y, z], i) => { const g = group(scene), body = group(g);
+  ball(body, i % 3 ? "#f4eee4" : "#b9b3bd", 0, 0.17, 0, 0.13, 0.12, 0.2); ball(body, "#f4eee4", 0, 0.29, 0.15, 0.08); stick(body, "#e59a3a", [0, 0.28, 0.21], [0, 0.26, 0.3], 0.028, 0.008); ball(body, "#d9d3cb", 0, 0.17, -0.2, 0.08, 0.04, 0.13); bake(body, undefined, false);
+  const wings = [-1, 1].map((s) => { const w = group(g, s * 0.09, 0.2, 0); faces(w, "#e9e3da", [[0, 0, -0.14], [0, 0, 0.1], [s * 0.34, 0.02, -0.06]]); bake(w, undefined, false); return w; });
+  g.position.set(x, y + 0.06, z); g.rotation.y = i * 2.1; return { g, wings, x, y: y + 0.06, z, away: 0, i }; });
+const dogs = [dog(0), dog(2)], kennel = [{ x: 3.4, z: -1.6 }, { x: -7.2, z: -2.8 }];
+dogs.forEach((d, i) => { d.parts.shadow.visible = false; d.parts.root.position.set(kennel[i].x, L0 + 0.06, kennel[i].z); d.parts.root.rotation.y = i ? 1.2 : -0.8; });
+function animals(dt: number) {
+  for (const s of smoke) { const u = (t * 0.07 + s.u) % 1; s.m.position.set(s.h.x + u * 1.4 + 0.2 * Math.sin(t + u * 6), s.h.y + 0.6 + u * 4.2, s.h.z); s.m.scale.setScalar(Math.sin(Math.min(1, u * 1.1) * Math.PI) * (0.14 + u * 0.42)); }
+  for (const p of specks) p.m.position.set(p.x + 0.6 * Math.sin(t * 0.21 + p.p), p.y + 0.35 * Math.sin(t * 0.4 + p.p * 2), p.z + 0.5 * Math.cos(t * 0.17 + p.p));
+  for (const b of doves) { // they peck, and fly off when he walks into them, and come back once he has gone
+    if (!b.away && Math.hypot(pos.x - b.x, pos.z - b.z) < 1.9 && Math.abs(y - b.y) < 1) b.away = 0.001;
+    if (b.away) { b.away += dt; if (b.away > 14 && Math.hypot(pos.x - b.x, pos.z - b.z) > 4) b.away = 0; }
+    const u = Math.min(1, b.away / 2.2), flying = b.away > 0 && b.away < 2.2;
+    b.g.position.set(b.x + u * (b.i % 2 ? 5 : -5), b.y + u * 5.5, b.z - u * 3); b.g.visible = b.away < 2.2; if (flying) b.g.rotation.y = b.i % 2 ? 2.1 : -2.1;
+    b.g.rotation.x = !b.away && Math.sin(t * 2.3 + b.i * 1.7) > 0.6 ? 0.55 : 0; b.wings.forEach((w, k) => (w.rotation.z = flying ? (k ? 1 : -1) * Math.sin(t * 28 + b.i) : 0)); }
+  dogs.forEach((d, i) => { // one trots after him inside the gate; the other only lifts its head
+    const p = d.parts, at = p.root.position, far = Math.hypot(pos.x - at.x, pos.z - at.z), here = y < 1, home = kennel[i];
+    const to = !i && here && far < 6 && pos.z < 0.4 && pos.z > -9 ? { x: pos.x, z: pos.z } : home, gap_ = Math.hypot(to.x - at.x, to.z - at.z), go = gap_ > (to === home ? 0.1 : 1.6) ? Math.min(gap_, 2.4 * dt) : 0;
+    if (go) { at.x += (to.x - at.x) / gap_ * go; at.z += (to.z - at.z) / gap_ * go; p.root.rotation.y = toward(p.root.rotation.y, Math.atan2(to.x - at.x, to.z - at.z), dt * 7); }
+    else if (here && far < 5) p.root.rotation.y = toward(p.root.rotation.y, Math.atan2(pos.x - at.x, pos.z - at.z), dt * 3);
+    const step_ = go ? Math.sin(15 * t + i) : 0; p.legs.forEach((leg, j) => (leg.rotation.x = step_ * (j === 0 || j === 3 ? 0.7 : -0.7)));
+    p.tail.rotation.y = Math.sin(t * (here && far < 4 ? 15 : 3) + i) * (here && far < 4 ? 0.8 : 0.2); p.head.rotation.x = 0.08 * Math.sin(2 * t + i); p.ears.forEach((e) => (e.rotation.x = step_ * 0.4)); }); }
 const blob = (who: Person) => { const m = new T.Mesh(new T.CircleGeometry(0.5, 18), new T.MeshBasicMaterial({ color: "#4a2a2a", transparent: true, opacity: 0.26, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.07; who.root.add(m); who.root.traverse((o) => (o.castShadow = false)); };
 [him, ...workers.map((w) => w.p)].forEach(blob); queen.root.traverse((o) => (o.castShadow = false));
 const gl = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true;
@@ -553,6 +634,7 @@ function live(dt: number) { t += dt; const gone = asleep || ended >= 0 ? 0 : ste
   if (pos.z < -13.2) arrived += dt; household(dt); ending(dt); for (const w of workers) work(w, dt); plod(dt); gestures();
   for (const s of still) { const near = s.looks && Math.hypot(pos.x - s.spot.x, pos.z - s.spot.z) < 6.5 && Math.abs(y - s.p.root.position.y) < 1.5; s.p.root.rotation.y = toward(s.p.root.rotation.y, near ? Math.atan2(pos.x - s.spot.x, pos.z - s.spot.z) : s.turn, dt * 2.5); s.p.pose(t + s.spot.x, 0, dt); }
   for (const p of herd) p(t);
+  animals(dt);
   // Penelope stands at her window for a while, and goes from it again.
   const she = (t + 4) % 26, there = Math.min(1, Math.max(0, she / 1.6), Math.max(0, (15 - she) / 1.6)), sx = -6.95 - 1.35 * (1 - there);
   if (dawn >= 0 || asleep) { // This morning she stands there while they have her son between them, and looks down if he comes under her window.
