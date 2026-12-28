@@ -40,13 +40,41 @@ Polish and fixes need no experiment file and no principles reading beyond the he
 - `npm run paths` prints whole journeys to read. The `read-paths` skill has a model read them for lines that don’t fit what the player did. Run it when Petros asks, or once when new scenes are ready for him, not on every change. Add new scenes to `scripts/paths.mjs`.
 - `npm run same-game` is for work that moves code and must change nothing (#127). It plays the same journeys in the game as it was and as it is, and says where they first differ. Add new scenes to `scripts/same-game/routes.mjs`. What it can’t tell is written at the top of `record.mjs`.
 
+## Code reviews
+
+Review in proportion to risk. Protect the player’s experience and development momentum. The purpose of a review is to help decide whether a change is ready to ship. Petros makes the final decision.
+
+### Severity
+
+- **Blocking:** realistic risks of lost progress, broken gameplay, significant regressions, failure to meet the intended purpose, or architectural mistakes that are costly to undo.
+- **Recommended:** credible improvements with a clear practical benefit. These can be addressed independently of merging.
+- **Optional:** speculative edge cases, stylistic preferences and equivalent alternative implementations. Generally omit these.
+
+### Review discipline
+
+- Review against the intended purpose and scope of the change.
+- Explain the practical consequence of every finding.
+- Consider likelihood, severity and the cost of correction.
+- Trust relevant passing tests unless there is a specific reason to investigate further.
+- Respect existing conventions and reasonable implementation choices.
+- Give experiments lighter scrutiny than production features.
+- Once blockers are resolved, avoid further review cycles unless new material problems emerge.
+- Give a clear merge recommendation when asked.
+- The author works to the same standard: test and prove a change in proportion to its risk.
+
+A review with no findings is a successful review.
+
+### Architecture
+
+Judge architectural improvements by how much easier and safer they make future development. Prefer incremental changes driven by actual needs. Avoid speculative abstractions, premature optimisation and refactoring for its own sake.
+
 ## Known debt
 
 Older text already uses "errand" (`src/story/village.ts`, `src/story/morning.ts`, `src/story/palace.ts`). The check ignores existing lines. Remove them when those scenes are reworked. Do not copy the pattern.
 
 ## Where things are
 
-The root `index.html` is the main game, the hilly island: `src/climb/`, with its words in `narrative/climb.ink`. It covers Books 13 to 16. What a save holds, and how older saves are mended, is in `src/climb/save.ts`, checked by `npm run test:save`. `src/climb/main.ts` is being split like this in small steps (#127). The older game, on the small island, is frozen (#61): `old/frozen.html` is published at `old/` and never rebuilt. Don’t change it. Its source, described next, stays as the guide for rebuilding the town, the palace and the bow on the hill.
+The root `index.html` is the main game, the hilly island: `src/climb/`, with its words in `narrative/climb.ink`. It covers Books 13 to 16. What a save holds, and how older saves are mended, is in `src/climb/save.ts`, checked by `npm run test:save`. The camera is in `src/climb/camera.ts`: a scene that wants something seen adds a shot to `shots()` in `src/climb/main.ts`, and the camera itself never asks what is going on in the story. The goal and limits of this splitting are in #127. The older game, on the small island, is frozen (#61): `old/frozen.html` is published at `old/` and never rebuilt. Don’t change it. Its source, described next, stays as the guide for rebuilding the town, the palace and the bow on the hill.
 
 The story map at `story/` beside the game shows every scene of `narrative/climb.ink` and what each choice changes later. Its words follow the Ink by themselves. A new scene or answer must be added to `src/ui/storyWalk.ts` by hand, and `npm run test:map` fails until it is.
 
