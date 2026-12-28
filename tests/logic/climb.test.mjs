@@ -792,6 +792,7 @@ if (!share) {
             assert.equal(has(/When you want their names/), did === "hushed");
             assert.equal(cues.at(-1), "fetches");
             const ask = recall(facts),
+              thinks = ask("journal_thought"),
               card = ask("town_card");
             assert.equal(card.split(" / ").length, 2);
             assert.equal(
@@ -801,6 +802,11 @@ if (!share) {
             assert.equal(/still at sea/.test(card), away);
             assert.equal(ask("journal_book", 5).split(" / ").length, 4);
             assert.ok(ask("journal_line", "nurse"));
+            // He has only told her himself if he gave his name.
+            assert.equal(
+              /Two of us/.test(thinks),
+              did === "spoke" && gave === "name",
+            );
           }
   console.log("the nurse: she knows him, and he decides who else does");
 }

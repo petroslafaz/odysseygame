@@ -1822,7 +1822,8 @@ The road bends away to the right. A goat path goes straight up.
 === function journal_thought()
 {
 - guarded: ~ return "A chair, wine, and a man to watch me. How do I reach Penelope now?"
-- met_nurse and nurse == "spoke": ~ return "Two of us have told her now. What would make her believe it?"
+- met_nurse and nurse == "spoke" and gave == "name": ~ return "Two of us have told her now. What would make her believe it?"
+- met_nurse and nurse == "spoke": ~ return "Eurycleia told her, and she doesn’t believe it. She thinks I’m a Cretan, because I said so."
 - met_nurse and nurse == "held": ~ return "Eurycleia knows me. I wish I had only asked her."
 - met_nurse: ~ return "Eurycleia knows me. That makes one more person I can trust."
 - met_queen and gave == "name": ~ return "I told her, and she has heard it before. What would make her believe me?"
