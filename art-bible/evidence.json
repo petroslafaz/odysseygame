@@ -1,0 +1,11428 @@
+{
+  "main": "e9380ae35dc23d3e3f1f8a2597839f2c39aa866d",
+  "demo": "f7fa8760029b5c8b6721699754d83cfab8c879fe",
+  "files": 78,
+  "graph": 63,
+  "builders": [
+    {
+      "name": "court",
+      "file": "src/climb/court.ts",
+      "start": 132,
+      "end": 663,
+      "ops": {
+        "group": 9,
+        "box": 16,
+        "ball": 5,
+        "cyl": 6,
+        "stick": 3,
+        "bake": 7
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          152
+        ]
+      ]
+    },
+    {
+      "name": "cove",
+      "file": "src/climb/cove.ts",
+      "start": 39,
+      "end": 101,
+      "ops": {
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          107
+        ]
+      ]
+    },
+    {
+      "name": "edge",
+      "file": "src/climb/cove.ts",
+      "start": 109,
+      "end": 142,
+      "ops": {
+        "ball": 1,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          41
+        ]
+      ]
+    },
+    {
+      "name": "boulders",
+      "file": "src/climb/cove.ts",
+      "start": 145,
+      "end": 175,
+      "ops": {
+        "ball": 1,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          42
+        ]
+      ]
+    },
+    {
+      "name": "hut",
+      "file": "src/climb/cove.ts",
+      "start": 179,
+      "end": 306,
+      "ops": {
+        "group": 3,
+        "shade": 1,
+        "box": 14,
+        "faces": 1,
+        "stick": 5,
+        "ball": 3,
+        "cyl": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          43
+        ]
+      ]
+    },
+    {
+      "name": "halo",
+      "file": "src/climb/evening.ts",
+      "start": 52,
+      "end": 67,
+      "ops": {
+        "Sprite": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/evening.ts",
+          69
+        ],
+        [
+          "src/climb/evening.ts",
+          70
+        ],
+        [
+          "src/climb/evening.ts",
+          71
+        ],
+        [
+          "src/climb/evening.ts",
+          78
+        ]
+      ]
+    },
+    {
+      "name": "farmday",
+      "file": "src/climb/farmday.ts",
+      "start": 124,
+      "end": 289,
+      "ops": {
+        "group": 1,
+        "cyl": 2,
+        "ball": 1,
+        "bake": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/main.ts",
+          133
+        ]
+      ]
+    },
+    {
+      "name": "fireside",
+      "file": "src/climb/fireside.ts",
+      "start": 53,
+      "end": 295,
+      "ops": {
+        "group": 5,
+        "cyl": 6,
+        "box": 7,
+        "ball": 4,
+        "bake": 5
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/main.ts",
+          661
+        ]
+      ]
+    },
+    {
+      "name": "harbour",
+      "file": "src/climb/harbour.ts",
+      "start": 28,
+      "end": 270,
+      "ops": {
+        "ball": 11,
+        "Mesh": 4,
+        "group": 3,
+        "box": 2,
+        "cyl": 1,
+        "bake": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          108
+        ]
+      ]
+    },
+    {
+      "name": "greatOlive",
+      "file": "src/climb/harbour.ts",
+      "start": 273,
+      "end": 295,
+      "ops": {
+        "stick": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/harbour.ts",
+          30
+        ]
+      ]
+    },
+    {
+      "name": "bedding",
+      "file": "src/climb/harbour.ts",
+      "start": 298,
+      "end": 312,
+      "ops": {
+        "group": 1,
+        "box": 3,
+        "ball": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/harbour.ts",
+          31
+        ]
+      ]
+    },
+    {
+      "name": "body",
+      "file": "src/climb/herd.ts",
+      "start": 16,
+      "end": 35,
+      "ops": {
+        "ball": 5,
+        "cyl": 3,
+        "bake": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/herd.ts",
+          44
+        ],
+        [
+          "src/climb/herd.ts",
+          102
+        ]
+      ]
+    },
+    {
+      "name": "herd",
+      "file": "src/climb/herd.ts",
+      "start": 43,
+      "end": 99,
+      "ops": {
+        "InstancedMesh": 2,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/homestead.ts",
+          223
+        ],
+        [
+          "src/climb/homestead.ts",
+          227
+        ],
+        [
+          "src/climb/homestead.ts",
+          228
+        ],
+        [
+          "src/climb/homestead.ts",
+          229
+        ]
+      ]
+    },
+    {
+      "name": "boar",
+      "file": "src/climb/herd.ts",
+      "start": 101,
+      "end": 107,
+      "ops": {
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/main.ts",
+          115
+        ]
+      ]
+    },
+    {
+      "name": "palaceAbove",
+      "file": "src/climb/home.ts",
+      "start": 21,
+      "end": 101,
+      "ops": {
+        "group": 3,
+        "box": 9,
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          141
+        ]
+      ]
+    },
+    {
+      "name": "block",
+      "file": "src/climb/home.ts",
+      "start": 25,
+      "end": 37,
+      "ops": {
+        "box": 4
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/home.ts",
+          40
+        ]
+      ]
+    },
+    {
+      "name": "stones",
+      "file": "src/climb/homestead.ts",
+      "start": 37,
+      "end": 79,
+      "ops": {
+        "ball": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/homestead.ts",
+          98
+        ],
+        [
+          "src/climb/homestead.ts",
+          156
+        ],
+        [
+          "src/climb/homestead.ts",
+          304
+        ]
+      ]
+    },
+    {
+      "name": "homestead",
+      "file": "src/climb/homestead.ts",
+      "start": 95,
+      "end": 237,
+      "ops": {
+        "ball": 3,
+        "stick": 4,
+        "group": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          130
+        ]
+      ]
+    },
+    {
+      "name": "flowers",
+      "file": "src/climb/homestead.ts",
+      "start": 241,
+      "end": 265,
+      "ops": {
+        "stick": 1,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          463
+        ]
+      ]
+    },
+    {
+      "name": "rising",
+      "file": "src/climb/homestead.ts",
+      "start": 268,
+      "end": 296,
+      "ops": {
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/homestead.ts",
+          232
+        ]
+      ]
+    },
+    {
+      "name": "neglected",
+      "file": "src/climb/homestead.ts",
+      "start": 299,
+      "end": 338,
+      "ops": {
+        "stick": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          131
+        ]
+      ]
+    },
+    {
+      "name": "(module)",
+      "file": "src/climb/main.ts",
+      "start": 1,
+      "end": 2337,
+      "ops": {
+        "group": 2,
+        "ball": 2,
+        "bake": 2,
+        "box": 1
+      },
+      "scope": "Main graph",
+      "uses": []
+    },
+    {
+      "name": "offered",
+      "file": "src/climb/main.ts",
+      "start": 1743,
+      "end": 1767,
+      "ops": {
+        "faces": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/main.ts",
+          1867
+        ]
+      ]
+    },
+    {
+      "name": "neighbours",
+      "file": "src/climb/neighbours.ts",
+      "start": 17,
+      "end": 143,
+      "ops": {
+        "group": 2,
+        "cyl": 2,
+        "bake": 2,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/main.ts",
+          114
+        ]
+      ]
+    },
+    {
+      "name": "build",
+      "file": "src/climb/scenery.ts",
+      "start": 84,
+      "end": 197,
+      "ops": {
+        "shade": 1,
+        "bake": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/main.ts",
+          102
+        ]
+      ]
+    },
+    {
+      "name": "water",
+      "file": "src/climb/scenery.ts",
+      "start": 200,
+      "end": 258,
+      "ops": {
+        "Mesh": 2,
+        "ball": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          132
+        ]
+      ]
+    },
+    {
+      "name": "lurkingShip",
+      "file": "src/climb/scenery.ts",
+      "start": 261,
+      "end": 293,
+      "ops": {
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          139
+        ]
+      ]
+    },
+    {
+      "name": "steps",
+      "file": "src/climb/scenery.ts",
+      "start": 297,
+      "end": 405,
+      "ops": {
+        "ball": 2,
+        "cyl": 2,
+        "group": 1,
+        "box": 4
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          142
+        ]
+      ]
+    },
+    {
+      "name": "growth",
+      "file": "src/climb/scenery.ts",
+      "start": 407,
+      "end": 606,
+      "ops": {
+        "cyl": 1,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          143
+        ]
+      ]
+    },
+    {
+      "name": "silverOlive",
+      "file": "src/climb/silver.ts",
+      "start": 28,
+      "end": 107,
+      "ops": {
+        "group": 2,
+        "stick": 6
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/harbour.ts",
+          275
+        ],
+        [
+          "src/climb/homestead.ts",
+          200
+        ],
+        [
+          "src/climb/town.ts",
+          202
+        ],
+        [
+          "src/climb/town.ts",
+          204
+        ],
+        [
+          "src/climb/upper.ts",
+          116
+        ],
+        [
+          "src/climb/upper.ts",
+          180
+        ],
+        [
+          "src/climb/upper.ts",
+          182
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          89
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          105
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          114
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          114
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          157
+        ]
+      ]
+    },
+    {
+      "name": "spray",
+      "file": "src/climb/silver.ts",
+      "start": 54,
+      "end": 86,
+      "ops": {
+        "ball": 1,
+        "faces": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/silver.ts",
+          101
+        ],
+        [
+          "src/climb/silver.ts",
+          102
+        ],
+        [
+          "src/climb/silver.ts",
+          105
+        ],
+        [
+          "src/climb/silver.ts",
+          106
+        ]
+      ]
+    },
+    {
+      "name": "tiled",
+      "file": "src/climb/tiles.ts",
+      "start": 5,
+      "end": 42,
+      "ops": {
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          162
+        ]
+      ]
+    },
+    {
+      "name": "house",
+      "file": "src/climb/town.ts",
+      "start": 51,
+      "end": 120,
+      "ops": {
+        "group": 3,
+        "box": 7,
+        "faces": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/town.ts",
+          277
+        ],
+        [
+          "src/climb/upper.ts",
+          71
+        ],
+        [
+          "src/climb/upper.ts",
+          202
+        ]
+      ]
+    },
+    {
+      "name": "dry",
+      "file": "src/climb/town.ts",
+      "start": 123,
+      "end": 152,
+      "ops": {
+        "box": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/town.ts",
+          250
+        ],
+        [
+          "src/climb/town.ts",
+          251
+        ],
+        [
+          "src/climb/upper.ts",
+          193
+        ]
+      ]
+    },
+    {
+      "name": "townside",
+      "file": "src/climb/town.ts",
+      "start": 154,
+      "end": 459,
+      "ops": {
+        "group": 2,
+        "box": 8,
+        "cyl": 2,
+        "stick": 1,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          150
+        ]
+      ]
+    },
+    {
+      "name": "post",
+      "file": "src/climb/town.ts",
+      "start": 252,
+      "end": 270,
+      "ops": {
+        "box": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/town.ts",
+          271
+        ],
+        [
+          "src/climb/town.ts",
+          272
+        ]
+      ]
+    },
+    {
+      "name": "upperTown",
+      "file": "src/climb/upper.ts",
+      "start": 69,
+      "end": 445,
+      "ops": {
+        "group": 11,
+        "box": 15,
+        "bake": 7,
+        "stick": 5,
+        "ball": 8,
+        "cyl": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          151
+        ]
+      ]
+    },
+    {
+      "name": "bush",
+      "file": "src/climb/wayside.ts",
+      "start": 41,
+      "end": 61,
+      "ops": {
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          72
+        ],
+        [
+          "src/climb/home.ts",
+          75
+        ],
+        [
+          "src/climb/scenery.ts",
+          502
+        ],
+        [
+          "src/climb/scenery.ts",
+          507
+        ],
+        [
+          "src/climb/scenery.ts",
+          546
+        ],
+        [
+          "src/climb/scenery.ts",
+          579
+        ],
+        [
+          "src/climb/town.ts",
+          211
+        ],
+        [
+          "src/climb/town.ts",
+          283
+        ],
+        [
+          "src/climb/upper.ts",
+          179
+        ],
+        [
+          "src/climb/upper.ts",
+          191
+        ],
+        [
+          "src/climb/wayside.ts",
+          137
+        ],
+        [
+          "src/climb/wayside.ts",
+          171
+        ],
+        [
+          "src/climb/wayside.ts",
+          325
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          88
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          105
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          105
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          112
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          114
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          158
+        ]
+      ]
+    },
+    {
+      "name": "blossoms",
+      "file": "src/climb/wayside.ts",
+      "start": 62,
+      "end": 86,
+      "ops": {
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/wayside.ts",
+          326
+        ]
+      ]
+    },
+    {
+      "name": "well",
+      "file": "src/climb/wayside.ts",
+      "start": 89,
+      "end": 157,
+      "ops": {
+        "group": 1,
+        "box": 2,
+        "cyl": 4,
+        "stick": 3,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/wayside.ts",
+          441
+        ]
+      ]
+    },
+    {
+      "name": "springSide",
+      "file": "src/climb/wayside.ts",
+      "start": 161,
+      "end": 225,
+      "ops": {
+        "stick": 1,
+        "Mesh": 2,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/wayside.ts",
+          444
+        ]
+      ]
+    },
+    {
+      "name": "camp",
+      "file": "src/climb/wayside.ts",
+      "start": 228,
+      "end": 264,
+      "ops": {
+        "group": 1,
+        "stick": 1,
+        "faces": 1,
+        "box": 1,
+        "cyl": 1,
+        "ball": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/wayside.ts",
+          442
+        ]
+      ]
+    },
+    {
+      "name": "household",
+      "file": "src/climb/wayside.ts",
+      "start": 267,
+      "end": 328,
+      "ops": {
+        "stick": 3,
+        "group": 1,
+        "box": 2,
+        "cyl": 2,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/wayside.ts",
+          443
+        ]
+      ]
+    },
+    {
+      "name": "goats",
+      "file": "src/climb/wayside.ts",
+      "start": 333,
+      "end": 374,
+      "ops": {
+        "group": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/wayside.ts",
+          444
+        ]
+      ]
+    },
+    {
+      "name": "birds",
+      "file": "src/climb/wayside.ts",
+      "start": 377,
+      "end": 438,
+      "ops": {
+        "group": 3,
+        "ball": 3,
+        "bake": 2,
+        "faces": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/wayside.ts",
+          444
+        ]
+      ]
+    },
+    {
+      "name": "evening",
+      "file": "src/lighting.ts",
+      "start": 18,
+      "end": 174,
+      "ops": {
+        "group": 1,
+        "cyl": 3,
+        "stick": 1,
+        "bake": 1,
+        "Mesh": 4
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/main.ts",
+          206
+        ]
+      ]
+    },
+    {
+      "name": "halo",
+      "file": "src/lighting.ts",
+      "start": 30,
+      "end": 43,
+      "ops": {
+        "Sprite": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/lighting.ts",
+          69
+        ],
+        [
+          "src/lighting.ts",
+          103
+        ],
+        [
+          "src/lighting.ts",
+          104
+        ],
+        [
+          "src/lighting.ts",
+          131
+        ]
+      ]
+    },
+    {
+      "name": "(module)",
+      "file": "src/main.ts",
+      "start": 1,
+      "end": 2332,
+      "ops": {
+        "bake": 1,
+        "Mesh": 1
+      },
+      "scope": "Other source",
+      "uses": []
+    },
+    {
+      "name": "human",
+      "file": "src/people/actors.ts",
+      "start": 17,
+      "end": 528,
+      "ops": {
+        "group": 11,
+        "cyl": 19,
+        "ball": 37,
+        "box": 2,
+        "faces": 1,
+        "stick": 16,
+        "bake": 7,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/court.ts",
+          248
+        ],
+        [
+          "src/climb/farmday.ts",
+          132
+        ],
+        [
+          "src/climb/fireside.ts",
+          152
+        ],
+        [
+          "src/climb/fireside.ts",
+          153
+        ],
+        [
+          "src/climb/fireside.ts",
+          154
+        ],
+        [
+          "src/climb/main.ts",
+          104
+        ],
+        [
+          "src/climb/main.ts",
+          105
+        ],
+        [
+          "src/climb/main.ts",
+          107
+        ],
+        [
+          "src/climb/main.ts",
+          107
+        ],
+        [
+          "src/climb/main.ts",
+          108
+        ],
+        [
+          "src/climb/main.ts",
+          110
+        ],
+        [
+          "src/climb/main.ts",
+          111
+        ],
+        [
+          "src/climb/main.ts",
+          113
+        ],
+        [
+          "src/climb/neighbours.ts",
+          19
+        ],
+        [
+          "src/climb/neighbours.ts",
+          31
+        ],
+        [
+          "src/climb/scenery.ts",
+          272
+        ],
+        [
+          "src/climb/telemachus.ts",
+          130
+        ],
+        [
+          "src/climb/town.ts",
+          227
+        ],
+        [
+          "src/climb/town.ts",
+          286
+        ],
+        [
+          "src/climb/town.ts",
+          287
+        ],
+        [
+          "src/climb/town.ts",
+          288
+        ],
+        [
+          "src/climb/upper.ts",
+          288
+        ],
+        [
+          "src/climb/upper.ts",
+          308
+        ],
+        [
+          "src/climb/upper.ts",
+          309
+        ],
+        [
+          "src/main.ts",
+          166
+        ],
+        [
+          "src/main.ts",
+          167
+        ],
+        [
+          "src/main.ts",
+          168
+        ],
+        [
+          "src/people/routines.ts",
+          44
+        ],
+        [
+          "src/people/routines.ts",
+          52
+        ],
+        [
+          "src/people/routines.ts",
+          54
+        ],
+        [
+          "src/people/routines.ts",
+          55
+        ],
+        [
+          "src/story/assembly.ts",
+          10
+        ],
+        [
+          "src/story/assembly.ts",
+          11
+        ],
+        [
+          "src/story/assembly.ts",
+          12
+        ],
+        [
+          "src/story/assembly.ts",
+          13
+        ],
+        [
+          "src/story/assembly.ts",
+          14
+        ],
+        [
+          "src/story/assembly.ts",
+          15
+        ],
+        [
+          "src/story/assembly.ts",
+          16
+        ],
+        [
+          "src/story/assembly.ts",
+          17
+        ],
+        [
+          "src/story/court.ts",
+          486
+        ],
+        [
+          "src/story/court.ts",
+          487
+        ],
+        [
+          "src/story/court.ts",
+          488
+        ],
+        [
+          "src/story/court.ts",
+          489
+        ],
+        [
+          "src/story/court.ts",
+          490
+        ],
+        [
+          "src/story/court.ts",
+          491
+        ],
+        [
+          "src/story/court.ts",
+          492
+        ],
+        [
+          "src/story/court.ts",
+          493
+        ],
+        [
+          "src/story/court.ts",
+          494
+        ],
+        [
+          "src/story/hearth.ts",
+          367
+        ],
+        [
+          "src/story/hearth.ts",
+          368
+        ],
+        [
+          "src/story/hearth.ts",
+          369
+        ],
+        [
+          "src/story/hearth.ts",
+          370
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          251
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          256
+        ],
+        [
+          "src/world/square.ts",
+          439
+        ],
+        [
+          "src/world/square.ts",
+          440
+        ],
+        [
+          "src/world/square.ts",
+          441
+        ],
+        [
+          "src/world/square.ts",
+          442
+        ],
+        [
+          "src/world/square.ts",
+          443
+        ],
+        [
+          "src/world/square.ts",
+          444
+        ],
+        [
+          "src/world/yard.ts",
+          516
+        ],
+        [
+          "src/world/yard.ts",
+          517
+        ],
+        [
+          "src/world/yard.ts",
+          518
+        ],
+        [
+          "src/world/yard.ts",
+          519
+        ],
+        [
+          "src/world/yard.ts",
+          520
+        ],
+        [
+          "src/world/yard.ts",
+          521
+        ],
+        [
+          "src/world/yard.ts",
+          522
+        ],
+        [
+          "src/world/yard.ts",
+          523
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          47
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          228
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          229
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          231
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          238
+        ],
+        [
+          "demo/src/world/yard.ts",
+          522
+        ],
+        [
+          "demo/src/world/yard.ts",
+          523
+        ],
+        [
+          "demo/src/world/yard.ts",
+          524
+        ],
+        [
+          "demo/src/world/yard.ts",
+          525
+        ],
+        [
+          "demo/src/world/yard.ts",
+          526
+        ],
+        [
+          "demo/src/world/yard.ts",
+          527
+        ],
+        [
+          "demo/src/world/yard.ts",
+          528
+        ],
+        [
+          "demo/src/world/yard.ts",
+          529
+        ]
+      ]
+    },
+    {
+      "name": "pigs",
+      "file": "src/people/actors.ts",
+      "start": 529,
+      "end": 574,
+      "ops": {
+        "group": 3,
+        "ball": 6,
+        "cyl": 2,
+        "bake": 2,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          118
+        ],
+        [
+          "src/climb/scenery.ts",
+          134
+        ],
+        [
+          "src/main.ts",
+          169
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          53
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          84
+        ]
+      ]
+    },
+    {
+      "name": "wildlife",
+      "file": "src/people/actors.ts",
+      "start": 577,
+      "end": 657,
+      "ops": {
+        "group": 5,
+        "ball": 4,
+        "bake": 3,
+        "stick": 1,
+        "faces": 2,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          109
+        ],
+        [
+          "src/main.ts",
+          170
+        ]
+      ]
+    },
+    {
+      "name": "footsteps",
+      "file": "src/people/actors.ts",
+      "start": 660,
+      "end": 698,
+      "ops": {
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/main.ts",
+          204
+        ]
+      ]
+    },
+    {
+      "name": "athena",
+      "file": "src/people/athena.ts",
+      "start": 16,
+      "end": 156,
+      "ops": {
+        "group": 4,
+        "shade": 1,
+        "cyl": 6,
+        "stick": 5,
+        "ball": 24,
+        "bake": 1,
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/main.ts",
+          109
+        ],
+        [
+          "src/climb/main.ts",
+          404
+        ],
+        [
+          "src/main.ts",
+          207
+        ]
+      ]
+    },
+    {
+      "name": "dog",
+      "file": "src/people/hounds.ts",
+      "start": 12,
+      "end": 137,
+      "ops": {
+        "group": 8,
+        "ball": 14,
+        "stick": 6,
+        "bake": 3,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/people/hounds.ts",
+          138
+        ]
+      ]
+    },
+    {
+      "name": "oldHound",
+      "file": "src/people/oldHound.ts",
+      "start": 6,
+      "end": 83,
+      "ops": {
+        "group": 7,
+        "ball": 14,
+        "stick": 4,
+        "bake": 6,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/upper.ts",
+          324
+        ],
+        [
+          "src/story/court.ts",
+          484
+        ]
+      ]
+    },
+    {
+      "name": "prepare",
+      "file": "src/render.ts",
+      "start": 35,
+      "end": 179,
+      "ops": {
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/main.ts",
+          165
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          28
+        ]
+      ]
+    },
+    {
+      "name": "makeAssembly",
+      "file": "src/story/assembly.ts",
+      "start": 7,
+      "end": 139,
+      "ops": {
+        "group": 2,
+        "Mesh": 1,
+        "box": 6,
+        "bake": 1
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/main.ts",
+          696
+        ]
+      ]
+    },
+    {
+      "name": "terraces",
+      "file": "src/story/court.ts",
+      "start": 32,
+      "end": 124,
+      "ops": {
+        "box": 4,
+        "ball": 5,
+        "cyl": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/story/court.ts",
+          130
+        ]
+      ]
+    },
+    {
+      "name": "build",
+      "file": "src/story/court.ts",
+      "start": 128,
+      "end": 479,
+      "ops": {
+        "group": 4,
+        "box": 19,
+        "cyl": 8,
+        "shade": 2,
+        "ball": 6,
+        "stick": 1,
+        "bake": 3
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/court.ts",
+          135
+        ],
+        [
+          "src/story/court.ts",
+          483
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          118
+        ]
+      ]
+    },
+    {
+      "name": "wall",
+      "file": "src/story/court.ts",
+      "start": 144,
+      "end": 159,
+      "ops": {
+        "box": 3
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/story/court.ts",
+          176
+        ],
+        [
+          "src/story/court.ts",
+          206
+        ],
+        [
+          "src/story/court.ts",
+          309
+        ]
+      ]
+    },
+    {
+      "name": "column",
+      "file": "src/story/court.ts",
+      "start": 160,
+      "end": 174,
+      "ops": {
+        "group": 1,
+        "box": 2,
+        "cyl": 2,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/story/court.ts",
+          193
+        ],
+        [
+          "src/story/court.ts",
+          198
+        ],
+        [
+          "src/story/court.ts",
+          219
+        ]
+      ]
+    },
+    {
+      "name": "rosette",
+      "file": "src/story/court.ts",
+      "start": 241,
+      "end": 271,
+      "ops": {
+        "group": 1,
+        "cyl": 2,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/story/court.ts",
+          272
+        ],
+        [
+          "src/story/court.ts",
+          273
+        ]
+      ]
+    },
+    {
+      "name": "makeCourt",
+      "file": "src/story/court.ts",
+      "start": 481,
+      "end": 659,
+      "ops": {
+        "group": 3,
+        "ball": 1,
+        "stick": 3,
+        "bake": 3,
+        "box": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/main.ts",
+          213
+        ]
+      ]
+    },
+    {
+      "name": "riches",
+      "file": "src/story/gifts.ts",
+      "start": 25,
+      "end": 37,
+      "ops": {
+        "box": 5,
+        "cyl": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/story/gifts.ts",
+          100
+        ]
+      ]
+    },
+    {
+      "name": "cup",
+      "file": "src/story/gifts.ts",
+      "start": 39,
+      "end": 49,
+      "ops": {
+        "cyl": 4,
+        "stick": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/court.ts",
+          388
+        ],
+        [
+          "src/story/gifts.ts",
+          33
+        ],
+        [
+          "src/story/gifts.ts",
+          34
+        ]
+      ]
+    },
+    {
+      "name": "tripod",
+      "file": "src/story/gifts.ts",
+      "start": 52,
+      "end": 73,
+      "ops": {
+        "group": 1,
+        "stick": 3,
+        "cyl": 3,
+        "bake": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/story/gifts.ts",
+          104
+        ],
+        [
+          "src/story/gifts.ts",
+          105
+        ]
+      ]
+    },
+    {
+      "name": "offering",
+      "file": "src/story/gifts.ts",
+      "start": 75,
+      "end": 142,
+      "ops": {
+        "group": 4,
+        "ball": 4,
+        "bake": 3,
+        "box": 3,
+        "shade": 1,
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          99
+        ],
+        [
+          "src/main.ts",
+          210
+        ]
+      ]
+    },
+    {
+      "name": "terrace",
+      "file": "src/story/hearth.ts",
+      "start": 30,
+      "end": 146,
+      "ops": {
+        "box": 4,
+        "ball": 6
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/story/hearth.ts",
+          149
+        ]
+      ]
+    },
+    {
+      "name": "outlook",
+      "file": "src/story/hearth.ts",
+      "start": 148,
+      "end": 174,
+      "ops": {
+        "group": 1,
+        "box": 3
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/story/hearth.ts",
+          178
+        ]
+      ]
+    },
+    {
+      "name": "interior",
+      "file": "src/story/hearth.ts",
+      "start": 176,
+      "end": 362,
+      "ops": {
+        "group": 8,
+        "box": 26,
+        "cyl": 10,
+        "shade": 1,
+        "stick": 3,
+        "ball": 9,
+        "bake": 3
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/story/hearth.ts",
+          366
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          120
+        ]
+      ]
+    },
+    {
+      "name": "makeHearth",
+      "file": "src/story/hearth.ts",
+      "start": 364,
+      "end": 480,
+      "ops": {
+        "group": 3,
+        "cyl": 4,
+        "ball": 2,
+        "bake": 3
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/main.ts",
+          715
+        ]
+      ]
+    },
+    {
+      "name": "homecoming",
+      "file": "src/story/return.ts",
+      "start": 17,
+      "end": 145,
+      "ops": {
+        "group": 5,
+        "faces": 3,
+        "stick": 9,
+        "box": 2,
+        "ball": 14,
+        "shade": 1,
+        "bake": 3
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          263
+        ],
+        [
+          "src/climb/telemachus.ts",
+          29
+        ],
+        [
+          "src/main.ts",
+          208
+        ]
+      ]
+    },
+    {
+      "name": "wellTerrace",
+      "file": "src/story/well.ts",
+      "start": 18,
+      "end": 166,
+      "ops": {
+        "group": 2,
+        "box": 4,
+        "cyl": 6,
+        "ball": 4,
+        "shade": 1,
+        "stick": 5
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/main.ts",
+          162
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          23
+        ]
+      ]
+    },
+    {
+      "name": "(module)",
+      "file": "src/ui/hillStudy.ts",
+      "start": 1,
+      "end": 569,
+      "ops": {
+        "group": 2,
+        "box": 8,
+        "ball": 1,
+        "bake": 1
+      },
+      "scope": "Other source",
+      "uses": []
+    },
+    {
+      "name": "(module)",
+      "file": "src/ui/roofStudy.ts",
+      "start": 1,
+      "end": 139,
+      "ops": {
+        "group": 1,
+        "bake": 2
+      },
+      "scope": "Other source",
+      "uses": []
+    },
+    {
+      "name": "(module)",
+      "file": "src/world/art.ts",
+      "start": 1,
+      "end": 201,
+      "ops": {
+        "group": 2
+      },
+      "scope": "Main graph",
+      "uses": []
+    },
+    {
+      "name": "shape",
+      "file": "src/world/art.ts",
+      "start": 38,
+      "end": 57,
+      "ops": {
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/world/art.ts",
+          68
+        ],
+        [
+          "src/world/art.ts",
+          80
+        ],
+        [
+          "src/world/art.ts",
+          94
+        ],
+        [
+          "src/world/art.ts",
+          115
+        ]
+      ]
+    },
+    {
+      "name": "stick",
+      "file": "src/world/art.ts",
+      "start": 96,
+      "end": 111,
+      "ops": {
+        "cyl": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/court.ts",
+          307
+        ],
+        [
+          "src/climb/court.ts",
+          308
+        ],
+        [
+          "src/climb/court.ts",
+          310
+        ],
+        [
+          "src/climb/cove.ts",
+          233
+        ],
+        [
+          "src/climb/cove.ts",
+          265
+        ],
+        [
+          "src/climb/cove.ts",
+          266
+        ],
+        [
+          "src/climb/cove.ts",
+          271
+        ],
+        [
+          "src/climb/cove.ts",
+          281
+        ],
+        [
+          "src/climb/harbour.ts",
+          285
+        ],
+        [
+          "src/climb/homestead.ts",
+          131
+        ],
+        [
+          "src/climb/homestead.ts",
+          143
+        ],
+        [
+          "src/climb/homestead.ts",
+          168
+        ],
+        [
+          "src/climb/homestead.ts",
+          179
+        ],
+        [
+          "src/climb/homestead.ts",
+          262
+        ],
+        [
+          "src/climb/homestead.ts",
+          317
+        ],
+        [
+          "src/climb/homestead.ts",
+          327
+        ],
+        [
+          "src/climb/silver.ts",
+          40
+        ],
+        [
+          "src/climb/silver.ts",
+          41
+        ],
+        [
+          "src/climb/silver.ts",
+          44
+        ],
+        [
+          "src/climb/silver.ts",
+          99
+        ],
+        [
+          "src/climb/silver.ts",
+          100
+        ],
+        [
+          "src/climb/silver.ts",
+          104
+        ],
+        [
+          "src/climb/town.ts",
+          191
+        ],
+        [
+          "src/climb/upper.ts",
+          100
+        ],
+        [
+          "src/climb/upper.ts",
+          101
+        ],
+        [
+          "src/climb/upper.ts",
+          104
+        ],
+        [
+          "src/climb/upper.ts",
+          141
+        ],
+        [
+          "src/climb/upper.ts",
+          246
+        ],
+        [
+          "src/climb/wayside.ts",
+          110
+        ],
+        [
+          "src/climb/wayside.ts",
+          111
+        ],
+        [
+          "src/climb/wayside.ts",
+          113
+        ],
+        [
+          "src/climb/wayside.ts",
+          177
+        ],
+        [
+          "src/climb/wayside.ts",
+          240
+        ],
+        [
+          "src/climb/wayside.ts",
+          272
+        ],
+        [
+          "src/climb/wayside.ts",
+          284
+        ],
+        [
+          "src/climb/wayside.ts",
+          285
+        ],
+        [
+          "src/lighting.ts",
+          61
+        ],
+        [
+          "src/people/actors.ts",
+          119
+        ],
+        [
+          "src/people/actors.ts",
+          123
+        ],
+        [
+          "src/people/actors.ts",
+          146
+        ],
+        [
+          "src/people/actors.ts",
+          147
+        ],
+        [
+          "src/people/actors.ts",
+          156
+        ],
+        [
+          "src/people/actors.ts",
+          172
+        ],
+        [
+          "src/people/actors.ts",
+          178
+        ],
+        [
+          "src/people/actors.ts",
+          186
+        ],
+        [
+          "src/people/actors.ts",
+          194
+        ],
+        [
+          "src/people/actors.ts",
+          202
+        ],
+        [
+          "src/people/actors.ts",
+          203
+        ],
+        [
+          "src/people/actors.ts",
+          204
+        ],
+        [
+          "src/people/actors.ts",
+          444
+        ],
+        [
+          "src/people/actors.ts",
+          308
+        ],
+        [
+          "src/people/actors.ts",
+          454
+        ],
+        [
+          "src/people/actors.ts",
+          455
+        ],
+        [
+          "src/people/actors.ts",
+          618
+        ],
+        [
+          "src/people/athena.ts",
+          33
+        ],
+        [
+          "src/people/athena.ts",
+          45
+        ],
+        [
+          "src/people/athena.ts",
+          48
+        ],
+        [
+          "src/people/athena.ts",
+          56
+        ],
+        [
+          "src/people/athena.ts",
+          66
+        ],
+        [
+          "src/people/hounds.ts",
+          27
+        ],
+        [
+          "src/people/hounds.ts",
+          45
+        ],
+        [
+          "src/people/hounds.ts",
+          46
+        ],
+        [
+          "src/people/hounds.ts",
+          52
+        ],
+        [
+          "src/people/hounds.ts",
+          53
+        ],
+        [
+          "src/people/hounds.ts",
+          54
+        ],
+        [
+          "src/people/oldHound.ts",
+          24
+        ],
+        [
+          "src/people/oldHound.ts",
+          36
+        ],
+        [
+          "src/people/oldHound.ts",
+          60
+        ],
+        [
+          "src/people/oldHound.ts",
+          61
+        ],
+        [
+          "src/story/court.ts",
+          322
+        ],
+        [
+          "src/story/court.ts",
+          499
+        ],
+        [
+          "src/story/court.ts",
+          500
+        ],
+        [
+          "src/story/court.ts",
+          502
+        ],
+        [
+          "src/story/gifts.ts",
+          46
+        ],
+        [
+          "src/story/gifts.ts",
+          47
+        ],
+        [
+          "src/story/gifts.ts",
+          56
+        ],
+        [
+          "src/story/gifts.ts",
+          68
+        ],
+        [
+          "src/story/gifts.ts",
+          69
+        ],
+        [
+          "src/story/hearth.ts",
+          223
+        ],
+        [
+          "src/story/hearth.ts",
+          231
+        ],
+        [
+          "src/story/hearth.ts",
+          312
+        ],
+        [
+          "src/story/return.ts",
+          40
+        ],
+        [
+          "src/story/return.ts",
+          52
+        ],
+        [
+          "src/story/return.ts",
+          54
+        ],
+        [
+          "src/story/return.ts",
+          55
+        ],
+        [
+          "src/story/return.ts",
+          59
+        ],
+        [
+          "src/story/return.ts",
+          86
+        ],
+        [
+          "src/story/return.ts",
+          107
+        ],
+        [
+          "src/story/return.ts",
+          120
+        ],
+        [
+          "src/story/return.ts",
+          122
+        ],
+        [
+          "src/story/well.ts",
+          123
+        ],
+        [
+          "src/story/well.ts",
+          125
+        ],
+        [
+          "src/story/well.ts",
+          132
+        ],
+        [
+          "src/story/well.ts",
+          133
+        ],
+        [
+          "src/story/well.ts",
+          134
+        ],
+        [
+          "src/world/olive.ts",
+          91
+        ],
+        [
+          "src/world/olive.ts",
+          93
+        ],
+        [
+          "src/world/olive.ts",
+          118
+        ],
+        [
+          "src/world/olive.ts",
+          119
+        ],
+        [
+          "src/world/props.ts",
+          29
+        ],
+        [
+          "src/world/props.ts",
+          76
+        ],
+        [
+          "src/world/scenery.ts",
+          47
+        ],
+        [
+          "src/world/scenery.ts",
+          95
+        ],
+        [
+          "src/world/scenery.ts",
+          261
+        ],
+        [
+          "src/world/scenery.ts",
+          262
+        ],
+        [
+          "src/world/scenery.ts",
+          318
+        ],
+        [
+          "src/world/scenery.ts",
+          330
+        ],
+        [
+          "src/world/scenery.ts",
+          374
+        ],
+        [
+          "src/world/scenery.ts",
+          491
+        ],
+        [
+          "src/world/scenery.ts",
+          501
+        ],
+        [
+          "src/world/scenery.ts",
+          503
+        ],
+        [
+          "src/world/scenery.ts",
+          505
+        ],
+        [
+          "src/world/scenery.ts",
+          506
+        ],
+        [
+          "src/world/scenery.ts",
+          510
+        ],
+        [
+          "src/world/scenery.ts",
+          511
+        ],
+        [
+          "src/world/scenery.ts",
+          526
+        ],
+        [
+          "src/world/square.ts",
+          209
+        ],
+        [
+          "src/world/square.ts",
+          333
+        ],
+        [
+          "src/world/square.ts",
+          378
+        ],
+        [
+          "src/world/square.ts",
+          384
+        ],
+        [
+          "src/world/square.ts",
+          392
+        ],
+        [
+          "src/world/square.ts",
+          400
+        ],
+        [
+          "src/world/thatch.ts",
+          60
+        ],
+        [
+          "src/world/thatch.ts",
+          77
+        ],
+        [
+          "src/world/thatch.ts",
+          90
+        ],
+        [
+          "src/world/thatch.ts",
+          105
+        ],
+        [
+          "src/world/thatch.ts",
+          111
+        ],
+        [
+          "src/world/thatch.ts",
+          116
+        ],
+        [
+          "src/world/thatch.ts",
+          130
+        ],
+        [
+          "src/world/thatch.ts",
+          157
+        ],
+        [
+          "src/world/thatch.ts",
+          172
+        ],
+        [
+          "src/world/yard.ts",
+          86
+        ],
+        [
+          "src/world/yard.ts",
+          364
+        ],
+        [
+          "src/world/yard.ts",
+          373
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          63
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          81
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          81
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          135
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          151
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          275
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          284
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          285
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          285
+        ],
+        [
+          "demo/src/world/yard.ts",
+          86
+        ],
+        [
+          "demo/src/world/yard.ts",
+          365
+        ],
+        [
+          "demo/src/world/yard.ts",
+          374
+        ]
+      ]
+    },
+    {
+      "name": "bake",
+      "file": "src/world/art.ts",
+      "start": 118,
+      "end": 146,
+      "ops": {
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/court.ts",
+          311
+        ],
+        [
+          "src/climb/court.ts",
+          326
+        ],
+        [
+          "src/climb/court.ts",
+          363
+        ],
+        [
+          "src/climb/court.ts",
+          367
+        ],
+        [
+          "src/climb/court.ts",
+          372
+        ],
+        [
+          "src/climb/court.ts",
+          381
+        ],
+        [
+          "src/climb/court.ts",
+          389
+        ],
+        [
+          "src/climb/farmday.ts",
+          160
+        ],
+        [
+          "src/climb/fireside.ts",
+          106
+        ],
+        [
+          "src/climb/fireside.ts",
+          116
+        ],
+        [
+          "src/climb/fireside.ts",
+          137
+        ],
+        [
+          "src/climb/fireside.ts",
+          150
+        ],
+        [
+          "src/climb/fireside.ts",
+          162
+        ],
+        [
+          "src/climb/harbour.ts",
+          185
+        ],
+        [
+          "src/climb/harbour.ts",
+          238
+        ],
+        [
+          "src/climb/herd.ts",
+          34
+        ],
+        [
+          "src/climb/main.ts",
+          139
+        ],
+        [
+          "src/climb/main.ts",
+          149
+        ],
+        [
+          "src/climb/neighbours.ts",
+          26
+        ],
+        [
+          "src/climb/neighbours.ts",
+          38
+        ],
+        [
+          "src/climb/scenery.ts",
+          153
+        ],
+        [
+          "src/climb/upper.ts",
+          87
+        ],
+        [
+          "src/climb/upper.ts",
+          111
+        ],
+        [
+          "src/climb/upper.ts",
+          149
+        ],
+        [
+          "src/climb/upper.ts",
+          168
+        ],
+        [
+          "src/climb/upper.ts",
+          258
+        ],
+        [
+          "src/climb/upper.ts",
+          281
+        ],
+        [
+          "src/climb/upper.ts",
+          314
+        ],
+        [
+          "src/climb/wayside.ts",
+          394
+        ],
+        [
+          "src/climb/wayside.ts",
+          402
+        ],
+        [
+          "src/lighting.ts",
+          62
+        ],
+        [
+          "src/main.ts",
+          163
+        ],
+        [
+          "src/people/actors.ts",
+          133
+        ],
+        [
+          "src/people/actors.ts",
+          143
+        ],
+        [
+          "src/people/actors.ts",
+          175
+        ],
+        [
+          "src/people/actors.ts",
+          206
+        ],
+        [
+          "src/people/actors.ts",
+          457
+        ],
+        [
+          "src/people/actors.ts",
+          458
+        ],
+        [
+          "src/people/actors.ts",
+          459
+        ],
+        [
+          "src/people/actors.ts",
+          562
+        ],
+        [
+          "src/people/actors.ts",
+          563
+        ],
+        [
+          "src/people/actors.ts",
+          599
+        ],
+        [
+          "src/people/actors.ts",
+          619
+        ],
+        [
+          "src/people/actors.ts",
+          639
+        ],
+        [
+          "src/people/athena.ts",
+          112
+        ],
+        [
+          "src/people/hounds.ts",
+          41
+        ],
+        [
+          "src/people/hounds.ts",
+          48
+        ],
+        [
+          "src/people/hounds.ts",
+          55
+        ],
+        [
+          "src/people/oldHound.ts",
+          39
+        ],
+        [
+          "src/people/oldHound.ts",
+          47
+        ],
+        [
+          "src/people/oldHound.ts",
+          52
+        ],
+        [
+          "src/people/oldHound.ts",
+          57
+        ],
+        [
+          "src/people/oldHound.ts",
+          62
+        ],
+        [
+          "src/people/oldHound.ts",
+          63
+        ],
+        [
+          "src/story/assembly.ts",
+          46
+        ],
+        [
+          "src/story/court.ts",
+          429
+        ],
+        [
+          "src/story/court.ts",
+          446
+        ],
+        [
+          "src/story/court.ts",
+          461
+        ],
+        [
+          "src/story/court.ts",
+          503
+        ],
+        [
+          "src/story/court.ts",
+          506
+        ],
+        [
+          "src/story/court.ts",
+          512
+        ],
+        [
+          "src/story/gifts.ts",
+          71
+        ],
+        [
+          "src/story/gifts.ts",
+          91
+        ],
+        [
+          "src/story/gifts.ts",
+          94
+        ],
+        [
+          "src/story/gifts.ts",
+          102
+        ],
+        [
+          "src/story/hearth.ts",
+          338
+        ],
+        [
+          "src/story/hearth.ts",
+          345
+        ],
+        [
+          "src/story/hearth.ts",
+          350
+        ],
+        [
+          "src/story/hearth.ts",
+          377
+        ],
+        [
+          "src/story/hearth.ts",
+          380
+        ],
+        [
+          "src/story/hearth.ts",
+          394
+        ],
+        [
+          "src/story/return.ts",
+          124
+        ],
+        [
+          "src/story/return.ts",
+          125
+        ],
+        [
+          "src/story/return.ts",
+          127
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          230
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          24
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          26
+        ],
+        [
+          "src/world/art.ts",
+          161
+        ],
+        [
+          "src/world/island.ts",
+          201
+        ],
+        [
+          "src/world/props.ts",
+          22
+        ],
+        [
+          "src/world/props.ts",
+          53
+        ],
+        [
+          "src/world/props.ts",
+          69
+        ],
+        [
+          "src/world/props.ts",
+          84
+        ],
+        [
+          "src/world/props.ts",
+          88
+        ],
+        [
+          "src/world/props.ts",
+          101
+        ],
+        [
+          "src/world/props.ts",
+          114
+        ],
+        [
+          "src/world/square.ts",
+          412
+        ],
+        [
+          "src/world/square.ts",
+          416
+        ],
+        [
+          "src/world/square.ts",
+          448
+        ],
+        [
+          "src/world/square.ts",
+          454
+        ],
+        [
+          "src/world/yard.ts",
+          328
+        ],
+        [
+          "src/world/yard.ts",
+          336
+        ],
+        [
+          "src/world/yard.ts",
+          375
+        ],
+        [
+          "src/world/yard.ts",
+          382
+        ],
+        [
+          "src/world/yard.ts",
+          465
+        ],
+        [
+          "src/world/yard.ts",
+          481
+        ],
+        [
+          "src/world/yard.ts",
+          514
+        ],
+        [
+          "src/world/yard.ts",
+          538
+        ],
+        [
+          "src/world/yard.ts",
+          542
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          160
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          160
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          230
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          242
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          275
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          284
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          285
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          286
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          287
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          288
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          289
+        ],
+        [
+          "demo/src/world/yard.ts",
+          328
+        ],
+        [
+          "demo/src/world/yard.ts",
+          336
+        ],
+        [
+          "demo/src/world/yard.ts",
+          376
+        ],
+        [
+          "demo/src/world/yard.ts",
+          383
+        ],
+        [
+          "demo/src/world/yard.ts",
+          471
+        ],
+        [
+          "demo/src/world/yard.ts",
+          487
+        ],
+        [
+          "demo/src/world/yard.ts",
+          520
+        ],
+        [
+          "demo/src/world/yard.ts",
+          544
+        ],
+        [
+          "demo/src/world/yard.ts",
+          548
+        ]
+      ]
+    },
+    {
+      "name": "breeze",
+      "file": "src/world/art.ts",
+      "start": 148,
+      "end": 162,
+      "ops": {
+        "bake": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          154
+        ],
+        [
+          "src/main.ts",
+          164
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          231
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          25
+        ]
+      ]
+    },
+    {
+      "name": "shade",
+      "file": "src/world/art.ts",
+      "start": 175,
+      "end": 200,
+      "ops": {
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          139
+        ],
+        [
+          "src/climb/cove.ts",
+          172
+        ],
+        [
+          "src/climb/cove.ts",
+          183
+        ],
+        [
+          "src/climb/herd.ts",
+          46
+        ],
+        [
+          "src/climb/herd.ts",
+          103
+        ],
+        [
+          "src/climb/scenery.ts",
+          92
+        ],
+        [
+          "src/people/actors.ts",
+          460
+        ],
+        [
+          "src/people/actors.ts",
+          564
+        ],
+        [
+          "src/people/actors.ts",
+          642
+        ],
+        [
+          "src/people/actors.ts",
+          662
+        ],
+        [
+          "src/people/athena.ts",
+          26
+        ],
+        [
+          "src/people/hounds.ts",
+          56
+        ],
+        [
+          "src/people/oldHound.ts",
+          64
+        ],
+        [
+          "src/story/court.ts",
+          173
+        ],
+        [
+          "src/story/court.ts",
+          287
+        ],
+        [
+          "src/story/court.ts",
+          402
+        ],
+        [
+          "src/story/gifts.ts",
+          108
+        ],
+        [
+          "src/story/hearth.ts",
+          201
+        ],
+        [
+          "src/story/return.ts",
+          101
+        ],
+        [
+          "src/story/well.ts",
+          101
+        ],
+        [
+          "src/world/island.ts",
+          269
+        ],
+        [
+          "src/world/island.ts",
+          317
+        ],
+        [
+          "src/world/scenery.ts",
+          46
+        ],
+        [
+          "src/world/scenery.ts",
+          172
+        ],
+        [
+          "src/world/scenery.ts",
+          283
+        ],
+        [
+          "src/world/scenery.ts",
+          474
+        ],
+        [
+          "src/world/scenery.ts",
+          529
+        ],
+        [
+          "src/world/square.ts",
+          84
+        ],
+        [
+          "src/world/square.ts",
+          417
+        ],
+        [
+          "src/world/yard.ts",
+          108
+        ],
+        [
+          "src/world/yard.ts",
+          385
+        ],
+        [
+          "demo/src/world/yard.ts",
+          108
+        ],
+        [
+          "demo/src/world/yard.ts",
+          391
+        ]
+      ]
+    },
+    {
+      "name": "carve",
+      "file": "src/world/hill.ts",
+      "start": 182,
+      "end": 310,
+      "ops": {
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/land.ts",
+          538
+        ],
+        [
+          "src/world/hill.ts",
+          138
+        ]
+      ]
+    },
+    {
+      "name": "water",
+      "file": "src/world/island.ts",
+      "start": 124,
+      "end": 179,
+      "ops": {
+        "Mesh": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/world/hill.ts",
+          151
+        ],
+        [
+          "src/world/island.ts",
+          181
+        ]
+      ]
+    },
+    {
+      "name": "terrain",
+      "file": "src/world/island.ts",
+      "start": 180,
+      "end": 321,
+      "ops": {
+        "group": 3,
+        "faces": 1,
+        "bake": 1,
+        "box": 4,
+        "ball": 3,
+        "shade": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/main.ts",
+          157
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          16
+        ]
+      ]
+    },
+    {
+      "name": "moved",
+      "file": "src/world/moved.ts",
+      "start": 4,
+      "end": 21,
+      "ops": {
+        "group": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          90
+        ],
+        [
+          "src/climb/scenery.ts",
+          96
+        ],
+        [
+          "src/climb/scenery.ts",
+          113
+        ],
+        [
+          "src/climb/scenery.ts",
+          133
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          47
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          50
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          118
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          120
+        ]
+      ]
+    },
+    {
+      "name": "olive",
+      "file": "src/world/olive.ts",
+      "start": 35,
+      "end": 182,
+      "ops": {
+        "group": 2,
+        "faces": 1,
+        "ball": 6,
+        "stick": 4
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          50
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          205
+        ],
+        [
+          "src/world/scenery.ts",
+          171
+        ]
+      ]
+    },
+    {
+      "name": "loaf",
+      "file": "src/world/props.ts",
+      "start": 6,
+      "end": 24,
+      "ops": {
+        "group": 1,
+        "ball": 2,
+        "box": 1,
+        "bake": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/people/routines.ts",
+          58
+        ],
+        [
+          "src/world/props.ts",
+          54
+        ]
+      ]
+    },
+    {
+      "name": "farmProps",
+      "file": "src/world/props.ts",
+      "start": 25,
+      "end": 132,
+      "ops": {
+        "group": 6,
+        "stick": 2,
+        "box": 9,
+        "cyl": 4,
+        "bake": 6,
+        "ball": 3
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          116
+        ],
+        [
+          "src/main.ts",
+          211
+        ]
+      ]
+    },
+    {
+      "name": "cypress",
+      "file": "src/world/scenery.ts",
+      "start": 44,
+      "end": 62,
+      "ops": {
+        "shade": 1,
+        "stick": 1,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          59
+        ],
+        [
+          "src/climb/home.ts",
+          57
+        ],
+        [
+          "src/climb/scenery.ts",
+          589
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          211
+        ],
+        [
+          "src/world/scenery.ts",
+          192
+        ],
+        [
+          "src/world/scenery.ts",
+          196
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          120
+        ]
+      ]
+    },
+    {
+      "name": "tuft",
+      "file": "src/world/scenery.ts",
+      "start": 63,
+      "end": 84,
+      "ops": {
+        "faces": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          81
+        ],
+        [
+          "src/climb/scenery.ts",
+          557
+        ],
+        [
+          "src/climb/scenery.ts",
+          604
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          228
+        ],
+        [
+          "src/world/scenery.ts",
+          213
+        ],
+        [
+          "src/world/scenery.ts",
+          219
+        ],
+        [
+          "src/world/scenery.ts",
+          247
+        ]
+      ]
+    },
+    {
+      "name": "bloom",
+      "file": "src/world/scenery.ts",
+      "start": 86,
+      "end": 111,
+      "ops": {
+        "stick": 1,
+        "ball": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/world/scenery.ts",
+          136
+        ]
+      ]
+    },
+    {
+      "name": "nature",
+      "file": "src/world/scenery.ts",
+      "start": 146,
+      "end": 250,
+      "ops": {
+        "shade": 1,
+        "ball": 3
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/main.ts",
+          160
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          21
+        ]
+      ]
+    },
+    {
+      "name": "pot",
+      "file": "src/world/scenery.ts",
+      "start": 251,
+      "end": 264,
+      "ops": {
+        "group": 1,
+        "ball": 1,
+        "cyl": 5,
+        "stick": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/court.ts",
+          362
+        ],
+        [
+          "src/climb/court.ts",
+          366
+        ],
+        [
+          "src/climb/cove.ts",
+          257
+        ],
+        [
+          "src/climb/cove.ts",
+          258
+        ],
+        [
+          "src/climb/cove.ts",
+          259
+        ],
+        [
+          "src/climb/fireside.ts",
+          161
+        ],
+        [
+          "src/climb/town.ts",
+          104
+        ],
+        [
+          "src/climb/upper.ts",
+          284
+        ],
+        [
+          "src/climb/upper.ts",
+          285
+        ],
+        [
+          "src/climb/wayside.ts",
+          152
+        ],
+        [
+          "src/climb/wayside.ts",
+          153
+        ],
+        [
+          "src/climb/wayside.ts",
+          262
+        ],
+        [
+          "src/climb/wayside.ts",
+          296
+        ],
+        [
+          "src/climb/wayside.ts",
+          297
+        ],
+        [
+          "src/story/court.ts",
+          415
+        ],
+        [
+          "src/story/court.ts",
+          505
+        ],
+        [
+          "src/story/hearth.ts",
+          216
+        ],
+        [
+          "src/story/well.ts",
+          147
+        ],
+        [
+          "src/story/well.ts",
+          148
+        ],
+        [
+          "src/world/scenery.ts",
+          385
+        ],
+        [
+          "src/world/scenery.ts",
+          386
+        ],
+        [
+          "src/world/scenery.ts",
+          387
+        ],
+        [
+          "src/world/scenery.ts",
+          527
+        ],
+        [
+          "src/world/square.ts",
+          147
+        ],
+        [
+          "src/world/square.ts",
+          148
+        ],
+        [
+          "src/world/square.ts",
+          196
+        ],
+        [
+          "src/world/square.ts",
+          233
+        ],
+        [
+          "src/world/square.ts",
+          262
+        ],
+        [
+          "src/world/square.ts",
+          356
+        ],
+        [
+          "src/world/square.ts",
+          447
+        ],
+        [
+          "src/world/yard.ts",
+          327
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          104
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          136
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          240
+        ],
+        [
+          "demo/src/world/yard.ts",
+          327
+        ]
+      ]
+    },
+    {
+      "name": "farm",
+      "file": "src/world/scenery.ts",
+      "start": 270,
+      "end": 465,
+      "ops": {
+        "group": 4,
+        "shade": 1,
+        "box": 25,
+        "faces": 1,
+        "stick": 3,
+        "ball": 3
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/scenery.ts",
+          115
+        ],
+        [
+          "src/main.ts",
+          159
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          52
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          20
+        ]
+      ]
+    },
+    {
+      "name": "fence",
+      "file": "src/world/scenery.ts",
+      "start": 403,
+      "end": 434,
+      "ops": {
+        "group": 1,
+        "box": 2,
+        "cyl": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/world/scenery.ts",
+          435
+        ],
+        [
+          "src/world/scenery.ts",
+          436
+        ]
+      ]
+    },
+    {
+      "name": "skiff",
+      "file": "src/world/scenery.ts",
+      "start": 466,
+      "end": 530,
+      "ops": {
+        "group": 1,
+        "shade": 2,
+        "faces": 3,
+        "stick": 8,
+        "box": 1,
+        "cyl": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/main.ts",
+          158
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          17
+        ]
+      ]
+    },
+    {
+      "name": "square",
+      "file": "src/world/square.ts",
+      "start": 28,
+      "end": 367,
+      "ops": {
+        "group": 3,
+        "box": 18,
+        "ball": 7,
+        "cyl": 7,
+        "stick": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/main.ts",
+          161
+        ],
+        [
+          "src/ui/hillStudy.ts",
+          62
+        ],
+        [
+          "src/ui/roofStudy.ts",
+          22
+        ]
+      ]
+    },
+    {
+      "name": "poplar",
+      "file": "src/world/square.ts",
+      "start": 67,
+      "end": 85,
+      "ops": {
+        "group": 1,
+        "cyl": 1,
+        "ball": 1,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/world/square.ts",
+          98
+        ]
+      ]
+    },
+    {
+      "name": "house",
+      "file": "src/world/square.ts",
+      "start": 162,
+      "end": 197,
+      "ops": {
+        "group": 2,
+        "box": 9,
+        "cyl": 1,
+        "ball": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/world/square.ts",
+          198
+        ],
+        [
+          "src/world/square.ts",
+          199
+        ],
+        [
+          "src/world/square.ts",
+          200
+        ],
+        [
+          "src/world/square.ts",
+          201
+        ]
+      ]
+    },
+    {
+      "name": "stall",
+      "file": "src/world/square.ts",
+      "start": 210,
+      "end": 234,
+      "ops": {
+        "group": 1,
+        "cyl": 1,
+        "box": 3,
+        "ball": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/world/square.ts",
+          235
+        ],
+        [
+          "src/world/square.ts",
+          236
+        ]
+      ]
+    },
+    {
+      "name": "gate",
+      "file": "src/world/square.ts",
+      "start": 290,
+      "end": 321,
+      "ops": {
+        "group": 1,
+        "box": 6,
+        "ball": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/world/square.ts",
+          322
+        ],
+        [
+          "src/world/square.ts",
+          323
+        ]
+      ]
+    },
+    {
+      "name": "goat",
+      "file": "src/world/square.ts",
+      "start": 368,
+      "end": 437,
+      "ops": {
+        "group": 3,
+        "ball": 8,
+        "stick": 4,
+        "cyl": 2,
+        "bake": 2,
+        "shade": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/court.ts",
+          331
+        ],
+        [
+          "src/climb/town.ts",
+          235
+        ],
+        [
+          "src/climb/upper.ts",
+          294
+        ],
+        [
+          "src/climb/wayside.ts",
+          342
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          314
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          314
+        ]
+      ]
+    },
+    {
+      "name": "townspeople",
+      "file": "src/world/square.ts",
+      "start": 438,
+      "end": 540,
+      "ops": {
+        "group": 2,
+        "bake": 2,
+        "cyl": 1,
+        "ball": 1,
+        "Mesh": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/main.ts",
+          212
+        ]
+      ]
+    },
+    {
+      "name": "thatch",
+      "file": "src/world/thatch.ts",
+      "start": 48,
+      "end": 99,
+      "ops": {
+        "box": 2,
+        "stick": 3
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          207
+        ],
+        [
+          "src/climb/town.ts",
+          81
+        ],
+        [
+          "src/world/scenery.ts",
+          300
+        ]
+      ]
+    },
+    {
+      "name": "ridgeSpars",
+      "file": "src/world/thatch.ts",
+      "start": 101,
+      "end": 140,
+      "ops": {
+        "stick": 4,
+        "box": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/cove.ts",
+          211
+        ],
+        [
+          "src/climb/town.ts",
+          85
+        ],
+        [
+          "src/world/scenery.ts",
+          339
+        ]
+      ]
+    },
+    {
+      "name": "reeds",
+      "file": "src/world/thatch.ts",
+      "start": 144,
+      "end": 185,
+      "ops": {
+        "stick": 2,
+        "box": 2
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/world/thatch.ts",
+          53
+        ]
+      ]
+    },
+    {
+      "name": "garden",
+      "file": "src/world/yard.ts",
+      "start": 30,
+      "end": 338,
+      "ops": {
+        "group": 4,
+        "box": 22,
+        "ball": 17,
+        "cyl": 14,
+        "bake": 2
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/world/yard.ts",
+          500
+        ]
+      ]
+    },
+    {
+      "name": "olive",
+      "file": "src/world/yard.ts",
+      "start": 80,
+      "end": 109,
+      "ops": {
+        "group": 1,
+        "cyl": 1,
+        "stick": 1,
+        "ball": 1,
+        "shade": 1
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/world/yard.ts",
+          111
+        ],
+        [
+          "src/world/yard.ts",
+          113
+        ]
+      ]
+    },
+    {
+      "name": "heifer",
+      "file": "src/world/yard.ts",
+      "start": 340,
+      "end": 457,
+      "ops": {
+        "group": 5,
+        "ball": 12,
+        "cyl": 4,
+        "stick": 2,
+        "bake": 2,
+        "shade": 1
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/world/yard.ts",
+          501
+        ]
+      ]
+    },
+    {
+      "name": "sign",
+      "file": "src/world/yard.ts",
+      "start": 458,
+      "end": 497,
+      "ops": {
+        "group": 2,
+        "ball": 7,
+        "bake": 2
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/world/yard.ts",
+          502
+        ]
+      ]
+    },
+    {
+      "name": "makeYard",
+      "file": "src/world/yard.ts",
+      "start": 498,
+      "end": 674,
+      "ops": {
+        "group": 3,
+        "cyl": 3,
+        "ball": 3,
+        "bake": 3
+      },
+      "scope": "Other source",
+      "uses": [
+        [
+          "src/main.ts",
+          705
+        ]
+      ]
+    },
+    {
+      "name": "(module)",
+      "file": "demo/src/walk/walk.ts",
+      "start": 1,
+      "end": 521,
+      "ops": {
+        "box": 47,
+        "group": 9,
+        "cyl": 14,
+        "stick": 6,
+        "ball": 8,
+        "bake": 10,
+        "Mesh": 1
+      },
+      "scope": "Prototype",
+      "uses": []
+    },
+    {
+      "name": "level",
+      "file": "demo/src/walk/walk.ts",
+      "start": 14,
+      "end": 21,
+      "ops": {
+        "box": 2
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/walk/walk.ts",
+          76
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          86
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          93
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          93
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          93
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          113
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          113
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          130
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          130
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          130
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          130
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          130
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          148
+        ]
+      ]
+    },
+    {
+      "name": "face",
+      "file": "demo/src/walk/walk.ts",
+      "start": 23,
+      "end": 28,
+      "ops": {
+        "box": 1
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/walk/walk.ts",
+          20
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          55
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          56
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          57
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          52
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          80
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          131
+        ]
+      ]
+    },
+    {
+      "name": "crag",
+      "file": "demo/src/walk/walk.ts",
+      "start": 30,
+      "end": 33,
+      "ops": {
+        "box": 2
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/walk/walk.ts",
+          73
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          85
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          95
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          110
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          111
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          115
+        ]
+      ]
+    },
+    {
+      "name": "stair",
+      "file": "demo/src/walk/walk.ts",
+      "start": 35,
+      "end": 39,
+      "ops": {
+        "box": 1
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/walk/walk.ts",
+          91
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          109
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          125
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          147
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          147
+        ]
+      ]
+    },
+    {
+      "name": "settle",
+      "file": "demo/src/walk/walk.ts",
+      "start": 40,
+      "end": 46,
+      "ops": {
+        "group": 2
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/walk/walk.ts",
+          84
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          314
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          314
+        ]
+      ]
+    },
+    {
+      "name": "house",
+      "file": "demo/src/walk/walk.ts",
+      "start": 50,
+      "end": 64,
+      "ops": {
+        "box": 13,
+        "stick": 1
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/walk/walk.ts",
+          77
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          77
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          117
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          138
+        ]
+      ]
+    },
+    {
+      "name": "pen",
+      "file": "demo/src/walk/walk.ts",
+      "start": 81,
+      "end": 81,
+      "ops": {
+        "stick": 2
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/walk/walk.ts",
+          82
+        ]
+      ]
+    },
+    {
+      "name": "worker",
+      "file": "demo/src/walk/walk.ts",
+      "start": 237,
+      "end": 246,
+      "ops": {
+        "group": 1,
+        "box": 1,
+        "ball": 1,
+        "bake": 1
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/walk/walk.ts",
+          251
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          251
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          254
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          256
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          258
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          267
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          268
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          269
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          272
+        ],
+        [
+          "demo/src/walk/walk.ts",
+          273
+        ]
+      ]
+    },
+    {
+      "name": "blob",
+      "file": "demo/src/walk/walk.ts",
+      "start": 320,
+      "end": 320,
+      "ops": {
+        "Mesh": 1
+      },
+      "scope": "Prototype",
+      "uses": []
+    },
+    {
+      "name": "garden",
+      "file": "demo/src/world/yard.ts",
+      "start": 30,
+      "end": 338,
+      "ops": {
+        "group": 4,
+        "box": 22,
+        "ball": 17,
+        "cyl": 14,
+        "bake": 2
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/world/yard.ts",
+          506
+        ]
+      ]
+    },
+    {
+      "name": "olive",
+      "file": "demo/src/world/yard.ts",
+      "start": 80,
+      "end": 109,
+      "ops": {
+        "group": 1,
+        "cyl": 1,
+        "stick": 1,
+        "ball": 1,
+        "shade": 1
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/world/yard.ts",
+          111
+        ],
+        [
+          "demo/src/world/yard.ts",
+          113
+        ]
+      ]
+    },
+    {
+      "name": "cow",
+      "file": "demo/src/world/yard.ts",
+      "start": 341,
+      "end": 387,
+      "ops": {
+        "group": 5,
+        "ball": 12,
+        "cyl": 4,
+        "stick": 2,
+        "bake": 2
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/world/yard.ts",
+          389
+        ],
+        [
+          "demo/src/world/yard.ts",
+          580
+        ]
+      ]
+    },
+    {
+      "name": "heifer",
+      "file": "demo/src/world/yard.ts",
+      "start": 388,
+      "end": 463,
+      "ops": {
+        "shade": 1
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/world/yard.ts",
+          507
+        ]
+      ]
+    },
+    {
+      "name": "sign",
+      "file": "demo/src/world/yard.ts",
+      "start": 464,
+      "end": 503,
+      "ops": {
+        "group": 2,
+        "ball": 7,
+        "bake": 2
+      },
+      "scope": "Prototype",
+      "uses": [
+        [
+          "demo/src/world/yard.ts",
+          508
+        ]
+      ]
+    },
+    {
+      "name": "makeYard",
+      "file": "demo/src/world/yard.ts",
+      "start": 504,
+      "end": 680,
+      "ops": {
+        "group": 3,
+        "cyl": 3,
+        "ball": 3,
+        "bake": 3
+      },
+      "scope": "Prototype",
+      "uses": []
+    }
+  ],
+  "edits": [
+    [
+      "src/climb/court.ts",
+      271,
+      "pourer",
+      "#ba5727",
+      "#97295e"
+    ],
+    [
+      "src/climb/court.ts",
+      272,
+      "kinder",
+      "#97589c",
+      "#4286ae"
+    ],
+    [
+      "src/climb/farmday.ts",
+      135,
+      "lad",
+      "#ffc363",
+      "#7fa06a"
+    ],
+    [
+      "src/climb/fireside.ts",
+      156,
+      "melantho",
+      "#ba5727",
+      "#97295e"
+    ],
+    [
+      "src/climb/fireside.ts",
+      158,
+      "nurse",
+      "#477d86",
+      "#8fae4a"
+    ],
+    [
+      "src/climb/fireside.ts",
+      159,
+      "nurse",
+      "#234658",
+      "#4c6b2c"
+    ]
+  ],
+  "modules": {
+    "src/camera.ts": [
+      "src/world/art.ts"
+    ],
+    "src/climb/ambience.ts": [
+      "src/sound.ts",
+      "src/world/art.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/book.ts": [
+      "src/climb/from.ts",
+      "src/climb/journey.ts"
+    ],
+    "src/climb/camera.ts": [
+      "src/world/art.ts",
+      "src/climb/land.ts",
+      "src/climb/telemachus.ts"
+    ],
+    "src/climb/court.ts": [
+      "src/people/actors.ts",
+      "src/world/art.ts",
+      "src/world/scenery.ts",
+      "src/world/square.ts",
+      "src/world/island.ts",
+      "src/story/court.ts",
+      "src/story/gifts.ts",
+      "src/climb/lantern.ts",
+      "src/climb/farmday.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/cove.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/olive.ts",
+      "src/world/scenery.ts",
+      "src/world/thatch.ts",
+      "src/climb/land.ts",
+      "src/climb/wayside.ts"
+    ],
+    "src/climb/evening.ts": [
+      "src/climb/lantern.ts",
+      "src/lighting.ts",
+      "src/world/art.ts",
+      "src/climb/land.ts",
+      "src/climb/scenery.ts"
+    ],
+    "src/climb/farmday.ts": [
+      "src/people/actors.ts",
+      "src/world/art.ts",
+      "src/climb/land.ts",
+      "src/climb/scenery.ts"
+    ],
+    "src/climb/fireside.ts": [
+      "src/people/actors.ts",
+      "src/world/art.ts",
+      "src/world/scenery.ts",
+      "src/climb/court.ts",
+      "src/climb/farmday.ts",
+      "src/climb/lantern.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/from.ts": [
+      "src/climb/journey.ts"
+    ],
+    "src/climb/harbour.ts": [
+      "src/climb/lantern.ts",
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/climb/silver.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/herd.ts": [
+      "src/world/art.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/home.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/scenery.ts",
+      "src/climb/land.ts",
+      "src/climb/wayside.ts"
+    ],
+    "src/climb/homestead.ts": [
+      "src/world/art.ts",
+      "src/lighting.ts",
+      "src/climb/silver.ts",
+      "src/world/scenery.ts",
+      "src/climb/herd.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/intro.ts": [],
+    "src/climb/journey.ts": [
+      "narrative/climb.json.ts"
+    ],
+    "src/climb/land.ts": [
+      "src/world/art.ts",
+      "src/world/hill.ts",
+      "src/world/island.ts",
+      "src/climb/silver.ts"
+    ],
+    "src/climb/lantern.ts": [
+      "src/world/art.ts"
+    ],
+    "src/climb/main.ts": [
+      "src/render.ts",
+      "src/world/art.ts",
+      "src/people/actors.ts",
+      "src/people/people.ts",
+      "src/people/athena.ts",
+      "src/sound.ts",
+      "src/climb/journey.ts",
+      "src/climb/farmday.ts",
+      "src/ui/drops.ts",
+      "src/ui/steady.ts",
+      "src/ui/framerate.ts",
+      "src/climb/book.ts",
+      "src/climb/scenes/court.ts",
+      "src/climb/camera.ts",
+      "src/climb/save.ts",
+      "src/climb/land.ts",
+      "src/climb/evening.ts",
+      "src/climb/herd.ts",
+      "src/climb/ambience.ts",
+      "src/climb/neighbours.ts",
+      "src/climb/wayside.ts",
+      "src/climb/from.ts",
+      "src/climb/intro.ts",
+      "src/climb/names.ts",
+      "src/climb/marks.ts",
+      "src/climb/words.ts",
+      "src/climb/lantern.ts",
+      "src/climb/seen.ts",
+      "src/climb/telemachus.ts",
+      "src/climb/upper.ts",
+      "src/climb/court.ts",
+      "src/climb/fireside.ts",
+      "src/climb/scenes/penelope.ts",
+      "src/climb/scenery.ts",
+      "src/world/island.ts",
+      "src/climb/climb.css.ts"
+    ],
+    "src/climb/marks.ts": [],
+    "src/climb/names.ts": [
+      "src/world/art.ts"
+    ],
+    "src/climb/neighbours.ts": [
+      "src/people/actors.ts",
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/save.ts": [
+      "src/climb/journey.ts"
+    ],
+    "src/climb/scenery.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/climb/seen.ts",
+      "src/climb/tiles.ts",
+      "src/world/olive.ts",
+      "src/world/moved.ts",
+      "src/climb/silver.ts",
+      "src/world/props.ts",
+      "src/world/scenery.ts",
+      "src/people/actors.ts",
+      "src/people/hounds.ts",
+      "src/story/gifts.ts",
+      "src/story/return.ts",
+      "src/climb/home.ts",
+      "src/climb/court.ts",
+      "src/climb/wayside.ts",
+      "src/climb/town.ts",
+      "src/climb/upper.ts",
+      "src/climb/cove.ts",
+      "src/climb/harbour.ts",
+      "src/climb/homestead.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/scenes/court.ts": [
+      "src/climb/court.ts",
+      "src/climb/journey.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/scenes/penelope.ts": [
+      "src/climb/fireside.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/seen.ts": [],
+    "src/climb/silver.ts": [
+      "src/world/art.ts"
+    ],
+    "src/climb/telemachus.ts": [
+      "src/climb/lantern.ts",
+      "src/people/actors.ts",
+      "src/story/return.ts",
+      "src/world/art.ts",
+      "src/climb/farmday.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/tiles.ts": [],
+    "src/climb/town.ts": [
+      "src/people/actors.ts",
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/square.ts",
+      "src/climb/silver.ts",
+      "src/world/scenery.ts",
+      "src/world/thatch.ts",
+      "src/climb/land.ts",
+      "src/climb/wayside.ts",
+      "src/climb/farmday.ts"
+    ],
+    "src/climb/upper.ts": [
+      "src/people/actors.ts",
+      "src/people/oldHound.ts",
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/square.ts",
+      "src/climb/silver.ts",
+      "src/world/scenery.ts",
+      "src/climb/land.ts",
+      "src/climb/wayside.ts",
+      "src/climb/town.ts"
+    ],
+    "src/climb/wayside.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/scenery.ts",
+      "src/world/square.ts",
+      "src/climb/ambience.ts",
+      "src/climb/land.ts"
+    ],
+    "src/climb/words.ts": [],
+    "src/lighting.ts": [
+      "src/world/scenery.ts",
+      "src/world/art.ts"
+    ],
+    "src/main.ts": [
+      "src/story/script.ts",
+      "src/ui/desk.ts",
+      "src/people/people.ts",
+      "src/story/assembly.ts",
+      "src/story/contest.ts",
+      "src/world/yard.ts",
+      "src/story/morning.ts",
+      "src/story/hearth.ts",
+      "src/story/audience.ts",
+      "src/ui/framerate.ts",
+      "src/story/court.ts",
+      "src/story/palace.ts",
+      "src/world/square.ts",
+      "src/story/village.ts",
+      "src/story/farm.ts",
+      "src/world/props.ts",
+      "src/people/athena.ts",
+      "src/story/return.ts",
+      "src/story/well.ts",
+      "src/people/routines.ts",
+      "src/story/story.ts",
+      "src/people/hounds.ts",
+      "src/story/gifts.ts",
+      "src/camera.ts",
+      "src/lighting.ts",
+      "src/sound.ts",
+      "src/render.ts",
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/scenery.ts",
+      "src/people/actors.ts",
+      "src/style.css.ts",
+      "src/world/navigation.ts",
+      "src/sound.ts"
+    ],
+    "src/people/actors.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts"
+    ],
+    "src/people/athena.ts": [
+      "src/world/art.ts"
+    ],
+    "src/people/hounds.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/navigation.ts"
+    ],
+    "src/people/oldHound.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts"
+    ],
+    "src/people/people.ts": [],
+    "src/people/routines.ts": [
+      "src/story/village.ts",
+      "src/world/props.ts",
+      "src/people/actors.ts",
+      "src/world/navigation.ts",
+      "src/world/island.ts",
+      "src/story/farm.ts"
+    ],
+    "src/render.ts": [
+      "src/lighting.ts",
+      "src/world/art.ts"
+    ],
+    "src/sound.ts": [],
+    "src/story/assembly.ts": [
+      "src/people/actors.ts",
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/story/contest.ts"
+    ],
+    "src/story/audience.ts": [],
+    "src/story/contest.ts": [],
+    "src/story/court.ts": [
+      "src/world/art.ts",
+      "src/world/scenery.ts",
+      "src/world/island.ts",
+      "src/people/actors.ts",
+      "src/people/oldHound.ts",
+      "src/story/palace.ts"
+    ],
+    "src/story/farm.ts": [
+      "src/story/script.ts",
+      "src/story/rumour.ts"
+    ],
+    "src/story/gifts.ts": [
+      "src/world/art.ts"
+    ],
+    "src/story/hearth.ts": [
+      "src/world/art.ts",
+      "src/story/audience.ts",
+      "src/people/actors.ts",
+      "src/world/island.ts",
+      "src/world/scenery.ts"
+    ],
+    "src/story/morning.ts": [
+      "src/story/story.ts"
+    ],
+    "src/story/palace.ts": [
+      "src/story/story.ts",
+      "src/story/village.ts"
+    ],
+    "src/story/return.ts": [
+      "src/world/art.ts"
+    ],
+    "src/story/rumour.ts": [
+      "src/story/script.ts"
+    ],
+    "src/story/script.ts": [
+      "narrative/homecoming.json.ts"
+    ],
+    "src/story/story.ts": [
+      "src/story/script.ts",
+      "src/story/rumour.ts",
+      "src/story/farm.ts"
+    ],
+    "src/story/village.ts": [
+      "src/story/story.ts"
+    ],
+    "src/story/well.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/scenery.ts"
+    ],
+    "src/ui/desk.ts": [
+      "src/story/script.ts",
+      "src/story/farm.ts",
+      "src/story/story.ts",
+      "src/ui/desk.css.ts"
+    ],
+    "src/ui/drops.ts": [],
+    "src/ui/framerate.ts": [],
+    "src/ui/hillStudy.ts": [
+      "src/render.ts",
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/scenery.ts",
+      "src/world/olive.ts",
+      "src/world/moved.ts",
+      "src/world/square.ts",
+      "src/world/hill.ts",
+      "src/story/court.ts",
+      "src/story/hearth.ts",
+      "src/people/actors.ts",
+      "src/ui/hillStudy.css.ts"
+    ],
+    "src/ui/roofStudy.ts": [
+      "src/render.ts",
+      "src/lighting.ts",
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/scenery.ts",
+      "src/world/square.ts",
+      "src/story/well.ts",
+      "src/world/thatch.ts",
+      "src/ui/roofStudy.css.ts"
+    ],
+    "src/ui/steady.ts": [],
+    "src/ui/storyMap.ts": [
+      "src/ui/storyMap.css.ts",
+      "src/ui/storyWalk.ts"
+    ],
+    "src/ui/storyWalk.ts": [
+      "src/climb/journey.ts"
+    ],
+    "src/world/art.ts": [],
+    "src/world/hill.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts"
+    ],
+    "src/world/island.ts": [
+      "src/lighting.ts",
+      "src/world/art.ts"
+    ],
+    "src/world/moved.ts": [
+      "src/world/art.ts"
+    ],
+    "src/world/navigation.ts": [
+      "src/world/island.ts"
+    ],
+    "src/world/olive.ts": [
+      "src/world/art.ts"
+    ],
+    "src/world/props.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts"
+    ],
+    "src/world/scenery.ts": [
+      "src/world/olive.ts",
+      "src/world/thatch.ts",
+      "src/world/art.ts",
+      "src/world/island.ts"
+    ],
+    "src/world/square.ts": [
+      "src/world/art.ts",
+      "src/world/island.ts",
+      "src/world/scenery.ts",
+      "src/people/actors.ts",
+      "src/story/village.ts"
+    ],
+    "src/world/thatch.ts": [
+      "src/world/art.ts"
+    ],
+    "src/world/yard.ts": [
+      "src/world/art.ts",
+      "src/people/actors.ts",
+      "src/world/scenery.ts",
+      "src/world/island.ts",
+      "src/story/morning.ts"
+    ],
+    "demo/src/walk/walk.ts": [
+      "src/world/art.ts",
+      "src/people/actors.ts",
+      "src/world/yard.ts",
+      "src/world/square.ts",
+      "src/world/scenery.ts",
+      "src/world/island.ts",
+      "src/climb/silver.ts",
+      "src/climb/wayside.ts"
+    ],
+    "demo/src/world/yard.ts": [
+      "src/world/art.ts",
+      "src/people/actors.ts",
+      "src/world/scenery.ts",
+      "src/world/island.ts",
+      "src/story/morning.ts"
+    ]
+  },
+  "colors": {
+    "#e3ac77": [
+      [
+        "src/climb/court.ts",
+        99
+      ],
+      [
+        "src/climb/court.ts",
+        199
+      ],
+      [
+        "src/story/court.ts",
+        30
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        11
+      ]
+    ],
+    "#f1be83": [
+      [
+        "src/climb/court.ts",
+        99
+      ],
+      [
+        "src/story/court.ts",
+        30
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        11
+      ]
+    ],
+    "#eec391": [
+      [
+        "src/climb/court.ts",
+        99
+      ],
+      [
+        "src/story/court.ts",
+        30
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        11
+      ]
+    ],
+    "#efbe92": [
+      [
+        "src/climb/court.ts",
+        99
+      ],
+      [
+        "src/climb/court.ts",
+        197
+      ],
+      [
+        "src/story/court.ts",
+        30
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        11
+      ]
+    ],
+    "#fbd097": [
+      [
+        "src/climb/court.ts",
+        99
+      ],
+      [
+        "src/climb/court.ts",
+        198
+      ],
+      [
+        "src/story/court.ts",
+        30
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        11
+      ]
+    ],
+    "#693428": [
+      [
+        "src/climb/court.ts",
+        141
+      ],
+      [
+        "src/climb/fireside.ts",
+        56
+      ],
+      [
+        "src/story/court.ts",
+        29
+      ]
+    ],
+    "#ffba43": [
+      [
+        "src/climb/court.ts",
+        142
+      ],
+      [
+        "src/climb/fireside.ts",
+        57
+      ],
+      [
+        "src/story/court.ts",
+        28
+      ]
+    ],
+    "#ffe4ac": [
+      [
+        "src/climb/court.ts",
+        143
+      ],
+      [
+        "src/climb/court.ts",
+        241
+      ],
+      [
+        "src/story/court.ts",
+        24
+      ]
+    ],
+    "#ff9238": [
+      [
+        "src/climb/court.ts",
+        190
+      ]
+    ],
+    "#6d625c": [
+      [
+        "src/climb/court.ts",
+        200
+      ]
+    ],
+    "#ff751b": [
+      [
+        "src/climb/court.ts",
+        202
+      ],
+      [
+        "src/climb/court.ts",
+        204
+      ],
+      [
+        "src/story/court.ts",
+        451
+      ]
+    ],
+    "#ffbf32": [
+      [
+        "src/climb/court.ts",
+        203
+      ],
+      [
+        "src/story/court.ts",
+        451
+      ]
+    ],
+    "#cdbb9c": [
+      [
+        "src/climb/court.ts",
+        209
+      ]
+    ],
+    "#8d8f96": [
+      [
+        "src/climb/court.ts",
+        210
+      ],
+      [
+        "src/climb/court.ts",
+        325
+      ]
+    ],
+    "#fff3cf": [
+      [
+        "src/climb/court.ts",
+        212
+      ]
+    ],
+    "#a9744a": [
+      [
+        "src/climb/court.ts",
+        219
+      ]
+    ],
+    "#e8d2a8": [
+      [
+        "src/climb/court.ts",
+        220
+      ]
+    ],
+    "#f6e7bf": [
+      [
+        "src/climb/court.ts",
+        226
+      ]
+    ],
+    "#3a2b2b": [
+      [
+        "src/climb/court.ts",
+        226
+      ]
+    ],
+    "#cfab45": [
+      [
+        "src/climb/court.ts",
+        238
+      ],
+      [
+        "src/climb/land.ts",
+        548
+      ]
+    ],
+    "#5d3320": [
+      [
+        "src/climb/court.ts",
+        242
+      ],
+      [
+        "src/climb/upper.ts",
+        269
+      ]
+    ],
+    "#ba5727": [
+      [
+        "src/climb/court.ts",
+        271
+      ],
+      [
+        "src/climb/fireside.ts",
+        156
+      ],
+      [
+        "src/people/actors.ts",
+        64
+      ]
+    ],
+    "#97295e": [
+      [
+        "src/climb/court.ts",
+        271
+      ],
+      [
+        "src/climb/fireside.ts",
+        156
+      ],
+      [
+        "src/people/actors.ts",
+        62
+      ]
+    ],
+    "#97589c": [
+      [
+        "src/climb/court.ts",
+        272
+      ],
+      [
+        "src/people/actors.ts",
+        66
+      ]
+    ],
+    "#4286ae": [
+      [
+        "src/climb/court.ts",
+        272
+      ],
+      [
+        "src/people/actors.ts",
+        68
+      ]
+    ],
+    "#7c4526": [
+      [
+        "src/climb/cove.ts",
+        36
+      ],
+      [
+        "src/climb/cove.ts",
+        262
+      ]
+    ],
+    "#839e3b": [
+      [
+        "src/climb/cove.ts",
+        37
+      ]
+    ],
+    "#9fb74a": [
+      [
+        "src/climb/cove.ts",
+        37
+      ]
+    ],
+    "#6c8a33": [
+      [
+        "src/climb/cove.ts",
+        37
+      ]
+    ],
+    "#b3c456": [
+      [
+        "src/climb/cove.ts",
+        37
+      ]
+    ],
+    "#ce9964": [
+      [
+        "src/climb/cove.ts",
+        90
+      ],
+      [
+        "src/world/island.ts",
+        278
+      ]
+    ],
+    "#ffe6b6": [
+      [
+        "src/climb/cove.ts",
+        90
+      ],
+      [
+        "src/world/island.ts",
+        278
+      ]
+    ],
+    "#e0a976": [
+      [
+        "src/climb/cove.ts",
+        90
+      ],
+      [
+        "src/world/island.ts",
+        278
+      ]
+    ],
+    "#ffefbd": [
+      [
+        "src/climb/cove.ts",
+        90
+      ],
+      [
+        "src/world/island.ts",
+        278
+      ]
+    ],
+    "#ffe4ae": [
+      [
+        "src/climb/cove.ts",
+        184
+      ],
+      [
+        "src/climb/home.ts",
+        64
+      ],
+      [
+        "src/climb/town.ts",
+        58
+      ],
+      [
+        "src/world/scenery.ts",
+        284
+      ]
+    ],
+    "#ffde9e": [
+      [
+        "src/climb/cove.ts",
+        186
+      ],
+      [
+        "src/world/scenery.ts",
+        286
+      ]
+    ],
+    "#82442a": [
+      [
+        "src/climb/cove.ts",
+        223
+      ],
+      [
+        "src/climb/town.ts",
+        99
+      ],
+      [
+        "src/climb/upper.ts",
+        84
+      ],
+      [
+        "src/world/scenery.ts",
+        340
+      ]
+    ],
+    "#381f1e": [
+      [
+        "src/climb/cove.ts",
+        224
+      ],
+      [
+        "src/climb/town.ts",
+        100
+      ],
+      [
+        "src/world/scenery.ts",
+        341
+      ]
+    ],
+    "#9b522a": [
+      [
+        "src/climb/cove.ts",
+        226
+      ],
+      [
+        "src/climb/town.ts",
+        102
+      ],
+      [
+        "src/climb/upper.ts",
+        86
+      ],
+      [
+        "src/world/scenery.ts",
+        343
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        81
+      ]
+    ],
+    "#f5ce95": [
+      [
+        "src/climb/cove.ts",
+        227
+      ],
+      [
+        "src/world/scenery.ts",
+        345
+      ]
+    ],
+    "#42292a": [
+      [
+        "src/climb/cove.ts",
+        228
+      ],
+      [
+        "src/climb/home.ts",
+        74
+      ],
+      [
+        "src/climb/town.ts",
+        103
+      ],
+      [
+        "src/world/scenery.ts",
+        346
+      ]
+    ],
+    "#367573": [
+      [
+        "src/climb/cove.ts",
+        229
+      ],
+      [
+        "src/climb/cove.ts",
+        230
+      ],
+      [
+        "src/world/scenery.ts",
+        348
+      ]
+    ],
+    "#8c512c": [
+      [
+        "src/climb/cove.ts",
+        234
+      ],
+      [
+        "src/world/scenery.ts",
+        375
+      ]
+    ],
+    "#804223": [
+      [
+        "src/climb/cove.ts",
+        237
+      ],
+      [
+        "src/world/scenery.ts",
+        378
+      ]
+    ],
+    "#583462": [
+      [
+        "src/climb/cove.ts",
+        254
+      ],
+      [
+        "src/world/scenery.ts",
+        383
+      ]
+    ],
+    "#9b5a30": [
+      [
+        "src/climb/cove.ts",
+        260
+      ]
+    ],
+    "#e8a54a": [
+      [
+        "src/climb/cove.ts",
+        263
+      ],
+      [
+        "src/climb/wayside.ts",
+        260
+      ]
+    ],
+    "#e2b76c": [
+      [
+        "src/climb/cove.ts",
+        266
+      ],
+      [
+        "src/climb/wayside.ts",
+        112
+      ],
+      [
+        "src/climb/wayside.ts",
+        113
+      ],
+      [
+        "src/climb/wayside.ts",
+        285
+      ]
+    ],
+    "#c9a26a": [
+      [
+        "src/climb/cove.ts",
+        273
+      ],
+      [
+        "src/climb/cove.ts",
+        283
+      ]
+    ],
+    "#c8662f": [
+      [
+        "src/climb/cove.ts",
+        296
+      ],
+      [
+        "src/climb/neighbours.ts",
+        24
+      ]
+    ],
+    "#ffe9c4": [
+      [
+        "src/climb/evening.ts",
+        25
+      ]
+    ],
+    "#ffd293": [
+      [
+        "src/climb/evening.ts",
+        25
+      ]
+    ],
+    "#fff3ff": [
+      [
+        "src/climb/evening.ts",
+        26
+      ]
+    ],
+    "#efdcf8": [
+      [
+        "src/climb/evening.ts",
+        26
+      ]
+    ],
+    "#ffd0bf": [
+      [
+        "src/climb/evening.ts",
+        27
+      ]
+    ],
+    "#f3bf9f": [
+      [
+        "src/climb/evening.ts",
+        27
+      ]
+    ],
+    "#ffffff": [
+      [
+        "src/climb/evening.ts",
+        46
+      ]
+    ],
+    "#ff8a2c": [
+      [
+        "src/climb/evening.ts",
+        69
+      ]
+    ],
+    "#ff9a35": [
+      [
+        "src/climb/evening.ts",
+        70
+      ]
+    ],
+    "#ffae4a": [
+      [
+        "src/climb/evening.ts",
+        71
+      ]
+    ],
+    "#ff8b36": [
+      [
+        "src/climb/evening.ts",
+        72
+      ]
+    ],
+    "#fff08a": [
+      [
+        "src/climb/evening.ts",
+        78
+      ]
+    ],
+    "#8fa8ff": [
+      [
+        "src/climb/evening.ts",
+        92
+      ]
+    ],
+    "#5f6fc0": [
+      [
+        "src/climb/evening.ts",
+        93
+      ]
+    ],
+    "#3b3f78": [
+      [
+        "src/climb/evening.ts",
+        94
+      ]
+    ],
+    "#ffd9bd": [
+      [
+        "src/climb/evening.ts",
+        95
+      ]
+    ],
+    "#ffc363": [
+      [
+        "src/climb/farmday.ts",
+        135
+      ],
+      [
+        "src/people/actors.ts",
+        74
+      ]
+    ],
+    "#7fa06a": [
+      [
+        "src/climb/farmday.ts",
+        135
+      ]
+    ],
+    "#b5873f": [
+      [
+        "src/climb/farmday.ts",
+        154
+      ],
+      [
+        "src/climb/homestead.ts",
+        34
+      ]
+    ],
+    "#6b4425": [
+      [
+        "src/climb/farmday.ts",
+        155
+      ]
+    ],
+    "#e2c07a": [
+      [
+        "src/climb/farmday.ts",
+        158
+      ],
+      [
+        "src/climb/homestead.ts",
+        34
+      ]
+    ],
+    "#ffedbc": [
+      [
+        "src/climb/fireside.ts",
+        58
+      ],
+      [
+        "src/story/hearth.ts",
+        25
+      ]
+    ],
+    "#fb6025": [
+      [
+        "src/climb/fireside.ts",
+        114
+      ],
+      [
+        "src/story/hearth.ts",
+        348
+      ]
+    ],
+    "#ffdf68": [
+      [
+        "src/climb/fireside.ts",
+        115
+      ],
+      [
+        "src/story/hearth.ts",
+        349
+      ]
+    ],
+    "#ff8838": [
+      [
+        "src/climb/fireside.ts",
+        119
+      ]
+    ],
+    "#be682c": [
+      [
+        "src/climb/fireside.ts",
+        134
+      ],
+      [
+        "src/story/hearth.ts",
+        372
+      ]
+    ],
+    "#87e4ee": [
+      [
+        "src/climb/fireside.ts",
+        136
+      ],
+      [
+        "src/story/hearth.ts",
+        379
+      ]
+    ],
+    "#61b6c9": [
+      [
+        "src/climb/fireside.ts",
+        142
+      ],
+      [
+        "src/story/hearth.ts",
+        385
+      ]
+    ],
+    "#477d86": [
+      [
+        "src/climb/fireside.ts",
+        158
+      ],
+      [
+        "src/people/actors.ts",
+        63
+      ]
+    ],
+    "#8fae4a": [
+      [
+        "src/climb/fireside.ts",
+        158
+      ]
+    ],
+    "#234658": [
+      [
+        "src/climb/fireside.ts",
+        159
+      ],
+      [
+        "src/people/actors.ts",
+        329
+      ]
+    ],
+    "#4c6b2c": [
+      [
+        "src/climb/fireside.ts",
+        159
+      ]
+    ],
+    "#b394a6": [
+      [
+        "src/climb/harbour.ts",
+        26
+      ]
+    ],
+    "#9a83a0": [
+      [
+        "src/climb/harbour.ts",
+        26
+      ]
+    ],
+    "#c2a3aa": [
+      [
+        "src/climb/harbour.ts",
+        26
+      ]
+    ],
+    "#8d7a9a": [
+      [
+        "src/climb/harbour.ts",
+        26
+      ]
+    ],
+    "#6b5670": [
+      [
+        "src/climb/harbour.ts",
+        66
+      ]
+    ],
+    "#d9c6c4": [
+      [
+        "src/climb/harbour.ts",
+        93
+      ]
+    ],
+    "#cdb7b8": [
+      [
+        "src/climb/harbour.ts",
+        94
+      ]
+    ],
+    "#9d46a0": [
+      [
+        "src/climb/harbour.ts",
+        99
+      ]
+    ],
+    "#7a2c86": [
+      [
+        "src/climb/harbour.ts",
+        99
+      ]
+    ],
+    "#d8c2b6": [
+      [
+        "src/climb/harbour.ts",
+        117
+      ],
+      [
+        "src/climb/harbour.ts",
+        129
+      ]
+    ],
+    "#c4a89e": [
+      [
+        "src/climb/harbour.ts",
+        118
+      ],
+      [
+        "src/climb/harbour.ts",
+        121
+      ]
+    ],
+    "#f2a52b": [
+      [
+        "src/climb/harbour.ts",
+        119
+      ]
+    ],
+    "#c9b1ad": [
+      [
+        "src/climb/harbour.ts",
+        129
+      ]
+    ],
+    "#49d2cf": [
+      [
+        "src/climb/harbour.ts",
+        141
+      ]
+    ],
+    "#5f7a35": [
+      [
+        "src/climb/harbour.ts",
+        167
+      ],
+      [
+        "src/climb/homestead.ts",
+        33
+      ]
+    ],
+    "#7d9440": [
+      [
+        "src/climb/harbour.ts",
+        167
+      ],
+      [
+        "src/climb/homestead.ts",
+        33
+      ],
+      [
+        "src/climb/homestead.ts",
+        262
+      ]
+    ],
+    "#4c6530": [
+      [
+        "src/climb/harbour.ts",
+        167
+      ],
+      [
+        "src/climb/homestead.ts",
+        33
+      ]
+    ],
+    "#fff0b8": [
+      [
+        "src/climb/harbour.ts",
+        200
+      ]
+    ],
+    "#bfe6ff": [
+      [
+        "src/climb/harbour.ts",
+        211
+      ]
+    ],
+    "#5a3413": [
+      [
+        "src/climb/harbour.ts",
+        217
+      ]
+    ],
+    "#ffbf2e": [
+      [
+        "src/climb/harbour.ts",
+        217
+      ]
+    ],
+    "#e3b48f": [
+      [
+        "src/climb/harbour.ts",
+        237
+      ]
+    ],
+    "#855035": [
+      [
+        "src/climb/harbour.ts",
+        287
+      ],
+      [
+        "src/world/olive.ts",
+        75
+      ]
+    ],
+    "#734732": [
+      [
+        "src/climb/harbour.ts",
+        287
+      ],
+      [
+        "src/world/olive.ts",
+        75
+      ]
+    ],
+    "#7a2c56": [
+      [
+        "src/climb/harbour.ts",
+        300
+      ]
+    ],
+    "#f0b546": [
+      [
+        "src/climb/harbour.ts",
+        302
+      ]
+    ],
+    "#2b8a8a": [
+      [
+        "src/climb/harbour.ts",
+        303
+      ]
+    ],
+    "#fff4de": [
+      [
+        "src/climb/harbour.ts",
+        310
+      ],
+      [
+        "src/climb/wayside.ts",
+        288
+      ]
+    ],
+    "#fff9ea": [
+      [
+        "src/climb/harbour.ts",
+        311
+      ]
+    ],
+    "#30202b": [
+      [
+        "src/climb/herd.ts",
+        22
+      ],
+      [
+        "src/people/actors.ts",
+        543
+      ]
+    ],
+    "#c9564d": [
+      [
+        "src/climb/herd.ts",
+        23
+      ]
+    ],
+    "#ffac94": [
+      [
+        "src/climb/herd.ts",
+        27
+      ],
+      [
+        "src/people/actors.ts",
+        558
+      ]
+    ],
+    "#fff3d6": [
+      [
+        "src/climb/herd.ts",
+        32
+      ],
+      [
+        "src/climb/homestead.ts",
+        145
+      ]
+    ],
+    "#b9785a": [
+      [
+        "src/climb/herd.ts",
+        102
+      ]
+    ],
+    "#4d2f2c": [
+      [
+        "src/climb/herd.ts",
+        102
+      ],
+      [
+        "src/climb/homestead.ts",
+        228
+      ]
+    ],
+    "#ffe9c6": [
+      [
+        "src/climb/home.ts",
+        33
+      ],
+      [
+        "src/climb/town.ts",
+        46
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        131
+      ]
+    ],
+    "#b5472d": [
+      [
+        "src/climb/home.ts",
+        34
+      ],
+      [
+        "src/climb/home.ts",
+        48
+      ],
+      [
+        "src/climb/upper.ts",
+        108
+      ]
+    ],
+    "#fff3dc": [
+      [
+        "src/climb/home.ts",
+        35
+      ],
+      [
+        "src/climb/home.ts",
+        46
+      ]
+    ],
+    "#d9a566": [
+      [
+        "src/climb/home.ts",
+        36
+      ]
+    ],
+    "#4b2d3b": [
+      [
+        "src/climb/home.ts",
+        42
+      ]
+    ],
+    "#8a4f2e": [
+      [
+        "src/climb/home.ts",
+        43
+      ],
+      [
+        "src/climb/town.ts",
+        44
+      ],
+      [
+        "src/climb/upper.ts",
+        46
+      ],
+      [
+        "src/climb/upper.ts",
+        206
+      ],
+      [
+        "src/climb/upper.ts",
+        207
+      ],
+      [
+        "src/climb/wayside.ts",
+        37
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        12
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        151
+      ]
+    ],
+    "#f6d9a0": [
+      [
+        "src/climb/home.ts",
+        64
+      ],
+      [
+        "src/climb/town.ts",
+        58
+      ]
+    ],
+    "#fbe0b0": [
+      [
+        "src/climb/home.ts",
+        64
+      ],
+      [
+        "src/climb/town.ts",
+        58
+      ]
+    ],
+    "#b88a3c": [
+      [
+        "src/climb/home.ts",
+        70
+      ],
+      [
+        "src/climb/town.ts",
+        47
+      ]
+    ],
+    "#c99a4a": [
+      [
+        "src/climb/home.ts",
+        70
+      ],
+      [
+        "src/climb/town.ts",
+        47
+      ]
+    ],
+    "#8d6a3a": [
+      [
+        "src/climb/home.ts",
+        72
+      ],
+      [
+        "src/world/thatch.ts",
+        41
+      ]
+    ],
+    "#5b3524": [
+      [
+        "src/climb/home.ts",
+        73
+      ]
+    ],
+    "#fff0df": [
+      [
+        "src/climb/home.ts",
+        79
+      ]
+    ],
+    "#94a550": [
+      [
+        "src/climb/homestead.ts",
+        33
+      ]
+    ],
+    "#c79a4c": [
+      [
+        "src/climb/homestead.ts",
+        34
+      ]
+    ],
+    "#d8b063": [
+      [
+        "src/climb/homestead.ts",
+        34
+      ]
+    ],
+    "#fff6e6": [
+      [
+        "src/climb/homestead.ts",
+        116
+      ]
+    ],
+    "#7a4a2c": [
+      [
+        "src/climb/homestead.ts",
+        133
+      ],
+      [
+        "src/climb/homestead.ts",
+        181
+      ]
+    ],
+    "#f1dfbd": [
+      [
+        "src/climb/homestead.ts",
+        141
+      ]
+    ],
+    "#fc9a7c": [
+      [
+        "src/climb/homestead.ts",
+        225
+      ],
+      [
+        "src/climb/homestead.ts",
+        229
+      ]
+    ],
+    "#ffb294": [
+      [
+        "src/climb/homestead.ts",
+        227
+      ]
+    ],
+    "#a9694f": [
+      [
+        "src/climb/homestead.ts",
+        228
+      ]
+    ],
+    "#8b4c3c": [
+      [
+        "src/climb/homestead.ts",
+        229
+      ]
+    ],
+    "#e23a26": [
+      [
+        "src/climb/homestead.ts",
+        243
+      ]
+    ],
+    "#fff6e2": [
+      [
+        "src/climb/homestead.ts",
+        244
+      ],
+      [
+        "src/climb/wayside.ts",
+        326
+      ]
+    ],
+    "#fff3df": [
+      [
+        "src/climb/homestead.ts",
+        270
+      ]
+    ],
+    "#8a6a4c": [
+      [
+        "src/climb/homestead.ts",
+        319
+      ]
+    ],
+    "#5c4233": [
+      [
+        "src/climb/homestead.ts",
+        329
+      ]
+    ],
+    "#ffdfa6": [
+      [
+        "src/climb/land.ts",
+        547
+      ]
+    ],
+    "#a3a43f": [
+      [
+        "src/climb/land.ts",
+        549
+      ]
+    ],
+    "#8f4a2c": [
+      [
+        "src/climb/main.ts",
+        137
+      ]
+    ],
+    "#b5673a": [
+      [
+        "src/climb/main.ts",
+        138
+      ]
+    ],
+    "#fff1ce": [
+      [
+        "src/climb/main.ts",
+        148
+      ],
+      [
+        "src/world/scenery.ts",
+        513
+      ]
+    ],
+    "#4fd0d2": [
+      [
+        "src/climb/neighbours.ts",
+        25
+      ]
+    ],
+    "#0d4c5e": [
+      [
+        "src/climb/scenery.ts",
+        203
+      ]
+    ],
+    "#2fb9bd": [
+      [
+        "src/climb/scenery.ts",
+        211
+      ],
+      [
+        "src/climb/town.ts",
+        177
+      ],
+      [
+        "src/climb/town.ts",
+        191
+      ],
+      [
+        "src/climb/wayside.ts",
+        108
+      ]
+    ],
+    "#ffe1b0": [
+      [
+        "src/climb/scenery.ts",
+        300
+      ],
+      [
+        "src/ui/hillStudy.ts",
+        150
+      ],
+      [
+        "src/world/island.ts",
+        226
+      ]
+    ],
+    "#ffe6bc": [
+      [
+        "src/climb/scenery.ts",
+        300
+      ],
+      [
+        "src/world/island.ts",
+        226
+      ]
+    ],
+    "#ffedca": [
+      [
+        "src/climb/scenery.ts",
+        300
+      ],
+      [
+        "src/ui/hillStudy.ts",
+        144
+      ],
+      [
+        "src/world/island.ts",
+        226
+      ]
+    ],
+    "#7c3a26": [
+      [
+        "src/climb/scenery.ts",
+        322
+      ]
+    ],
+    "#35202a": [
+      [
+        "src/climb/scenery.ts",
+        323
+      ]
+    ],
+    "#ffe9b8": [
+      [
+        "src/climb/scenery.ts",
+        394
+      ]
+    ],
+    "#edb571": [
+      [
+        "src/climb/scenery.ts",
+        394
+      ],
+      [
+        "src/world/scenery.ts",
+        228
+      ]
+    ],
+    "#ffefbc": [
+      [
+        "src/climb/scenery.ts",
+        394
+      ],
+      [
+        "src/world/scenery.ts",
+        228
+      ]
+    ],
+    "#e8d6c6": [
+      [
+        "src/climb/silver.ts",
+        17
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        102
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        135
+      ]
+    ],
+    "#dbc5b5": [
+      [
+        "src/climb/silver.ts",
+        18
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        106
+      ]
+    ],
+    "#f0e1d0": [
+      [
+        "src/climb/silver.ts",
+        19
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        99
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        103
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        106
+      ]
+    ],
+    "#cdb5a9": [
+      [
+        "src/climb/silver.ts",
+        20
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        135
+      ]
+    ],
+    "#e2cbb8": [
+      [
+        "src/climb/silver.ts",
+        21
+      ]
+    ],
+    "#d6c0b6": [
+      [
+        "src/climb/silver.ts",
+        22
+      ]
+    ],
+    "#b9c18a": [
+      [
+        "src/climb/silver.ts",
+        24
+      ]
+    ],
+    "#cfd6a4": [
+      [
+        "src/climb/silver.ts",
+        24
+      ]
+    ],
+    "#a0ab70": [
+      [
+        "src/climb/silver.ts",
+        24
+      ]
+    ],
+    "#e2e6bd": [
+      [
+        "src/climb/silver.ts",
+        24
+      ]
+    ],
+    "#adb67c": [
+      [
+        "src/climb/silver.ts",
+        24
+      ]
+    ],
+    "#8a5238": [
+      [
+        "src/climb/silver.ts",
+        25
+      ]
+    ],
+    "#74442f": [
+      [
+        "src/climb/silver.ts",
+        25
+      ]
+    ],
+    "#9a6041": [
+      [
+        "src/climb/silver.ts",
+        25
+      ]
+    ],
+    "#8c9862": [
+      [
+        "src/climb/silver.ts",
+        57
+      ]
+    ],
+    "#ff9b46": [
+      [
+        "src/climb/telemachus.ts",
+        39
+      ]
+    ],
+    "#6b3a24": [
+      [
+        "src/climb/town.ts",
+        45
+      ],
+      [
+        "src/climb/upper.ts",
+        47
+      ],
+      [
+        "src/climb/wayside.ts",
+        38
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        140
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        145
+      ]
+    ],
+    "#fff0d4": [
+      [
+        "src/climb/town.ts",
+        46
+      ],
+      [
+        "src/climb/town.ts",
+        256
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        78
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        125
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        126
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        131
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        132
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        145
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        153
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        155
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        155
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        156
+      ]
+    ],
+    "#f7dfb8": [
+      [
+        "src/climb/town.ts",
+        46
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        131
+      ]
+    ],
+    "#ffe3b8": [
+      [
+        "src/climb/town.ts",
+        46
+      ]
+    ],
+    "#d6a95a": [
+      [
+        "src/climb/town.ts",
+        47
+      ]
+    ],
+    "#16707f": [
+      [
+        "src/climb/town.ts",
+        176
+      ],
+      [
+        "src/climb/town.ts",
+        196
+      ],
+      [
+        "src/climb/wayside.ts",
+        107
+      ]
+    ],
+    "#f6ead0": [
+      [
+        "src/climb/upper.ts",
+        104
+      ]
+    ],
+    "#e9c46a": [
+      [
+        "src/climb/upper.ts",
+        109
+      ]
+    ],
+    "#e8c78b": [
+      [
+        "src/climb/upper.ts",
+        125
+      ]
+    ],
+    "#d6b072": [
+      [
+        "src/climb/upper.ts",
+        126
+      ]
+    ],
+    "#2a1a18": [
+      [
+        "src/climb/upper.ts",
+        127
+      ]
+    ],
+    "#d99a48": [
+      [
+        "src/climb/upper.ts",
+        163
+      ],
+      [
+        "src/climb/upper.ts",
+        313
+      ]
+    ],
+    "#c98a3a": [
+      [
+        "src/climb/upper.ts",
+        163
+      ]
+    ],
+    "#efe3c8": [
+      [
+        "src/climb/upper.ts",
+        167
+      ]
+    ],
+    "#2a1b19": [
+      [
+        "src/climb/upper.ts",
+        205
+      ]
+    ],
+    "#8d5330": [
+      [
+        "src/climb/upper.ts",
+        210
+      ]
+    ],
+    "#a35d2f": [
+      [
+        "src/climb/upper.ts",
+        212
+      ]
+    ],
+    "#c4a04a": [
+      [
+        "src/climb/upper.ts",
+        216
+      ]
+    ],
+    "#d9b95a": [
+      [
+        "src/climb/upper.ts",
+        216
+      ],
+      [
+        "src/climb/upper.ts",
+        248
+      ]
+    ],
+    "#7e6039": [
+      [
+        "src/climb/upper.ts",
+        235
+      ]
+    ],
+    "#6f5133": [
+      [
+        "src/climb/upper.ts",
+        235
+      ]
+    ],
+    "#c9a24a": [
+      [
+        "src/climb/upper.ts",
+        273
+      ],
+      [
+        "src/world/thatch.ts",
+        25
+      ]
+    ],
+    "#7f9a3a": [
+      [
+        "src/climb/wayside.ts",
+        36
+      ]
+    ],
+    "#96ad45": [
+      [
+        "src/climb/wayside.ts",
+        36
+      ]
+    ],
+    "#6b8834": [
+      [
+        "src/climb/wayside.ts",
+        36
+      ]
+    ],
+    "#abbd52": [
+      [
+        "src/climb/wayside.ts",
+        36
+      ]
+    ],
+    "#d8416d": [
+      [
+        "src/climb/wayside.ts",
+        141
+      ]
+    ],
+    "#ef7f97": [
+      [
+        "src/climb/wayside.ts",
+        141
+      ]
+    ],
+    "#a9b84c": [
+      [
+        "src/climb/wayside.ts",
+        179
+      ]
+    ],
+    "#8aa33c": [
+      [
+        "src/climb/wayside.ts",
+        179
+      ]
+    ],
+    "#8ff0ea": [
+      [
+        "src/climb/wayside.ts",
+        190
+      ]
+    ],
+    "#e9fffb": [
+      [
+        "src/climb/wayside.ts",
+        208
+      ]
+    ],
+    "#d2bd8f": [
+      [
+        "src/climb/wayside.ts",
+        249
+      ]
+    ],
+    "#a98a62": [
+      [
+        "src/climb/wayside.ts",
+        258
+      ]
+    ],
+    "#b9793a": [
+      [
+        "src/climb/wayside.ts",
+        259
+      ]
+    ],
+    "#d98d38": [
+      [
+        "src/climb/wayside.ts",
+        261
+      ]
+    ],
+    "#a2653c": [
+      [
+        "src/climb/wayside.ts",
+        274
+      ]
+    ],
+    "#de7a3a": [
+      [
+        "src/climb/wayside.ts",
+        287
+      ]
+    ],
+    "#fff0cf": [
+      [
+        "src/climb/wayside.ts",
+        287
+      ]
+    ],
+    "#2f8c91": [
+      [
+        "src/climb/wayside.ts",
+        288
+      ],
+      [
+        "src/climb/wayside.ts",
+        289
+      ]
+    ],
+    "#f2b84b": [
+      [
+        "src/climb/wayside.ts",
+        289
+      ]
+    ],
+    "#c98f45": [
+      [
+        "src/climb/wayside.ts",
+        303
+      ]
+    ],
+    "#a86d31": [
+      [
+        "src/climb/wayside.ts",
+        304
+      ]
+    ],
+    "#8a5a2c": [
+      [
+        "src/climb/wayside.ts",
+        300
+      ],
+      [
+        "src/climb/wayside.ts",
+        301
+      ]
+    ],
+    "#7a5a44": [
+      [
+        "src/climb/wayside.ts",
+        391
+      ]
+    ],
+    "#f3dfc0": [
+      [
+        "src/climb/wayside.ts",
+        392
+      ]
+    ],
+    "#5b4335": [
+      [
+        "src/climb/wayside.ts",
+        393
+      ],
+      [
+        "src/climb/wayside.ts",
+        397
+      ]
+    ],
+    "#8a4629": [
+      [
+        "src/lighting.ts",
+        58
+      ]
+    ],
+    "#964322": [
+      [
+        "src/lighting.ts",
+        59
+      ]
+    ],
+    "#693125": [
+      [
+        "src/lighting.ts",
+        60
+      ]
+    ],
+    "#392331": [
+      [
+        "src/lighting.ts",
+        61
+      ]
+    ],
+    "#fff4a4": [
+      [
+        "src/lighting.ts",
+        65
+      ]
+    ],
+    "#ff9428": [
+      [
+        "src/lighting.ts",
+        69
+      ]
+    ],
+    "#ff8e28": [
+      [
+        "src/lighting.ts",
+        75
+      ]
+    ],
+    "#ffb041": [
+      [
+        "src/lighting.ts",
+        95
+      ]
+    ],
+    "#ff9b35": [
+      [
+        "src/lighting.ts",
+        103
+      ]
+    ],
+    "#ff9826": [
+      [
+        "src/lighting.ts",
+        104
+      ]
+    ],
+    "#d6cfc3": [
+      [
+        "src/lighting.ts",
+        110
+      ]
+    ],
+    "#fff36c": [
+      [
+        "src/lighting.ts",
+        131
+      ]
+    ],
+    "#fff5b1": [
+      [
+        "src/main.ts",
+        250
+      ]
+    ],
+    "#db7d42": [
+      [
+        "src/people/actors.ts",
+        59
+      ]
+    ],
+    "#932f40": [
+      [
+        "src/people/actors.ts",
+        61
+      ]
+    ],
+    "#35877b": [
+      [
+        "src/people/actors.ts",
+        65
+      ]
+    ],
+    "#751630": [
+      [
+        "src/people/actors.ts",
+        67
+      ]
+    ],
+    "#1489a6": [
+      [
+        "src/people/actors.ts",
+        69
+      ]
+    ],
+    "#f5e4bd": [
+      [
+        "src/people/actors.ts",
+        70
+      ]
+    ],
+    "#824040": [
+      [
+        "src/people/actors.ts",
+        71
+      ]
+    ],
+    "#658446": [
+      [
+        "src/people/actors.ts",
+        72
+      ]
+    ],
+    "#702c52": [
+      [
+        "src/people/actors.ts",
+        73
+      ]
+    ],
+    "#544575": [
+      [
+        "src/people/actors.ts",
+        75
+      ]
+    ],
+    "#de6321": [
+      [
+        "src/people/actors.ts",
+        76
+      ]
+    ],
+    "#ffebba": [
+      [
+        "src/people/actors.ts",
+        77
+      ]
+    ],
+    "#4ba692": [
+      [
+        "src/people/actors.ts",
+        78
+      ]
+    ],
+    "#8f411e": [
+      [
+        "src/people/actors.ts",
+        80
+      ]
+    ],
+    "#242056": [
+      [
+        "src/people/actors.ts",
+        80
+      ]
+    ],
+    "#304079": [
+      [
+        "src/people/actors.ts",
+        80
+      ]
+    ],
+    "#332438": [
+      [
+        "src/people/actors.ts",
+        94
+      ]
+    ],
+    "#7d3a1f": [
+      [
+        "src/people/actors.ts",
+        93
+      ]
+    ],
+    "#b5a89f": [
+      [
+        "src/people/actors.ts",
+        91
+      ]
+    ],
+    "#e4dbcb": [
+      [
+        "src/people/actors.ts",
+        89
+      ]
+    ],
+    "#81786e": [
+      [
+        "src/people/actors.ts",
+        87
+      ]
+    ],
+    "#ddd1a4": [
+      [
+        "src/people/actors.ts",
+        85
+      ]
+    ],
+    "#efe4cc": [
+      [
+        "src/people/actors.ts",
+        83
+      ]
+    ],
+    "#f9b456": [
+      [
+        "src/people/actors.ts",
+        98
+      ]
+    ],
+    "#682f1e": [
+      [
+        "src/people/actors.ts",
+        100
+      ]
+    ],
+    "#e5a144": [
+      [
+        "src/people/actors.ts",
+        101
+      ]
+    ],
+    "#995428": [
+      [
+        "src/people/actors.ts",
+        102
+      ]
+    ],
+    "#3b3277": [
+      [
+        "src/people/actors.ts",
+        118
+      ]
+    ],
+    "#31275d": [
+      [
+        "src/people/actors.ts",
+        118
+      ]
+    ],
+    "#c18943": [
+      [
+        "src/people/actors.ts",
+        119
+      ]
+    ],
+    "#e89c55": [
+      [
+        "src/people/actors.ts",
+        125
+      ]
+    ],
+    "#713922": [
+      [
+        "src/people/actors.ts",
+        138
+      ]
+    ],
+    "#d89856": [
+      [
+        "src/people/actors.ts",
+        139
+      ]
+    ],
+    "#522923": [
+      [
+        "src/people/actors.ts",
+        140
+      ]
+    ],
+    "#8d4728": [
+      [
+        "src/people/actors.ts",
+        142
+      ]
+    ],
+    "#9c542f": [
+      [
+        "src/people/actors.ts",
+        159
+      ]
+    ],
+    "#653219": [
+      [
+        "src/people/actors.ts",
+        160
+      ]
+    ],
+    "#402e2b": [
+      [
+        "src/people/actors.ts",
+        164
+      ]
+    ],
+    "#593522": [
+      [
+        "src/people/actors.ts",
+        172
+      ]
+    ],
+    "#783c21": [
+      [
+        "src/people/actors.ts",
+        180
+      ]
+    ],
+    "#874b26": [
+      [
+        "src/people/actors.ts",
+        188
+      ],
+      [
+        "src/people/actors.ts",
+        202
+      ],
+      [
+        "src/people/actors.ts",
+        203
+      ],
+      [
+        "src/people/actors.ts",
+        204
+      ]
+    ],
+    "#efac53": [
+      [
+        "src/people/actors.ts",
+        196
+      ],
+      [
+        "src/people/actors.ts",
+        455
+      ]
+    ],
+    "#ba3644": [
+      [
+        "src/people/actors.ts",
+        213
+      ]
+    ],
+    "#ee4773": [
+      [
+        "src/people/actors.ts",
+        214
+      ]
+    ],
+    "#89c9be": [
+      [
+        "src/people/actors.ts",
+        215
+      ]
+    ],
+    "#dd8b37": [
+      [
+        "src/people/actors.ts",
+        216
+      ]
+    ],
+    "#ffcc81": [
+      [
+        "src/people/actors.ts",
+        217
+      ]
+    ],
+    "#dab2dd": [
+      [
+        "src/people/actors.ts",
+        218
+      ]
+    ],
+    "#cb2c33": [
+      [
+        "src/people/actors.ts",
+        219
+      ]
+    ],
+    "#ffe2aa": [
+      [
+        "src/people/actors.ts",
+        220
+      ]
+    ],
+    "#57c9cd": [
+      [
+        "src/people/actors.ts",
+        221
+      ]
+    ],
+    "#ce6334": [
+      [
+        "src/people/actors.ts",
+        222
+      ]
+    ],
+    "#b72431": [
+      [
+        "src/people/actors.ts",
+        223
+      ]
+    ],
+    "#efa43d": [
+      [
+        "src/people/actors.ts",
+        224
+      ]
+    ],
+    "#a53b51": [
+      [
+        "src/people/actors.ts",
+        225
+      ]
+    ],
+    "#bc4433": [
+      [
+        "src/people/actors.ts",
+        226
+      ]
+    ],
+    "#574b9d": [
+      [
+        "src/people/actors.ts",
+        227
+      ]
+    ],
+    "#ffae30": [
+      [
+        "src/people/actors.ts",
+        228
+      ]
+    ],
+    "#f1c47c": [
+      [
+        "src/people/actors.ts",
+        229
+      ]
+    ],
+    "#405193": [
+      [
+        "src/people/actors.ts",
+        230
+      ]
+    ],
+    "#f9c154": [
+      [
+        "src/people/actors.ts",
+        239
+      ]
+    ],
+    "#211828": [
+      [
+        "src/people/actors.ts",
+        245
+      ]
+    ],
+    "#fff3c5": [
+      [
+        "src/people/actors.ts",
+        246
+      ]
+    ],
+    "#817060": [
+      [
+        "src/people/actors.ts",
+        249
+      ]
+    ],
+    "#ffedcb": [
+      [
+        "src/people/actors.ts",
+        260
+      ]
+    ],
+    "#271c29": [
+      [
+        "src/people/actors.ts",
+        260
+      ]
+    ],
+    "#933f2f": [
+      [
+        "src/people/actors.ts",
+        324
+      ]
+    ],
+    "#b64621": [
+      [
+        "src/people/actors.ts",
+        350
+      ]
+    ],
+    "#a41235": [
+      [
+        "src/people/actors.ts",
+        349
+      ]
+    ],
+    "#348777": [
+      [
+        "src/people/actors.ts",
+        347
+      ]
+    ],
+    "#3d4781": [
+      [
+        "src/people/actors.ts",
+        345
+      ],
+      [
+        "src/story/return.ts",
+        111
+      ]
+    ],
+    "#611b39": [
+      [
+        "src/people/actors.ts",
+        343
+      ]
+    ],
+    "#047e9a": [
+      [
+        "src/people/actors.ts",
+        341
+      ]
+    ],
+    "#006386": [
+      [
+        "src/people/actors.ts",
+        339
+      ]
+    ],
+    "#086655": [
+      [
+        "src/people/actors.ts",
+        337
+      ]
+    ],
+    "#794080": [
+      [
+        "src/people/actors.ts",
+        335
+      ]
+    ],
+    "#7d1230": [
+      [
+        "src/people/actors.ts",
+        333
+      ]
+    ],
+    "#862426": [
+      [
+        "src/people/actors.ts",
+        331
+      ]
+    ],
+    "#561149": [
+      [
+        "src/people/actors.ts",
+        327
+      ]
+    ],
+    "#f4ac37": [
+      [
+        "src/people/actors.ts",
+        353
+      ]
+    ],
+    "#fff0c7": [
+      [
+        "src/people/actors.ts",
+        365
+      ]
+    ],
+    "#ffcb53": [
+      [
+        "src/people/actors.ts",
+        365
+      ]
+    ],
+    "#fbefca": [
+      [
+        "src/people/actors.ts",
+        400
+      ]
+    ],
+    "#1ad3c2": [
+      [
+        "src/people/actors.ts",
+        386
+      ]
+    ],
+    "#0995a2": [
+      [
+        "src/people/actors.ts",
+        405
+      ]
+    ],
+    "#ffca4c": [
+      [
+        "src/people/actors.ts",
+        407
+      ]
+    ],
+    "#ffefd0": [
+      [
+        "src/people/actors.ts",
+        410
+      ]
+    ],
+    "#ffbd3e": [
+      [
+        "src/people/actors.ts",
+        412
+      ]
+    ],
+    "#ffd969": [
+      [
+        "src/people/actors.ts",
+        416
+      ]
+    ],
+    "#1d1321": [
+      [
+        "src/people/actors.ts",
+        429
+      ]
+    ],
+    "#ffcc5f": [
+      [
+        "src/people/actors.ts",
+        445
+      ]
+    ],
+    "#cc802d": [
+      [
+        "src/people/actors.ts",
+        439
+      ]
+    ],
+    "#eab054": [
+      [
+        "src/people/actors.ts",
+        440
+      ]
+    ],
+    "#9b3e23": [
+      [
+        "src/people/actors.ts",
+        441
+      ]
+    ],
+    "#433581": [
+      [
+        "src/people/actors.ts",
+        293
+      ]
+    ],
+    "#564794": [
+      [
+        "src/people/actors.ts",
+        294
+      ]
+    ],
+    "#4f408e": [
+      [
+        "src/people/actors.ts",
+        298
+      ]
+    ],
+    "#e5a04f": [
+      [
+        "src/people/actors.ts",
+        310
+      ]
+    ],
+    "#773c21": [
+      [
+        "src/people/actors.ts",
+        454
+      ]
+    ],
+    "#fc8a72": [
+      [
+        "src/people/actors.ts",
+        538
+      ]
+    ],
+    "#ffb680": [
+      [
+        "src/people/actors.ts",
+        538
+      ]
+    ],
+    "#d5534c": [
+      [
+        "src/people/actors.ts",
+        544
+      ]
+    ],
+    "#df6057": [
+      [
+        "src/people/actors.ts",
+        547
+      ]
+    ],
+    "#814938": [
+      [
+        "src/people/actors.ts",
+        561
+      ]
+    ],
+    "#fffcda": [
+      [
+        "src/people/actors.ts",
+        590
+      ]
+    ],
+    "#f78016": [
+      [
+        "src/people/actors.ts",
+        590
+      ]
+    ],
+    "#ffbc2a": [
+      [
+        "src/people/actors.ts",
+        598
+      ]
+    ],
+    "#fff9ec": [
+      [
+        "src/people/actors.ts",
+        616
+      ]
+    ],
+    "#fff9ef": [
+      [
+        "src/people/actors.ts",
+        617
+      ]
+    ],
+    "#ffaf27": [
+      [
+        "src/people/actors.ts",
+        618
+      ]
+    ],
+    "#f3f3f2": [
+      [
+        "src/people/actors.ts",
+        623
+      ]
+    ],
+    "#2e3946": [
+      [
+        "src/people/actors.ts",
+        634
+      ]
+    ],
+    "#c67745": [
+      [
+        "src/people/athena.ts",
+        21
+      ]
+    ],
+    "#ffbe39": [
+      [
+        "src/people/athena.ts",
+        22
+      ]
+    ],
+    "#432437": [
+      [
+        "src/people/athena.ts",
+        23
+      ]
+    ],
+    "#fff2cb": [
+      [
+        "src/people/athena.ts",
+        24
+      ]
+    ],
+    "#097b88": [
+      [
+        "src/people/athena.ts",
+        25
+      ]
+    ],
+    "#fffae1": [
+      [
+        "src/people/athena.ts",
+        35
+      ]
+    ],
+    "#ffe9ac": [
+      [
+        "src/people/athena.ts",
+        35
+      ]
+    ],
+    "#963d30": [
+      [
+        "src/people/athena.ts",
+        75
+      ]
+    ],
+    "#273036": [
+      [
+        "src/people/athena.ts",
+        80
+      ]
+    ],
+    "#fff9c2": [
+      [
+        "src/people/athena.ts",
+        81
+      ]
+    ],
+    "#11a8b4": [
+      [
+        "src/people/athena.ts",
+        101
+      ]
+    ],
+    "#70452f": [
+      [
+        "src/people/athena.ts",
+        102
+      ]
+    ],
+    "#e7c083": [
+      [
+        "src/people/athena.ts",
+        103
+      ]
+    ],
+    "#965933": [
+      [
+        "src/people/athena.ts",
+        104
+      ]
+    ],
+    "#814731": [
+      [
+        "src/people/athena.ts",
+        106
+      ]
+    ],
+    "#311f20": [
+      [
+        "src/people/athena.ts",
+        109
+      ]
+    ],
+    "#ffed8b": [
+      [
+        "src/people/athena.ts",
+        117
+      ]
+    ],
+    "#fff0c6": [
+      [
+        "src/people/hounds.ts",
+        21
+      ],
+      [
+        "src/world/scenery.ts",
+        510
+      ]
+    ],
+    "#ce7735": [
+      [
+        "src/people/hounds.ts",
+        22
+      ]
+    ],
+    "#543637": [
+      [
+        "src/people/hounds.ts",
+        22
+      ]
+    ],
+    "#af5c2a": [
+      [
+        "src/people/hounds.ts",
+        22
+      ]
+    ],
+    "#d59962": [
+      [
+        "src/people/hounds.ts",
+        22
+      ]
+    ],
+    "#823f20": [
+      [
+        "src/people/hounds.ts",
+        23
+      ]
+    ],
+    "#322531": [
+      [
+        "src/people/hounds.ts",
+        23
+      ]
+    ],
+    "#54291f": [
+      [
+        "src/people/hounds.ts",
+        23
+      ]
+    ],
+    "#aa582c": [
+      [
+        "src/people/hounds.ts",
+        23
+      ]
+    ],
+    "#251c24": [
+      [
+        "src/people/hounds.ts",
+        31
+      ]
+    ],
+    "#451d24": [
+      [
+        "src/people/hounds.ts",
+        32
+      ]
+    ],
+    "#f77e70": [
+      [
+        "src/people/hounds.ts",
+        33
+      ]
+    ],
+    "#201921": [
+      [
+        "src/people/hounds.ts",
+        35
+      ]
+    ],
+    "#fffddd": [
+      [
+        "src/people/hounds.ts",
+        36
+      ]
+    ],
+    "#b7743f": [
+      [
+        "src/people/oldHound.ts",
+        15
+      ]
+    ],
+    "#64382a": [
+      [
+        "src/people/oldHound.ts",
+        16
+      ]
+    ],
+    "#f0d3a3": [
+      [
+        "src/people/oldHound.ts",
+        17
+      ]
+    ],
+    "#895135": [
+      [
+        "src/people/oldHound.ts",
+        19
+      ]
+    ],
+    "#30232a": [
+      [
+        "src/people/oldHound.ts",
+        44
+      ]
+    ],
+    "#221c27": [
+      [
+        "src/people/oldHound.ts",
+        50
+      ]
+    ],
+    "#fff4cf": [
+      [
+        "src/people/oldHound.ts",
+        51
+      ]
+    ],
+    "#a76539": [
+      [
+        "src/story/assembly.ts",
+        36
+      ]
+    ],
+    "#f5c163": [
+      [
+        "src/story/assembly.ts",
+        37
+      ]
+    ],
+    "#007c84": [
+      [
+        "src/story/assembly.ts",
+        38
+      ],
+      [
+        "src/story/assembly.ts",
+        42
+      ]
+    ],
+    "#feb64a": [
+      [
+        "src/story/assembly.ts",
+        39
+      ]
+    ],
+    "#ffda7d": [
+      [
+        "src/story/assembly.ts",
+        40
+      ]
+    ],
+    "#da9256": [
+      [
+        "src/story/court.ts",
+        25
+      ]
+    ],
+    "#8f2037": [
+      [
+        "src/story/court.ts",
+        26
+      ],
+      [
+        "src/ui/hillStudy.ts",
+        146
+      ]
+    ],
+    "#12656e": [
+      [
+        "src/story/court.ts",
+        27
+      ]
+    ],
+    "#9da245": [
+      [
+        "src/story/court.ts",
+        33
+      ]
+    ],
+    "#995431": [
+      [
+        "src/story/court.ts",
+        34
+      ]
+    ],
+    "#dd9756": [
+      [
+        "src/story/court.ts",
+        35
+      ]
+    ],
+    "#689343": [
+      [
+        "src/story/court.ts",
+        55
+      ]
+    ],
+    "#759537": [
+      [
+        "src/story/court.ts",
+        55
+      ]
+    ],
+    "#4c753e": [
+      [
+        "src/story/court.ts",
+        55
+      ]
+    ],
+    "#20574b": [
+      [
+        "src/story/court.ts",
+        74
+      ]
+    ],
+    "#30735a": [
+      [
+        "src/story/court.ts",
+        74
+      ]
+    ],
+    "#447e52": [
+      [
+        "src/story/court.ts",
+        74
+      ]
+    ],
+    "#6c972e": [
+      [
+        "src/story/court.ts",
+        96
+      ]
+    ],
+    "#abb239": [
+      [
+        "src/story/court.ts",
+        96
+      ]
+    ],
+    "#54783e": [
+      [
+        "src/story/court.ts",
+        96
+      ]
+    ],
+    "#80a444": [
+      [
+        "src/story/court.ts",
+        96
+      ]
+    ],
+    "#d39a36": [
+      [
+        "src/story/court.ts",
+        113
+      ]
+    ],
+    "#ff6f47": [
+      [
+        "src/story/court.ts",
+        113
+      ]
+    ],
+    "#dc495d": [
+      [
+        "src/story/court.ts",
+        113
+      ]
+    ],
+    "#e6e684": [
+      [
+        "src/story/court.ts",
+        113
+      ]
+    ],
+    "#497b3e": [
+      [
+        "src/story/court.ts",
+        113
+      ]
+    ],
+    "#ffd49b": [
+      [
+        "src/story/court.ts",
+        145
+      ],
+      [
+        "src/ui/hillStudy.ts",
+        126
+      ]
+    ],
+    "#bc5a30": [
+      [
+        "src/story/court.ts",
+        158
+      ]
+    ],
+    "#a33a22": [
+      [
+        "src/story/court.ts",
+        163
+      ]
+    ],
+    "#e9ab73": [
+      [
+        "src/story/court.ts",
+        196
+      ]
+    ],
+    "#b25a31": [
+      [
+        "src/story/court.ts",
+        220
+      ]
+    ],
+    "#ffda82": [
+      [
+        "src/story/court.ts",
+        231
+      ]
+    ],
+    "#b76831": [
+      [
+        "src/story/court.ts",
+        280
+      ]
+    ],
+    "#b55129": [
+      [
+        "src/story/court.ts",
+        284
+      ]
+    ],
+    "#de8a36": [
+      [
+        "src/story/court.ts",
+        294
+      ]
+    ],
+    "#592246": [
+      [
+        "src/story/court.ts",
+        294
+      ]
+    ],
+    "#702653": [
+      [
+        "src/story/court.ts",
+        294
+      ]
+    ],
+    "#ad6033": [
+      [
+        "src/story/court.ts",
+        313
+      ]
+    ],
+    "#98502a": [
+      [
+        "src/story/court.ts",
+        313
+      ]
+    ],
+    "#db5324": [
+      [
+        "src/story/court.ts",
+        332
+      ]
+    ],
+    "#e4672d": [
+      [
+        "src/story/court.ts",
+        332
+      ]
+    ],
+    "#ce4824": [
+      [
+        "src/story/court.ts",
+        332
+      ]
+    ],
+    "#785036": [
+      [
+        "src/story/court.ts",
+        344
+      ]
+    ],
+    "#926134": [
+      [
+        "src/story/court.ts",
+        344
+      ]
+    ],
+    "#ae773c": [
+      [
+        "src/story/court.ts",
+        344
+      ]
+    ],
+    "#efac4d": [
+      [
+        "src/story/court.ts",
+        357
+      ]
+    ],
+    "#e8c570": [
+      [
+        "src/story/court.ts",
+        357
+      ]
+    ],
+    "#d5994f": [
+      [
+        "src/story/court.ts",
+        357
+      ]
+    ],
+    "#547333": [
+      [
+        "src/story/court.ts",
+        375
+      ]
+    ],
+    "#8a9d2e": [
+      [
+        "src/story/court.ts",
+        375
+      ]
+    ],
+    "#aeb130": [
+      [
+        "src/story/court.ts",
+        375
+      ]
+    ],
+    "#cf3565": [
+      [
+        "src/story/court.ts",
+        375
+      ]
+    ],
+    "#38684b": [
+      [
+        "src/story/court.ts",
+        392
+      ]
+    ],
+    "#789237": [
+      [
+        "src/story/court.ts",
+        392
+      ]
+    ],
+    "#97a344": [
+      [
+        "src/story/court.ts",
+        392
+      ]
+    ],
+    "#b76a3b": [
+      [
+        "src/story/court.ts",
+        419
+      ]
+    ],
+    "#ffd052": [
+      [
+        "src/story/gifts.ts",
+        17
+      ]
+    ],
+    "#e09a2c": [
+      [
+        "src/story/gifts.ts",
+        18
+      ]
+    ],
+    "#9a5a1c": [
+      [
+        "src/story/gifts.ts",
+        19
+      ]
+    ],
+    "#b8682f": [
+      [
+        "src/story/gifts.ts",
+        20
+      ]
+    ],
+    "#7d4426": [
+      [
+        "src/story/gifts.ts",
+        21
+      ]
+    ],
+    "#7c3560": [
+      [
+        "src/story/gifts.ts",
+        27
+      ]
+    ],
+    "#a04c78": [
+      [
+        "src/story/gifts.ts",
+        28
+      ],
+      [
+        "src/story/gifts.ts",
+        29
+      ]
+    ],
+    "#ffe0a0": [
+      [
+        "src/story/gifts.ts",
+        30
+      ]
+    ],
+    "#f3e3c3": [
+      [
+        "src/story/gifts.ts",
+        31
+      ]
+    ],
+    "#d98a45": [
+      [
+        "src/story/gifts.ts",
+        65
+      ]
+    ],
+    "#4e2a1c": [
+      [
+        "src/story/gifts.ts",
+        66
+      ]
+    ],
+    "#f0c899": [
+      [
+        "src/story/gifts.ts",
+        81
+      ]
+    ],
+    "#d79e78": [
+      [
+        "src/story/gifts.ts",
+        81
+      ]
+    ],
+    "#573937": [
+      [
+        "src/story/gifts.ts",
+        90
+      ]
+    ],
+    "#e3ac84": [
+      [
+        "src/story/gifts.ts",
+        93
+      ]
+    ],
+    "#8f4326": [
+      [
+        "src/story/gifts.ts",
+        96
+      ]
+    ],
+    "#be6c31": [
+      [
+        "src/story/gifts.ts",
+        97
+      ]
+    ],
+    "#ffb643": [
+      [
+        "src/story/gifts.ts",
+        99
+      ]
+    ],
+    "#128489": [
+      [
+        "src/story/gifts.ts",
+        101
+      ]
+    ],
+    "#ffe691": [
+      [
+        "src/story/gifts.ts",
+        111
+      ]
+    ],
+    "#ffc356": [
+      [
+        "src/story/hearth.ts",
+        23
+      ]
+    ],
+    "#7d3926": [
+      [
+        "src/story/hearth.ts",
+        24
+      ]
+    ],
+    "#233354": [
+      [
+        "src/story/hearth.ts",
+        26
+      ]
+    ],
+    "#a02652": [
+      [
+        "src/story/hearth.ts",
+        27
+      ]
+    ],
+    "#1b7787": [
+      [
+        "src/story/hearth.ts",
+        28
+      ]
+    ],
+    "#f2b682": [
+      [
+        "src/story/hearth.ts",
+        31
+      ]
+    ],
+    "#c48069": [
+      [
+        "src/story/hearth.ts",
+        31
+      ]
+    ],
+    "#cb7461": [
+      [
+        "src/story/hearth.ts",
+        31
+      ]
+    ],
+    "#a57684": [
+      [
+        "src/story/hearth.ts",
+        31
+      ]
+    ],
+    "#975661": [
+      [
+        "src/story/hearth.ts",
+        31
+      ]
+    ],
+    "#325748": [
+      [
+        "src/story/hearth.ts",
+        73
+      ]
+    ],
+    "#457241": [
+      [
+        "src/story/hearth.ts",
+        73
+      ]
+    ],
+    "#748733": [
+      [
+        "src/story/hearth.ts",
+        73
+      ]
+    ],
+    "#194250": [
+      [
+        "src/story/hearth.ts",
+        90
+      ]
+    ],
+    "#205459": [
+      [
+        "src/story/hearth.ts",
+        90
+      ]
+    ],
+    "#326857": [
+      [
+        "src/story/hearth.ts",
+        90
+      ]
+    ],
+    "#436046": [
+      [
+        "src/story/hearth.ts",
+        117
+      ]
+    ],
+    "#70943c": [
+      [
+        "src/story/hearth.ts",
+        117
+      ]
+    ],
+    "#fe8b69": [
+      [
+        "src/story/hearth.ts",
+        133
+      ]
+    ],
+    "#bb1a72": [
+      [
+        "src/story/hearth.ts",
+        133
+      ]
+    ],
+    "#feeb9c": [
+      [
+        "src/story/hearth.ts",
+        133
+      ],
+      [
+        "src/world/square.ts",
+        141
+      ]
+    ],
+    "#81963e": [
+      [
+        "src/story/hearth.ts",
+        133
+      ]
+    ],
+    "#12365e": [
+      [
+        "src/story/hearth.ts",
+        151
+      ]
+    ],
+    "#1e5481": [
+      [
+        "src/story/hearth.ts",
+        155
+      ]
+    ],
+    "#226589": [
+      [
+        "src/story/hearth.ts",
+        155
+      ]
+    ],
+    "#193f68": [
+      [
+        "src/story/hearth.ts",
+        155
+      ]
+    ],
+    "#7ac4d2": [
+      [
+        "src/story/hearth.ts",
+        166
+      ]
+    ],
+    "#dda370": [
+      [
+        "src/story/hearth.ts",
+        184
+      ]
+    ],
+    "#ebac76": [
+      [
+        "src/story/hearth.ts",
+        184
+      ]
+    ],
+    "#cd865d": [
+      [
+        "src/story/hearth.ts",
+        184
+      ]
+    ],
+    "#f3ba83": [
+      [
+        "src/story/hearth.ts",
+        184
+      ]
+    ],
+    "#a23a31": [
+      [
+        "src/story/hearth.ts",
+        195
+      ]
+    ],
+    "#e9a568": [
+      [
+        "src/story/hearth.ts",
+        206
+      ]
+    ],
+    "#852145": [
+      [
+        "src/story/hearth.ts",
+        225
+      ]
+    ],
+    "#c63249": [
+      [
+        "src/story/hearth.ts",
+        225
+      ]
+    ],
+    "#a52454": [
+      [
+        "src/story/hearth.ts",
+        233
+      ]
+    ],
+    "#cc3849": [
+      [
+        "src/story/hearth.ts",
+        233
+      ]
+    ],
+    "#5b2145": [
+      [
+        "src/story/hearth.ts",
+        246
+      ]
+    ],
+    "#832680": [
+      [
+        "src/story/hearth.ts",
+        310
+      ]
+    ],
+    "#4d2934": [
+      [
+        "src/story/hearth.ts",
+        323
+      ]
+    ],
+    "#ff8527": [
+      [
+        "src/story/hearth.ts",
+        335
+      ]
+    ],
+    "#fff5af": [
+      [
+        "src/story/hearth.ts",
+        336
+      ]
+    ],
+    "#793a20": [
+      [
+        "src/story/hearth.ts",
+        374
+      ]
+    ],
+    "#934a25": [
+      [
+        "src/story/return.ts",
+        21
+      ]
+    ],
+    "#106879": [
+      [
+        "src/story/return.ts",
+        22
+      ]
+    ],
+    "#ffb438": [
+      [
+        "src/story/return.ts",
+        23
+      ]
+    ],
+    "#673222": [
+      [
+        "src/story/return.ts",
+        39
+      ]
+    ],
+    "#582820": [
+      [
+        "src/story/return.ts",
+        40
+      ]
+    ],
+    "#cd773a": [
+      [
+        "src/story/return.ts",
+        50
+      ]
+    ],
+    "#f8d69d": [
+      [
+        "src/story/return.ts",
+        54
+      ]
+    ],
+    "#fff8da": [
+      [
+        "src/story/return.ts",
+        56
+      ]
+    ],
+    "#fff9df": [
+      [
+        "src/story/return.ts",
+        79
+      ]
+    ],
+    "#fff2c2": [
+      [
+        "src/story/return.ts",
+        78
+      ]
+    ],
+    "#df834c": [
+      [
+        "src/story/return.ts",
+        104
+      ]
+    ],
+    "#402535": [
+      [
+        "src/story/return.ts",
+        105
+      ]
+    ],
+    "#f7e2b9": [
+      [
+        "src/story/return.ts",
+        110
+      ]
+    ],
+    "#ecc078": [
+      [
+        "src/story/well.ts",
+        39
+      ]
+    ],
+    "#f1cc86": [
+      [
+        "src/story/well.ts",
+        39
+      ]
+    ],
+    "#ffebbd": [
+      [
+        "src/story/well.ts",
+        65
+      ]
+    ],
+    "#577029": [
+      [
+        "src/story/well.ts",
+        73
+      ]
+    ],
+    "#839332": [
+      [
+        "src/story/well.ts",
+        73
+      ]
+    ],
+    "#e43465": [
+      [
+        "src/story/well.ts",
+        86
+      ]
+    ],
+    "#eb6083": [
+      [
+        "src/story/well.ts",
+        86
+      ]
+    ],
+    "#187884": [
+      [
+        "src/story/well.ts",
+        103
+      ]
+    ],
+    "#955022": [
+      [
+        "src/story/well.ts",
+        120
+      ]
+    ],
+    "#663820": [
+      [
+        "src/story/well.ts",
+        121
+      ]
+    ],
+    "#733c1e": [
+      [
+        "src/story/well.ts",
+        123
+      ]
+    ],
+    "#e9ad52": [
+      [
+        "src/story/well.ts",
+        127
+      ]
+    ],
+    "#8c5329": [
+      [
+        "src/story/well.ts",
+        132
+      ]
+    ],
+    "#bb793e": [
+      [
+        "src/story/well.ts",
+        133
+      ]
+    ],
+    "#e7a54c": [
+      [
+        "src/story/well.ts",
+        134
+      ]
+    ],
+    "#a55a2b": [
+      [
+        "src/story/well.ts",
+        135
+      ]
+    ],
+    "#5a3632": [
+      [
+        "src/story/well.ts",
+        139
+      ]
+    ],
+    "#91a539": [
+      [
+        "src/story/well.ts",
+        153
+      ]
+    ],
+    "#fffbe4": [
+      [
+        "src/story/well.ts",
+        156
+      ]
+    ],
+    "#ffae26": [
+      [
+        "src/story/well.ts",
+        156
+      ]
+    ],
+    "#ecc198": [
+      [
+        "src/ui/hillStudy.ts",
+        149
+      ],
+      [
+        "src/world/island.ts",
+        52
+      ]
+    ],
+    "#1f7188": [
+      [
+        "src/ui/storyWalk.ts",
+        16
+      ]
+    ],
+    "#fff7df": [
+      [
+        "src/ui/storyWalk.ts",
+        16
+      ],
+      [
+        "src/ui/storyWalk.ts",
+        22
+      ],
+      [
+        "src/ui/storyWalk.ts",
+        23
+      ],
+      [
+        "src/ui/storyWalk.ts",
+        24
+      ],
+      [
+        "src/world/square.ts",
+        371
+      ]
+    ],
+    "#d9b670": [
+      [
+        "src/ui/storyWalk.ts",
+        17
+      ]
+    ],
+    "#2c2431": [
+      [
+        "src/ui/storyWalk.ts",
+        17
+      ],
+      [
+        "src/ui/storyWalk.ts",
+        19
+      ],
+      [
+        "src/ui/storyWalk.ts",
+        20
+      ],
+      [
+        "src/ui/storyWalk.ts",
+        21
+      ]
+    ],
+    "#8b9a55": [
+      [
+        "src/ui/storyWalk.ts",
+        18
+      ]
+    ],
+    "#1d2413": [
+      [
+        "src/ui/storyWalk.ts",
+        18
+      ]
+    ],
+    "#e59f78": [
+      [
+        "src/ui/storyWalk.ts",
+        19
+      ]
+    ],
+    "#cfa765": [
+      [
+        "src/ui/storyWalk.ts",
+        20
+      ]
+    ],
+    "#efe0bd": [
+      [
+        "src/ui/storyWalk.ts",
+        21
+      ]
+    ],
+    "#b9634a": [
+      [
+        "src/ui/storyWalk.ts",
+        22
+      ]
+    ],
+    "#80506b": [
+      [
+        "src/ui/storyWalk.ts",
+        23
+      ]
+    ],
+    "#33406b": [
+      [
+        "src/ui/storyWalk.ts",
+        24
+      ]
+    ],
+    "#ffda99": [
+      [
+        "src/world/hill.ts",
+        213
+      ],
+      [
+        "src/world/island.ts",
+        195
+      ]
+    ],
+    "#d2ad44": [
+      [
+        "src/world/hill.ts",
+        214
+      ],
+      [
+        "src/world/island.ts",
+        196
+      ]
+    ],
+    "#a8a83f": [
+      [
+        "src/world/hill.ts",
+        215
+      ]
+    ],
+    "#ffe6bf": [
+      [
+        "src/world/island.ts",
+        51
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        125
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        133
+      ]
+    ],
+    "#f6d3af": [
+      [
+        "src/world/island.ts",
+        53
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        125
+      ]
+    ],
+    "#dfb38d": [
+      [
+        "src/world/island.ts",
+        54
+      ]
+    ],
+    "#f5d7ad": [
+      [
+        "src/world/island.ts",
+        55
+      ]
+    ],
+    "#ffe5bf": [
+      [
+        "src/world/island.ts",
+        56
+      ]
+    ],
+    "#d5a381": [
+      [
+        "src/world/island.ts",
+        253
+      ]
+    ],
+    "#607939": [
+      [
+        "src/world/olive.ts",
+        30
+      ]
+    ],
+    "#879943": [
+      [
+        "src/world/olive.ts",
+        30
+      ]
+    ],
+    "#a5b849": [
+      [
+        "src/world/olive.ts",
+        30
+      ]
+    ],
+    "#5e7438": [
+      [
+        "src/world/olive.ts",
+        31
+      ]
+    ],
+    "#829444": [
+      [
+        "src/world/olive.ts",
+        31
+      ]
+    ],
+    "#a0ae4b": [
+      [
+        "src/world/olive.ts",
+        31
+      ]
+    ],
+    "#627d42": [
+      [
+        "src/world/olive.ts",
+        32
+      ]
+    ],
+    "#879e51": [
+      [
+        "src/world/olive.ts",
+        32
+      ]
+    ],
+    "#abbc60": [
+      [
+        "src/world/olive.ts",
+        32
+      ]
+    ],
+    "#915c3c": [
+      [
+        "src/world/olive.ts",
+        75
+      ]
+    ],
+    "#744633": [
+      [
+        "src/world/olive.ts",
+        75
+      ]
+    ],
+    "#bf5820": [
+      [
+        "src/world/props.ts",
+        8
+      ]
+    ],
+    "#f6a83c": [
+      [
+        "src/world/props.ts",
+        9
+      ]
+    ],
+    "#ffe397": [
+      [
+        "src/world/props.ts",
+        13
+      ]
+    ],
+    "#814026": [
+      [
+        "src/world/props.ts",
+        31
+      ]
+    ],
+    "#9b5130": [
+      [
+        "src/world/props.ts",
+        36
+      ]
+    ],
+    "#bb6b38": [
+      [
+        "src/world/props.ts",
+        41
+      ]
+    ],
+    "#d18a42": [
+      [
+        "src/world/props.ts",
+        41
+      ]
+    ],
+    "#299391": [
+      [
+        "src/world/props.ts",
+        49
+      ]
+    ],
+    "#23797d": [
+      [
+        "src/world/props.ts",
+        50
+      ]
+    ],
+    "#ffeca6": [
+      [
+        "src/world/props.ts",
+        51
+      ]
+    ],
+    "#b78a54": [
+      [
+        "src/world/props.ts",
+        52
+      ]
+    ],
+    "#268b8c": [
+      [
+        "src/world/props.ts",
+        58
+      ]
+    ],
+    "#ffe5ab": [
+      [
+        "src/world/props.ts",
+        61
+      ]
+    ],
+    "#c6602c": [
+      [
+        "src/world/props.ts",
+        62
+      ]
+    ],
+    "#7c2d22": [
+      [
+        "src/world/props.ts",
+        63
+      ]
+    ],
+    "#984828": [
+      [
+        "src/world/props.ts",
+        65
+      ]
+    ],
+    "#ffa93a": [
+      [
+        "src/world/props.ts",
+        66
+      ]
+    ],
+    "#ffe28a": [
+      [
+        "src/world/props.ts",
+        68
+      ]
+    ],
+    "#e3a842": [
+      [
+        "src/world/props.ts",
+        78
+      ]
+    ],
+    "#a3541e": [
+      [
+        "src/world/props.ts",
+        78
+      ]
+    ],
+    "#ffba54": [
+      [
+        "src/world/props.ts",
+        87
+      ]
+    ],
+    "#ae7658": [
+      [
+        "src/world/props.ts",
+        93
+      ]
+    ],
+    "#ff6d23": [
+      [
+        "src/world/props.ts",
+        106
+      ]
+    ],
+    "#ffdb57": [
+      [
+        "src/world/props.ts",
+        106
+      ]
+    ],
+    "#ff952f": [
+      [
+        "src/world/props.ts",
+        115
+      ]
+    ],
+    "#793d26": [
+      [
+        "src/world/scenery.ts",
+        35
+      ]
+    ],
+    "#995231": [
+      [
+        "src/world/scenery.ts",
+        35
+      ]
+    ],
+    "#6c3928": [
+      [
+        "src/world/scenery.ts",
+        35
+      ]
+    ],
+    "#a05831": [
+      [
+        "src/world/scenery.ts",
+        35
+      ]
+    ],
+    "#87a038": [
+      [
+        "src/world/scenery.ts",
+        37
+      ]
+    ],
+    "#a7b63e": [
+      [
+        "src/world/scenery.ts",
+        38
+      ]
+    ],
+    "#789033": [
+      [
+        "src/world/scenery.ts",
+        39
+      ]
+    ],
+    "#607f32": [
+      [
+        "src/world/scenery.ts",
+        40
+      ]
+    ],
+    "#b2bb45": [
+      [
+        "src/world/scenery.ts",
+        41
+      ]
+    ],
+    "#ccd75a": [
+      [
+        "src/world/scenery.ts",
+        42
+      ]
+    ],
+    "#653627": [
+      [
+        "src/world/scenery.ts",
+        47
+      ]
+    ],
+    "#394f24": [
+      [
+        "src/world/scenery.ts",
+        52
+      ]
+    ],
+    "#526a26": [
+      [
+        "src/world/scenery.ts",
+        52
+      ]
+    ],
+    "#476427": [
+      [
+        "src/world/scenery.ts",
+        52
+      ]
+    ],
+    "#627525": [
+      [
+        "src/world/scenery.ts",
+        52
+      ]
+    ],
+    "#d89629": [
+      [
+        "src/world/scenery.ts",
+        65
+      ]
+    ],
+    "#efbc42": [
+      [
+        "src/world/scenery.ts",
+        66
+      ],
+      [
+        "src/world/scenery.ts",
+        117
+      ]
+    ],
+    "#a7a332": [
+      [
+        "src/world/scenery.ts",
+        67
+      ]
+    ],
+    "#db9724": [
+      [
+        "src/world/scenery.ts",
+        68
+      ]
+    ],
+    "#d5bc43": [
+      [
+        "src/world/scenery.ts",
+        69
+      ]
+    ],
+    "#edc546": [
+      [
+        "src/world/scenery.ts",
+        70
+      ]
+    ],
+    "#ffde64": [
+      [
+        "src/world/scenery.ts",
+        78
+      ]
+    ],
+    "#f7cd48": [
+      [
+        "src/world/scenery.ts",
+        78
+      ]
+    ],
+    "#afad3b": [
+      [
+        "src/world/scenery.ts",
+        78
+      ]
+    ],
+    "#78922d": [
+      [
+        "src/world/scenery.ts",
+        95
+      ]
+    ],
+    "#e5920e": [
+      [
+        "src/world/scenery.ts",
+        101
+      ]
+    ],
+    "#fffbe7": [
+      [
+        "src/world/scenery.ts",
+        98
+      ],
+      [
+        "src/world/scenery.ts",
+        117
+      ]
+    ],
+    "#e6140b": [
+      [
+        "src/world/scenery.ts",
+        117
+      ]
+    ],
+    "#c9556d": [
+      [
+        "src/world/scenery.ts",
+        117
+      ]
+    ],
+    "#ffe1a5": [
+      [
+        "src/world/scenery.ts",
+        228
+      ]
+    ],
+    "#c35a2a": [
+      [
+        "src/world/scenery.ts",
+        254
+      ]
+    ],
+    "#d97939": [
+      [
+        "src/world/scenery.ts",
+        255
+      ]
+    ],
+    "#f49951": [
+      [
+        "src/world/scenery.ts",
+        256
+      ]
+    ],
+    "#502622": [
+      [
+        "src/world/scenery.ts",
+        257
+      ]
+    ],
+    "#7f3421": [
+      [
+        "src/world/scenery.ts",
+        258
+      ]
+    ],
+    "#ffd68d": [
+      [
+        "src/world/scenery.ts",
+        259
+      ]
+    ],
+    "#af4520": [
+      [
+        "src/world/scenery.ts",
+        261
+      ],
+      [
+        "src/world/scenery.ts",
+        262
+      ]
+    ],
+    "#834625": [
+      [
+        "src/world/scenery.ts",
+        295
+      ]
+    ],
+    "#9f3921": [
+      [
+        "src/world/scenery.ts",
+        304
+      ]
+    ],
+    "#db5422": [
+      [
+        "src/world/scenery.ts",
+        310
+      ]
+    ],
+    "#be3817": [
+      [
+        "src/world/scenery.ts",
+        311
+      ]
+    ],
+    "#f5692a": [
+      [
+        "src/world/scenery.ts",
+        312
+      ]
+    ],
+    "#e84e19": [
+      [
+        "src/world/scenery.ts",
+        313
+      ]
+    ],
+    "#d74718": [
+      [
+        "src/world/scenery.ts",
+        314
+      ]
+    ],
+    "#ea5e26": [
+      [
+        "src/world/scenery.ts",
+        315
+      ]
+    ],
+    "#ff873a": [
+      [
+        "src/world/scenery.ts",
+        320
+      ]
+    ],
+    "#f77931": [
+      [
+        "src/world/scenery.ts",
+        320
+      ]
+    ],
+    "#e55522": [
+      [
+        "src/world/scenery.ts",
+        320
+      ]
+    ],
+    "#ec6123": [
+      [
+        "src/world/scenery.ts",
+        332
+      ]
+    ],
+    "#76381f": [
+      [
+        "src/world/scenery.ts",
+        344
+      ]
+    ],
+    "#194c50": [
+      [
+        "src/world/scenery.ts",
+        352
+      ]
+    ],
+    "#8e542b": [
+      [
+        "src/world/scenery.ts",
+        361
+      ]
+    ],
+    "#4a2a18": [
+      [
+        "src/world/scenery.ts",
+        369
+      ]
+    ],
+    "#1a100c": [
+      [
+        "src/world/scenery.ts",
+        370
+      ]
+    ],
+    "#ffdfb2": [
+      [
+        "src/world/scenery.ts",
+        364
+      ]
+    ],
+    "#c35025": [
+      [
+        "src/world/scenery.ts",
+        365
+      ]
+    ],
+    "#734222": [
+      [
+        "src/world/scenery.ts",
+        374
+      ]
+    ],
+    "#ba8040": [
+      [
+        "src/world/scenery.ts",
+        402
+      ]
+    ],
+    "#e6a66a": [
+      [
+        "src/world/scenery.ts",
+        418
+      ]
+    ],
+    "#ac6332": [
+      [
+        "src/world/scenery.ts",
+        423
+      ]
+    ],
+    "#efb563": [
+      [
+        "src/world/scenery.ts",
+        431
+      ]
+    ],
+    "#e5ae42": [
+      [
+        "src/world/scenery.ts",
+        440
+      ]
+    ],
+    "#773b21": [
+      [
+        "src/world/scenery.ts",
+        490
+      ]
+    ],
+    "#a14d24": [
+      [
+        "src/world/scenery.ts",
+        490
+      ]
+    ],
+    "#b84424": [
+      [
+        "src/world/scenery.ts",
+        490
+      ]
+    ],
+    "#69331b": [
+      [
+        "src/world/scenery.ts",
+        491
+      ]
+    ],
+    "#ffc475": [
+      [
+        "src/world/scenery.ts",
+        491
+      ]
+    ],
+    "#af6c3c": [
+      [
+        "src/world/scenery.ts",
+        498
+      ]
+    ],
+    "#72301c": [
+      [
+        "src/world/scenery.ts",
+        501
+      ]
+    ],
+    "#e89951": [
+      [
+        "src/world/scenery.ts",
+        502
+      ]
+    ],
+    "#f4d396": [
+      [
+        "src/world/scenery.ts",
+        503
+      ]
+    ],
+    "#7b3a1e": [
+      [
+        "src/world/scenery.ts",
+        505
+      ]
+    ],
+    "#7c401c": [
+      [
+        "src/world/scenery.ts",
+        506
+      ]
+    ],
+    "#ad6937": [
+      [
+        "src/world/scenery.ts",
+        519
+      ]
+    ],
+    "#d63619": [
+      [
+        "src/world/scenery.ts",
+        521
+      ]
+    ],
+    "#e09d55": [
+      [
+        "src/world/scenery.ts",
+        526
+      ]
+    ],
+    "#bd4820": [
+      [
+        "src/world/square.ts",
+        23
+      ]
+    ],
+    "#d95824": [
+      [
+        "src/world/square.ts",
+        23
+      ]
+    ],
+    "#f57b36": [
+      [
+        "src/world/square.ts",
+        23
+      ]
+    ],
+    "#ce572a": [
+      [
+        "src/world/square.ts",
+        23
+      ]
+    ],
+    "#f2c58f": [
+      [
+        "src/world/square.ts",
+        24
+      ]
+    ],
+    "#ffe6be": [
+      [
+        "src/world/square.ts",
+        24
+      ]
+    ],
+    "#efbb86": [
+      [
+        "src/world/square.ts",
+        24
+      ]
+    ],
+    "#ffdaa4": [
+      [
+        "src/world/square.ts",
+        24
+      ]
+    ],
+    "#783d26": [
+      [
+        "src/world/square.ts",
+        25
+      ]
+    ],
+    "#087989": [
+      [
+        "src/world/square.ts",
+        26
+      ]
+    ],
+    "#ffbd41": [
+      [
+        "src/world/square.ts",
+        27
+      ]
+    ],
+    "#d7ab48": [
+      [
+        "src/world/square.ts",
+        31
+      ]
+    ],
+    "#a7b432": [
+      [
+        "src/world/square.ts",
+        56
+      ]
+    ],
+    "#7f942f": [
+      [
+        "src/world/square.ts",
+        56
+      ]
+    ],
+    "#d1c143": [
+      [
+        "src/world/square.ts",
+        56
+      ]
+    ],
+    "#658841": [
+      [
+        "src/world/square.ts",
+        74
+      ]
+    ],
+    "#789636": [
+      [
+        "src/world/square.ts",
+        74
+      ]
+    ],
+    "#b0c447": [
+      [
+        "src/world/square.ts",
+        74
+      ]
+    ],
+    "#90b347": [
+      [
+        "src/world/square.ts",
+        74
+      ]
+    ],
+    "#dd995f": [
+      [
+        "src/world/square.ts",
+        113
+      ]
+    ],
+    "#11adbd": [
+      [
+        "src/world/square.ts",
+        114
+      ]
+    ],
+    "#40d8ce": [
+      [
+        "src/world/square.ts",
+        115
+      ]
+    ],
+    "#cb8551": [
+      [
+        "src/world/square.ts",
+        130
+      ]
+    ],
+    "#ffe5bb": [
+      [
+        "src/world/square.ts",
+        131
+      ]
+    ],
+    "#f5c055": [
+      [
+        "src/world/square.ts",
+        133
+      ]
+    ],
+    "#9f5a26": [
+      [
+        "src/world/square.ts",
+        135
+      ]
+    ],
+    "#e2832d": [
+      [
+        "src/world/square.ts",
+        137
+      ]
+    ],
+    "#ffb444": [
+      [
+        "src/world/square.ts",
+        141
+      ]
+    ],
+    "#fbf5ce": [
+      [
+        "src/world/square.ts",
+        153
+      ]
+    ],
+    "#68cfc8": [
+      [
+        "src/world/square.ts",
+        153
+      ]
+    ],
+    "#fff0c8": [
+      [
+        "src/world/square.ts",
+        164
+      ]
+    ],
+    "#d2955c": [
+      [
+        "src/world/square.ts",
+        165
+      ]
+    ],
+    "#a34526": [
+      [
+        "src/world/square.ts",
+        170
+      ]
+    ],
+    "#533a30": [
+      [
+        "src/world/square.ts",
+        182
+      ]
+    ],
+    "#de9f62": [
+      [
+        "src/world/square.ts",
+        185
+      ]
+    ],
+    "#6d9237": [
+      [
+        "src/world/square.ts",
+        189
+      ]
+    ],
+    "#ba3762": [
+      [
+        "src/world/square.ts",
+        189
+      ]
+    ],
+    "#dc3476": [
+      [
+        "src/world/square.ts",
+        189
+      ]
+    ],
+    "#bd4a25": [
+      [
+        "src/world/square.ts",
+        199
+      ]
+    ],
+    "#43846f": [
+      [
+        "src/world/square.ts",
+        200
+      ]
+    ],
+    "#399ac0": [
+      [
+        "src/world/square.ts",
+        204
+      ]
+    ],
+    "#2479a2": [
+      [
+        "src/world/square.ts",
+        204
+      ]
+    ],
+    "#ffd774": [
+      [
+        "src/world/square.ts",
+        205
+      ]
+    ],
+    "#ffefcb": [
+      [
+        "src/world/square.ts",
+        215
+      ]
+    ],
+    "#dc8b40": [
+      [
+        "src/world/square.ts",
+        220
+      ]
+    ],
+    "#fbaf49": [
+      [
+        "src/world/square.ts",
+        224
+      ]
+    ],
+    "#ffa936": [
+      [
+        "src/world/square.ts",
+        224
+      ]
+    ],
+    "#d97c20": [
+      [
+        "src/world/square.ts",
+        224
+      ]
+    ],
+    "#d34832": [
+      [
+        "src/world/square.ts",
+        235
+      ]
+    ],
+    "#0d989a": [
+      [
+        "src/world/square.ts",
+        236
+      ]
+    ],
+    "#ffcb65": [
+      [
+        "src/world/square.ts",
+        241
+      ]
+    ],
+    "#fbedd2": [
+      [
+        "src/world/square.ts",
+        245
+      ]
+    ],
+    "#639440": [
+      [
+        "src/world/square.ts",
+        266
+      ]
+    ],
+    "#db3856": [
+      [
+        "src/world/square.ts",
+        266
+      ]
+    ],
+    "#f39640": [
+      [
+        "src/world/square.ts",
+        266
+      ]
+    ],
+    "#82a52c": [
+      [
+        "src/world/square.ts",
+        266
+      ]
+    ],
+    "#f4c387": [
+      [
+        "src/world/square.ts",
+        289
+      ]
+    ],
+    "#ffe3ab": [
+      [
+        "src/world/square.ts",
+        293
+      ]
+    ],
+    "#b95829": [
+      [
+        "src/world/square.ts",
+        294
+      ]
+    ],
+    "#713928": [
+      [
+        "src/world/square.ts",
+        309
+      ]
+    ],
+    "#fece88": [
+      [
+        "src/world/square.ts",
+        319
+      ]
+    ],
+    "#a23823": [
+      [
+        "src/world/square.ts",
+        320
+      ]
+    ],
+    "#288877": [
+      [
+        "src/world/square.ts",
+        322
+      ]
+    ],
+    "#93452a": [
+      [
+        "src/world/square.ts",
+        323
+      ]
+    ],
+    "#a31d3a": [
+      [
+        "src/world/square.ts",
+        325
+      ]
+    ],
+    "#dc3850": [
+      [
+        "src/world/square.ts",
+        343
+      ]
+    ],
+    "#83a731": [
+      [
+        "src/world/square.ts",
+        360
+      ]
+    ],
+    "#c23565": [
+      [
+        "src/world/square.ts",
+        360
+      ]
+    ],
+    "#ff6667": [
+      [
+        "src/world/square.ts",
+        360
+      ]
+    ],
+    "#6e9429": [
+      [
+        "src/world/square.ts",
+        360
+      ]
+    ],
+    "#ffebc2": [
+      [
+        "src/world/square.ts",
+        371
+      ]
+    ],
+    "#d28a52": [
+      [
+        "src/world/square.ts",
+        371
+      ]
+    ],
+    "#613a31": [
+      [
+        "src/world/square.ts",
+        372
+      ]
+    ],
+    "#ba3620": [
+      [
+        "src/world/square.ts",
+        379
+      ]
+    ],
+    "#b65a20": [
+      [
+        "src/world/square.ts",
+        450
+      ]
+    ],
+    "#ffbd51": [
+      [
+        "src/world/square.ts",
+        452
+      ]
+    ],
+    "#a5fff9": [
+      [
+        "src/world/square.ts",
+        458
+      ]
+    ],
+    "#8a6430": [
+      [
+        "src/world/thatch.ts",
+        22
+      ]
+    ],
+    "#e8c36a": [
+      [
+        "src/world/thatch.ts",
+        23
+      ]
+    ],
+    "#f0cf7d": [
+      [
+        "src/world/thatch.ts",
+        23
+      ]
+    ],
+    "#dbb455": [
+      [
+        "src/world/thatch.ts",
+        23
+      ]
+    ],
+    "#f4d98e": [
+      [
+        "src/world/thatch.ts",
+        23
+      ]
+    ],
+    "#e2b95c": [
+      [
+        "src/world/thatch.ts",
+        23
+      ]
+    ],
+    "#d2a24a": [
+      [
+        "src/world/thatch.ts",
+        23
+      ]
+    ],
+    "#b88a38": [
+      [
+        "src/world/thatch.ts",
+        24
+      ]
+    ],
+    "#a57a30": [
+      [
+        "src/world/thatch.ts",
+        24
+      ]
+    ],
+    "#7a4a26": [
+      [
+        "src/world/thatch.ts",
+        26
+      ]
+    ],
+    "#5d4a30": [
+      [
+        "src/world/thatch.ts",
+        30
+      ]
+    ],
+    "#a58d62": [
+      [
+        "src/world/thatch.ts",
+        31
+      ]
+    ],
+    "#8f7a55": [
+      [
+        "src/world/thatch.ts",
+        31
+      ]
+    ],
+    "#b09a6e": [
+      [
+        "src/world/thatch.ts",
+        31
+      ]
+    ],
+    "#7c6a4a": [
+      [
+        "src/world/thatch.ts",
+        31
+      ]
+    ],
+    "#9a8a62": [
+      [
+        "src/world/thatch.ts",
+        31
+      ]
+    ],
+    "#8a8a55": [
+      [
+        "src/world/thatch.ts",
+        31
+      ]
+    ],
+    "#6b5a3d": [
+      [
+        "src/world/thatch.ts",
+        32
+      ],
+      [
+        "src/world/thatch.ts",
+        33
+      ]
+    ],
+    "#5a4a32": [
+      [
+        "src/world/thatch.ts",
+        32
+      ]
+    ],
+    "#5a3a20": [
+      [
+        "src/world/thatch.ts",
+        34
+      ]
+    ],
+    "#7a5a34": [
+      [
+        "src/world/thatch.ts",
+        38
+      ],
+      [
+        "src/world/thatch.ts",
+        40
+      ]
+    ],
+    "#d8b878": [
+      [
+        "src/world/thatch.ts",
+        39
+      ]
+    ],
+    "#c9a566": [
+      [
+        "src/world/thatch.ts",
+        39
+      ]
+    ],
+    "#e3c78a": [
+      [
+        "src/world/thatch.ts",
+        39
+      ]
+    ],
+    "#bf9a5e": [
+      [
+        "src/world/thatch.ts",
+        39
+      ]
+    ],
+    "#d3ad6c": [
+      [
+        "src/world/thatch.ts",
+        39
+      ]
+    ],
+    "#e8cf94": [
+      [
+        "src/world/thatch.ts",
+        39
+      ]
+    ],
+    "#8a6a3c": [
+      [
+        "src/world/thatch.ts",
+        40
+      ]
+    ],
+    "#6a3b1f": [
+      [
+        "src/world/thatch.ts",
+        42
+      ]
+    ],
+    "#3b2a1a": [
+      [
+        "src/world/thatch.ts",
+        176
+      ]
+    ],
+    "#ffe8b2": [
+      [
+        "src/world/yard.ts",
+        22
+      ],
+      [
+        "demo/src/world/yard.ts",
+        22
+      ]
+    ],
+    "#88442b": [
+      [
+        "src/world/yard.ts",
+        23
+      ],
+      [
+        "demo/src/world/yard.ts",
+        23
+      ]
+    ],
+    "#bb3823": [
+      [
+        "src/world/yard.ts",
+        24
+      ],
+      [
+        "demo/src/world/yard.ts",
+        24
+      ]
+    ],
+    "#0e799b": [
+      [
+        "src/world/yard.ts",
+        25
+      ],
+      [
+        "demo/src/world/yard.ts",
+        25
+      ]
+    ],
+    "#ffbe35": [
+      [
+        "src/world/yard.ts",
+        26
+      ],
+      [
+        "demo/src/world/yard.ts",
+        26
+      ]
+    ],
+    "#719631": [
+      [
+        "src/world/yard.ts",
+        27
+      ],
+      [
+        "demo/src/world/yard.ts",
+        27
+      ]
+    ],
+    "#93b237": [
+      [
+        "src/world/yard.ts",
+        27
+      ],
+      [
+        "demo/src/world/yard.ts",
+        27
+      ]
+    ],
+    "#3e8158": [
+      [
+        "src/world/yard.ts",
+        27
+      ],
+      [
+        "demo/src/world/yard.ts",
+        27
+      ]
+    ],
+    "#547d2e": [
+      [
+        "src/world/yard.ts",
+        27
+      ],
+      [
+        "demo/src/world/yard.ts",
+        27
+      ]
+    ],
+    "#eab67b": [
+      [
+        "src/world/yard.ts",
+        28
+      ],
+      [
+        "demo/src/world/yard.ts",
+        28
+      ]
+    ],
+    "#ffe2a4": [
+      [
+        "src/world/yard.ts",
+        28
+      ],
+      [
+        "demo/src/world/yard.ts",
+        28
+      ]
+    ],
+    "#fbd08b": [
+      [
+        "src/world/yard.ts",
+        28
+      ],
+      [
+        "demo/src/world/yard.ts",
+        28
+      ]
+    ],
+    "#f3c58b": [
+      [
+        "src/world/yard.ts",
+        28
+      ],
+      [
+        "demo/src/world/yard.ts",
+        28
+      ]
+    ],
+    "#fff5d9": [
+      [
+        "src/world/yard.ts",
+        29
+      ],
+      [
+        "demo/src/world/yard.ts",
+        29
+      ]
+    ],
+    "#249cbd": [
+      [
+        "src/world/yard.ts",
+        33
+      ],
+      [
+        "demo/src/world/yard.ts",
+        33
+      ]
+    ],
+    "#54cbcc": [
+      [
+        "src/world/yard.ts",
+        37
+      ],
+      [
+        "demo/src/world/yard.ts",
+        37
+      ]
+    ],
+    "#77d7d3": [
+      [
+        "src/world/yard.ts",
+        37
+      ],
+      [
+        "demo/src/world/yard.ts",
+        37
+      ]
+    ],
+    "#2aacc7": [
+      [
+        "src/world/yard.ts",
+        37
+      ],
+      [
+        "demo/src/world/yard.ts",
+        37
+      ]
+    ],
+    "#cc8745": [
+      [
+        "src/world/yard.ts",
+        45
+      ],
+      [
+        "demo/src/world/yard.ts",
+        45
+      ]
+    ],
+    "#f2c278": [
+      [
+        "src/world/yard.ts",
+        46
+      ],
+      [
+        "demo/src/world/yard.ts",
+        46
+      ]
+    ],
+    "#4de0d3": [
+      [
+        "src/world/yard.ts",
+        67
+      ],
+      [
+        "src/world/yard.ts",
+        75
+      ],
+      [
+        "demo/src/world/yard.ts",
+        67
+      ],
+      [
+        "demo/src/world/yard.ts",
+        75
+      ]
+    ],
+    "#fff5d3": [
+      [
+        "src/world/yard.ts",
+        68
+      ],
+      [
+        "demo/src/world/yard.ts",
+        68
+      ]
+    ],
+    "#84982e": [
+      [
+        "src/world/yard.ts",
+        70
+      ],
+      [
+        "demo/src/world/yard.ts",
+        70
+      ]
+    ],
+    "#e5ffdc": [
+      [
+        "src/world/yard.ts",
+        76
+      ],
+      [
+        "demo/src/world/yard.ts",
+        76
+      ]
+    ],
+    "#f54f4f": [
+      [
+        "src/world/yard.ts",
+        123
+      ],
+      [
+        "demo/src/world/yard.ts",
+        123
+      ]
+    ],
+    "#ffb70c": [
+      [
+        "src/world/yard.ts",
+        123
+      ],
+      [
+        "demo/src/world/yard.ts",
+        123
+      ]
+    ],
+    "#fff0bf": [
+      [
+        "src/world/yard.ts",
+        123
+      ],
+      [
+        "demo/src/world/yard.ts",
+        123
+      ]
+    ],
+    "#ee487e": [
+      [
+        "src/world/yard.ts",
+        123
+      ],
+      [
+        "demo/src/world/yard.ts",
+        123
+      ]
+    ],
+    "#ffdda0": [
+      [
+        "src/world/yard.ts",
+        183
+      ],
+      [
+        "demo/src/world/yard.ts",
+        183
+      ]
+    ],
+    "#e7484c": [
+      [
+        "src/world/yard.ts",
+        188
+      ],
+      [
+        "demo/src/world/yard.ts",
+        188
+      ]
+    ],
+    "#856156": [
+      [
+        "src/world/yard.ts",
+        198
+      ],
+      [
+        "demo/src/world/yard.ts",
+        198
+      ]
+    ],
+    "#eec189": [
+      [
+        "src/world/yard.ts",
+        199
+      ],
+      [
+        "demo/src/world/yard.ts",
+        199
+      ]
+    ],
+    "#f69630": [
+      [
+        "src/world/yard.ts",
+        221
+      ],
+      [
+        "demo/src/world/yard.ts",
+        221
+      ]
+    ],
+    "#ee7b19": [
+      [
+        "src/world/yard.ts",
+        229
+      ],
+      [
+        "demo/src/world/yard.ts",
+        229
+      ]
+    ],
+    "#d69943": [
+      [
+        "src/world/yard.ts",
+        236
+      ],
+      [
+        "demo/src/world/yard.ts",
+        236
+      ]
+    ],
+    "#f6c568": [
+      [
+        "src/world/yard.ts",
+        236
+      ],
+      [
+        "demo/src/world/yard.ts",
+        236
+      ]
+    ],
+    "#b4702a": [
+      [
+        "src/world/yard.ts",
+        236
+      ],
+      [
+        "demo/src/world/yard.ts",
+        236
+      ]
+    ],
+    "#df8229": [
+      [
+        "src/world/yard.ts",
+        269
+      ],
+      [
+        "demo/src/world/yard.ts",
+        269
+      ]
+    ],
+    "#75304a": [
+      [
+        "src/world/yard.ts",
+        269
+      ],
+      [
+        "demo/src/world/yard.ts",
+        269
+      ]
+    ],
+    "#bd512a": [
+      [
+        "src/world/yard.ts",
+        284
+      ],
+      [
+        "demo/src/world/yard.ts",
+        284
+      ]
+    ],
+    "#732746": [
+      [
+        "src/world/yard.ts",
+        287
+      ],
+      [
+        "demo/src/world/yard.ts",
+        287
+      ]
+    ],
+    "#a92f24": [
+      [
+        "src/world/yard.ts",
+        292
+      ],
+      [
+        "demo/src/world/yard.ts",
+        292
+      ]
+    ],
+    "#db4821": [
+      [
+        "src/world/yard.ts",
+        303
+      ],
+      [
+        "demo/src/world/yard.ts",
+        303
+      ]
+    ],
+    "#ef692e": [
+      [
+        "src/world/yard.ts",
+        303
+      ],
+      [
+        "demo/src/world/yard.ts",
+        303
+      ]
+    ],
+    "#f77436": [
+      [
+        "src/world/yard.ts",
+        303
+      ],
+      [
+        "demo/src/world/yard.ts",
+        303
+      ]
+    ],
+    "#997e6e": [
+      [
+        "src/world/yard.ts",
+        334
+      ],
+      [
+        "demo/src/world/yard.ts",
+        334
+      ]
+    ],
+    "#ae4f26": [
+      [
+        "src/world/yard.ts",
+        345
+      ],
+      [
+        "demo/src/world/yard.ts",
+        346
+      ]
+    ],
+    "#ed9891": [
+      [
+        "src/world/yard.ts",
+        346
+      ],
+      [
+        "demo/src/world/yard.ts",
+        347
+      ]
+    ],
+    "#482731": [
+      [
+        "src/world/yard.ts",
+        347
+      ],
+      [
+        "demo/src/world/yard.ts",
+        348
+      ]
+    ],
+    "#653625": [
+      [
+        "src/world/yard.ts",
+        460
+      ],
+      [
+        "demo/src/world/yard.ts",
+        466
+      ]
+    ],
+    "#78311e": [
+      [
+        "src/world/yard.ts",
+        468
+      ],
+      [
+        "demo/src/world/yard.ts",
+        474
+      ]
+    ],
+    "#402634": [
+      [
+        "src/world/yard.ts",
+        472
+      ],
+      [
+        "demo/src/world/yard.ts",
+        478
+      ]
+    ],
+    "#a65f2e": [
+      [
+        "src/world/yard.ts",
+        526
+      ],
+      [
+        "demo/src/world/yard.ts",
+        532
+      ]
+    ],
+    "#542b28": [
+      [
+        "src/world/yard.ts",
+        541
+      ],
+      [
+        "demo/src/world/yard.ts",
+        547
+      ]
+    ],
+    "#f3dcb8": [
+      [
+        "demo/src/walk/walk.ts",
+        51
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        118
+      ]
+    ],
+    "#f7e3c2": [
+      [
+        "demo/src/walk/walk.ts",
+        51
+      ]
+    ],
+    "#eed2ab": [
+      [
+        "demo/src/walk/walk.ts",
+        51
+      ]
+    ],
+    "#e8c9a4": [
+      [
+        "demo/src/walk/walk.ts",
+        51
+      ]
+    ],
+    "#ffb648": [
+      [
+        "demo/src/walk/walk.ts",
+        54
+      ]
+    ],
+    "#3b2020": [
+      [
+        "demo/src/walk/walk.ts",
+        59
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        141
+      ]
+    ],
+    "#d9b483": [
+      [
+        "demo/src/walk/walk.ts",
+        60
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        119
+      ]
+    ],
+    "#e6c592": [
+      [
+        "demo/src/walk/walk.ts",
+        60
+      ]
+    ],
+    "#d2a86c": [
+      [
+        "demo/src/walk/walk.ts",
+        62
+      ]
+    ],
+    "#dcb67c": [
+      [
+        "demo/src/walk/walk.ts",
+        62
+      ]
+    ],
+    "#c99d62": [
+      [
+        "demo/src/walk/walk.ts",
+        62
+      ]
+    ],
+    "#e2c08a": [
+      [
+        "demo/src/walk/walk.ts",
+        62
+      ]
+    ],
+    "#cfb06a": [
+      [
+        "demo/src/walk/walk.ts",
+        70
+      ]
+    ],
+    "#cdb878": [
+      [
+        "demo/src/walk/walk.ts",
+        72
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        319
+      ]
+    ],
+    "#d9bf7c": [
+      [
+        "demo/src/walk/walk.ts",
+        72
+      ]
+    ],
+    "#b3402a": [
+      [
+        "demo/src/walk/walk.ts",
+        79
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        127
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        127
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        131
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        147
+      ]
+    ],
+    "#2b2233": [
+      [
+        "demo/src/walk/walk.ts",
+        100
+      ]
+    ],
+    "#4fa6a8": [
+      [
+        "demo/src/walk/walk.ts",
+        101
+      ]
+    ],
+    "#8fd6cf": [
+      [
+        "demo/src/walk/walk.ts",
+        101
+      ]
+    ],
+    "#62b7b4": [
+      [
+        "demo/src/walk/walk.ts",
+        103
+      ]
+    ],
+    "#fff3da": [
+      [
+        "demo/src/walk/walk.ts",
+        123
+      ]
+    ],
+    "#dfc49b": [
+      [
+        "demo/src/walk/walk.ts",
+        123
+      ]
+    ],
+    "#f2dbb4": [
+      [
+        "demo/src/walk/walk.ts",
+        123
+      ]
+    ],
+    "#6b4630": [
+      [
+        "demo/src/walk/walk.ts",
+        124
+      ]
+    ],
+    "#1d6467": [
+      [
+        "demo/src/walk/walk.ts",
+        132
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        143
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        153
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        154
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        156
+      ]
+    ],
+    "#a8322a": [
+      [
+        "demo/src/walk/walk.ts",
+        139
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        153
+      ]
+    ],
+    "#f0b04a": [
+      [
+        "demo/src/walk/walk.ts",
+        140
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        143
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        143
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        144
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        152
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        275
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        275
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        275
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        285
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        288
+      ]
+    ],
+    "#f0cfa2": [
+      [
+        "demo/src/walk/walk.ts",
+        141
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        154
+      ]
+    ],
+    "#7f2331": [
+      [
+        "demo/src/walk/walk.ts",
+        143
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        149
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        154
+      ]
+    ],
+    "#ff9a2e": [
+      [
+        "demo/src/walk/walk.ts",
+        145
+      ]
+    ],
+    "#c9512f": [
+      [
+        "demo/src/walk/walk.ts",
+        147
+      ]
+    ],
+    "#e9b98a": [
+      [
+        "demo/src/walk/walk.ts",
+        148
+      ]
+    ],
+    "#f0c79b": [
+      [
+        "demo/src/walk/walk.ts",
+        148
+      ]
+    ],
+    "#e6b083": [
+      [
+        "demo/src/walk/walk.ts",
+        148
+      ]
+    ],
+    "#c98a4b": [
+      [
+        "demo/src/walk/walk.ts",
+        152
+      ]
+    ],
+    "#a9683c": [
+      [
+        "demo/src/walk/walk.ts",
+        230
+      ]
+    ],
+    "#c58a55": [
+      [
+        "demo/src/walk/walk.ts",
+        230
+      ]
+    ],
+    "#e6cfa6": [
+      [
+        "demo/src/walk/walk.ts",
+        230
+      ]
+    ],
+    "#d99a55": [
+      [
+        "demo/src/walk/walk.ts",
+        241
+      ]
+    ],
+    "#4a2a2a": [
+      [
+        "demo/src/walk/walk.ts",
+        277
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        320
+      ]
+    ],
+    "#5b2d1c": [
+      [
+        "demo/src/walk/walk.ts",
+        284
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        285
+      ]
+    ],
+    "#8a1240": [
+      [
+        "demo/src/walk/walk.ts",
+        286
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        287
+      ]
+    ],
+    "#a3164a": [
+      [
+        "demo/src/walk/walk.ts",
+        286
+      ]
+    ],
+    "#7a1537": [
+      [
+        "demo/src/walk/walk.ts",
+        289
+      ]
+    ]
+  }
+}
