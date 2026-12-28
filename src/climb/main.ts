@@ -2005,8 +2005,14 @@ const house = set.court,
 // the hall so far (issue #120). Each is marked while going up to him would bring
 // it, so the court's people are not marked from the hall, nor the other way round.
 const inTheCourt = () => facts.in_court && inCourt(pos) && !facts.struck,
-  atTables = () =>
-    facts.in_hall && inHall(pos) && !facts.struck && !facts.guarded,
+  // Once he has gone up to someone at the tables, that man speaks when the words
+  // in the air are done. A diamond then would say that he hadn't been reached.
+  atTables = (who: Spot) =>
+    facts.in_hall &&
+    inHall(pos) &&
+    !facts.struck &&
+    !facts.guarded &&
+    far(pos, who) > 2.9,
   mill = sights.find((s) => s.scene === "quern")!,
   unheard: Speaker[] = [
     { id: "shepherd", at: shepherd.root.position, news: () => !facts.revealed },
@@ -2063,9 +2069,10 @@ const inTheCourt = () => facts.in_court && inCourt(pos) && !facts.struck,
       id: "telemachus",
       at: house.prince,
       head: house.princeHead,
-      news: () => atTables() && !facts.met_prince && !facts.away,
+      news: () =>
+        atTables(house.prince) && !facts.met_prince && !facts.away,
     },
-    { id: "antinous", at: house.chief, head: house.chiefHead, news: atTables },
+    { id: "antinous", at: house.chief, head: house.chiefHead, news: () => atTables(house.chief) },
   ],
   news = diamonds(unheard, ({ at, head }) =>
     head ? screen(head.getWorldPosition(spot), 0.8) : screen(at, 2.75),

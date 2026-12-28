@@ -15,6 +15,7 @@ It came from the first playtests with fresh players: a lot of text, and no sense
 - It stands over a person only while going up to them would bring words he hasn’t heard. It goes once he has heard them, and comes back if they have more.
 - It never says where to go next. Places, objects and people with nothing to say have none.
 - At most two at once, the nearest first. None during a conversation, or while the hall is being described, because nobody there would answer then.
+- At the tables it goes as soon as he has come up to the man, who speaks once the others are done, and it comes back only if he walks away unheard. (A Codex playtest found that it came back over Antinous while the bread went round, as if the first tap had failed.)
 - It stands above a name when one is up. A tap on it walks him to that person.
 
 | Where | Who |

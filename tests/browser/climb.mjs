@@ -955,6 +955,10 @@ async function diamondsInTheHouse() {
   await v.p.evaluate(() => climb.go(6.5, -85));
   await settle(12);
   await tap("antinous");
+  // Once he is there it stays away until Antinous speaks, though others speak first.
+  await settle(4);
+  for (let i = 0; i < 60 && (await v.beat())?.kind !== "speech"; i++)
+    assert.ok(!over(await settle(0.5)).includes("antinous"), "it came back too soon");
   await v.until("Antinous", "climb.beat()?.kind === 'speech'", 60);
   assert.deepEqual(await settle(1), []);
   await v.talk(0);
