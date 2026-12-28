@@ -50,6 +50,8 @@ A new journey opens with four lines under the sun of the loading screen: the twe
 
 **Three lines (#117, polish, 27 December).** Petros cut the four lines to three, since playtesters found a lot of text: twenty years away and thought dead, 108 men in his palace who want his wife, and a shore he doesn’t recognise.
 
+**A title (#147, polish, 28 December).** The opening screen says *Odyssey: Homecoming*, because the game tells the return and not the voyage. Petros chose it over The Return and The Reckoning. It doesn’t say that the shore is Ithaca.
+
 **The sea (#86, polish).** Before the lines the sun offers *Begin with sound* or *Begin quietly*, because a browser plays nothing until it is touched. With sound, the waves rise before the first word and carry on to the beach.
 
 ## Names over people

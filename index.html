@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#162d37" />
     <link rel="icon" href="data:," />
-    <title>Odyssey</title>
+    <title>Odyssey: Homecoming</title>
     <style>
       /* Shown while the script loads and the island is built: the sun badge. */
       #boot {
@@ -36,6 +36,19 @@
       #boot svg {
         width: 96px;
         height: 96px;
+      }
+      #boot > span {
+        font-size: 18px;
+        text-align: center;
+        /* The space after the last letter would push the name to the left. */
+        margin-right: -0.28em;
+      }
+      #boot small {
+        display: block;
+        margin-top: 2px;
+        color: #fff7df;
+        font-size: 12px;
+        letter-spacing: 0.12em;
       }
       #boot > svg,
       #boot > span {
@@ -166,7 +179,7 @@
           d="M36 22v-8m-6 9-2-5m-3 8-6-6m3 11-5-2m3 8h-7m39 0h7m-9-6 5-2m-8-3 6-6m-11 3 2-5"
         />
       </svg>
-      <span>ODYSSEY</span>
+      <span>ODYSSEY<small>Homecoming</small></span>
       <div id="begin" hidden>
         <button>Begin with sound</button>
         <button>Begin quietly</button>
@@ -219,7 +232,7 @@
       <div id="answers" hidden></div>
       <button id="next">Continue ›</button>
     </aside>
-    <dialog id="panel" aria-label="Odyssey">
+    <dialog id="panel" aria-label="Odyssey: Homecoming">
       <button id="close" aria-label="Close">×</button>
       <section id="notes">
         <h2>Journal</h2>
