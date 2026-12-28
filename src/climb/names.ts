@@ -1,6 +1,7 @@
 import { Vector3, type Object3D } from "three";
 import { clamp } from "../world/art";
 import type { Spot } from "./land";
+import type { Box } from "./marks";
 
 // Names over the people who matter (issue #89), on the older game's plates. He
 // knows most of them and the player doesn't, so the page says who they are
@@ -39,8 +40,9 @@ export type Now = {
   his: Box;
   /** The lowest a name may stand. */
   floor: number;
+  /** The diamonds, and whose they are. */
+  marks: { at: Vector3; box: Box }[];
 };
-type Box = { left: number; top: number; right: number; bottom: number };
 
 const LONG = 7, // how long a name stays, once it has come up
   NEAR = 4.2,
@@ -95,6 +97,8 @@ export function nameplates(
       /** Where it stands from his head. It keeps to that while it is up. */
       aside: 0,
       step: 0,
+      /** Where its foot is on the page. */
+      foot: 0,
       /** How fast he crosses the page, in pixels a second. */
       x: 0,
       drift: Infinity,
@@ -240,7 +244,10 @@ export function nameplates(
           if (
             tried.top > 66 &&
             !mistaken &&
-            !taken.some((other) => meet(other, tried) || meet(other, under))
+            !taken.some((other) => meet(other, tried) || meet(other, under)) &&
+            !now.marks.some(
+              (mark) => mark.at !== p.person.at && meet(mark.box, tried),
+            )
           ) {
             box = tried;
             clear = under;
@@ -253,6 +260,7 @@ export function nameplates(
           continue;
         }
         shown++;
+        p.foot = box.bottom;
         taken.push(box, clear);
         p.left -= now.dt;
         show(p, true);
@@ -263,6 +271,11 @@ export function nameplates(
           `${clamp(x - across, 14 - p.wide / 2, p.wide / 2 - 14).toFixed(1)}px`,
         );
       }
+    },
+    /** The top of the name that is up over someone, if one is. */
+    top(at: Vector3) {
+      const p = plates.find((one) => one.on && one.person.at === at);
+      return p && p.foot - p.tall;
     },
     /** For the checks. */
     shown: () =>

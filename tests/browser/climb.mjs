@@ -890,6 +890,83 @@ async function whoIsOnTheShore() {
   assert.deepEqual(v.errors, []);
 }
 
+/** Diamonds over whoever has something new to say (issue #120). */
+function marking(v) {
+  const settle = (seconds) =>
+    v.p.evaluate((n) => {
+      for (let i = 0; i < n * 4; i++) {
+        climb.pass(0.25);
+        climb.label();
+      }
+      return climb.diamonds();
+    }, seconds);
+  /** Tap the one over this person, as a finger would. */
+  const tap = async (who) => {
+    const one = (await v.p.evaluate(() => climb.diamonds())).find((d) => d.who === who);
+    assert.ok(one, `no diamond over ${who}`);
+    await v.p.touchscreen.tap(one.box.left + 11, one.box.top + 12);
+  };
+  const over = (seen) => seen.map((d) => d.who).sort();
+  return { settle, tap, over };
+}
+async function diamondOnTheShore() {
+  const v = await visit("shore"),
+    { settle, tap, over } = marking(v);
+  assert.deepEqual(over(await settle(1)), ["shepherd"]);
+  await v.capture("diamond-1-shepherd");
+  // A tap on it goes to her, not to the ground behind her.
+  await tap("shepherd");
+  assert.deepEqual(await settle(6), [], "it stays up in a conversation");
+  assert.equal((await v.beat()).kind, "speech");
+  await v.talk();
+  // She has more to say, now as herself.
+  assert.deepEqual(over(await settle(1)), ["athena"]);
+  await tap("athena");
+  await settle(6);
+  await v.talk(0);
+  assert.deepEqual(await settle(8), [], "she has been heard");
+  assert.deepEqual(v.errors, []);
+}
+async function diamondsInTheHouse() {
+  const v = await visit("courtyard"),
+    { settle, tap, over } = marking(v);
+  await v.p.evaluate(() => climb.go(4.5, -77));
+  // Never more than two, however many there are to hear.
+  let most = 0;
+  for (let i = 0; i < 12; i++) most = Math.max(most, (await settle(0.5)).length);
+  assert.equal(most, 2);
+  await v.shown("diamond-2-court");
+  await tap("medon");
+  const after = over(await settle(5));
+  assert.ok((await v.facts()).met_medon);
+  assert.ok(!after.includes("medon"), "he has been heard");
+  // While the hall is being told nobody there would answer, so nobody is marked.
+  await v.p.evaluate(() => climb.go(6.5, -83.4));
+  await settle(8);
+  assert.equal((await v.facts()).in_hall, true);
+  assert.deepEqual(await settle(1), []);
+  await settle(60);
+  await v.p.evaluate(() => climb.go(4.2, -84));
+  assert.ok(over(await settle(3)).includes("telemachus"));
+  await v.shown("diamond-3-son");
+  await tap("telemachus");
+  assert.ok(!over(await settle(5)).includes("telemachus"));
+  assert.ok((await v.facts()).met_prince);
+  await v.p.evaluate(() => climb.go(6.5, -85));
+  await settle(12);
+  await tap("antinous");
+  // Once he is there it stays away until Antinous speaks, though others speak first.
+  await settle(4);
+  for (let i = 0; i < 60 && (await v.beat())?.kind !== "speech"; i++)
+    assert.ok(!over(await settle(0.5)).includes("antinous"), "it came back too soon");
+  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 60);
+  assert.deepEqual(await settle(1), []);
+  await v.talk(0);
+  // After the stool the queen's maid comes by herself.
+  assert.deepEqual(await settle(2), []);
+  assert.deepEqual(v.errors, []);
+}
+
 async function strictPhone() {
   const context = await phone({
     viewport: { width: 390, height: 780 },
@@ -2648,6 +2725,8 @@ try {
     soundAfterLeaving,
     whoIsInTheHall,
     whoIsOnTheShore,
+    diamondOnTheShore,
+    diamondsInTheHouse,
     pages,
     cutOffInTheEvening,
     cutOffAsHisSonLeaves,

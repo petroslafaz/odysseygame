@@ -76,6 +76,7 @@ import { flock } from "./wayside";
 import { saveSlot } from "./from";
 import { introduce, introduced, told } from "./intro";
 import { nameplates } from "./names";
+import { diamonds, type Speaker } from "./marks";
 import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
@@ -94,6 +95,7 @@ import {
   princeAt,
   servantAt,
   sights,
+  talkedOf,
   trusted,
 } from "./court";
 import { build, giftsMoved, yard } from "./scenery";
@@ -497,6 +499,8 @@ type Goal = {
   open: () => boolean;
   begin: () => void;
 };
+/** Where he is going, and what happens once he is there. */
+type Bound = { at: Spot } & Pick<Goal, "reach" | "begin">;
 const chest = new T.Vector3(chestAt.x, 0.1, chestAt.z);
 const goals: Goal[] = [
   {
@@ -865,7 +869,7 @@ if (facts.slept && !facts.son) {
   seated = true;
 }
 if (["alone", "chosen", "gone"].includes(facts.son)) prince.left = true;
-let heading: Goal | undefined;
+let heading: Bound | undefined;
 const spare = new T.Vector3();
 function screen(p: T.Vector3, up = 0) {
   spare.copy(p);
@@ -1046,6 +1050,19 @@ canvas.addEventListener(
   { passive: false },
 );
 function tap(x: number, y: number) {
+  // A finger on someone's diamond means him, not the ground behind his head.
+  const marked = news.under(x, y);
+  if (marked) {
+    approach(
+      goals.find((g) => g.at === marked.at && g.open()) ?? {
+        at: marked.stand ?? marked.at,
+        reach: marked.reach ?? 1.9,
+        // What he has to say begins by itself, once he is near.
+        begin: () => {},
+      },
+    );
+    return;
+  }
   const reach = Math.max(34, innerWidth * 0.08);
   const goal = goals.find((g) => {
     if (!g.open()) return false;
@@ -1064,7 +1081,7 @@ function tap(x: number, y: number) {
     );
   }
 }
-function approach(goal: Goal) {
+function approach(goal: Bound) {
   if (far(pos, goal.at) < goal.reach) {
     goal.begin();
     return;
@@ -1984,6 +2001,82 @@ const house = set.court,
     screen,
     named,
   );
+// Whoever has something he hasn't heard. Only on the beach, in the court and in
+// the hall so far (issue #120). Each is marked while going up to him would bring
+// it, so the court's people are not marked from the hall, nor the other way round.
+const inTheCourt = () => facts.in_court && inCourt(pos) && !facts.struck,
+  // Once he has gone up to someone at the tables, that man speaks when the words
+  // in the air are done. A diamond then would say that he hadn't been reached.
+  atTables = (who: Spot) =>
+    facts.in_hall &&
+    inHall(pos) &&
+    !facts.struck &&
+    !facts.guarded &&
+    far(pos, who) > 2.9,
+  mill = sights.find((s) => s.scene === "quern")!,
+  unheard: Speaker[] = [
+    { id: "shepherd", at: shepherd.root.position, news: () => !facts.revealed },
+    {
+      id: "athena",
+      at: goddess.root.position,
+      news: () => facts.revealed && !facts.advised && !facts.climbed,
+    },
+    {
+      id: "servant",
+      at: house.servant,
+      news: () => inTheCourt() && facts.jug === "" && !facts.met_jars,
+    },
+    { id: "medon", at: house.medon, news: () => inTheCourt() && !facts.met_medon },
+    {
+      id: "melanthius",
+      at: house.melanthius,
+      // Without the wine, or a rumour, he has nothing to say to a stranger.
+      news: () =>
+        inTheCourt() &&
+        !facts.met_jars &&
+        !house.crossing() &&
+        (facts.jug === "carried" || talkedOf(facts)),
+    },
+    {
+      id: "miller",
+      at: house.miller,
+      head: house.millerHead,
+      news: () => inTheCourt() && !facts.saw_quern,
+      stand: mill.at,
+      reach: mill.reach - 0.4,
+    },
+    {
+      id: "cook",
+      at: house.cook,
+      news: () =>
+        inTheCourt() && !trusted(facts) && !facts.by_passage && !facts.in_hall,
+      stand: doorAt,
+      reach: 1.2,
+    },
+    {
+      id: "eumaeus",
+      at: swineherd.root.position,
+      news: () =>
+        inTheCourt() &&
+        trusted(facts) &&
+        playingName !== "court" &&
+        !facts.by_passage &&
+        !facts.in_hall,
+      stand: doorAt,
+      reach: 1,
+    },
+    {
+      id: "telemachus",
+      at: house.prince,
+      head: house.princeHead,
+      news: () =>
+        atTables(house.prince) && !facts.met_prince && !facts.away,
+    },
+    { id: "antinous", at: house.chief, head: house.chiefHead, news: () => atTables(house.chief) },
+  ],
+  news = diamonds(unheard, ({ at, head }) =>
+    head ? screen(head.getWorldPosition(spot), 0.8) : screen(at, 2.75),
+  );
 /** Where the speech bubble is now. */
 let spoken: { left: number; top: number; right: number; bottom: number },
   namedAt = 0;
@@ -1992,16 +2085,7 @@ function nameThem() {
   namedAt = t;
   const head = screen(pos, 1.9),
     feet = screen(pos);
-  names.update({
-    dt,
-    him: pos,
-    place: el("place").textContent ?? "",
-    line: beat?.words ?? "",
-    speaker: beat && beat.kind !== "sight" ? beat.who : "",
-    quiet: talking(),
-    // Nothing is written over the ship, the dark, his sleep, an embrace, the
-    // hound, the stool or the last card.
-    hushed:
+  const hushed =
       !!intro ||
       !!cutTo ||
       leg >= 0 ||
@@ -2011,14 +2095,36 @@ function nameThem() {
       playingName === "footstool" ||
       playingName === "chair" ||
       !el("end").hidden,
-    bubble: beat?.kind === "aside" ? spoken : undefined,
+    floor =
+      innerHeight - (talking() ? 300 : beat?.kind === "sight" ? 190 : 80),
+    bubble = beat?.kind === "aside" ? spoken : undefined;
+  names.update({
+    dt,
+    him: pos,
+    place: el("place").textContent ?? "",
+    line: beat?.words ?? "",
+    speaker: beat && beat.kind !== "sight" ? beat.who : "",
+    quiet: talking(),
+    // Nothing is written over the ship, the dark, his sleep, an embrace, the
+    // hound, the stool or the last card.
+    hushed,
+    bubble,
     his: {
       left: head.x - 14,
       right: head.x + 14,
       top: head.y,
       bottom: feet.y,
     },
-    floor: innerHeight - (talking() ? 300 : beat?.kind === "sight" ? 190 : 80),
+    floor,
+    marks: news.boxes(),
+  });
+  news.update({
+    dt,
+    him: pos,
+    calm: !hushed && !talking() && !heardOut(),
+    floor,
+    bubble,
+    named: names.top,
   });
 }
 let taught = facts.revealed;
@@ -2484,6 +2590,7 @@ if (checking)
       /** For scripts/same-game, which writes down all that can be seen. */
       world: () => ({ scene, cam, playing: playingName }),
       names: () => names.shown(),
+      diamonds: () => news.boxes(),
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),
       draw: (now = performance.now()) => frame(now),
