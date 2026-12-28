@@ -118,6 +118,24 @@ VAR lit = ""              // dark or light: whether he turned from the fire befo
 VAR nurse = ""            // held, hushed or spoke: what he did when she knew him
 VAR met_nurse = false     // she has gone for more water
 
+// The morning of the bow (issue #140). It is still "dusk" too: what is past stays so.
+VAR first_light = false        // he lies awake in the porch
+VAR thundered = false     // Zeus has answered him, and it grows light
+VAR swept = false         // he has talked to Eurycleia, and asked about the key
+VAR pigs_in = false       // Eumaeus has talked to him
+VAR son_back = false      // his son has come home a day late, if he was away
+VAR met_cowherd = false
+VAR cowherd_knows = ""    // sworn, told or silent: what he told Philoetius of the king
+VAR overhears = false     // the game says so as a talk begins: Melanthius is near enough to hear
+VAR overheard = false     // he heard Odysseus swear that the king would come
+VAR swineherd_told = false  // he showed Eumaeus the scar this morning
+VAR cowherd_named = false // Eumaeus has told him who Philoetius is
+VAR cowherd_aside = false // Philoetius has walked to the gate with him, away from Melanthius
+VAR heard_mill = false    // the last woman at the mill has prayed
+VAR warned = false        // someone has spoken to him at the hall door
+VAR men_in = false        // the suitors have come back
+VAR feast = false         // and gone in to eat
+
 -> opening
 
 === play ===
@@ -176,6 +194,14 @@ VAR met_nurse = false     // she has gone for more water
 - "dusk": -> dusk_falls ->
 - "queen": -> by_the_queen ->
 - "nurse": -> by_the_nurse ->
+- "before_dawn": -> before_dawn ->
+- "broom": -> broom ->
+- "pigs": -> pigs ->
+- "son_walks_in": -> son_walks_in ->
+- "cowherd": -> cowherd ->
+- "men_return": -> men_return ->
+- "last_bread": -> last_bread ->
+- "hall_door": -> hall_door ->
 - "chair": -> chair ->
 - "altar": -> altar_seen ->
 - "draughts": -> draughts_seen ->
@@ -1604,6 +1630,242 @@ The nurse has never lied to her before. Penelope looks at me a little too long. 
 There are signs that only my husband and I know. A scar isn’t one of them. # speaker:Penelope
 ->->
 
+// ───────────── Book 20 · The morning of the bow (issue #140)
+// He is free to go to anyone, in any order, or to nobody. Sitting down in the hall
+// brings the suitors in, and nothing else ends the morning.
+// Homer: he asks Zeus for a sign, it thunders from a clear sky, and the last woman at
+// the mill prays that this is the suitors' last meal. Eurycleia has the court swept.
+// Eumaeus brings in three pigs. Philoetius the cowherd asks him who the stranger is,
+// who looks like a king, wishes him luck, and thinks of his master in rags. Odysseus
+// swears that the king will come home while he is there. Melanthius has brought goats,
+// and threatens the stranger, who shakes his head and says nothing (Od. 20). Odysseus
+// shows the two of them the scar only as the bow goes round, outside, and Eurycleia
+// bars the door then (Od. 21).
+// Inference: that Telemachus, for a player who came here before him, gets past the
+// ship a day later than in Homer (Od. 15).
+// Invented: the key, who can hear whom, walking Philoetius to the gate, telling either
+// of them already, and all that the suitors say.
+// Petros, 28 December: if Melantho has his name they laugh, and have him watched.
+
+// Melantho carried his name to the suitors in the night.
+=== function name_is_out()
+~ return gave == "name" or (melantho_near() and nurse == "spoke")
+
+=== before_dawn ===
+~ first_light = true
+~ thundered = true
+Thunder, and not a cloud in the sky. Zeus has heard me. # sight # cue:thunder
+{ name_is_out():
+    Is that the one who called himself the king? They’re talking of it on the road. # aside:Cowherd
+    He’s a stranger, and he’s had bad luck. Leave him be. # aside:Eumaeus
+- else:
+    Who’s the stranger? He’s in rags, but he stands like a king. # aside:Cowherd
+    { welcomed:
+        A guest of mine. He’s had bad luck. # aside:Eumaeus
+    - else:
+        I don’t know him. They threw a stool at him last night. # aside:Eumaeus
+    }
+}
+->->
+
+// Only if he goes near her. In Homer he hears her prayer as the thunder ends.
+=== last_bread ===
+~ heard_mill = true
+Zeus, let this be the last bread I grind for those men. # aside:Grinding woman
+->->
+
+=== broom ===
+{ name_is_out():
+    She sweeps hard as she talks, so that Melanthius hears only the broom. # sight
+}
+{
+- nurse == "held":
+    I haven’t told anyone, if that’s what you’ve come to ask. # speaker:Eurycleia
+- nurse == "hushed":
+    Melantho was out with the men again. Say nothing near her. # speaker:Eurycleia
+- melantho_near():
+    Melantho heard me say your name. I’m sorry, child. I didn’t think. # speaker:Eurycleia
+- else:
+    The queen says I’m not to say your name again. She thinks I’m old, and I want it too much. # speaker:Eurycleia
+}
+Who keeps the key to this door? # speaker:Odysseus
+~ swept = true
+{ nurse == "held":
+    I do. Tell me when to lock it, and I will. # speaker:Eurycleia
+    She used to tell me everything. Now she looks at her broom. # sight
+- else:
+    I do. Why, child? # speaker:Eurycleia
+    Keep it on you today. # speaker:Odysseus
+}
+->->
+
+// Eumaeus knows who he is, from the farm or from this morning.
+=== function swineherd_knows()
+~ return claim == "known" or ended == "household" or swineherd_told
+
+=== pigs ===
+~ pigs_in = true
+{ swineherd_knows():
+    { overhears:
+        Three of my best pigs for their feast, stranger. # speaker:Eumaeus
+        He calls me stranger, and keeps his eyes on the pigs. He has seen who’s behind me. # sight
+        ->->
+    }
+    Three of my best pigs for their feast. Tell me it’s the last one. # speaker:Eumaeus
+    -> the_last_one ->
+    ->->
+}
+{ overhears:
+    Melanthius has followed me here. He’s near enough to hear. # sight
+}
+{
+- claim == "doubted":
+    You told me you were the king. Don’t say it here, stranger. They’d kill you for less. # speaker:Eumaeus
+- not welcomed:
+    You’re the one they threw the stool at. I’m Eumaeus. I keep the king’s pigs. # speaker:Eumaeus
+- else:
+    Three of my best pigs for their feast. Are they treating you any better, stranger? # speaker:Eumaeus
+}
+- (what)
++ {not overhears} [Show him the scar]
+    ~ swineherd_told = true
+    Look at my leg, and don’t shout. # speaker:Odysseus
+    {
+    - claim == "doubted": My king. You told me, and I didn’t believe you. # speaker:Eumaeus
+    - not welcomed: My king. You’re home, and they threw a stool at you. # speaker:Eumaeus
+    - else: My king. You ate at my fire, and you never said. # speaker:Eumaeus
+    }
+    -> the_last_one ->
++ {not knows_cowherd()} [Ask who the man with the heifer is]
+    ~ cowherd_named = true
+    Who’s the man with the heifer? # speaker:Odysseus
+    Philoetius. He keeps the king’s cattle, and he’d die for him. # speaker:Eumaeus
+    -> what
++ [Say nothing about the king]
+    { claim == "doubted":
+        I won’t say it again. # speaker:Odysseus
+        I hope it’s true, stranger. I pray for it every night. # speaker:Eumaeus
+    - else:
+        They only threw one stool. # speaker:Odysseus
+        I pray every night that he’ll come home and see it. # speaker:Eumaeus
+    }
+-
+->->
+
+=== function knows_cowherd()
+~ return met_cowherd or cowherd_named or cowherd_aside
+
+=== the_last_one ===
+{ knows_cowherd():
+    Today, stay where I can see you. # speaker:Odysseus
+    I’ll be by the door. You only have to look at me. # speaker:Eumaeus
+- else:
+    ~ cowherd_named = true
+    Today, stay where I can see you. Who’s the man with the heifer? # speaker:Odysseus
+    Philoetius. He’d die for you. # speaker:Eumaeus
+}
+->->
+
+// Only for a player who came here before his son.
+=== son_walks_in ===
+~ son_back = true
+A young man at the gate, with salt on his cloak. # sight # cue:son
+Telemachus! I thought I’d never see you again! # aside:Eumaeus
+My son. He’s alive, and he’s home. He nods to me, as he would to any beggar. # sight
+->->
+
+// The game says whether Melanthius can hear. A man he is told to follow is heard
+// everywhere. Any other can walk Philoetius away from him.
+=== cowherd ===
+{ cowherd_aside:
+    Your legs are better than mine, father. What did you want to say? # speaker:Philoetius
+- else:
+    { overhears:
+        { name_is_out():
+            Melanthius has stopped close behind me. He’s listening. # sight # cue:listens
+        - else:
+            Melanthius has put down his rope. He’s listening. # sight # cue:listens
+        }
+    }
+    { name_is_out():
+        They say a beggar called himself the king last night. Was that you, father? # speaker:Philoetius
+    - else:
+        Good luck to you, father. My master could be in rags like yours, if he’s alive. # speaker:Philoetius
+    }
+}
++ {overhears and not name_is_out()} [Ask him to walk with me]
+    ~ cowherd_aside = true
+    My legs are stiff. Walk to the gate with me, friend. # speaker:Odysseus
+    Lean on me, father. # speaker:Philoetius # cue:aside
+    ->->
++ {not overhears} [Tell him, and show the scar]
+    ~ cowherd_knows = "told"
+    Don’t shout. Look at my leg. # speaker:Odysseus
+    The boar’s scar. It’s you. You’re here, and they made you beg. # speaker:Philoetius # cue:wipes
+    Wipe your face, before someone sees. Today I’ll need those hands. # speaker:Odysseus
++ [Swear his king will come home]
+    ~ cowherd_knows = "sworn"
+    I swear by Zeus, Odysseus will be home before you leave this house. # speaker:Odysseus
+    If he is, you’ll see what these hands can do. # speaker:Philoetius
+    { overhears:
+        ~ overheard = true
+        What are you two swearing about? # speaker:Melanthius # cue:hears
+        He heard the name. # sight
+    }
++ [Thank him, and say no more]
+    ~ cowherd_knows = "silent"
+    { name_is_out():
+        People say all kinds of things on the road. # speaker:Odysseus
+    - else:
+        Then I hope someone is kind to him. # speaker:Odysseus
+    }
+-
+~ met_cowherd = true
+->->
+
+// As he comes to the hall door. He can still turn round.
+=== hall_door ===
+~ warned = true
+{
+- name_is_out():
+    After you, my king. # aside:Melanthius
+    He has been behind me all morning. Whoever I talk to, he’ll tell them. # sight
+- overheard:
+    Swearing by Zeus, in rags! The men will like that. # aside:Melanthius
+    He means to be through this door before they sit down. # sight
+- not (swept or pigs_in or cowherd_aside or met_cowherd):
+    Going in already? You haven’t asked me who’s in the house. # aside:Eurycleia
+    { welcomed:
+        Two men were talking about me by the altar. I only know one of them. # sight # warning
+    - else:
+        Two men were talking about me by the altar, and I don’t know either of them. # sight # warning
+    }
+- else:
+    Still here, beggar? You’ll taste my fists before you go. # aside:Melanthius
+    I shake my head, and keep walking. # sight
+}
+->->
+
+// He has sat down on his stool, and that brings them in.
+=== men_return ===
+~ men_in = true
+{
+- name_is_out():
+    They come in laughing. It’s me they’re laughing at. # sight # cue:men
+    Make way for the king! He has found himself a stool. # speaker:Eurymachus
+    Stay beside him. I want to know who the king talks to. # speaker:Antinous # cue:watch
+- overheard:
+    Melanthius comes in with them, talking in Antinous’s ear. They both look at me. # sight # cue:men
+    Still here, old man? I hear you swear oaths in my court. # speaker:Antinous
+    It’s a feast day. Let him eat. # speaker:Amphinomus
+- else:
+    They come in from the court, hungry again. # sight # cue:men
+    Still here, old man? # speaker:Antinous
+    It’s a feast day. Let him eat. # speaker:Amphinomus
+}
+~ feast = true
+->->
+
 // The last card: "Title / what comes of it".
 === function ending_card()
 { ended:
@@ -1731,12 +1993,42 @@ The road bends away to the right. A goat path goes straight up.
 === alone_to_town ===
 -> go_alone -> melanthius -> town_edge -> weaver -> baker -> upper -> argos -> court -> hall -> bread ->
 { beggar():
-    -> footstool -> maid_word -> dusk_falls -> by_the_queen -> by_the_nurse ->
+    -> footstool -> maid_word -> dusk_falls -> by_the_queen -> by_the_nurse -> the_morning ->
 - else:
     -> chair ->
 }
 {town_card()}
 -> END
+
+=== the_morning ===
+-> before_dawn -> in_the_court ->
+{ away:
+    -> son_walks_in ->
+}
+-> men_return ->
+->->
+
+// In the game he walks. Here he is asked where to.
+=== in_the_court ===
++ {not swept} [Go to Eurycleia]
+    ~ overhears = name_is_out()
+    -> broom -> in_the_court
++ {not pigs_in} [Go to Eumaeus]
+    ~ overhears = name_is_out()
+    -> pigs -> in_the_court
++ {not met_cowherd} [Go to the cowherd]
+    ~ overhears = name_is_out() or not cowherd_aside
+    -> cowherd -> in_the_court
++ {not heard_mill} [Pass the woman at the mill]
+    -> last_bread -> in_the_court
++ [Go in, and sit down]
+    { not warned:
+        -> hall_door ->
+    }
+    ++ [Turn back]
+        -> in_the_court
+    ++ [Sit down]
+        ->->
 
 === the_end ===
 {ending_card()}
@@ -1747,40 +2039,50 @@ The road bends away to the right. A goat path goes straight up.
 { guarded:
     ~ return "A chair in your own hall / Antinous took you for a rival. You have a seat, wine and a man to watch you, and another stands by the stair. " + no_word()
 }
-{ met_queen:
-    ~ return evening_card()
+{ feast:
+    ~ return morning_card()
 }
 { stood == "answered":
     ~ return "The queen’s word / You answered Antinous, and the stool came anyway. " + at_dusk()
 }
 ~ return "The queen’s word / You took the stool in silence. " + at_dusk()
 
-=== function evening_card()
-{ nurse:
-- "held": ~ return "A hand over her mouth / Eurycleia knows you. She’ll keep quiet, but you frightened her. " + what_got_out() + son_at_sea()
-- "hushed": ~ return "As quiet as stone / Eurycleia knows you, and she’ll tell you which maids belong to the suitors. " + what_got_out() + son_at_sea()
-}
-~ return "The nurse’s word / Eurycleia told Penelope who you are, and Penelope doesn’t believe it. " + what_got_out() + son_at_sea()
+// Who would stand beside him now, and who is watching.
+=== function morning_card()
+~ return "The feast begins / " + swineherd_stands() + cowherd_stands() + nurse_stands() + who_else()
 
-// Who else has something of him by the end of the night.
-=== function what_got_out()
-~ temp out = ""
-{ lit == "light" and nurse != "spoke":
-    ~ out = "Penelope saw her crying, and wonders why. "
+=== function cowherd_stands()
+{ cowherd_knows:
+- "sworn": ~ return "Philoetius is waiting for his king, and doesn’t know he has met him. "
+- "told": ~ return "Philoetius knows you, and has to keep it off his face. "
+- "silent": ~ return "Philoetius misses his king, and you told him nothing. "
 }
-{
-- gave == "name" or (melantho_near() and nurse == "spoke"):
-    ~ out = out + "Melantho heard your name. By morning the suitors will have heard it too. "
-- clasp == "told":
-    ~ out = out + "Penelope has told you about the bow. "
-}
-~ return out
+~ return "The man with the heifer looked at you all morning, and you never spoke to him. "
 
-=== function son_at_sea()
-{ away:
-    ~ return "Your son is still at sea."
+=== function swineherd_stands()
+{ swineherd_told:
+    ~ return "Eumaeus knows you now. "
 }
 ~ return ""
+
+=== function nurse_stands()
+{ swept:
+    ~ return "Eurycleia has the key to the servants’ door. "
+}
+~ return ""
+
+=== function who_else()
+~ temp out = ""
+{ away:
+    ~ out = "Your son is home, and doesn’t know you. "
+}
+{
+- name_is_out():
+    ~ out = out + "Antinous has a man beside you."
+- overheard:
+    ~ out = out + "Melanthius heard you swear it, and he’s watching the door."
+}
+~ return out
 
 === function no_word()
 { away:
@@ -1822,6 +2124,13 @@ The road bends away to the right. A goat path goes straight up.
 === function journal_thought()
 {
 - guarded: ~ return "A chair, wine, and a man to watch me. How do I reach Penelope now?"
+- feast and name_is_out(): ~ return "They call me the king, and they laugh. Who can I still speak to?"
+- feast: ~ return "They’ve sat down to eat. Who will stand beside me?"
+- overheard: ~ return "Melanthius heard me swear it. What will he do with that?"
+- cowherd_knows == "told": ~ return "Philoetius knows me. Can he keep it off his face?"
+- cowherd_knows == "sworn": ~ return "I swore that the king would come home today."
+- cowherd_knows == "silent": ~ return "Philoetius misses his king. Can I trust him?"
+- first_light: ~ return "It’s today. Who can I trust?"
 - met_nurse and nurse == "spoke" and gave == "name": ~ return "Two of us have told her now. What would make her believe it?"
 - met_nurse and nurse == "spoke": ~ return "Eurycleia told her, and she doesn’t believe it. She thinks I’m a Cretan, because I said so."
 - met_nurse and nurse == "held": ~ return "Eurycleia knows me. I wish I had only asked her."
@@ -1991,6 +2300,34 @@ The road bends away to the right. A goat path goes straight up.
     - "hushed": ~ return "Eurycleia washed your feet and found the scar. You asked her to keep it to herself."
     }
     ~ return "Eurycleia washed your feet and found the scar. She told Penelope, who didn’t believe her."
+- "before_dawn": ~ return "You woke in your own porch, and it thundered from a clear sky."
+- "broom": ~ return "Eurycleia told you she keeps the key to the servants’ door."
+- "pigs":
+    { swineherd_told:
+        ~ return "You showed Eumaeus the scar, by the pigs."
+    }
+    ~ return "Eumaeus brought in three pigs for the feast."
+- "son_walks_in": ~ return "Telemachus came home. He had slipped past the suitors’ ship, and he took you for a beggar."
+- "cowherd":
+    { cowherd_knows:
+    - "sworn": ~ return "You swore to Philoetius that his king would come home today." + who_heard()
+    - "told": ~ return "You showed Philoetius the scar, and he wept."
+    }
+    { cowherd_aside and not met_cowherd:
+        ~ return "The cowherd walked with you to the gate, out of Melanthius’s hearing."
+    }
+    ~ return "Philoetius told you how he misses his king. You said nothing of him."
+- "men_return":
+    { name_is_out():
+        ~ return "The suitors came back, and called you the king for a joke. Antinous set a man to watch you."
+    }
+    ~ return "The suitors came back for the feast, and hardly looked at you."
+}
+~ return ""
+
+=== function who_heard()
+{ overheard:
+    ~ return " Melanthius heard it."
 }
 ~ return ""
 
@@ -2051,6 +2388,12 @@ The road bends away to the right. A goat path goes straight up.
     }
     ~ return "A maid"
 - "cook": ~ return "A kitchen servant"
+- "philoetius":
+    { met_cowherd or cowherd_named or cowherd_aside:
+        ~ return "Philoetius / Your cowherd"
+    }
+    ~ return "A cowherd"
+- "watcher": ~ return "One of Antinous’s men"
 - "eurymachus": ~ return "Eurymachus / Suitor"
 - "amphinomus": ~ return "Amphinomus / Suitor"
 }
@@ -2115,6 +2458,11 @@ The road bends away to the right. A goat path goes straight up.
     { at_palace:
         ~ return "Argos / Your hound. He was a puppy when you left."
     }
+- 13:
+    {
+    - cowherd_knows == "told": ~ return "Philoetius / Your cowherd. He knows you now."
+    - met_cowherd: ~ return "Philoetius / Your cowherd. He’s still waiting for his king."
+    }
 }
 ~ return ""
 
@@ -2142,12 +2490,32 @@ The road bends away to the right. A goat path goes straight up.
     { met_queen:
         ~ return "19 · The stranger by the fire / When the suitors have gone home, Penelope sends for the beggar and asks who he is. He says he is a Cretan who once sheltered Odysseus. She asks what her husband wore. He describes the clasp, and she weeps while he keeps his eyes still. Then she has the old nurse wash his feet." + scar_in_homer() + " / In Homer he never tells her his name that night. Her doubt and the maid who listens are invented, and so is keeping the clasp to yourself. In Homer she speaks of the bow later the same evening." + nurse_we_changed() + " / " + book_nineteen() + book_nurse()
     }
+- 6:
+    { feast:
+        ~ return "20 · The morning of the bow / Zeus thunders from a clear sky, and the woman at the mill prays that the suitors are eating their last meal. Eurycleia has the court swept. Eumaeus, Melanthius and Philoetius the cowherd come in with beasts for the feast. Philoetius wishes the stranger luck, and Odysseus swears to him that the king will come home. / The key, and who can overhear whom, are invented. In Homer Eumaeus and Philoetius learn who he is only once the bow is going round." + late_son() + " / " + book_twenty()
+    }
 - 3:
     { ended != "" and not away:
         ~ return "16 · Father and son / The dogs run to Telemachus without barking, and Eumaeus kisses him like a lost son. Telemachus sends him to Penelope. Athena comes to the door, and only Odysseus and the dogs see her. She gives him back his own looks. Telemachus takes him for a god, and then they weep together. She makes him a beggar again before Eumaeus returns. / In Homer, Odysseus never lets his son go. Leaving for town alone is invented, and so is the warning you could give him. / " + book_sixteen()
     }
 }
 ~ return ""
+
+=== function late_son()
+{ away:
+    ~ return " Telemachus slips past the suitors’ ship in Homer too, but a day sooner."
+}
+~ return ""
+
+=== function book_twenty()
+{ cowherd_knows:
+- "sworn": ~ return "You swore to Philoetius that his king would come home, as in Homer."
+- "told": ~ return "You showed Philoetius the scar before the feast."
+}
+{ met_cowherd:
+    ~ return "You told Philoetius nothing of his king."
+}
+~ return "You went in without speaking to Philoetius."
 
 === function scar_in_homer()
 { met_nurse:

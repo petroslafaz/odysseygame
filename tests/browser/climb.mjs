@@ -1396,7 +1396,9 @@ async function straightToTheHall() {
   // She waits for the son who is still at sea.
   await v.until("dusk", "climb.facts().dusk", 40);
   assert.match(await byTheFire(v, 0, 0), /They’ve sent a ship to kill him/);
-  assert.match(await v.p.textContent("#comes"), /Your son is still at sea/);
+  // No card stops the night now. He comes home in the morning (theMorningOfTheBow).
+  const { away, son_back } = await v.facts();
+  assert.deepEqual([away, son_back], [true, false]);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1643,7 +1645,7 @@ async function theFrontAndTheMaid() {
 }
 
 /** Waits for Penelope, sits down with her, and gives these answers, up to the
- * last card. To the nurse too, or he turns from the fire and covers her mouth.
+ * morning. To the nurse too, or he turns from the fire and covers her mouth.
  * Gives all that was said. */
 async function byTheFire(v, ...answers) {
   await v.until("Penelope", "climb.evening().seated && !climb.beat()", 60);
@@ -1651,7 +1653,7 @@ async function byTheFire(v, ...answers) {
   await v.until("her question", "climb.beat()?.who === 'Penelope'", 10);
   const said = await v.p.evaluate((answers) => {
     const said = [];
-    for (let i = 0; i < 400 && document.getElementById("end").hidden; i++) {
+    for (let i = 0; i < 400 && !climb.facts().first_light; i++) {
       const b = climb.beat();
       if (b && said.at(-1) !== b.words) said.push(b.words);
       climb.pass(0.5);
@@ -1661,11 +1663,11 @@ async function byTheFire(v, ...answers) {
     }
     return said;
   }, answers);
-  assert.ok(await v.p.isVisible("#end"), "the evening never ends");
+  assert.ok((await v.facts()).first_light, "the evening never ends");
   return said.join(" / ");
 }
 
-/** Issue #136: Penelope comes down to him, and he sits with her until the card.
+/** Issue #136: Penelope comes down to him, and he sits with her until the nurse has gone.
  * Melantho listens, and goes when she has something to carry. */
 async function penelopeByTheFire() {
   const v = await visit("dusk");
@@ -1684,14 +1686,12 @@ async function penelopeByTheFire() {
     "only Penelope has something new to say",
   );
   assert.match(await byTheFire(v, 1, 0), /Then you’ve met him/);
-  assert.equal((await evening()).listens, false, "Melantho has gone with it");
-  assert.match(await v.p.textContent("#ending"), /^A hand over her mouth/);
-  assert.match(await v.p.textContent("#comes"), /suitors will have heard/);
-  await v.shown("dusk-3-card");
-  // The journal has it, and opening the page again finds the same evening.
-  await reload(v);
-  assert.ok(await v.p.isVisible("#end"));
+  const { gave, clasp, nurse } = await v.facts();
+  assert.deepEqual([gave, clasp, nurse], ["name", "told", "held"]);
+  // By the morning nobody of the evening is left.
+  await v.pass(1);
   assert.equal((await evening()).listens, false);
+  assert.equal(await v.p.isHidden("#end"), true);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1723,18 +1723,147 @@ async function theNurseAndTheScar() {
   await v.shown("nurse-3-she-knows");
   await v.p.evaluate(() => climb.reply(2));
   await v.until(
-    "the card",
-    "!document.getElementById('end').hidden || (climb.beat()?.kind === 'speech' && climb.forward())",
+    "her going for more water",
+    "(climb.facts().met_nurse && !climb.beat()) || (climb.beat()?.kind === 'speech' && climb.forward())",
     60,
   );
-  assert.match(await v.p.textContent("#ending"), /^The nurse’s word/);
-  assert.match(await v.p.textContent("#comes"), /suitors will have heard/);
-  const after = await evening();
-  assert.equal(after.listens, false, "Melantho has gone with it");
-  assert.equal(after.nurseHere, false, "she has gone for more water");
+  assert.equal((await evening()).listens, false, "Melantho has gone with it");
+  // Closed before the night is over, it goes on to the morning.
+  assert.equal((await v.facts()).first_light, false);
+  await reload(v);
+  await v.until("the morning", "climb.facts().first_light", 10);
+  await v.pass(1);
+  assert.equal((await evening()).nurseHere, false);
+  assert.deepEqual(v.errors, []);
+}
+
+const onward =
+    "(climb.beat()?.kind === 'speech' && !climb.beat().answers.length && climb.forward())",
+  /** Goes to someone in the morning court, up to the first thing he is asked. */
+  goesUp = async (v, label) => {
+    await v.seek(label, 0);
+    await v.until(label, `climb.beat()?.answers.length || ${onward}`, 40);
+  },
+  chooses = (v, words) =>
+    v.p.evaluate((words) => {
+      const { answers } = climb.beat();
+      climb.reply(answers.findIndex((said) => said.includes(words)));
+    }, words),
+  sitsDown = async (v) => {
+    // He may be on his way there already.
+    await v.p.evaluate((words) => climb.seek(words), "Sit down and wait for the men");
+    await v.until("the men", `climb.facts().men_in`, 60);
+    await v.until("Antinous", `climb.beat()?.who === 'Antinous' || ${onward}`, 20);
+    await v.pass(2.5);
+  },
+  morningCard = async (v) => {
+    const card = `!document.getElementById('end').hidden || ${onward}`;
+    await v.until("the card", card, 60);
+    assert.match(await v.p.textContent("#ending"), /^The feast begins/);
+    return v.p.textContent("#comes");
+  };
+
+/** Issue #140: everyone is at work in the court, and nobody comes to him. He tells
+ * Eumaeus, and then swears to Philoetius where Melanthius can hear. */
+async function theMorningOfTheBow() {
+  const v = await visit("dawn");
+  await v.until("the thunder", "climb.facts().thundered", 10);
+  await v.pass(1);
+  await v.shown("morning-1-the-court");
+  await v.until("quiet", "!climb.beat()", 40);
+  await v.pass(20);
+  assert.equal(await v.beat(), undefined, "nobody comes to him");
+  await v.shown("morning-1b-whom-to-go-to");
+  assert.equal(await v.p.evaluate(() => climb.diamonds().length), 2);
+  await goesUp(v, "Speak to Eumaeus");
+  await v.shown("morning-2-eumaeus");
+  await chooses(v, "scar");
+  await v.until("the end of it", `!climb.beat() || ${onward}`, 20);
+  // Eumaeus has told him the cowherd's name.
+  await v.seek("Speak to Philoetius", 0);
+  await v.until("Melanthius", "/He’s listening/.test(climb.beat()?.words)", 30);
+  await v.pass(1.5);
+  await v.shown("morning-3-he-listens");
+  await v.until("the choice", `climb.beat()?.answers.length || ${onward}`, 20);
+  const { answers } = await v.beat();
+  assert.ok(!answers.some((a) => /scar/.test(a)), "not in his hearing");
+  await v.shown("morning-4-philoetius");
+  await chooses(v, "Swear");
+  await reload(v);
+  await v.until("Melanthius", `climb.beat()?.who === 'Melanthius' || ${onward}`, 20);
+  await v.shown("morning-5-he-heard");
+  assert.ok((await v.facts()).overheard);
+  await v.until("the end of it", `!climb.beat() || ${onward}`, 20);
+  await sitsDown(v);
+  await v.shown("morning-6-the-men");
+  assert.match(await morningCard(v), /Eumaeus knows you now.*Melanthius heard you/);
+  await v.shown("morning-7-card");
   await reload(v);
   assert.ok(await v.p.isVisible("#end"));
-  assert.equal((await evening()).nurseHere, false);
+  assert.deepEqual(v.errors, []);
+}
+
+/** He walks Philoetius to the gate before he tells him, and nobody hears. Another goes
+ * straight in, and is told what he is passing by. */
+async function theMorningUnheard() {
+  const v = await visit("dawn");
+  await v.until("quiet", "climb.facts().thundered && !climb.beat()", 40);
+  await v.seek("Speak to Eurycleia", 0);
+  await v.until("the key", `climb.facts().swept || ${onward}`, 30);
+  await v.shown("quiet-1-the-nurse");
+  await v.until("the end of it", `!climb.beat() || ${onward}`, 20);
+  await goesUp(v, "Speak to the cowherd");
+  await chooses(v, "walk with me");
+  await v.until("the end of it", `!climb.beat() || ${onward}`, 20);
+  await v.pass(4);
+  await goesUp(v, "Speak to Philoetius");
+  await v.shown("quiet-2-by-the-gate");
+  await chooses(v, "scar");
+  await v.until("his tears", `/Wipe your face/.test(climb.beat()?.words) || ${onward}`, 20);
+  await v.shown("quiet-2b-he-weeps");
+  await v.until("the end of it", `!climb.beat() || ${onward}`, 20);
+  const { overheard, cowherd_knows } = await v.facts();
+  assert.deepEqual([overheard, cowherd_knows], [false, "told"]);
+  // Back in, past the goats.
+  await v.seek("Sit down and wait for the men", 0);
+  await v.until("the door", "climb.beat()?.who === 'Melanthius'", 30);
+  await v.shown("quiet-3-the-door");
+  assert.match(await morningCard(v), /key.*$/);
+  assert.deepEqual(v.errors, []);
+
+  const w = await visit("dawn");
+  await w.until("quiet", "climb.facts().thundered && !climb.beat()", 40);
+  await w.seek("Sit down and wait for the men", 0);
+  await w.until("the nurse", "/Going in already/.test(climb.beat()?.words)", 30);
+  await w.shown("quiet-4-straight-in");
+  await sitsDown(w);
+  await w.shown("quiet-5-the-men");
+  assert.match(await morningCard(w), /you never spoke to him/);
+  assert.deepEqual(w.errors, []);
+}
+
+/** The suitors have his name, so Melanthius goes where he goes. His son was at sea. */
+async function theMorningWatched() {
+  const v = await visit("named");
+  await v.until("quiet", "climb.facts().thundered && !climb.beat()", 40);
+  await goesUp(v, "Speak to the cowherd");
+  await v.shown("named-1-heard");
+  const { answers } = await v.beat();
+  assert.ok(!answers.some((a) => /scar|walk/.test(a)), "he is followed");
+  await chooses(v, "Thank him");
+  await v.until("his son", `climb.facts().son_back || ${onward}`, 30);
+  await v.pass(2);
+  await v.shown("named-2-his-son");
+  await v.until("quiet", "!climb.beat()", 30);
+  await goesUp(v, "Speak to Eumaeus");
+  await v.shown("named-3-followed");
+  await chooses(v, "Say nothing");
+  await v.until("the end of it", `!climb.beat() || ${onward}`, 20);
+  await sitsDown(v);
+  await v.shown("named-4-the-men");
+  const said = await morningCard(v);
+  assert.match(said, /Your son is home/);
+  assert.match(said, /a man beside you/);
   assert.deepEqual(v.errors, []);
 }
 
@@ -2827,6 +2956,9 @@ const SECONDS = {
   penelopeByTheFire: 24,
   onFromTheMaidsWord: 26,
   theNurseAndTheScar: 26,
+  theMorningOfTheBow: 32,
+  theMorningUnheard: 26,
+  theMorningWatched: 20,
   cutOffInTheChair: 22,
   cutOffOnTheWay: 22,
   cutOffAtTheFarm: 20,
@@ -2870,6 +3002,9 @@ try {
     penelopeByTheFire,
     onFromTheMaidsWord,
     theNurseAndTheScar,
+    theMorningOfTheBow,
+  theMorningUnheard,
+  theMorningWatched,
     walkingOnWhileTheySpeak,
     goldLeftBehind,
     headsApart,

@@ -84,6 +84,8 @@ Nightfall in the palace; meet Penelope as Aethon of Crete or by name; a memory t
 
 ## Episode 20 · Signs at dawn (skeleton)
 
+*Built on the hill so far:* the court at first light, which he walks as he likes until he sits down and the suitors come in (#140, [experiment 029](experiments/029-the-morning-of-the-bow.md)). The feast and the seer are not.
+
 Two lanes through the yard; the mill, the cowherd Philoetius, the heifer, listening at the arcade, Telemachus; the feast; the seer. Homer for the omens, Philoetius and the seer; the rest invented.
 
 ## Episode 21 · The bow contest (skeleton)

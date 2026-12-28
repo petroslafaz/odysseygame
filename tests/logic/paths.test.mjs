@@ -69,6 +69,44 @@ const FITS = [
     fits: (l) => l.facts.gave === "cretan" && l.facts.clasp === "kept",
   },
   {
+    what: "his name gone to the suitors",
+    words: /called himself the king|Make way for the king|After you, my king/,
+    fits: (l) =>
+      l.facts.gave === "name" ||
+      (l.facts.clasp === "kept" && l.facts.nurse === "spoke"),
+  },
+  {
+    what: "his son coming home late",
+    words: /salt on his cloak/,
+    fits: (l) => l.facts.away,
+  },
+  {
+    what: "what Melanthius heard",
+    words: /What are you two swearing|Swearing by Zeus|you swear oaths/,
+    fits: (l) => l.facts.overheard,
+  },
+  {
+    what: "going in without a word to anyone",
+    words: /Going in already|never spoke to him/,
+    fits: (l) => !l.facts.met_cowherd,
+  },
+  {
+    what: "a scar shown where Melanthius can hear",
+    words: /Look at my leg/,
+    // It stays true of the farm, where the farmhand is the one who hears.
+    fits: (l) => !l.facts.first_light || !l.facts.overhears,
+  },
+  {
+    what: "Eumaeus speaking to his king",
+    words: /Tell me it’s the last one/,
+    fits: (l) => l.facts.claim === "known" || l.facts.ended === "household",
+  },
+  {
+    what: "Eumaeus’s first words to him",
+    words: /I’m Eumaeus\. I keep/,
+    fits: (l) => !l.facts.welcomed,
+  },
+  {
     what: "his son not knowing him",
     words: /I don’t know you, stranger/,
     fits: (l) => l.facts.aged || !(l.facts.spoke_with_son || l.facts.passed),

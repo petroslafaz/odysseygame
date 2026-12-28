@@ -153,8 +153,13 @@ const checks = {
         met_queen: true,
         met_nurse: true,
       }),
-      true,
+      false,
       "the nurse",
+    );
+    assert.equal(
+      over({ ended: "secret", at_town: true, met_nurse: true, feast: true }),
+      true,
+      "the suitors sitting down to eat",
     );
     assert.equal(
       over({ ended: "missed", at_town: true, guarded: true }),

@@ -18,10 +18,10 @@ type Stage = {
   begin: (name: SceneName, who?: Vector3, then?: () => void) => void;
   /** The scene that is playing. */
   playing: () => SceneName | undefined;
-  /** The last card, after this many seconds. */
-  end: (after: number) => void;
-  /** The last card is on its way. */
-  ending: () => boolean;
+  /** He goes to bed in the porch, after this many seconds. */
+  sleeps: (after: number) => void;
+  /** The night is almost over. */
+  sleepy: () => boolean;
 };
 
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -42,6 +42,8 @@ const CUES = [
 export function penelopeStory(stage: Stage) {
   const { facts, him, house, begin, playing } = stage;
   const did = new Set<string>();
+  /** From when the men have gone home until it is almost morning. */
+  const tonight = () => facts.dusk && !facts.first_light;
   /** Melantho has heard his name, or been sent out. */
   const wentOut = () =>
     did.has("leaves") ||
@@ -51,7 +53,7 @@ export function penelopeStory(stage: Stage) {
   const called = () => facts.met_queen && !facts.met_nurse;
   const turned = () => facts.met_queen && facts.lit === "dark";
   const evening = (speaker: string) => ({
-    dusk: facts.dusk,
+    dusk: tonight(),
     speaker,
     comes: facts.queen_down || did.has("comes"),
     gone: wentOut(),
@@ -65,24 +67,25 @@ export function penelopeStory(stage: Stage) {
     held: did.has("holds"),
     tells: did.has("speaks"),
   });
-  /** He sits by her from her first word to the last card. */
+  /** He sits by her from her first word until the nurse has gone. */
   const sitting = () =>
     playing() === "queen" ||
     playing() === "nurse" ||
     called() ||
-    (facts.met_nurse && stage.ending());
+    (facts.met_nurse && stage.sleepy());
   const asking = {
     queen: () => begin("queen", house.queen),
     nurse: () => {
       house.kneel();
       // The view stays on the two of them, with the nurse in between.
-      begin("nurse", house.queen, () => stage.end(3));
+      begin("nurse", house.queen, () => stage.sleeps(3));
     },
   };
-  const waits = () => facts.dusk && facts.queen_down && !facts.met_queen;
+  const waits = () => tonight() && facts.queen_down && !facts.met_queen;
   house.already(evening(""));
 
   return {
+    now: () => facts.dusk,
     asking,
     evening,
     /** A line is said. True if the house does something at this cue. */
@@ -119,7 +122,7 @@ export function penelopeStory(stage: Stage) {
     ],
     /** While she comes down, both she and he are to be seen. */
     shots: () =>
-      facts.dusk && !facts.met_queen
+      tonight() && !facts.met_queen
         ? [{ at: { x: fireAt.x - 0.9, z: fireAt.z - 1.6 }, share: 0.6 }]
         : [],
     people: [
@@ -127,7 +130,7 @@ export function penelopeStory(stage: Stage) {
         id: "penelope",
         at: house.queen,
         head: house.queenHead,
-        here: () => facts.dusk && (facts.queen_down || did.has("comes")),
+        here: () => tonight() && (facts.queen_down || did.has("comes")),
         matters: true,
       },
       {
@@ -155,7 +158,7 @@ export function penelopeStory(stage: Stage) {
     ] as Speaker[],
     /** Over whom passing words are written here. */
     speaks: (who: string): Vector3 | undefined =>
-      facts.dusk
+      tonight()
         ? { Penelope: house.queen, Melantho: house.melantho }[who]
         : undefined,
   };
