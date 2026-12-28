@@ -834,8 +834,7 @@ if (!share) {
               },
               said = [],
               bow = gave === "cretan" && clasp === "told",
-              out =
-                gave === "name" || (clasp === "kept" && nurse === "spoke");
+              out = gave === "name" || (clasp === "kept" && nurse === "spoke");
             assert.equal(nameOut(facts), out, "the game and climb.ink agree");
             assert.equal(knowsOfTheBow(facts), bow);
             for (const part of [
@@ -849,7 +848,7 @@ if (!share) {
               "men_return",
             ]) {
               const scene = perform(part, facts);
-              for (let beat; (beat = scene.next()); ) {
+              for (let beat; (beat = scene.next());) {
                 said.push(beat);
                 if (beat.answers.length) scene.answer(TOLD.indexOf(told));
               }
@@ -872,10 +871,17 @@ if (!share) {
             assert.equal(/Antinous has a man/.test(card), out);
             assert.equal(/Your son is home/.test(card), away);
             assert.equal(ask("journal_book", 6).split(" / ").length, 4);
-            for (const scene of ["before_dawn", "broom", "cowherd", "men_return"])
+            for (const scene of [
+              "before_dawn",
+              "broom",
+              "cowherd",
+              "men_return",
+            ])
               assert.ok(ask("journal_line", scene), scene);
           }
-  console.log("the morning: everyone who comes in shows what he did last night");
+  console.log(
+    "the morning: everyone who comes in shows what he did last night",
+  );
 }
 
 // A box of talk is three lines at most on a phone 390 wide, which is about 116

@@ -108,10 +108,10 @@ export function firstLight(swineherd: Person) {
     stick(broom, "#cfab45", [0, 0.3, 0.13], [i * 0.08, 0, 0.28], 0.045);
   bake(broom, undefined, false);
   // The bow, in its case, up against her shoulder, or her arms would hide it.
-  const bow = group(bearer.root, 0.12, 0.55, 0.42);
-  bow.rotation.z = -0.22;
-  stick(bow, "#5d3320", [0, 0, 0], [0, 2, 0], 0.13);
-  for (const y of [0, 0.65, 1.35, 2])
+  const bow = group(bearer.root, 0.46, 0.4, 0.5);
+  bow.rotation.z = -0.12;
+  stick(bow, "#5d3320", [0, 0, 0], [0, 2.3, 0], 0.14);
+  for (const y of [0, 0.75, 1.55, 2.3])
     ball(bow, "#ffba43", 0, y, 0, 0.17, 0.1, 0.17);
   bake(bow, undefined, false);
 
