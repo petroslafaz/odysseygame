@@ -1801,7 +1801,7 @@ My son. He’s alive, and he’s home. He nods to me, as he would to any beggar.
 + {not overhears} [Tell him, and show the scar]
     ~ cowherd_knows = "told"
     Don’t shout. Look at my leg. # speaker:Odysseus
-    The boar’s scar. It’s you. You’re here, and they made you beg. # speaker:Philoetius # cue:weeps
+    The boar’s scar. It’s you. You’re here, and they made you beg. # speaker:Philoetius # cue:wipes
     Wipe your face, before someone sees. Today I’ll need those hands. # speaker:Odysseus
 + [Swear his king will come home]
     ~ cowherd_knows = "sworn"

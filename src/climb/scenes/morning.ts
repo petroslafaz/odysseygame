@@ -42,7 +42,7 @@ const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 const atDoor = (p: Spot) =>
   Math.abs(p.x - home.x) < 1.8 && p.z < home.z - 3.4 && p.z > home.z - 5;
 /** What the court does as a line is said. */
-const CUES = ["thunder", "listens", "aside", "weeps", "hears", "son", "men", "watch"];
+const CUES = ["thunder", "listens", "aside", "wipes", "hears", "son", "men", "watch"];
 
 export function morningStory(stage: Stage) {
   const { facts, him, house, begin, playing } = stage;

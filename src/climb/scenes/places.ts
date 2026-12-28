@@ -25,7 +25,8 @@ export type Place = {
     open: () => boolean;
     begin: () => void;
   }[];
-  /** A line is said. True if the house does something at this cue. */
+  /** A line is said. True if the house does something at this cue. The first place
+   * that knows it takes it, so no two places should share a name for one. */
   cue: (name: string) => boolean;
   /** Where he sits, and whom he looks at. */
   seat?: () => { at: Spot; face: Spot } | undefined;

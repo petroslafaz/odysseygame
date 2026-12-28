@@ -322,7 +322,7 @@ export function firstLight(swineherd: Person) {
         if (w.scene === "cowherd" && !w.did.has("aside"))
           comesUp(cowherd, him, t, dt, talks);
         else walks(cowherd, place, him, t, dt, 1.9, talks);
-        if (w.did.has("weeps") && w.scene === "cowherd") {
+        if (w.did.has("wipes") && w.scene === "cowherd") {
           cowherd.head.rotation.x = 0.5 + 0.03 * sin(t * 5);
           cowherd.arm.rotation.x = -1.9;
         }

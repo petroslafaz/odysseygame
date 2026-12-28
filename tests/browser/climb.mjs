@@ -1819,6 +1819,8 @@ async function theMorningUnheard() {
   await goesUp(v, "Speak to Philoetius");
   await v.shown("quiet-2-by-the-gate");
   await chooses(v, "scar");
+  await v.until("his tears", `/Wipe your face/.test(climb.beat()?.words) || ${onward}`, 20);
+  await v.shown("quiet-2b-he-weeps");
   await v.until("the end of it", `!climb.beat() || ${onward}`, 20);
   const { overheard, cowherd_knows } = await v.facts();
   assert.deepEqual([overheard, cowherd_knows], [false, "told"]);
