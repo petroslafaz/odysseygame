@@ -1396,7 +1396,9 @@ async function straightToTheHall() {
   // She waits for the son who is still at sea.
   await v.until("dusk", "climb.facts().dusk", 40);
   assert.match(await byTheFire(v, 0, 0), /They’ve sent a ship to kill him/);
-  assert.match(await v.p.textContent("#comes"), /Your son is still at sea/);
+  // No card stops the night now. He comes home in the morning (theMorningOfTheBow).
+  const { away, son_back } = await v.facts();
+  assert.deepEqual([away, son_back], [true, false]);
   assert.deepEqual(v.errors, []);
 }
 
