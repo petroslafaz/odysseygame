@@ -1,12 +1,12 @@
 import { Vector3 } from "three";
-import { fireAt, herSeat, hisSeat, type fireside } from "../fireside";
+import { darkness, fireAt, herSeat, hisSeat, type fireside } from "../fireside";
 import type { Facts, SceneName } from "../journey";
 import { ground, type Spot } from "../land";
 import type { Speaker } from "../marks";
 import type { Person } from "../names";
 
-// The evening with Penelope (issue #136): what happens in the hall once the men
-// have gone home. climb.ink has the words, ../fireside.ts the fire and the two
+// The evening with Penelope (issue #136), and the nurse who washes his feet
+// (issue #138): what happens in the hall once the men have gone home. climb.ink has the words, ../fireside.ts the fire and the three
 // women, and main.ts runs the scenes that begin here.
 
 /** What this place needs from the game. */
@@ -25,8 +25,19 @@ type Stage = {
 };
 
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
-/** What the house does as a line is said: she comes down, Melantho goes, she weeps. */
-const CUES = ["comes", "leaves", "weeps"];
+/** What the house does as a line is said: she comes down, Melantho goes, she weeps.
+ * Then he turns from the fire, the basin falls, he holds the nurse or she speaks,
+ * and she goes for more water. */
+const CUES = [
+  "comes",
+  "leaves",
+  "weeps",
+  "turns",
+  "spills",
+  "holds",
+  "speaks",
+  "fetches",
+];
 
 export function penelopeStory(stage: Stage) {
   const { facts, him, house, begin, playing } = stage;
@@ -34,19 +45,39 @@ export function penelopeStory(stage: Stage) {
   /** Melantho has heard his name, or been sent out. */
   const wentOut = () =>
     did.has("leaves") ||
-    (facts.met_queen && (facts.gave === "name" || facts.clasp === "told"));
+    (facts.met_queen && (facts.gave === "name" || facts.clasp === "told")) ||
+    (facts.met_nurse && facts.nurse === "spoke");
+  /** The nurse has been called, and is not done. */
+  const called = () => facts.met_queen && !facts.met_nurse;
+  const turned = () => facts.met_queen && facts.lit === "dark";
   const evening = (speaker: string) => ({
     dusk: facts.dusk,
     speaker,
     comes: facts.queen_down || did.has("comes"),
     gone: wentOut(),
-    weeps: did.has("weeps"),
+    weeps: did.has("weeps") && playing() !== "nurse",
+    called:
+      called() ||
+      (facts.met_nurse && playing() === "nurse" && !did.has("fetches")),
+    washes: playing() === "nurse",
+    turned: turned(),
+    spilled: facts.met_nurse || did.has("spills"),
+    held: did.has("holds"),
+    tells: did.has("speaks"),
   });
   /** He sits by her from her first word to the last card. */
   const sitting = () =>
-    playing() === "queen" || (facts.met_queen && stage.ending());
+    playing() === "queen" ||
+    playing() === "nurse" ||
+    called() ||
+    (facts.met_nurse && stage.ending());
   const asking = {
-    queen: () => begin("queen", house.queen, () => stage.end(3)),
+    queen: () => begin("queen", house.queen),
+    nurse: () => {
+      house.kneel();
+      // The view stays on the two of them, with the nurse in between.
+      begin("nurse", house.queen, () => stage.end(3));
+    },
   };
   const waits = () => facts.dusk && facts.queen_down && !facts.met_queen;
   house.already(evening(""));
@@ -61,16 +92,21 @@ export function penelopeStory(stage: Stage) {
       return true;
     },
     /** Where he sits, and whom he looks at. */
-    seat: () => (sitting() ? { at: hisSeat, face: herSeat } : undefined),
-    /** The view stays on the two of them between their words. */
-    close: () => playing() === "queen",
-    heardOut: () => playing() === "dusk" || playing() === "queen",
-    /** What happens here, in order. He goes up to her himself. */
+    seat: () =>
+      sitting()
+        ? { at: hisSeat, face: turned() ? darkness : herSeat }
+        : undefined,
+    /** The view stays on them between their words. */
+    close: () => playing() === "queen" || playing() === "nurse" || called(),
+    heardOut: () => playing() === "dusk" || sitting(),
+    /** What happens here, in order. He goes up to her himself, and the nurse comes
+     * to him. */
     happens() {
       if (playing()) return;
       if (!facts.queen_down) begin("dusk");
       else if (waits() && house.seated() && far(him, hisSeat) < 1.3)
         asking.queen();
+      else if (called() && house.kneeling()) asking.nurse();
     },
     goals: [
       {
@@ -98,6 +134,12 @@ export function penelopeStory(stage: Stage) {
         id: "melantho",
         at: house.melantho,
         here: () => house.listens(),
+        matters: true,
+      },
+      {
+        id: "nurse",
+        at: house.nurse,
+        here: () => house.nurseHere(),
         matters: true,
       },
     ] as Person[],

@@ -227,6 +227,19 @@ const dusk: Moment = {
   x: 6.2,
   z: -85.3,
 };
+// She has called the old nurse. Melantho is still there, because he kept to his tale.
+const nurse: Moment = {
+  facts: {
+    ...dusk.facts,
+    queen_down: true,
+    gave: "cretan",
+    clasp: "kept",
+    met_queen: true,
+  },
+  lived: [...dusk.lived, "dusk", "queen"],
+  x: 8.15,
+  z: -88.5,
+};
 // The same mornings, but he left the Phaeacians' gold on the beach (issue #28).
 const left = (m: Moment): Moment => ({
   ...m,
@@ -252,6 +265,7 @@ const moments: Record<string, Moment> = {
   straight,
   lord,
   dusk,
+  nurse,
   gold: left(town),
   goldhall: left(hall),
 };
@@ -276,6 +290,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "straight", label: "The hall, if you went straight there" },
   { key: "lord", label: "The court, if you kept your own face" },
   { key: "dusk", label: "Penelope by the fire" },
+  { key: "nurse", label: "The old nurse is called" },
   { key: "gold", label: "Inside the town wall, if you left the gold" },
   { key: "goldhall", label: "The foot of the hall, if you left the gold" },
 ].filter((s) => s.key in moments);

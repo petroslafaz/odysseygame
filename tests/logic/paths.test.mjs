@@ -64,6 +64,11 @@ const FITS = [
     fits: (l) => l.facts.weaving,
   },
   {
+    what: "Melantho still in the hall as the nurse knows him",
+    words: /Melantho still has a cup|Melantho puts down the cup,/,
+    fits: (l) => l.facts.gave === "cretan" && l.facts.clasp === "kept",
+  },
+  {
     what: "his son not knowing him",
     words: /I don’t know you, stranger/,
     fits: (l) => l.facts.aged || !(l.facts.spoke_with_son || l.facts.passed),

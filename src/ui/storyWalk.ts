@@ -403,14 +403,36 @@ export const SCENES: Record<string, Scene> = {
       ],
     },
   ],
-  end: [8, 2, M, "What comes next"],
+  nurse: [
+    8,
+    2,
+    M,
+    "The nurse finds the scar",
+    {
+      hold: [
+        "A hand over her mouth",
+        "Turn from the fire, and cover her mouth",
+      ],
+      whisper: ["A whisper", "Turn from the fire, and whisper to her"],
+      speak: ["She tells Penelope", "Turn from the fire, and let her speak"],
+      caught: [
+        "A whisper, in the light",
+        "Stay in the light, and whisper to her",
+      ],
+      shown: [
+        "She tells her, in the light",
+        "Stay in the light, and let her speak",
+      ],
+    },
+  ],
+  end: [8, 3, M, "What comes next"],
 };
 export const LINES =
   `wake-mist wake-shepherd mist-shepherd shepherd-gifts shepherd-cave gifts-athena cave-athena athena-climb climb-goat_boy climb-well
 goat_boy-headland headland-ledge ledge-dogs well-spring spring-herdsman herdsman-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
 farmhand-again fire-evening again-evening evening-night night-voyage voyage-passing voyage-footsteps passing-footsteps footsteps-message message-visit visit-leaves visit-reveal
 reveal-homeward leaves-ended homeward-ended ended-setout setout-melanthius alone-melanthius melanthius-edge edge-weaver edge-baker weaver-lad baker-upper lad-argos upper-argos
-argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-chair footstool-word word-dusk dusk-queen queen-end chair-end`
+argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-chair footstool-word word-dusk dusk-queen queen-nurse nurse-end chair-end`
     .split(/\s+/)
     .map((e) => e.split("-"));
 export const LANE = ["fork", "evening", "footsteps"]; // these can leave for town alone
@@ -440,6 +462,7 @@ export const HOMER: Choices = {
   chair: "cretan",
   word: "maid",
   queen: "clasp",
+  nurse: "hold",
 };
 for (const [id, n] of Object.entries(SCENES))
   if (n[4]?.stop && !HOMER[id]) HOMER[id] = "stop";
@@ -717,6 +740,16 @@ export function walk(ch: Choices): Journey {
       "queen",
       /name|both/.test(ch.queen) ? /Odysseus/ : /Cretan/,
       /clasp|both/.test(ch.queen) ? /Describe/ : /too long/,
+    );
+    run(
+      "nurse",
+      "nurse",
+      /caught|shown/.test(ch.nurse) ? /Stay in/ : /Turn away/,
+      ch.nurse === "hold"
+        ? /Cover/
+        : /speak|shown/.test(ch.nurse)
+          ? /Let her/
+          : /Whisper/,
     );
   } else run("chair", "chair", ch.chair === "refuse" ? /Refuse/ : /Cretan/);
   put("end", undefined, card("town_card", f));

@@ -1,5 +1,5 @@
 // Walks whole journeys through narrative/climb.ink, from the shore to the
-// talk with Penelope, and keeps every line with who said it and what was true then.
+// nurse and the scar, and keeps every line with who said it and what was true then.
 // Two things use it:
 //  - tests/logic/paths.test.mjs checks on every change that what people call
 //    him fits the face he wears, on every journey.
@@ -97,6 +97,8 @@ export function walk({
   door,
   name = /Cretan/,
   clasp = /Describe/,
+  fire = /Turn away/,
+  nurse = /Cover/,
 }) {
   const facts = { ...FACTS },
     lines = [];
@@ -192,6 +194,7 @@ export function walk({
     facts.dusk = true;
     play("dusk");
     play("queen", name, clasp);
+    play("nurse", fire, nurse);
   } else play("chair", kick === BEAR ? /Cretan/ : /Refuse/);
   if (lost) return;
   const ask = recall(facts);
@@ -220,6 +223,24 @@ const BEAR = /Say nothing/,
     { says: "tells her the clasp", name: /Cretan/, clasp: /Describe/ },
   ];
 
+// Where he sits as she washes his feet, and what he does when she knows him.
+const SCAR = [
+  { did: "whispers to the nurse", fire: /Turn away/, nurse: /Whisper/ },
+  { did: "lets the nurse speak", fire: /Stay in/, nurse: /Let her/ },
+  { did: "silences the nurse in the light", fire: /Stay in/, nurse: /Cover/ },
+  { did: "silences the nurse", fire: /Turn away/, nurse: /Cover/ },
+  {
+    did: "lets the nurse speak in the dark",
+    fire: /Turn away/,
+    nurse: /Let her/,
+  },
+  {
+    did: "whispers to the nurse in the light",
+    fire: /Stay in/,
+    nurse: /Whisper/,
+  },
+];
+
 /** Every journey there is to walk, with a name that says what he did. */
 export function journeys() {
   const all = [];
@@ -233,7 +254,8 @@ export function journeys() {
         for (const kick of [BEAR, ANSWER])
           for (const jug of [true, false])
             for (const door of ["front", "servants’ door"]) {
-              const tells = TELLS[turn++ % TELLS.length];
+              const tells = TELLS[turn % TELLS.length],
+                scar = SCAR[Math.floor(turn++ / TELLS.length) % SCAR.length];
               const lines = walk({
                 face,
                 gold,
@@ -243,6 +265,7 @@ export function journeys() {
                 jug,
                 door,
                 ...tells,
+                ...scar,
               });
               if (!lines) continue;
               // What he tells Penelope goes round with the rest, or there would
@@ -258,6 +281,7 @@ export function journeys() {
                   ? "comes in by the front"
                   : "comes in by the servants’ door",
                 lines.some((l) => l.scene === "queen") && tells.says,
+                lines.some((l) => l.scene === "nurse") && scar.did,
               ];
               all.push({ name: name.filter(Boolean).join(", "), lines });
             }

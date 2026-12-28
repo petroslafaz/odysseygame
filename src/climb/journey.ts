@@ -86,6 +86,9 @@ export const FACTS = {
   gave: "",
   clasp: "",
   met_queen: false,
+  lit: "",
+  nurse: "",
+  met_nurse: false,
 };
 export type Facts = typeof FACTS;
 /** Whether he wears the beggar's face now. A man who kept his own can be given
@@ -155,7 +158,8 @@ export type SceneName =
   | "chair"
   | "word"
   | "dusk"
-  | "queen";
+  | "queen"
+  | "nurse";
 /** The scenes that ask him something. main.ts must be able to go on with each of
  * them when the page opens, and test:paths fails if one is missing here. */
 export const ASKS = [
@@ -171,6 +175,7 @@ export const ASKS = [
   "footstool",
   "chair",
   "queen",
+  "nurse",
 ] as const satisfies readonly SceneName[];
 export type Asks = (typeof ASKS)[number];
 export type Beat = {

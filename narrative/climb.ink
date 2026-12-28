@@ -113,6 +113,11 @@ VAR gave = ""             // cretan or name: who he told her he was. If name, Me
 VAR clasp = ""            // told or kept: whether he let her see that he knew it
 VAR met_queen = false     // they have talked
 
+// The nurse and the scar (issue #138).
+VAR lit = ""              // dark or light: whether he turned from the fire before she washed his feet
+VAR nurse = ""            // held, hushed or spoke: what he did when she knew him
+VAR met_nurse = false     // she has gone for more water
+
 -> opening
 
 === play ===
@@ -170,6 +175,7 @@ VAR met_queen = false     // they have talked
 - "word": -> maid_word ->
 - "dusk": -> dusk_falls ->
 - "queen": -> by_the_queen ->
+- "nurse": -> by_the_nurse ->
 - "chair": -> chair ->
 - "altar": -> altar_seen ->
 - "draughts": -> draughts_seen ->
@@ -1502,6 +1508,102 @@ I pitied you before. Now you’re a friend in this house. Leave us, Melantho. # 
 I’m going to bring out his bow. Whoever can string it may marry me. I don’t think any of them can. # speaker:Penelope
 ->->
 
+// ───────────── Book 19 · The nurse and the scar (issue #138)
+// Homer: Eurycleia brings a bronze basin, and says that no guest has looked so like
+// Odysseus. He says that others have told him so. He remembers the scar and turns
+// from the fire, but her hands find it, his foot drops and the water spills. She
+// looks across at Penelope, whose mind Athena has turned elsewhere. He takes her by
+// the throat and threatens her. She says she will be like stone or iron, offers to
+// name the maids who shame the house, and goes for more water (Od. 19). When she
+// does tell Penelope, Penelope doesn't believe her, and speaks of signs that only
+// she and her husband know (Od. 23).
+// Inference: that a gentler word wins the names of the maids, and a rough one doesn't.
+// Invented: staying in the light, the whisper, letting her speak that night, and
+// Melantho hearing it.
+// Petros, 28 December: he may let her speak, and Penelope doubts her.
+
+=== function melantho_near()
+// She has neither gone with his name nor been sent out.
+~ return gave == "cretan" and clasp == "kept"
+
+=== by_the_nurse ===
+Many strangers have come to this house. None of them looked so much like Odysseus. # speaker:Eurycleia
+Everyone who has met us both says that. # speaker:Odysseus
+The scar. A boar tore my leg open when I was a boy, and she’d know that mark anywhere. # sight # warning
+Give me your foot, while the water’s warm. # speaker:Eurycleia
++ [Turn away from the fire]
+    ~ lit = "dark"
+    I turn my back to the fire. Now my leg is in the dark, and so is my face. # sight # cue:turns
++ [Stay in the light]
+    ~ lit = "light"
+    If I turn away now, she’ll wonder why. I stay where I am. # sight
+-
+Her hands move down my leg, and stop. # sight
+My foot drops. The basin rings on the stone, and the water runs across the floor. # sight # cue:spills
+It’s you. My child, it’s you, and I didn’t know you until I touched you. # speaker:Eurycleia
+{ melantho_near():
+    By the wall, Melantho still has a cup in her hand. She’d hear it too. # sight # warning
+}
+My queen… # speaker:Eurycleia
++ [Cover her mouth]
+    ~ nurse = "held"
+    My hand is over her mouth before I know it. # sight # cue:holds
+    { gave == "name":
+        She doesn’t believe me, and tonight that keeps me alive. Not a word, to anyone. # speaker:Odysseus
+    - else:
+        Do you want to get me killed? Not a word, to anyone in this house. # speaker:Odysseus
+    }
+    You didn’t have to do that, child. You only had to ask. # speaker:Eurycleia
+    -> what_she_saw ->
++ [Whisper to her]
+    ~ nurse = "hushed"
+    Nurse. If they find out tonight, they’ll kill me in my sleep. # speaker:Odysseus
+    Then I’m stone. I’m iron. No one will get it out of me. # speaker:Eurycleia
+    Some of the maids here belong to the suitors now. When you want their names, ask me. # speaker:Eurycleia
+    -> what_she_saw ->
++ [Let her speak]
+    ~ nurse = "spoke"
+    I could stop her. I don’t. # sight # cue:speaks
+    It’s Odysseus, my queen! It’s him. I’ve had his scar under my hands. # speaker:Eurycleia
+    { melantho_near():
+        Melantho puts down the cup, and goes out by the servants’ door. She isn’t walking slowly. # sight # cue:leaves
+    }
+    -> she_wont_have_it ->
+-
+~ met_nurse = true
+The water’s all gone. I’ll bring some more. # speaker:Eurycleia
+{ nurse:
+- "held": She carried me before I could walk. Now she’s afraid of my hands. # sight # cue:fetches
+- "hushed": She’s crying, and she’s trying not to smile. Someone in this house is glad I’m home. # sight # cue:fetches
+- "spoke": It has been said out loud in my own house, and she doesn’t believe it. # sight # cue:fetches
+}
+->->
+
+// Homer has Athena turn Penelope's mind away. A man in the light has no such luck.
+=== what_she_saw ===
+{ lit == "dark":
+    Penelope is staring into the fire. She heard nothing. I think I know who turned her head. # sight
+    ->->
+}
+Nurse? Why are you crying? # speaker:Penelope
+He’s old, my queen, and his feet are cold. That’s all it is. # speaker:Eurycleia
+The nurse has never lied to her before. Penelope looks at me a little too long. # sight
+->->
+
+=== she_wont_have_it ===
+{ lit == "light":
+    My husband had a scar there. So do many men who hunt boar. # speaker:Penelope
+- else:
+    You felt a scar in the dark, dear nurse. You’ve wanted it to be him for twenty years. # speaker:Penelope
+}
+{ gave == "name":
+    First he says it, and now you. I want it to be true, and that’s why I can’t trust it. # speaker:Penelope
+- else:
+    He told me he was a Cretan. If he’s Odysseus, then he has lied to me all evening. # speaker:Penelope
+}
+There are signs that only my husband and I know. A scar isn’t one of them. # speaker:Penelope
+->->
+
 // The last card: "Title / what comes of it".
 === function ending_card()
 { ended:
@@ -1629,7 +1731,7 @@ The road bends away to the right. A goat path goes straight up.
 === alone_to_town ===
 -> go_alone -> melanthius -> town_edge -> weaver -> baker -> upper -> argos -> court -> hall -> bread ->
 { beggar():
-    -> footstool -> maid_word -> dusk_falls -> by_the_queen ->
+    -> footstool -> maid_word -> dusk_falls -> by_the_queen -> by_the_nurse ->
 - else:
     -> chair ->
 }
@@ -1654,18 +1756,31 @@ The road bends away to the right. A goat path goes straight up.
 ~ return "The queen’s word / You took the stool in silence. " + at_dusk()
 
 === function evening_card()
-{
-- gave == "name" and clasp == "told": ~ return "A name by the fire / Penelope doesn’t believe you, but the clasp shook her, and she’ll test you again. Melantho heard your name. By morning the suitors will have heard it too. " + son_at_sea()
-- gave == "name": ~ return "A name by the fire / Penelope doesn’t believe you. Melantho heard your name. By morning the suitors will have heard it too. " + son_at_sea()
-- clasp == "told": ~ return "A friend in the house / Penelope believes you knew her husband, and she has told you about the bow. " + son_at_sea()
+{ nurse:
+- "held": ~ return "A hand over her mouth / Eurycleia knows you. She’ll keep quiet, but you frightened her. " + what_got_out() + son_at_sea()
+- "hushed": ~ return "As quiet as stone / Eurycleia knows you, and she’ll tell you which maids belong to the suitors. " + what_got_out() + son_at_sea()
 }
-~ return "One more story / Penelope has heard many men say they knew her husband. She thanked you, and kept her plans to herself. " + son_at_sea()
+~ return "The nurse’s word / Eurycleia told Penelope who you are, and Penelope doesn’t believe it. " + what_got_out() + son_at_sea()
+
+// Who else has something of him by the end of the night.
+=== function what_got_out()
+~ temp out = ""
+{ lit == "light" and nurse != "spoke":
+    ~ out = "Penelope saw her crying, and wonders why. "
+}
+{
+- gave == "name" or (melantho_near() and nurse == "spoke"):
+    ~ out = out + "Melantho heard your name. By morning the suitors will have heard it too. "
+- clasp == "told":
+    ~ out = out + "Penelope has told you about the bow. "
+}
+~ return out
 
 === function son_at_sea()
 { away:
-    ~ return "Your son is still at sea. The old nurse is bringing the water."
+    ~ return "Your son is still at sea."
 }
-~ return "The old nurse is bringing the water."
+~ return ""
 
 === function no_word()
 { away:
@@ -1675,9 +1790,9 @@ The road bends away to the right. A goat path goes straight up.
 
 === function at_dusk()
 { away:
-    ~ return "Penelope will see the beggar at dusk. Your son isn’t home, and the suitors’ ship is still out there. The night, the scar and the bow come next."
+    ~ return "Penelope will see the beggar at dusk. Your son isn’t home, and the suitors’ ship is still out there. The night and the bow come next."
 }
-~ return "Penelope will see the beggar at dusk. The night, the scar and the bow come next."
+~ return "Penelope will see the beggar at dusk. The night and the bow come next."
 
 // ───────────── The journal
 // It keeps what has happened and whom he has met. It never says what to do.
@@ -1707,6 +1822,10 @@ The road bends away to the right. A goat path goes straight up.
 === function journal_thought()
 {
 - guarded: ~ return "A chair, wine, and a man to watch me. How do I reach Penelope now?"
+- met_nurse and nurse == "spoke" and gave == "name": ~ return "Two of us have told her now. What would make her believe it?"
+- met_nurse and nurse == "spoke": ~ return "Eurycleia told her, and she doesn’t believe it. She thinks I’m a Cretan, because I said so."
+- met_nurse and nurse == "held": ~ return "Eurycleia knows me. I wish I had only asked her."
+- met_nurse: ~ return "Eurycleia knows me. That makes one more person I can trust."
 - met_queen and gave == "name": ~ return "I told her, and she has heard it before. What would make her believe me?"
 - met_queen and clasp == "told": ~ return "She cried for me, and I let her. How long can I keep this up?"
 - met_queen: ~ return "She asked me for one true thing, and I kept it."
@@ -1866,6 +1985,12 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "You told Penelope who you were. She has heard other men say it, and she didn’t believe you." + clasp_line()
     }
     ~ return "You told Penelope you were a Cretan who had once sheltered her husband." + clasp_line()
+- "nurse":
+    { nurse:
+    - "held": ~ return "Eurycleia washed your feet and found the scar. You put a hand over her mouth."
+    - "hushed": ~ return "Eurycleia washed your feet and found the scar. You asked her to keep it to herself."
+    }
+    ~ return "Eurycleia washed your feet and found the scar. She told Penelope, who didn’t believe her."
 }
 ~ return ""
 
@@ -1911,6 +2036,7 @@ The road bends away to the right. A goat path goes straight up.
 - "medon": ~ return "Medon / Herald"
 - "penelope": ~ return "Penelope / Your wife"
 - "melantho": ~ return "Melantho / A maid"
+- "nurse": ~ return "Eurycleia / Your childhood nurse"
 - "phemius": ~ return "Phemius / Palace bard"
 - "antinous": ~ return "Antinous / Leads the suitors"
 - "servant": ~ return "A servant"
@@ -2014,12 +2140,32 @@ The road bends away to the right. A goat path goes straight up.
     }
 - 5:
     { met_queen:
-        ~ return "19 · The stranger by the fire / When the suitors have gone home, Penelope sends for the beggar and asks who he is. He says he is a Cretan who once sheltered Odysseus. She asks what her husband wore. He describes the clasp, and she weeps while he keeps his eyes still. Then she has the old nurse wash his feet. / In Homer he never tells her his name that night. Her doubt and the maid who listens are invented, and so is keeping the clasp to yourself. In Homer she speaks of the bow later the same evening. / " + book_nineteen()
+        ~ return "19 · The stranger by the fire / When the suitors have gone home, Penelope sends for the beggar and asks who he is. He says he is a Cretan who once sheltered Odysseus. She asks what her husband wore. He describes the clasp, and she weeps while he keeps his eyes still. Then she has the old nurse wash his feet." + scar_in_homer() + " / In Homer he never tells her his name that night. Her doubt and the maid who listens are invented, and so is keeping the clasp to yourself. In Homer she speaks of the bow later the same evening." + nurse_we_changed() + " / " + book_nineteen() + book_nurse()
     }
 - 3:
     { ended != "" and not away:
         ~ return "16 · Father and son / The dogs run to Telemachus without barking, and Eumaeus kisses him like a lost son. Telemachus sends him to Penelope. Athena comes to the door, and only Odysseus and the dogs see her. She gives him back his own looks. Telemachus takes him for a god, and then they weep together. She makes him a beggar again before Eumaeus returns. / In Homer, Odysseus never lets his son go. Leaving for town alone is invented, and so is the warning you could give him. / " + book_sixteen()
     }
+}
+~ return ""
+
+=== function scar_in_homer()
+{ met_nurse:
+    ~ return " Eurycleia knows him by the scar on his leg, and the basin spills. Athena turns Penelope’s mind away. He takes the nurse by the throat and makes her swear to keep quiet."
+}
+~ return ""
+
+=== function nurse_we_changed()
+{ met_nurse:
+    ~ return " Whispering to the nurse and letting her speak are invented. In Homer she tells Penelope only after the suitors are dead, and Penelope doesn’t believe her then either."
+}
+~ return ""
+
+=== function book_nurse()
+{ nurse:
+- "held": ~ return " You silenced the nurse by force, as in Homer."
+- "hushed": ~ return " You asked the nurse to keep quiet, and she did."
+- "spoke": ~ return " You let the nurse tell her, and she didn’t believe it."
 }
 ~ return ""
 
