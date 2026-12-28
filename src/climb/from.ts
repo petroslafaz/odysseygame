@@ -35,7 +35,13 @@ const hill: Moment = {
     z: -44,
   },
   ship: Moment = {
-    facts: { ...farm.facts, sat: true, heard: true, slept: true },
+    facts: {
+      ...farm.facts,
+      sat: true,
+      met_farmhand: true,
+      heard: true,
+      slept: true,
+    },
     lived: [...farm.lived, "farmhand", "fire", "night"],
     x: 18.2,
     z: -51.3,

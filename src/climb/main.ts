@@ -6,8 +6,10 @@ import { role } from "../people/people";
 import { athena } from "../people/athena";
 import * as sound from "../sound";
 import {
+  ASKS,
   FACTS,
   perform,
+  type Asks,
   type Beat,
   livedThrough,
   looksOld,
@@ -175,20 +177,52 @@ let facts: Facts = { ...FACTS },
   named: string[] = [],
   marks: Mark[] = [];
 const pos = new T.Vector3(start.x, 0, start.z);
+// The gold: in his arms, then on the floor of the cave until he comes out.
+let triedAlone = false,
+  carried = false,
+  stowed = false;
+// How many lines of the hall he has been given, and where he walked out on them.
+let hallTold = 0,
+  hallLeft = 0;
 // What a frame did that most frames don't, for the report on frame drops.
 let oneOff: string[] = [];
+/** All that a save keeps of the journey. */
+type Kept = {
+  facts: Facts;
+  x: number;
+  z: number;
+  driven: number;
+  lived: SceneName[];
+  /** The gold is in the cave, and he has not come out yet. */
+  stowed: boolean;
+  /** Where he walked out on the hall. */
+  hallLeft: number;
+  /** What he has answered in a scene that was cut off. */
+  answered?: { scene: SceneName; words: string[] };
+};
+const asItIs = (): Kept => ({
+  facts: { ...facts },
+  x: pos.x,
+  z: pos.z,
+  driven,
+  lived: [...lived],
+  stowed,
+  hallLeft,
+});
+/** How things stood when the scene now playing began. A scene changes the facts
+ * line by line, so one that is cut off is kept as if it had not begun. Once he
+ * has answered in it, it goes on by itself from his last answer when the page
+ * opens again, wherever he found it. Otherwise it waits for him, from its start. */
+let beforeScene: Kept | undefined,
+  answered: Kept["answered"];
 function save() {
   oneOff.push("journey saved");
   try {
     localStorage.setItem(
       slot,
       JSON.stringify({
-        facts,
-        x: pos.x,
-        z: pos.z,
+        ...(beforeScene ?? asItIs()),
         finished,
-        driven,
-        lived,
         named,
         marks,
       }),
@@ -196,6 +230,20 @@ function save() {
   } catch {
     // Private browsing can refuse. The walk goes on without a save.
   }
+}
+/** Saves made before a scene was kept whole can hold half of one. */
+function mend(old: Partial<Facts>) {
+  // His son was leaving, and nothing came of it.
+  if (facts.son === "gone" && !facts.ended && !facts.early) {
+    facts.ended = "missed";
+    facts.aged ||= !facts.disguised;
+  }
+  // Melanthius was still speaking.
+  if (facts.met_goatherd && !facts.bore && !facts.at_town)
+    facts.met_goatherd = false;
+  // The journal used to guess that he had met the farmhand.
+  if (old.met_farmhand === undefined)
+    facts.met_farmhand = lived.includes("farmhand");
 }
 try {
   // The climb had an address of its own until it became the main game. A
@@ -223,13 +271,15 @@ try {
     if (facts.at_town && !facts.word_sent && !facts.guarded) finished = false;
     drivenBefore = kept.driven ?? 0;
     pos.set(kept.x, 0, kept.z);
-    // The dogs and the bread are one meeting. Take it again from the dogs.
-    if (facts.met_dogs && !facts.welcomed) facts.met_dogs = false;
     marks = kept.marks ?? [];
     named = kept.named ?? [];
     lived = (kept.lived ?? livedThrough(facts)).filter(
       (name: SceneName) => name !== "dogs" || facts.met_dogs,
     );
+    stowed = !!kept.stowed;
+    hallLeft = kept.hallLeft ?? 0;
+    answered = kept.answered;
+    mend(kept.facts ?? {});
   }
 } catch {
   facts = { ...FACTS };
@@ -261,7 +311,28 @@ const talking = () => beat?.kind === "speech";
 function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
   // Let any words still in the air finish what they set in motion.
   while (playing && !talking()) forward();
+  // What he said before the page was closed, if this is that scene.
+  const again = answered?.scene === name ? answered.words : [];
+  if (answered?.scene === name) answered = undefined;
+  beforeScene = asItIs();
+  beforeScene.answered = { scene: name, words: [...again] };
   playing = perform(name, facts);
+  for (const words of again) {
+    let asks = playing.next();
+    while (asks && !asks.answers.length) {
+      if (COURT_CUES.includes(asks.cue)) courtDid = asks.cue;
+      asks = playing.next();
+    }
+    const i = asks?.answers.indexOf(words) ?? -1;
+    if (i < 0) {
+      // The story has been rewritten since. He is asked after all.
+      Object.assign(facts, beforeScene.facts);
+      beforeScene.answered.words = [];
+      playing = perform(name, facts);
+      break;
+    }
+    playing.answer(i);
+  }
   playingName = name;
   if (name === "hall")
     // The line he walked out on is said again, and the ones before it are not.
@@ -280,6 +351,7 @@ function remember(name: Mark["name"], { x, z }: Spot) {
 let argosDid = "";
 /** What the court last did: the stool Antinous throws, or the chair he gives, his
  * men getting up, and the maid turning back. It stays so. */
+const COURT_CUES = ["stool", "chair", "guards", "turns"];
 let courtDid = facts.guarded ? "turns" : "";
 /** He has taken the chair, and stays in it until the last card. */
 const inChair = () =>
@@ -289,7 +361,7 @@ function forward() {
   beat = playing?.next();
   saidAt = t;
   if (playingName === "hall") hallTold++;
-  if (["stool", "chair", "guards", "turns"].includes(beat?.cue ?? "")) {
+  if (COURT_CUES.includes(beat?.cue ?? "")) {
     courtDid = beat!.cue;
     stop();
   }
@@ -298,7 +370,7 @@ function forward() {
   if (!beat) {
     const then = after;
     if (playingName === "shepherd") remember("mist", pos);
-    playing = playingName = after = partner = undefined;
+    playing = playingName = after = partner = beforeScene = undefined;
     consider();
     save();
     paint();
@@ -334,8 +406,11 @@ function reply(i: number) {
   sound.choose(!!i);
   const was = facts.disguised,
     hid = !facts.shown;
+  beforeScene?.answered?.words.push(beat.answers[i]);
   playing!.answer(i);
   forward();
+  // A phone can close a page without a word.
+  save();
   if ((facts.disguised && !was) || (facts.shown && hid)) {
     set.gifts.flash(t, local(pos));
     sound.divine();
@@ -440,7 +515,7 @@ const goals: Goal[] = [
     reach: 1.75,
     label: "Speak to Athena",
     open: () => facts.revealed && !facts.advised && !facts.climbed,
-    begin: () => begin("athena", goddess.root.position),
+    begin: () => asking.athena(),
   },
   {
     at: chest,
@@ -500,7 +575,7 @@ const eumaeusGoal: Goal = {
       (toSay === "anywhere" || (toSay === "apart" && !work.earshot())),
     begin: () => {
       facts.earshot = work.earshot();
-      begin("farmer", swineherd.root.position);
+      asking.farmer();
     },
   },
   farmhandGoal: Goal = {
@@ -515,27 +590,22 @@ const eumaeusGoal: Goal = {
       awhile() &&
       facts.word !== "spread" &&
       (!facts.heard || facts.word === "overheard"),
-    begin: () => begin("farmhand", work.lad),
+    begin: () => asking.farmhand(),
   };
 goals.push(herdsmanGoal, eumaeusGoal, farmhandGoal, {
   at: new T.Vector3(seat.x, farm.y, seat.z),
   reach: 1.1,
   label: "Sit by the fire",
   open: awhile,
-  begin: () => {
-    stop();
-    seated = true;
-    begin("fire", swineherd.root.position, () => {
-      if (!facts.staying) {
-        seated = false;
-        return;
-      }
-      facts.staying = false;
-      remember("evening", { x: seat.x, z: seat.z });
-      begin("night", swineherd.root.position, () => (asleepAt = t));
-    });
-  },
+  begin: () => asking.fire(),
 });
+/** He has chosen the night, and that is kept if the page closes before it is over. */
+function sleeps() {
+  facts.staying = false;
+  seated = true;
+  begin("night", swineherd.root.position, () => (asleepAt = t));
+  if (beforeScene) beforeScene.facts.staying = true;
+}
 /** 0 by day, 1 in the middle of the night. */
 const hour = () =>
   evening
@@ -644,32 +714,20 @@ function atDusk() {
   prince.left = false;
   work.returning();
 }
+const sonLeaves = () => begin("leaves", undefined, () => (endAt = t + 3));
 const joinGoal: Goal = {
     at: new T.Vector3(seat.x, farm.y, seat.z),
     reach: 1.1,
     label: "Sit down with them",
     open: () => facts.son === "greeted" && !seated,
-    begin: () => {
-      stop();
-      seated = true;
-      begin("message", prince.at, () => {
-        seated = false;
-        aloneAt = t;
-        remember("alone", { x: seat.x, z: seat.z });
-      });
-    },
+    begin: () => asking.message(),
   },
   athenaGoal: Goal = {
     at: goddess.root.position,
     reach: 1.75,
     label: "Speak to Athena",
     open: () => visiting && facts.son === "alone" && playingName !== "visit",
-    begin: () =>
-      begin("visit", goddess.root.position, () => {
-        vanishes = t + 1.2;
-        if (facts.son !== "chosen")
-          begin("leaves", undefined, () => (endAt = t + 3));
-      }),
+    begin: () => asking.visit(),
   },
   princeGoal: Goal = {
     at: prince.at,
@@ -713,8 +771,8 @@ function afterTheStool() {
 }
 // Which way he last came into the hall. It is noted as he crosses, because by the
 // time the hall is described he may have walked on.
-let cameBy = facts.told ? "door" : "front",
-  within = inHall(pos);
+let within = inHall(pos),
+  cameBy = within ? facts.came : facts.told ? "door" : "front";
 function crosses() {
   const now = facts.in_court && inHall(pos);
   if (now && !within) cameBy = far(pos, doorAt) < 2 ? "door" : "front";
@@ -737,9 +795,6 @@ function crosses() {
 const heardOut = () =>
   (playingName === "passage" && trusted(facts)) ||
   ["hall", "footstool", "chair", "word"].includes(playingName ?? "");
-// How many lines of the hall he has been given, and where he walked out on them.
-let hallTold = 0,
-  hallLeft = 0;
 /** What the house does as he comes into it, in the order it meets him. */
 function inTheHouse() {
   const c = set.court;
@@ -751,7 +806,7 @@ function inTheHouse() {
   // back, because it is about people he can no longer see.
   if (playingName === "hall" && inCourt(pos)) {
     hallLeft = hallTold;
-    playing = beat = playingName = after = partner = undefined;
+    playing = beat = playingName = after = partner = beforeScene = undefined;
     save();
     paint();
     return;
@@ -784,7 +839,7 @@ function inTheHouse() {
     !c.crossing() &&
     far(pos, c.melanthius) < 3.4
   )
-    begin("jars", c.melanthius);
+    asking.jars();
   else if (!facts.in_hall && inHall(pos)) {
     facts.came = cameBy;
     begin("hall");
@@ -804,11 +859,8 @@ function inTheHouse() {
       begin("pourer");
     else if (facts.fed && far(pos, c.chief) < 2.9)
       // Antinous throws the stool at a beggar. A lord gets a chair, and a guard.
-      if (looksOld(facts)) begin("footstool", c.chief);
-      else
-        begin("chair", c.chief, () => {
-          endAt = t + 3.4;
-        });
+      if (looksOld(facts)) asking.footstool();
+      else asking.chair();
   }
 }
 // He closed the page somewhere in between.
@@ -817,11 +869,7 @@ if (facts.slept && !facts.son) {
   seated = true;
 }
 if (["alone", "chosen", "gone"].includes(facts.son)) prince.left = true;
-let triedAlone = false,
-  // In his arms, then on the floor of the cave until he comes out.
-  carried = false,
-  stowed = false,
-  heading: Bound | undefined;
+let heading: Bound | undefined;
 const spare = new T.Vector3();
 function screen(p: T.Vector3, up = 0) {
   spare.copy(p);
@@ -831,6 +879,87 @@ function screen(p: T.Vector3, up = 0) {
     x: ((spare.x + 1) / 2) * innerWidth,
     y: ((1 - spare.y) / 2) * innerHeight,
   };
+}
+
+function comesToGate() {
+  visiting = true;
+  goddess.root.position.set(doorway.x, ground(doorway.x, doorway.z), doorway.z);
+}
+/** Every scene that asks him something, with whom he faces and what follows it.
+ * A page closed after his answer opens on the same scene again, so each has to
+ * be able to begin from here, without him walking up to anyone. */
+const asking: Record<Asks, () => void> = {
+  athena: () => begin("athena", goddess.root.position),
+  dogs: () =>
+    begin("dogs", swineherd.root.position, () =>
+      begin("gate", swineherd.root.position),
+    ),
+  farmer: () => begin("farmer", swineherd.root.position),
+  farmhand: () => begin("farmhand", work.lad),
+  fire() {
+    stop();
+    seated = true;
+    begin("fire", swineherd.root.position, () => {
+      if (!facts.staying) {
+        seated = false;
+        return;
+      }
+      facts.staying = false;
+      remember("evening", { x: seat.x, z: seat.z });
+      sleeps();
+    });
+  },
+  message() {
+    stop();
+    seated = true;
+    begin("message", prince.at, () => {
+      seated = false;
+      aloneAt = t;
+      remember("alone", { x: seat.x, z: seat.z });
+    });
+  },
+  visit() {
+    if (!visiting) comesToGate();
+    begin("visit", goddess.root.position, () => {
+      vanishes = t + 1.2;
+      if (facts.son !== "chosen") sonLeaves();
+    });
+  },
+  melanthius: () =>
+    begin("melanthius", outskirts.herder, () => outskirts.leads()),
+  jars: () => begin("jars", set.court.melanthius),
+  footstool: () => begin("footstool", set.court.chief),
+  chair: () =>
+    begin("chair", set.court.chief, () => {
+      endAt = t + 3.4;
+    }),
+};
+/** What was about to follow when the page was closed: the last card, Eumaeus at
+ * the gate, the night, his son leaving, his first
+ * words with Eumaeus in the morning, or the ones they set out with. */
+function goesOn() {
+  if (stowed) chest.set(niche.x, 0.1, niche.z - 0.55);
+  const atFarm = facts.ended && !facts.set_out;
+  if (!finished && (atFarm || facts.word_sent || facts.guarded)) endAt = t + 2.5;
+  // What he had just decided holds, whether or not he would go back to them.
+  const scene = ASKS.find((name) => name === answered?.scene);
+  if (scene && answered?.words.length) return asking[scene]();
+  if (facts.met_dogs && !facts.welcomed)
+    begin("gate", swineherd.root.position);
+  if (facts.staying) sleeps();
+  if (facts.son === "alone" && lived.includes("visit")) sonLeaves();
+  if (facts.son === "ashore" && !facts.early && !lived.includes("morning")) {
+    remember("morning", { x: seat.x, z: seat.z });
+    begin("morning");
+  }
+  if (
+    facts.set_out &&
+    !facts.early &&
+    !facts.met_goatherd &&
+    !facts.at_town &&
+    !lived.includes("setout")
+  )
+    begin("setout", swineherd.root.position);
 }
 
 // ───────── Walking. Tap a place, or hold a thumb down and steer.
@@ -1158,9 +1287,9 @@ function gifts() {
   }
   // She shuts it behind him.
   if (stowed && !playing && pos.z > cork.shut.z + 2) {
-    stowed = false;
     set.nymphs.seal();
     begin("gifts");
+    stowed = false;
   }
   if (carried) {
     chest.set(
@@ -1224,9 +1353,7 @@ function notice() {
   if (dogsAt && t > dogsAt) {
     dogsAt = 0;
     remember("gate", outside);
-    begin("dogs", swineherd.root.position, () =>
-      begin("gate", swineherd.root.position),
-    );
+    asking.dogs();
   }
   if (endAt && t > endAt) {
     endAt = 0;
@@ -1243,12 +1370,7 @@ function notice() {
     (prince.left || t > aloneAt + 9) &&
     facts.son === "alone"
   ) {
-    visiting = true;
-    goddess.root.position.set(
-      doorway.x,
-      ground(doorway.x, doorway.z),
-      doorway.z,
-    );
+    comesToGate();
     set.gifts.flash(t, local(goddess.root.position));
     sound.divine();
   }
@@ -1260,7 +1382,7 @@ function notice() {
   if (facts.set_out && wordsDone && !endAt) {
     if (!facts.met_goatherd && outskirts.near(pos)) {
       stop();
-      begin("melanthius", outskirts.herder, () => outskirts.leads());
+      asking.melanthius();
     } else if (
       !facts.at_town &&
       (far(pos, townGate) < 3.6 ||
@@ -2399,6 +2521,7 @@ resize();
 paint();
 theEnd();
 if (facts.son === "known" && !facts.ended) atDusk();
+goesOn();
 renderer.setAnimationLoop(frame);
 
 if (checking)
@@ -2413,6 +2536,11 @@ if (checking)
         z: herdsman.root.position.z,
         visible: herdsman.root.visible,
       }),
+      /** What a reload would find now. */
+      kept: () => {
+        save();
+        return JSON.parse(localStorage.getItem(slot)!);
+      },
       goal: (i: number) => goals[i].open() && approach(goals[i]),
       forward: () => talking() && !beat!.answers.length && forward(),
       reply,
@@ -2484,6 +2612,8 @@ if (checking)
         son: { x: prince.at.x, z: prince.at.z },
         athena: visiting,
       }),
+      /** Begins a scene that asks him something, wherever he is. */
+      ask: (scene: Asks) => asking[scene](),
       seek: (label: string) => {
         const goal = goals.find((g) => g.open() && g.label === label);
         if (goal) approach(goal);

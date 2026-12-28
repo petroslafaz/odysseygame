@@ -1,7 +1,7 @@
 import * as T from "three";
 
 /** Cuts one big baked mesh into squares, so the phone draws only the part of
- * the hill it is looking at. */
+ * the hill it is looking at. Returns the squares. */
 export function tiled(mesh: T.Mesh, size = 13) {
   const from = mesh.geometry.index
       ? mesh.geometry.toNonIndexed()
@@ -17,6 +17,7 @@ export function tiled(mesh: T.Mesh, size = 13) {
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key)!.push(i);
   }
+  const tiles: T.Mesh[] = [];
   for (const corners of cells.values()) {
     const part = new T.BufferGeometry();
     for (const name of names) {
@@ -33,7 +34,9 @@ export function tiled(mesh: T.Mesh, size = 13) {
     tile.castShadow = mesh.castShadow;
     tile.receiveShadow = mesh.receiveShadow;
     mesh.parent!.add(tile);
+    tiles.push(tile);
   }
   mesh.geometry.dispose();
   mesh.removeFromParent();
+  return tiles;
 }

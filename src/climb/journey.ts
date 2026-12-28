@@ -34,6 +34,7 @@ export const FACTS = {
   weaving: false,
   pressed: false,
   apologised: false,
+  met_farmhand: false,
   heard: false,
   sat: false,
   staying: false,
@@ -148,6 +149,22 @@ export type SceneName =
   | "pourer"
   | "chair"
   | "word";
+/** The scenes that ask him something. main.ts must be able to go on with each of
+ * them when the page opens, and test:paths fails if one is missing here. */
+export const ASKS = [
+  "athena",
+  "dogs",
+  "farmer",
+  "farmhand",
+  "fire",
+  "message",
+  "visit",
+  "melanthius",
+  "jars",
+  "footstool",
+  "chair",
+] as const satisfies readonly SceneName[];
+export type Asks = (typeof ASKS)[number];
 export type Beat = {
   /** A line to tap through, a line that fades, or a thing he notices. */
   kind: "speech" | "aside" | "sight";
