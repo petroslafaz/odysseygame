@@ -2482,7 +2482,7 @@ if (checking)
         },
       }),
       /** For scripts/same-game, which writes down all that can be seen. */
-      world: () => ({ scene, cam }),
+      world: () => ({ scene, cam, playing: playingName }),
       names: () => names.shown(),
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),

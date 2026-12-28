@@ -1,7 +1,8 @@
 // Plays the journeys in routes.mjs and writes down everything a player could
 // notice, and what is saved, at every step of the game's clock. Only what changed
 // is written, so nothing that lasts one frame is missed. Not in it: sound, which
-// uses chance, the colours of things, and anything that needs a real finger.
+// uses chance, the colours of things, how long the page takes to fade something,
+// and anything that needs a real finger.
 import { chromium } from "playwright-core";
 import { ROUTES } from "./routes.mjs";
 
@@ -15,13 +16,27 @@ function evenClock() {
   window.requestAnimationFrame = (then) => real(() => then((now += 16)));
 }
 
+/** Runs in the page, before the game. Fades take the time of the clock on the wall
+ * too, so they are left out: what is to be seen is there at once. */
+function noFades() {
+  addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent =
+      "*, ::before, ::after { transition: none !important; animation: none !important; }";
+    document.head.append(style);
+  });
+}
+
 /** Runs in the page: how things look now, in a few named strings. */
 function watcher() {
   const el = (id) => document.getElementById(id),
     round = (n) => (Math.abs(n) < 5e-5 ? 0 : n).toFixed(4);
   // Whatever order a list of facts is written in, it reads the same.
-  const plain = (v) =>
-    v && typeof v === "object"
+  const plain = (v) => {
+    // A place that can't be read must not pass for one that hasn't changed.
+    if (typeof v === "number" && !Number.isFinite(v))
+      throw Error("something recorded has no number: " + v);
+    return v && typeof v === "object"
       ? Array.isArray(v)
         ? v.map(plain)
         : Object.fromEntries(
@@ -32,6 +47,7 @@ function watcher() {
       : typeof v === "number"
         ? +round(v)
         : v;
+  };
   const text = (v) => JSON.stringify(plain(v));
   /** Boils how something is placed down to one number, added to another. */
   const placed = (o, h = 2166136261) => {
@@ -67,13 +83,38 @@ function watcher() {
     return sum.toString(36);
   };
   const box = (b) =>
-    b && [b.x ?? b.left, b.y ?? b.top, b.width, b.height].map(Math.round);
+    [b.left, b.top, b.right - b.left, b.bottom - b.top].map(Math.round);
+  /** The words that can be seen in this part of the page, whatever the game
+   * believes it is showing: a word that is still to come is not among them. */
+  const read = (node) =>
+    !node.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      ? ""
+      : [...node.childNodes]
+          .map((one) =>
+            one.nodeType === Node.TEXT_NODE
+              ? one.data
+              : one.nodeType === Node.ELEMENT_NODE
+                ? read(one)
+                : "",
+          )
+          .join("");
+  const onPage = (id) => {
+    const words = read(el(id)).trim();
+    return words && [words, box(el(id).getBoundingClientRect())];
+  };
   const shown = (id) => (el(id).hidden ? undefined : el(id).textContent.trim());
   return () => {
     climb.label();
-    const { scene, cam } = climb.world();
+    const { scene, cam, playing } = climb.world();
     const now = {
+      scene: playing ?? "",
       line: text(climb.beat() ?? null),
+      // What is said is one thing, and what stands on the page another.
+      words: text(
+        ["speaker", "role", "line", "answers", "next", "sight", "aside"].map(
+          onPage,
+        ),
+      ),
       page: text({
         place: shown("place"),
         button: shown("action"),
@@ -99,7 +140,18 @@ function watcher() {
       names: text(
         climb.names().map(({ name, role, box: b }) => [name, role, box(b)]),
       ),
-      diamonds: text(climb.diamonds?.()?.map(box) ?? null),
+      diamonds: text(
+        climb.diamonds?.().map(({ who, box: b }) => [who, box(b)]) ?? null,
+      ),
+      // The names and the diamonds as they stand on the page.
+      plates: text(
+        [...document.querySelectorAll("#plates > .on")].map((node) => [
+          node.localName,
+          read(node),
+          box(node.getBoundingClientRect()),
+          node.style.getPropertyValue("--to"),
+        ]),
+      ),
       facts: text(climb.facts()),
       camera: text([...cam.position, cam.zoom]),
       sun: text(climb.view()),
@@ -215,6 +267,7 @@ export async function record(url, only = "") {
     page.setDefaultTimeout(120000);
     page.on("pageerror", (e) => errors.push(e.message));
     await page.addInitScript(evenClock);
+    await page.addInitScript(noFades);
     await page.addInitScript(
       `window.watcher = ${JSON.stringify(watcher.toString())}`,
     );
@@ -274,6 +327,10 @@ export async function record(url, only = "") {
           await journey(...next).catch((e) => failed.push(e.message));
       }),
     );
+    if (!Object.keys(out).length && !failed.length)
+      throw Error(
+        `No journey has "${only}" in its name. There are:\n${Object.keys(ROUTES).join("\n")}`,
+      );
     if (failed.length) throw Error(failed.join("\n"));
   } finally {
     await browser.close();

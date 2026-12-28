@@ -88,9 +88,8 @@ try {
   const scenes = new Set();
   for (const [name, log] of Object.entries(before)) {
     for (const [, what, value] of log)
-      if (what === "saved")
-        for (const [, kept] of JSON.parse(value))
-          kept?.lived?.forEach((scene) => scenes.add(scene));
+      // Not from the save: one that starts further on lists scenes nobody played.
+      if (what === "scene") scenes.add(value);
     const found = differences(log, after[name]);
     console.log(
       `${found.length ? "DIFFERS" : "same   "} ${name} (${Math.round(log.at(-1)[0] * 0.033)} s)`,
@@ -112,8 +111,7 @@ try {
         .matchAll(/^- "(\w+)":/gm),
     ]
       .map(([, scene]) => scene)
-      // The one scene that isn't kept in the journal. The first journey has it.
-      .filter((scene) => scene !== "lost_in_mist" && !scenes.has(scene));
+      .filter((scene) => !scenes.has(scene));
     if (missed.length) {
       same = false;
       console.log("No journey comes to: " + missed.join(", "));
