@@ -82,7 +82,6 @@ const pen = (x: number, z: number, w: number, d: number) => { for (let i = 0; i 
 pen(-8.8, -7.6, 4.6, 3.6);
 let herd: ((t: number) => void)[] = [];
 settle(0, L0 + 0.1, -6.5, -5.8, 0, () => { herd = pigs() as any; for (const p of herd) p(1); });
-settle(0, L0 + 0.1, 6, -4.6, -0.5, () => cow());
 crag(-8, 0, -11.2, 3.4, 2.6, 2);
 level(-0.35, 2.35, 5.4, 1.2, 0.02, -1);
 for (let z = 5.6; z < 21; z += luck(0.75, 1)) for (let x = -0.9 + luck(-0.3, 0.3) + 0.3 * Math.sin(z); x < 2.5; ) { const w = luck(0.7, 1.3); box(land, pick(limestone), x + w / 2, -0.02 + luck(0, 0.03), z, w - 0.12, 0.12, luck(0.6, 0.8), luck(-0.12, 0.12)); x += w; }
@@ -135,6 +134,10 @@ box(land, "#ffe6bf", -1.4, L2 + 0.05, -27.3, 2.6, 0.08, 1.5);
 // servants: mill, jars, oven
 cyl(land, "#cdb5a9", -5.4, L2 + 0.3, -30.4, 0.8, 0.9, 0.6); cyl(land, "#e8d6c6", -5.4, L2 + 0.75, -30.4, 0.5, 0.55, 0.32); stick(land, W, [-5.4, L2 + 0.95, -30.4], [-4.5, L2 + 1.05, -30], 0.05);
 for (let i = 0; i < 5; i++) pot(land, -8.9 + (i % 2) * 0.7, L2, -33 + i * 0.75, 1.05);
+// the storeroom, where the weapons are: a barred door
+house(-9.5, -7, -38.2, -36.5, L2, 2.5);
+box(land, W, -8.25, L2 + 0.98, -36.24, 1.5, 1.96, 0.2); box(land, "#a8322a", -8.25, L2 + 0.92, -36.14, 1.14, 1.8, 0.2);
+for (const y of [0.45, 1.4]) box(land, "#6b3a24", -8.25, L2 + y, -36.02, 1.2, 0.14, 0.1); ball(land, "#f0b04a", -7.9, L2 + 0.95, -36, 0.1, 0.13, 0.08);
 ball(land, "#f0cfa2", -3.2, L2 + 0.5, -34.6, 1.1, 1.0, 1.1); box(land, "#3b2020", -3.2, L2 + 0.45, -33.6, 0.7, 0.7, 0.2);
 // the court: altar, hides, rosette
 cyl(land, "#7f2331", 4.6, L2 + 0.045, -31.6, 2.7, 2.7, 0.06, 28); cyl(land, "#f0b04a", 4.6, L2 + 0.05, -31.6, 2.5, 2.5, 0.07, 28); cyl(land, "#1d6467", 4.6, L2 + 0.055, -31.6, 2.35, 2.35, 0.08, 28); cyl(land, "#f0b04a", 4.6, L2 + 0.06, -31.6, 0.6, 0.6, 0.09, 12);
@@ -178,9 +181,9 @@ function height(x: number, z: number): number | undefined {
   if (between(x, -9.3, 9.9) && between(z, -51.5, -38)) return z > -38.7 && !(between(x, -6.8, -5.2) || between(x, 2.2, 7)) ? undefined : L3;
 }
 // What stands in the way: rounds, and squares.
-const rounds: [number, number, number][] = [[6, -4.6, 1.1], [-2.2, -19.6, .45], [-2.8, -19.1, .45], [2.3, -19.5, .45], [-7.4, -15.6, .55], [5.6, -14.2, .9], [7.9, -20.2, .7], [8.6, -13, .6],
+const rounds: [number, number, number][] = [[-2.2, -19.6, .45], [-2.8, -19.1, .45], [2.3, -19.5, .45], [-7.4, -15.6, .55], [5.6, -14.2, .9], [7.9, -20.2, .7], [8.6, -13, .6],
   [-5.4, -30.4, 1], [-3.2, -34.6, 1.2], [8.6, -31, .95], [9.4, -29.2, .5], [7.2, -29.4, .5], [.2, -39, .6], [9, -39, .6], [.2, -44.5, .6], [9, -44.5, .6], [2.55, -26.2, .3], [6.65, -26.2, .3], [2.55, -21.2, .3], [6.65, -21.2, .3], ...[0,1,2,3,4].map((i): [number, number, number] => [-8.9 + (i % 2) * .7, -33 + i * .75, .5])];
-const squares: [number, number, number, number][] = [[-9, -4, -7.8, -3.8], [-9.6, -6.1, -12.4, -10.1], [-1.8, 2, -21.6, -19.5], [-1.8, -1, -36.6, -28.1], [-1.8, -1, -26.5, -23.4], [6.1, 8.1, -41.7, -40.9]];
+const squares: [number, number, number, number][] = [[-9, -4, -7.8, -3.8], [-9.6, -6.1, -12.4, -10.1], [-1.8, 2, -21.6, -19.5], [-1.8, -1, -36.6, -28.1], [-1.8, -1, -26.5, -23.4], [6.1, 8.1, -41.7, -40.9], [-9.7, -6.95, -38.5, -36.1]];
 for (const r of rounds) r[1] = Z(r[1]);
 for (const q of squares) if (q[3] < -23) { q[2] -= up; q[3] -= up; }
 rounds.push([-5.36, -31.95, .2], [-3.5, -31.95, .2]);
@@ -226,7 +229,7 @@ const stop = (role: any, x: number, z: number, turn: number, size = 0.62) => { z
 const him = human("beggar");
 const hides = group(scene, 1.5, L2 + 0.06, -41.35, 0.3); for (const [x, z, a, b, c] of [[0, 0, 1.05, 0.7, "#a9683c"], [0.35, -0.1, 0.8, 0.6, "#c58a55"], [-0.45, 0.1, 0.6, 0.55, "#e6cfa6"]] as const) ball(hides, c, x, 0.04, z, a, 0.1, b); bake(hides, undefined, false);
 const queen = human("queen"); queen.root.position.set(-6.95, 7.5, -28.7);
-const still = [stop("nurse", -7.9, -28.6, 1.2), stop("maid", -6.7, -30.2, 1.6), stop("shepherd", 4.1, -5.4, 0.9), stop("antinous", 5.5, -42, 0), stop("guest", 7.2, -42.6, -0.4)];
+const still = [stop("maid", -6.7, -30.2, 1.6), stop("antinous", 5.5, -42, 0), stop("guest", 7.2, -42.6, -0.4)];
 for (const s of still) s.looks = s.p.root.name === "guest" || s.p.root.name === "antinous";
 // The household at work. Each goes round a few places, rests at each, and begins again.
 type Load = "none" | "head" | "hip" | "set" | "tray";
@@ -237,7 +240,7 @@ function worker(role: any, pace: number, halts: Halt[], first = 0, opts: { looks
   if (opts.load === "jar") pot(load, 0, 0, 0, 0.62);
   if (opts.load === "tray") { box(load, W, 0, 0, 0, 1, 0.07, 0.6); for (const [x, z] of [[-0.27, 0.05], [0.05, -0.1], [0.3, 0.08]]) ball(load, "#d99a55", x, 0.13, z, 0.19, 0.13, 0.16); }
   if (opts.load) bake(load, undefined, false);
-  const w = { p, role, pace, halts, ways, load, looks: !!opts.looks, halt: first, leg: -1, path: undefined as Spot[] | undefined, rest: halts[first].rest, on: { ...at[first] }, off: 0, blocked: 0, head: halts[first].face, holds: "none" as Load, r: 0.5, x: at[first].x, z: at[first].z };
+  const w = { p, role, pace, halts, ways, load, looks: !!opts.looks, halt: first, leg: -1, path: undefined as Spot[] | undefined, rest: halts[first].rest, on: { ...at[first] }, off: 0, blocked: 0, head: halts[first].face, holds: "none" as Load, hold: 0, r: 0.5, x: at[first].x, z: at[first].z };
   const before = halts[(first + halts.length - 1) % halts.length]; w.holds = halts[first].here ?? before.then ?? "none";
   p.root.position.set(w.x, height(w.x, w.z)! + 0.05, w.z); p.root.rotation.y = w.head; folk.push(w); return w;
 }
@@ -257,25 +260,40 @@ const lies: Record<Load, [number, number, number, number]> = { none: [0, 0, 0, 0
 let drawn = -99, arrived = 0;
 /** Puts someone somewhere, at one of their halts. */
 function put(w: Worker, halt: number, rest = w.halts[halt].rest, at?: Spot) { const h = w.halts[halt], q = at ?? { x: h.x, z: Z(h.z) }; const before = w.halts[(halt + w.halts.length - 1) % w.halts.length];
-  Object.assign(w, { halt, leg: -1, path: undefined, rest, off: 0, blocked: 0, head: h.face, holds: h.here ?? before.then ?? "none", x: q.x, z: q.z }); w.on.x = q.x; w.on.z = q.z; }
+  Object.assign(w, { halt, leg: -1, path: undefined, rest, hold: 0, off: 0, blocked: 0, head: h.face, holds: h.here ?? before.then ?? "none", x: q.x, z: q.z }); w.on.x = q.x; w.on.z = q.z; }
 function walkVia(w: Worker, halt: number, path: Spot[], holds: Load = "none") { let from: Spot = w.on; w.path = path.flatMap((b) => { const way = route(from, b); from = b; return way; }); w.halt = (halt + w.halts.length - 1) % w.halts.length; w.leg = 0; w.holds = holds; }
 // Two of the suitors, and his son.
 const ages = 1e9;
-const rude = worker("guest", 1.7, [{ x: 5.3, z: -29.3, rest: ages, face: -1.7 }, { x: 5.9, z: -39.6, rest: ages, face: -0.4 }]),
-  crony = worker("guest", 1.7, [{ x: 4.3, z: -31.2, rest: ages, face: -0.9 }, { x: 3.2, z: -40.6, rest: ages, face: 0.4 }]),
-  son = worker("son", 1.5, [{ x: 3.2, z: -29.3, rest: ages, face: 1.55 }, { x: 3.75, z: -29.3, rest: ages, face: 1.55 }]);
+const rude = worker("guest", 1.7, [{ x: 5.9, z: -29.7, rest: ages, face: -1.6 }, { x: 4.6, z: -43.6, rest: ages, face: 0.3 }]),
+  crony = worker("guest", 1.7, [{ x: 5.5, z: -32.2, rest: ages, face: -0.9 }, { x: 3.3, z: -44.2, rest: ages, face: 0.6 }]),
+  son = worker("son", 1.5, [{ x: 2.7, z: -29.7, rest: ages, face: 1.55 }, { x: 3.3, z: -29.7, rest: ages, face: 1.55 }]);
 const men = [rude, crony, son]; workers.push(...men);
+// The nurse, with the key on her belt, and Philoetius, who brings a heifer up to the water.
+const nurse = worker("nurse", 1.3, [{ x: -7.6, z: -28.7, rest: ages, face: 1.2 }, { x: -6.75, z: -35, rest: ages, face: -2.2 }]),
+  cowman = worker("shepherd", 1.5, [{ x: 4.1, z: -5.4, rest: 14, face: 0.9 }, { x: 6.9, z: -17, rest: ages, face: -1.9 }]);
+workers.push(nurse, cowman);
+{ const key = group(nurse.p.root, 0.34, 0.8, 0.36); stick(key, "#f0b04a", [0, 0, 0], [0.02, -0.34, 0.03], 0.045); box(key, "#f0b04a", 0.07, -0.31, 0.03, 0.14, 0.05, 0.05); cyl(key, "#f0b04a", 0, 0.05, 0, 0.09, 0.09, 0.05).rotation.x = Math.PI / 2; bake(key, undefined, false); }
+const heifer = cow(), beast = { x: 5.9, z: -4.6, r: 0.95 }; folk.push(beast); heifer.root.traverse((o) => (o.castShadow = false)); let trod = 0, grazes = false;
+{ const m = new T.Mesh(new T.CircleGeometry(1, 20), new T.MeshBasicMaterial({ color: "#4a2a2a", transparent: true, opacity: 0.2, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.set(0.7, 1.2, 1); m.position.y = 0.07; m.name = "shade"; heifer.root.add(m); }
+/** She follows him, and stands when he does. */
+function plod(dt: number) { const dx = cowman.x - beast.x, dz = cowman.z - beast.z, l = Math.hypot(dx, dz); let k = 0;
+  if (cowman.halt === 1 && cowman.leg < 0 && l < 2.4) grazes = true; // at the spring she stays where she is
+  if (l > 2.1 && !grazes) { k = Math.min(l - 2.1, 1.7 * dt); const x = beast.x + dx / l * k, z = beast.z + dz / l * k; if (Math.hypot(pos.x - x, pos.z - z) > 1.05 || Math.hypot(pos.x - beast.x, pos.z - beast.z) < Math.hypot(pos.x - x, pos.z - z)) { beast.x = x; beast.z = z; heifer.root.rotation.y = toward(heifer.root.rotation.y, Math.atan2(dx, dz), dt * 3); } else k = 0; }
+  trod += k * 3.4; const h = height(beast.x, beast.z); heifer.root.position.set(beast.x, h === undefined ? heifer.root.position.y : mix(heifer.root.position.y, h + 0.04, Math.min(1, dt * 9)), beast.z);
+  heifer.legs.forEach((leg: T.Object3D, i: number) => (leg.rotation.x = k ? 0.32 * Math.sin(trod + (i % 3 ? Math.PI : 0)) : leg.rotation.x * 0.8)); heifer.head.rotation.x = 0.1 + 0.07 * Math.sin(t * 0.9); heifer.tail.rotation.z = 0.25 * Math.sin(t * 1.7); }
+const seat = { x: 1.4, z: -47.1 }; { const g = group(scene, seat.x, L3 + 0.05, seat.z); box(g, W, 0, 0.36, 0, 0.72, 0.1, 0.56); for (const x of [-0.27, 0.27]) for (const z of [-0.2, 0.2]) stick(g, "#5b2d1c", [x, 0.34, z], [x * 1.2, 0, z * 1.2], 0.05); bake(g, undefined, false); }
 { const sword = group(son.p.root, -0.42, 0.86, 0.05); stick(sword, "#5b2d1c", [0, 0.1, 0.12], [-0.08, -0.62, -0.2], 0.06); stick(sword, "#f0b04a", [0, 0.1, 0.12], [0.02, 0.3, 0.2], 0.045); bake(sword, undefined, false); }
 const stain = group(son.p.root); for (let i = 0; i < 9; i++) { const a = -1.2 + (i % 5) * 0.6, h = 1.36 - i * 0.075, r = 0.4 + (1.36 - h) * 0.12; ball(stain, i % 2 ? "#a3164a" : "#8a1240", Math.sin(a) * r, h, Math.cos(a) * r * 0.86, 0.15, 0.19, 0.12, a); } bake(stain, undefined, false);
 const pool = group(scene, 0, 0, 0); for (const [x, z, r] of [[0, 0, 0.36], [0.3, 0.16, 0.22], [-0.24, 0.24, 0.16]]) ball(pool, "#8a1240", x, 0, z, r, 0.025, r * 0.8); bake(pool, undefined, false); pool.visible = false;
 const cup = group(rude.p.right, 0.14, -0.5, 0.3); cyl(cup, "#f0b04a", 0, 0.08, 0, 0.13, 0.08, 0.2); bake(cup, undefined, false);
 const pour_ = group(scene); for (let i = 0; i < 6; i++) ball(pour_, "#7a1537", 0, 0, i / 6, 0.07 - i * 0.005, 0.07, 0.12); bake(pour_, undefined, false); pour_.visible = false;
 function work(w: Worker, dt: number) { let went = 0; const h = w.halts[w.halt];
-  if (w.leg < 0) { w.rest -= dt; w.off *= 1 - Math.min(1, dt * 4);
+  if (w.hold > 0) { w.hold -= dt; w.head = toward(w.head, Math.atan2(pos.x - w.x, pos.z - w.z), dt * 5); }
+  else if (w.leg < 0) { w.rest -= dt; w.off *= 1 - Math.min(1, dt * 4);
     const look = w.looks && Math.hypot(pos.x - w.x, pos.z - w.z) < 6.5 && Math.abs(height(pos.x, pos.z)! - height(w.x, w.z)!) < 1.5;
     w.head = toward(w.head, look ? Math.atan2(pos.x - w.x, pos.z - w.z) : h.face, dt * 4);
     // The maids don't leave the water together, and the first of them is still there when he comes up to it.
-    const maid = w.role === "maid" && w.halt === 0, stay = maid && (t - drawn < 14 || (arrived < 3 && w === maids[0] && pos.z > -21.4));
+    const maid = w.role === "maid" && w.halt === 0, stay = w.role === "maid" && quiet ? w.halt === 1 : maid && (t - drawn < 14 || (arrived < 3 && w === maids[0] && pos.z > -21.4));
     if (w.rest <= 0 && !stay) { if (maid) drawn = t; w.leg = 0; w.holds = h.then ?? "none"; } }
   else { const way = w.path ?? w.ways[w.halt], to = way[w.leg], dx = to.x - w.on.x, dz = to.z - w.on.z, l = Math.hypot(dx, dz), k = Math.min(l, w.pace * dt);
     const near = Math.hypot(w.x + dx / (l || 1) * k - pos.x, w.z + dz / (l || 1) * k - pos.z), was = Math.hypot(w.x - pos.x, w.z - pos.z);
@@ -294,8 +312,7 @@ function work(w: Worker, dt: number) { let went = 0; const h = w.halts[w.halt];
   if (w.holds === "tray" || w.holds === "set") { w.p.arm.rotation.x = w.p.right.rotation.x = -0.75; } }
 function ok(w: Worker, by: number) { const x = w.on.x - Math.cos(w.head) * by, z = w.on.z + Math.sin(w.head) * by, a = stands(x, z, false), b = height(w.on.x, w.on.z)!; return a !== undefined && Math.abs(a - b) < 0.4; }
 settle(0, L2 + 0.05, 9.4, Z(-29.2), 0.5, () => goat(1)); settle(0, L2 + 0.05, 7.2, Z(-29.4), -0.6, () => goat(0));
-settle(0, L0 + 0.1, 6, -4.6, -0.5, () => cow());
-scene.traverse((o: any) => { if (o.isMesh && o.material.transparent) o.visible = false; });
+scene.traverse((o: any) => { if (o.isMesh && o.material.transparent && o.name !== "shade") o.visible = false; });
 // ── Light, as in the game. What stands still is shaded once.
 const sun = new T.DirectionalLight(0xffd9a0, 2.4); sun.position.set(-26, 44, 22); sun.target.position.set(0, 4, -26);
 Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 38, bottom: -38, far: 150 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.castShadow = true;
@@ -343,8 +360,10 @@ const say = (who: string, ...texts: string[]) => { for (const text of texts) lin
 function speak(dt: number) { shown -= dt; if (shown < 0.45) saying.classList.remove("on"); if (shown > 0 || !lines.length) return; const l = lines.shift()!;
   saying.textContent = ""; if (l.who) { const b = document.createElement("b"); b.textContent = l.who; saying.append(b, " "); } saying.append(l.text); saying.className = l.who ? "on" : "on thought"; shown = 1.8 + l.text.split(" ").length * 0.26; }
 // ── The morning of the bow. He wakes in the porch, and things happen one after another. Nothing waits for an answer.
-let taunted = false, asleep = false, dawn = -1, moved = false, flash = 0, wine = -1, tale = "", told = false, seenBy = false, window_ = 0, wall = false, inside = false;
+let taunted = false, asleep = false, dawn = -1, moved = false, flash = 0, wine = -1, tale = "", told = false, window_ = 0, wall = false, inside = false;
+let caught = false;
 const bed = { x: 1.5, z: -41.4 }, swineherd = workers[2], girl = workers[1];
+let close = 0; const hush = () => { lines.length = 0; shown = Math.min(shown, 0.3); };
 const quarrel = () => dawn >= 0 && tale === "" && rude.leg < 0;
 function thunder() { flash = 1; try { const a = new AudioContext(), n = a.sampleRate * 4, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let low = 0;
     for (let i = 0; i < n; i++) { const u = i / a.sampleRate; low += (Math.random() * 2 - 1 - low) * 0.035; d[i] = low * 3 * Math.min(1, u * 9) * Math.exp(-u * 1.1) * (0.65 + 0.35 * Math.sin(u * 9 + 2 * Math.sin(u * 5))); }
@@ -352,56 +371,144 @@ function thunder() { flash = 1; try { const a = new AudioContext(), n = a.sample
 function wake() { if (!asleep) return; asleep = false; dawn = 0; thunder(); document.body.classList.add("led"); say("", "Today I take back my house.\nBut I can’t do it alone."); }
 function goIn(how: string) { tale = how; rude.rest = crony.rest = 0; }
 function morning(dt: number) { if (dawn < 0) return; const was = dawn; dawn += dt; const at = (s: number) => was < s && dawn >= s;
-  const far = (w: Spot) => Math.hypot(pos.x - w.x, pos.z - w.z), mid = { x: (rude.x + son.x) / 2, z: rude.z };
-  if (at(8) && !taunted) taunted = true, say("Suitor", "Nobody has worse luck with guests than you, Telemachus.");
+  // Between them is anywhere from his son to the man with the cup, or right beside his son.
+  const far = (w: Spot) => Math.hypot(pos.x - w.x, pos.z - w.z), along = (pos.x - son.x) / (rude.x - son.x); close = far(son) < 1.55 ? close + dt : 0;
+  const between_ = (along > 0.1 && along < 0.92 && Math.abs(pos.z - mix(son.z, rude.z, along)) < 1.05) || close > 0.5;
+  if (at(8) && !taunted) taunted = true, far(son) < 11 && Math.abs(y - L2) < 1.5 && say("Suitor", "Nobody has worse luck with guests than you, Telemachus.");
   if (at(12.5)) walkVia(girl, 0, [{ x: 4.6, z: -42.6 }, { x: 0.8, z: -40.2 }, { x: -0.4, z: -32.5 }, { x: -2.4, z: -32.5 }, ...down, { x: -0.75, z: -19.15 }], "hip");
   if (quarrel()) {
     // He steps between them, or stands close by, or is somewhere else.
-    if (dawn > 6 && far(mid) < 1.25) { if (!taunted) taunted = true, say("Suitor", "Your guests get worse every day, Telemachus."); say("Odysseus", "Throw it at me, sir. I’m used to it."); say("Suitor", "I’m sure you are, old man."); if (wine < 0) wine = 0; seenBy = Math.hypot(swineherd.x - mid.x, swineherd.z - mid.z) < 6; goIn("stood"); rude.rest = crony.rest = shown > 1 ? 7 : 5.5; }
+    if (dawn > 6 && between_) { hush();
+      if (!taunted) say("Suitor", "Your guests get worse every day, Telemachus."); taunted = true;
+      // Before the wine is thrown, as it flies, or after it.
+      caught = wine < 0.9;
+      if (wine < 0) { wine = 0; say("Odysseus", "Throw it at me, sir. I’m used to it."); say("Suitor", "I’m sure you are, old man."); }
+      else if (caught) { say("Odysseus", "Better me than him, sir."); say("Suitor", "I’m sure you’re used to it, old man."); }
+      else { say("Odysseus", "You’ve had your joke, sir. Go in and drink the rest."); say("Suitor", "Listen to him! The beggar gives orders."); }
+      goIn("stood"); rude.rest = crony.rest = caught ? 5.5 : 7; }
     else { if (at(14)) wine = 0; if (at(16)) son.rest = 0; if (at(18.5)) { son.rest = 0; } if (dawn > 25) goIn(pos.z < -31.5 && pos.z > -43 && pos.x > -1.2 ? "held" : "away"); } }
-  if (wine >= 0) { wine += dt; if (wine > 0.9 && !pool.visible) { const on = tale === "stood" ? pos : son; pool.visible = true; pool.position.set(on.x + 0.35, L2 + 0.09, on.z + 0.35); if (on === son) stain.visible = true; } }
-  if (tale && !told && rude.halt === 1 && rude.leg < 0 && far(son) < 2.4) { told = true;
+  if (wine >= 0) { wine += dt; if (wine > 0.9 && !pool.visible) { const on = caught ? pos : son; pool.visible = true; pool.position.set(on.x + 0.35, L2 + 0.09, on.z + 0.35); if (on === son) stain.visible = true; } }
+  if (tale && !told && ended < 0 && rude.halt === 1 && rude.z < -39.5 && far(son) < 2.4) { told = true;
     if (tale === "stood") { say("Telemachus", "That was mine to bear."); say("Odysseus", "I know. I’ve let you bear it long enough."); }
     if (tale === "held") { say("Telemachus", "I could have killed him."); say("Odysseus", "I know. I watched you choose not to."); }
     if (tale === "away") { say("Telemachus", "I did as you told me. I said nothing."); say("Odysseus", "That’s harder than fighting."); } }
   const under = pos.z < -24.4 && pos.z > -30.5 && pos.x < -3;
-  if (under && !window_ && dawn > 5) { window_ = dawn; say("", "Twenty years, and she’s looking at me. She sees a beggar."); }
-  if (!wall && Math.hypot(pos.x + 5, pos.z + 25) < 1.7) { wall = true; say("", "The door to our room, walled up. She has been keeping them out."); }
+  if (under && !window_ && dawn > 5) { window_ = dawn; lines.length = 0; say("", "Twenty years, and she’s looking at me. She sees a beggar."); }
+  if (!wall && Math.hypot(pos.x + 5, pos.z + 25) < 1.7) { wall = true; lines.length = 0; say("", "The door to our room, walled up. She has been keeping them out."); }
   if (!inside && pos.z < -44.6) { inside = true; say("", "I know every stone in this house. I don’t know the men who stand on them."); } }
+// ── Who answers him. Each says something once, by what he has done and what they saw of it.
+// The scar is shown by washing: he stands at the water, and whoever is with him sees it.
+const met = new Set<string>(), known = new Set<string>(), noted = new Set<string>();
+let key = false, watched = false, quiet = false, wash = 0, tears = 0, stare = -1, ended = -1, still_ = 0, stood_ = 0, asked = 0;
+const goats = workers[3], beside = { x: -1, z: -16.9 }, across_ = { x: 1.9, z: -17.5 };
+const think = (what: string, text: string) => { if (noted.has(what)) return; noted.add(what); say("", text); };
+const gap = (w: Spot) => Math.hypot(pos.x - w.x, pos.z - w.z);
+const by = (w: Worker, r: number) => gap(w) < r && Math.abs(y + 0.05 - w.p.root.position.y) < 1.3;
+const level_ = (z: number) => z < -11.5 && z > -21.4;
+function household(dt: number) { if (asleep || ended >= 0) return; const free = !lines.length && shown < 0.5;
+  // Eurycleia knows him. Her key matters once he takes an interest in the door it opens.
+  if (free && !met.has("nurse") && by(nurse, 2.1)) { met.add("nurse"); nurse.hold = 7;
+    if (wall) say("Eurycleia", "She had your door walled up, child. She sleeps behind it alone.");
+    else if (tale === "stood") say("Eurycleia", "The girls say a beggar stood up for the boy. Be careful, child.");
+    else if (quarrel()) say("Eurycleia", "They have your boy in the court again, child.");
+    say("Eurycleia", "There are fifty women in this house. Not all of them are yours."); }
+  const door = Math.hypot(pos.x + 8.2, pos.z + 40.6) < 1.5;
+  if (door && !key && nurse.leg < 0 && nurse.halt === 0) { nurse.hold = 0; walkVia(nurse, 1, [{ x: -6.75, z: -40.2 }]); }
+  if (door && !key && free && nurse.halt === 1 && nurse.leg < 0) { key = true; met.add("nurse"); say("Eurycleia", "Your weapons are in there. Nobody has asked me for the key."); say("Odysseus", "Today somebody will. Keep it on you."); }
+  if (!door && nurse.halt === 1 && nurse.leg < 0 && gap(nurse) > 4) walkVia(nurse, 0, [{ x: -7.6, z: -33.9 }]);
+  // Eumaeus saw the court from the ledge. He asks him down to the water, and goes there himself.
+  if (free && by(swineherd, 2) && !known.has("Eumaeus")) {
+    if (quarrel()) { if (!met.has("early")) { met.add("early"); swineherd.hold = 4; say("Eumaeus", "They’re at the boy again, and he’s all alone."); } }
+    else if (!met.has("Eumaeus")) { met.add("Eumaeus"); swineherd.hold = 6.5; asked = t;
+      say("Eumaeus", tale === "stood" ? "I saw you stand by the boy. Nobody asked you to." : tale === "held" ? "The boy looked at you before he stepped back. Why you?" : tale === "away" ? "They threw wine at the boy, and nobody stood by him." : "You slept badly, friend. So did I.");
+      say("Eumaeus", "Come down to the water and wash."); } }
+  if (asked && swineherd.hold <= 0 && t - asked > 6) { asked = 0; walkVia(swineherd, 0, [beside]); }
+  const waits = met.has("Eumaeus") && Math.hypot(swineherd.x - beside.x, swineherd.z - beside.z) < 0.8 && swineherd.leg < 0;
+  if (waits) { swineherd.head = toward(swineherd.head, Math.atan2(pos.x - swineherd.x, pos.z - swineherd.z), dt * 4); if (swineherd.rest < 1e6) swineherd.rest = 2e6; if (known.has("Eumaeus") && tears <= 0) { swineherd.rest = 26; walkVia(swineherd, 0, [{ x: -3.5, z: -5.9 }]); } }
+  // Philoetius doesn’t know him, and talks of his master.
+  const cows = cowman.halt === 1 && cowman.leg < 0;
+  if (free && by(cowman, 2.3) && !met.has("Philoetius") && !quarrel()) { met.add("Philoetius"); cowman.hold = 5; stood_ = 0; say("Philoetius", "My master could be in rags like yours, father, if he’s alive."); }
+  if (met.has("Philoetius") && !known.has("Philoetius") && by(cowman, 2.8)) { stood_ += dt; if (stood_ > 5 && free && !noted.has("fight")) { noted.add("fight"); say("Philoetius", "If he came home today, I’d fight beside him."); } }
+  // The girls at the water
+  if (free && !quiet && !met.has("maid")) for (const m of maids) if (m.halt === 0 && m.leg < 0 && by(m, 1.8)) { met.add("maid"); say("Maid", "The queen hasn’t slept. She stands at that window."); break; }
+  // At the water, with somebody who has spoken to him
+  const at = level_(pos.z) && Math.abs(pos.x - 0.3) < 1.5 && pos.z < -18.2, near: [string, Worker][] = [];
+  if (waits && !known.has("Eumaeus")) near.push(["Eumaeus", swineherd]);
+  if (met.has("Philoetius") && !known.has("Philoetius") && level_(cowman.z) && Math.hypot(cowman.x - across_.x, cowman.z - across_.z) < 6) near.push(["Philoetius", cowman]);
+  quiet = at && near.length > 0;
+  if (at && !near.length && !known.size) think("water", "The water covers every word. Two men could talk here.");
+  if (quiet && cows && near.some(([n]) => n === "Philoetius") && Math.hypot(cowman.x - across_.x, cowman.z - across_.z) > 0.6) walkVia(cowman, 1, [across_]);
+  const seen = !quiet && !tears ? false : (goats.x > 2.6 && goats.z > -31.4 && goats.z < -13);
+  // Melanthius comes by on the broad stair. He stops, turns, and comes closer.
+  if (level_(pos.z) && near.length && !noted.has("sent")) { noted.add("sent"); if (goats.leg < 0) goats.rest = Math.min(goats.rest, 0.5); }
+  if (seen && stare < 0 && !watched) { stare = 0; goats.hold = 2.4; wash = Math.min(wash, 0.4); if (!tears) { if (quiet) think("scar", "If I wash here, they’ll see the scar."); think("goats", "Melanthius. He can’t hear us over the water. But he can see."); } }
+  if (stare >= 0) { stare += dt;
+    if (stare > 2.4 && stare - dt <= 2.4) walkVia(goats, 1, [{ x: 4.3, z: -18.6 }]);
+    if (stare > 2.4 && goats.leg < 0) { goats.rest = ages; goats.head = toward(goats.head, Math.atan2(pos.x - goats.x, pos.z - goats.z), dt * 5); }
+    still_ = quiet || tears > 0 ? 0 : still_ + dt;
+    if (still_ > 4 && stare > 5) { stare = -1; still_ = 0; walkVia(goats, 1, [{ x: 7.4, z: -8.2 }]); } }
+  if (!quiet) wash = Math.max(0, wash - dt * 3);
+  else if (maids.some((m) => Math.hypot(m.x - 0.3, m.z + 19.2) < 2.4)) { think("girls", "Not in front of the girls."); }
+  else { think("scar", "If I wash here, they’ll see the scar."); if (!lines.length && shown < 1.2) wash += dt; }
+  if (wash > 3.4) { wash = 0; tears = 9; hush(); for (const [n] of near) known.add(n);
+    for (const [n] of near) say(n, n === "Eumaeus" ? "My king. You ate at my fire, and you never said." : "It’s you. You’re here, and they made you beg.");
+    say("Odysseus", near.length > 1 ? "Not a word. Wait for my sign." : near[0][0] === "Eumaeus" ? "I had to know who was still mine." : "Quietly. Dry your eyes, and wait for my sign."); }
+  if (tears > 0) { tears -= dt; if (!watched && goats.x > 2.6 && goats.z > -31.4 && goats.z < -13) { watched = true; if (stare < 0) { stare = 0; goats.hold = 2.4; } say("", known.has("Philoetius") ? "Melanthius saw a grown man cry over a beggar." : "Melanthius saw Eumaeus bow to a beggar."); } }
+  // The stool in the hall. Sitting down ends the morning.
+  if (dawn >= 0 && gap(seat) < 2.2) think("stool", "When I sit down, the morning is over.");
+  if (dawn >= 0 && gap(seat) < 0.75 && !way.length && !thumb && !keys.size && noted.has("stool") && !lines.length && shown < 2.6) sit(); }
+/** He sits, and everybody takes the place that the morning gave them. */
+function sit() { ended = 0; if (quarrel()) goIn("away"); Object.assign(pos, seat); turn = 0.75;
+  const come = (w: Worker, start: Spot, to: Spot, face: number) => { if (Math.hypot(w.x - to.x, w.z - to.z) > 15) { w.on.x = w.x = start.x; w.on.z = w.z = start.z; } w.hold = 0; walkVia(w, 1, [to]); end.set(w, face); };
+  end.clear(); come(son, son.on, { x: 2.9, z: -47.9 }, tale === "held" || tale === "stood" ? -1.1 : 1.6);
+  if (known.has("Eumaeus")) come(swineherd, { x: -4.4, z: -32.4 }, { x: 2.9, z: -44.6 }, -2.6); else if (tale === "stood") come(swineherd, { x: -4.4, z: -32.4 }, { x: 3.3, z: -41 }, -2.8);
+  if (known.has("Philoetius")) come(cowman, { x: 4.6, z: -31.2 }, { x: 6.2, z: -44.5 }, -2.2);
+  if (watched) come(goats, { x: 4.6, z: -31.2 }, { x: 4.6, z: -44.2 }, -2.3);
+  if (key) come(nurse, nurse.on, { x: -7.3, z: -40.3 }, 0.4); }
+const end = new Map<Worker, number>();
+function ending(dt: number) { if (ended < 0) return; const was = ended; ended += dt;
+  for (const [w, face] of end) if (w.leg < 0) { w.rest = ages; w.head = toward(w.head, face, dt * 4); }
+  if (was < 8 && ended >= 8) { const both = known.size === 2, one = [...known][0];
+    say("", both ? "Two men by the door are mine, and they know it." : one ? `${one} is by the door. He knows me.` : tale === "stood" ? "Eumaeus has come to the door. Nobody told him to." : "Nobody in this hall knows me but my son.");
+    if (one && !both && one !== "Eumaeus" && tale === "stood") say("", "Eumaeus has come too. Nobody told him to.");
+    if (watched) say("", "Melanthius hasn’t taken his eyes off me."); if (key) say("", "And Eurycleia has the key. That door stays shut."); } }
 /** How the men and his son hold themselves, over what `work` has done. */
-function gestures() { const close = Math.hypot(rude.x - pos.x, rude.z - pos.z);
+function gestures() { const near_ = Math.hypot(rude.x - pos.x, rude.z - pos.z);
   if (dawn < 0 || wine < 0) { pour_.visible = false; } else { const u = wine; if (u < 1.6) rude.p.right.rotation.x = -1.35 * Math.sin(Math.min(1, u / 1.6) * Math.PI);
-    pour_.visible = u > 0.45 && u < 1.05; const aim = tale === "stood" ? pos : son; pour_.position.set(rude.x, rude.p.root.position.y + 1.35, rude.z); pour_.rotation.y = Math.atan2(aim.x - rude.x, aim.z - rude.z); pour_.translateZ(0.7); pour_.scale.z = Math.max(0.3, Math.hypot(aim.x - rude.x, aim.z - rude.z) - 1.1); pour_.position.y -= (u - 0.45) * 0.5; }
+    pour_.visible = u > 0.45 && u < 1.05; const aim = caught ? pos : son; pour_.position.set(rude.x, rude.p.root.position.y + 1.35, rude.z); pour_.rotation.y = Math.atan2(aim.x - rude.x, aim.z - rude.z); pour_.translateZ(0.7); pour_.scale.z = Math.max(0.3, Math.hypot(aim.x - rude.x, aim.z - rude.z) - 1.1); pour_.position.y -= (u - 0.45) * 0.5; }
   if (rude.leg < 0 && tale === "stood") for (const w of [rude, crony]) w.head = Math.atan2(pos.x - w.x, pos.z - w.z);
-  if (son.leg < 0 && dawn >= 0) { const looks = (dawn > 17 && dawn < 18.6 && !tale) || tale === "stood" || (tale && close > 0); if (looks) son.head = toward(son.head, Math.atan2(pos.x - son.x, pos.z - son.z), 0.09);
-    if (dawn > 16 && dawn < 19 && !tale) son.p.right.rotation.set(-0.35, 0, -0.75); } }
+  if (son.leg < 0 && dawn >= 0) { const looks = (dawn > 17 && dawn < 18.6 && !tale) || tale === "stood" || (tale && near_ > 0); if (looks && ended < 0) son.head = toward(son.head, Math.atan2(pos.x - son.x, pos.z - son.z), 0.09);
+    if (dawn > 16 && dawn < 19 && !tale) son.p.right.rotation.set(-0.35, 0, -0.75); }
+  if (tears > 0 && known.has("Philoetius")) { cowman.p.arm.rotation.x = cowman.p.right.rotation.x = -2.1; cowman.p.root.rotation.x = 0.22; } else cowman.p.root.rotation.x = 0;
+  swineherd.p.root.rotation.x = tears > 0 && known.has("Eumaeus") ? 0.5 * Math.min(1, (9 - tears) * 1.5, tears) : 0;
+  him.root.rotation.x = 0.42 * Math.min(1, Math.max(0, (wash - 1) / 1.4)); }
 const names: [string, (p: Spot) => boolean][] = [["The narrow stair", (p) => p.x < -2.9 && between(p.z, -31.6, -21.6)], ["The hall", (p) => p.z < -43.2], ["The servants’ yard", (p) => p.z < -31 && p.x < -1.4], ["Above the spring", (p) => p.z < -28.8 && p.z > -31.6 && p.x > -2.9 && p.x < 2.4], ["The court", (p) => p.z < -28.8 && (p.x < 4.6 || p.z < -31)], ["The narrow stair", (p) => p.z < -21.6 && p.x < 0], ["The broad stair", (p) => p.z < -21.6], ["The spring", (p) => p.z < -11.4], ["Inside the gate", (p) => p.z < 1], ["The gate", () => true]];
 const place = document.getElementById("place")!;
-function live(dt: number) { t += dt; const gone = asleep ? 0 : step(dt); if (gone) moved = true; if (!asleep) morning(dt); speak(dt); flash = Math.max(0, flash - dt * 1.1); sun.intensity = 2.4 + 2.6 * flash * flash; if (gone && !led) { led = true; document.body.classList.add("led"); }
+function live(dt: number) { t += dt; const gone = asleep || ended >= 0 ? 0 : step(dt); if (gone) moved = true; if (!asleep) morning(dt); speak(dt); flash = Math.max(0, flash - dt * 1.1); sun.intensity = 2.4 + 2.6 * flash * flash; if (gone && !led) { led = true; document.body.classList.add("led"); }
   y += (height(pos.x, pos.z)! - y) * (1 - Math.exp(-dt * 16));
   him.root.position.set(pos.x, y + 0.05, pos.z); him.root.rotation.y = toward(him.root.rotation.y, turn, dt * 10); him.pose(t, gone, dt, false, false, asleep);
-  if (pos.z < -13.2) arrived += dt; for (const w of workers) work(w, dt); gestures();
+  if (pos.z < -13.2) arrived += dt; household(dt); ending(dt); for (const w of workers) work(w, dt); plod(dt); gestures();
   for (const s of still) { const near = s.looks && Math.hypot(pos.x - s.spot.x, pos.z - s.spot.z) < 6.5 && Math.abs(y - s.p.root.position.y) < 1.5; s.p.root.rotation.y = toward(s.p.root.rotation.y, near ? Math.atan2(pos.x - s.spot.x, pos.z - s.spot.z) : s.turn, dt * 2.5); s.p.pose(t + s.spot.x, 0, dt); }
   for (const p of herd) p(t);
   // Penelope stands at her window for a while, and goes from it again.
   const she = (t + 4) % 26, there = Math.min(1, Math.max(0, she / 1.6), Math.max(0, (15 - she) / 1.6)), sx = -6.95 - 1.35 * (1 - there);
   if (dawn >= 0 || asleep) { // This morning she stands there while they have her son between them, and looks down if he comes under her window.
-    const on = !asleep && dawn > 4.5 && (window_ ? dawn < window_ + 6 : !(tale && rude.leg < 0 && dawn > 40)), aim = on ? -6.95 : -8.3, qx = queen.root.position.x, nx = qx + Math.sign(aim - qx) * Math.min(Math.abs(aim - qx), dt * 1.1);
+    const on = !asleep && dawn > 1.2 && (window_ ? dawn < window_ + 6 : !(tale && rude.leg < 0 && dawn > 40)), aim = on ? -6.95 : -8.3, qx = queen.root.position.x, nx = qx + Math.sign(aim - qx) * Math.min(Math.abs(aim - qx), dt * 1.1);
     queen.pose(t, Math.abs(nx - qx), dt); queen.root.position.x = nx; queen.root.visible = nx > -8.25; queen.root.rotation.y = toward(queen.root.rotation.y, nx !== aim ? (on ? 1.3 : -1.3) : window_ ? 0.45 : 1.0, dt * 4); }
   else { queen.pose(t, Math.abs(sx - queen.root.position.x), dt); queen.root.position.x = sx; queen.root.visible = there > 0; queen.root.rotation.y = there === 1 ? 0.25 : she < 5 ? 1.2 : -1.2; }
-  const here = names.find(([, is]) => is(pos))![0]; if (place.textContent !== here) place.textContent = here; }
+  const here = ended > 14 ? "The morning ends here" : names.find(([, is]) => is(pos))![0]; if (place.textContent !== here) place.textContent = here; }
 let back = 0, over = 0, broad = 0; const sight = new T.Vector3();
 /** At the spring the view draws back until both stairs are in it. */
-function follow(dt: number) { const by = pos.z < -13.5 && pos.z > -21.4 ? 1 : 0; back += (by - back) * (dt < 0 ? 1 : 1 - Math.exp(-dt * 1.6)); const ledge = pos.z < -28.8 && pos.z > -31.4 && between(pos.x, -2.9, 2.3) ? 1 : 0; over += (ledge - over) * (dt < 0 ? 1 : 1 - Math.exp(-dt * 1.6)); cam.zoom = 1 / (1 + .16 * over + .24 * back); cam.updateProjectionMatrix(); goal.set(mix(pos.x + .3, .2 - 1.2 * back, .8 * Math.max(back, over)), y + .9, pos.z - 1.9 + 4.6 * over - 3 * back); const k = Math.max(0, cam.right / cam.zoom - 1.6); goal.x = Math.max(-9.9 + Math.min(k, 9.9), Math.min(10.4 - Math.min(k, 10.4), goal.x)); const wide = (asleep || dawn >= 0) && !moved && dawn > 4 && dawn < 24; broad += ((wide ? 1 : 0) - broad) * (dt < 0 ? 1 : 1 - Math.exp(-dt * (moved ? 2.6 : 1.3)));
-  if (broad > 0.001) { cam.zoom /= 1 + 0.42 * broad; cam.updateProjectionMatrix(); goal.lerp(sight.set(-0.6, L2 + 0.9, -36.2), broad); }
+function follow(dt: number) { const by = pos.z < -13.5 && pos.z > -21.4 ? 1 : 0; back += (by - back) * (dt < 0 ? 1 : 1 - Math.exp(-dt * 1.6)); const ledge = pos.z < -28.8 && pos.z > -31.4 && between(pos.x, -2.9, 2.3) ? 1 : 0; over += (ledge - over) * (dt < 0 ? 1 : 1 - Math.exp(-dt * 1.6)); cam.zoom = 1 / (1 + .16 * over + .24 * back); cam.updateProjectionMatrix(); goal.set(mix(pos.x + .3, .2 - 1.2 * back, .8 * Math.max(back, over)), y + .9, pos.z - 1.9 + 4.6 * over - 3 * back); const k = Math.max(0, cam.right / cam.zoom - 1.6); goal.x = Math.max(-9.9 + Math.min(k, 9.9), Math.min(10.4 - Math.min(k, 10.4), goal.x)); const wide = asleep || (dawn >= 0 && dawn < (moved ? 2.5 : 24)) || ended > 1; broad += ((wide ? 1 : 0) - broad) * (dt < 0 ? 1 : 1 - Math.exp(-dt * (moved && ended < 0 ? 1.5 : 1.3)));
+  if (broad > 0.001) { cam.zoom /= 1 + 0.42 * broad; cam.updateProjectionMatrix(); goal.lerp(ended >= 0 ? sight.set(-0.8, L3, -43.5) : sight.set(-0.6, L2 + 0.9, -36.2), broad); }
   look.lerp(goal, dt < 0 ? 1 : 1 - Math.exp(-dt * 3.4)); cam.position.copy(look).add(off); cam.lookAt(look); cam.updateMatrixWorld(); }
 function from(where: Spot, face: number) { Object.assign(pos, where); y = height(where.x, where.z)!; turn = him.root.rotation.y = face; way = []; live(0.001); follow(-1); }
 /** Everybody back to where a visit begins. */
-function begin(how: "gate" | "morning") { lines.length = 0; shown = 0; saying.className = ""; dawn = -1; tale = ""; told = seenBy = moved = wall = inside = false; window_ = 0; wine = -1; broad = 0; stain.visible = pool.visible = taunted = false; arrived = 0; drawn = -99; tries = 0;
+function begin(how: "gate" | "morning") { lines.length = 0; shown = 0; saying.className = ""; dawn = -1; tale = ""; told = moved = wall = inside = false; window_ = 0; wine = -1; broad = how === "morning" ? 1 : 0; stain.visible = pool.visible = taunted = caught = false; met.clear(); known.clear(); noted.clear(); end.clear(); key = watched = quiet = grazes = false; wash = tears = still_ = stood_ = asked = close = 0; stare = ended = -1; arrived = 0; drawn = -99; tries = 0;
   const day = how === "morning"; asleep = day; document.body.classList.toggle("asleep", day); hides.visible = day; led = false; document.body.classList.remove("led");
   put(maids[0], 0); put(girl, 1, day ? ages : undefined, day ? { x: 5, z: -46 } : undefined); if (day) girl.holds = "hip"; put(swineherd, day ? 1 : 0, day ? 34 : undefined); put(workers[3], 0); put(workers[4], 0);
-  put(rude, day ? 0 : 1); put(crony, day ? 0 : 1); put(son, 0); queen.root.position.x = -8.3;
-  son.p.root.visible = day; if (!day) { son.on.x = son.x = 60; son.halts[0].x = 60; } else son.halts[0].x = 3.2;
+  put(rude, day ? 0 : 1); put(crony, day ? 0 : 1); put(son, 0); put(nurse, 0); put(cowman, 0); Object.assign(beast, { x: 5.9, z: -4.6 }); heifer.root.rotation.y = -0.5; heifer.root.position.y = 0; queen.root.position.x = -8.3;
+  son.p.root.visible = day; if (!day) { son.on.x = son.x = 60; son.halts[0].x = 60; } else son.halts[0].x = 2.7;
   if (day) from(bed, 0.4); else from({ x: 1, z: 8.8 }, Math.PI); }
 document.getElementById("gate")!.onclick = () => begin("gate");
 document.getElementById("morning")!.onclick = () => begin("morning");
@@ -410,4 +517,4 @@ begin("morning");
 let clock = performance.now(); const test = location.hash === "#check";
 if (!test) gl.setAnimationLoop(() => { const now = performance.now(), dt = Math.min(.05, (now - clock) / 1000); clock = now; live(dt); follow(dt); gl.render(scene, cam); });
 document.body.classList.add("ready");
-Object.assign(window, { walk: { pos, at: () => [pos.x, y, pos.z], to: (x: number, z: number) => (tries = 0, way = route(pos, { x, z })).length, busy: () => way.length, run: (s: number) => { for (let i = 0; i < s * 30; i++) { live(1 / 30); follow(1 / 30); } }, draw: () => { follow(0); gl.render(scene, cam); return gl.info.render.triangles; }, from, workers, wake: () => { document.body.classList.remove("asleep"); wake(); }, begin, facts: () => ({ tale, told, seenBy, wall, window: !!window_, inside, dawn, said: saying.textContent, stain: stain.visible }), sees: (x: number, y: number, z: number) => { const v = new T.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, page: names, name: () => place.textContent } });
+Object.assign(window, { walk: { pos, at: () => [pos.x, y, pos.z], folk: { nurse, swineherd, cowman, goats, son, beast }, to: (x: number, z: number) => (tries = 0, way = route(pos, { x, z })).length, busy: () => way.length, run: (s: number) => { for (let i = 0; i < s * 30; i++) { live(1 / 30); follow(1 / 30); } }, draw: () => { follow(0); gl.render(scene, cam); return gl.info.render.triangles; }, from, workers, wake: () => { document.body.classList.remove("asleep"); wake(); }, begin, facts: () => ({ tale, told, caught, met: [...met], known: [...known], key, watched, seated: ended >= 0, washing: wash, wall, window: !!window_, inside, dawn, said: saying.textContent, stain: stain.visible }), sees: (x: number, y: number, z: number) => { const v = new T.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, page: names, name: () => place.textContent } });
