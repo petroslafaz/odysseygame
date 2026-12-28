@@ -21,11 +21,12 @@ const stairAt = old(28.9, -60),
   behindCups = old(34.3, -61.05);
 const from = (at: Spot, x: number, z: number) => ({ x: at.x + x, z: at.z + z });
 /** With his back to the fire. */
-export const darkness = from(hisSeat, 2, 0.4);
+export const darkness = from(hisSeat, 1.8, 1.1);
 // Where the nurse kneels and her basin stands, in the light and once he has turned.
+// She is nearer to us than he is, so that neither of them hides the other.
 const washing = [
-  { nurse: from(hisSeat, -1.1, 0.62), basin: from(hisSeat, -0.4, 0.95) },
-  { nurse: from(hisSeat, 1.3, 0.62), basin: from(hisSeat, 0.78, 0.3) },
+  { nurse: from(hisSeat, 0.2, 1.8), basin: from(hisSeat, -0.72, 0.95) },
+  { nurse: from(hisSeat, 1.55, 1.6), basin: from(hisSeat, 0.42, 1.3) },
 ];
 
 export type Evening = {
@@ -153,6 +154,9 @@ export function fireside() {
     nurse = human("nurse");
   // The same dress as when she poured the wine.
   dressed(melantho, "#ba5727", "#97295e");
+  // Green, or she is lost against his blue cloak.
+  dressed(nurse, "#477d86", "#8fae4a");
+  dressed(nurse, "#234658", "#4c6b2c");
   const pitcher = group(melantho.root, 0.24, 0.95, 0.42);
   pot(pitcher, 0, 0, 0, 0.42);
   bake(pitcher, undefined, false);
