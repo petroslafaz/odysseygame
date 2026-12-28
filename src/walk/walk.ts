@@ -3,7 +3,7 @@ import { scene, land, plants, box, ball, cyl, stick, faces, group, bake, randomS
 import { human, pigs } from "../people/actors";
 import { cow } from "../world/yard";
 import { goat } from "../world/square";
-import { pot, cypress } from "../world/scenery";
+import { pot, cypress, tuft } from "../world/scenery";
 import { rocks } from "../world/island";
 import { silverOlive, limestone } from "../climb/silver";
 import { bush } from "../climb/wayside";
@@ -11,31 +11,55 @@ const luck = randomSequence(77), pick = <A>(a: A[]) => a[Math.floor(luck(0, a.le
 const earth = ["#e3ac77", "#f1be83", "#eec391", "#efbe92", "#fbd097"];
 const W = "#8a4f2e";
 // ── a level: a flat top, flagged, with a wall of laid stones towards us
-function level(x0: number, x1: number, z0: number, z1: number, y: number, low: number, floor = earth, stone = rocks) {
+const soil = ["#cfaa4e", "#d4b157", "#c7a247", "#d9b65c"];
+function level(x0: number, x1: number, z0: number, z1: number, y: number, low: number, floor = earth, stone = rocks, beaten = false) {
   box(land, floor[0], (x0 + x1) / 2, (y + low) / 2 - 0.06, (z0 + z1) / 2, x1 - x0, y - low, z1 - z0);
-  for (let z = z1; z < z0 - 0.1; ) { const d = Math.min(z0 - z, luck(1, 1.6));
+  if (beaten) { box(land, "#cfaa4e", (x0 + x1) / 2, y - 0.03, (z0 + z1) / 2, x1 - x0, 0.1, z0 - z1);
+    for (let i = 0; i < (x1 - x0) * (z0 - z1) * 0.28; i++) { const k = luck(0.3, 0.9); cyl(land, pick(soil), luck(x0 + k, Math.max(x0 + k, x1 - k)), y + 0.012 + (i % 7) * 0.0012, luck(z1 + k, Math.max(z1 + k, z0 - k)), k, k, 0.02, 7); }
+    for (let i = 0; i < (x1 - x0) * (z0 - z1) * 0.11; i++) { const x = luck(x0 + 0.3, x1 - 0.3), z = luck(z1 + 0.3, z0 - 0.5); tuft(x, y + 0.02, z, luck(0.12, 0.3)); if (i % 4 === 0) ball(land, pick(capstone), x + 0.4, y + 0.05, z + 0.2, 0.14, 0.08, 0.11, x); } }
+  else for (let z = z1; z < z0 - 0.1; ) { const d = Math.min(z0 - z, luck(1, 1.6));
     for (let x = x0; x < x1 - 0.1; ) { const w = Math.min(x1 - x, luck(0.9, 2.3));
       box(land, pick(floor), x + w / 2, y - 0.02 + luck(0, 0.035), z + d / 2, w - 0.05, 0.1, d - 0.05); x += w; }
     z += d; }
   face(x0, x1, z0, low, y, stone);
 }
+// Stone that stands is darker and browner than ground that lies flat, so that a wall reads as a wall.
+const drystone = ["#cfa58a", "#bd9179", "#dcb699", "#c49a86", "#b58a70", "#e2c0a2"], capstone = ["#f6e6d4", "#efdac6", "#fdf0de"], greens = ["#8f9a4e", "#a9ab5c", "#7c8a43"];
 /** The wall of stones below an edge. */
-function face(x0: number, x1: number, z: number, low: number, y: number, stone = rocks) {
-  for (let h = low; h < y - 0.05; ) { const t = Math.min(y - h, luck(0.5, 0.8));
-    for (let x = x0; x < x1 - 0.05; ) { const w = Math.min(x1 - x, luck(0.7, 1.7));
-      box(land, pick(stone), x + w / 2, h + t / 2, z + 0.05, w - 0.05, t - 0.05, 0.35 + luck(0, 0.16)); x += w; }
-    h += t; }
+function face(x0: number, x1: number, z: number, low: number, y: number, stone = drystone) {
+  if (stone.length === 4 && stone[0] === "#f3dcb8") { box(land, "#c9a07c", (x0 + x1) / 2, low + 0.22, z + 0.06, x1 - x0, 0.44, 0.2); box(land, stone[1], (x0 + x1) / 2, (low + y) / 2 + 0.2, z + 0.03, x1 - x0, y - low - 0.4, 0.12);
+    for (let i = 0; i < (x1 - x0) * (y - low) * 0.5; i++) box(land, pick(stone), luck(x0 + 0.25, Math.max(x0 + 0.25, x1 - 0.25)), luck(low + 0.6, Math.max(low + 0.6, y - 0.15)), z + 0.09, luck(0.25, 0.5), 0.14, 0.04);
+    for (let x = x0 + 0.2; x < x1 - 0.2; x += luck(0.4, 0.7)) ball(land, pick(drystone), x, low + 0.16, z + 0.16, 0.24, 0.19, 0.16, x); return; }
+  if (stone === rocks || stone === limestone) stone = drystone;
+  box(land, "#6f4a3c", (x0 + x1) / 2, (low + y) / 2 - 0.04, z - 0.06, x1 - x0, y - low - 0.04, 0.2);
+  for (let h = low, row = 0; h < y - 0.2; row++) { const t = Math.min(y - 0.12 - h, luck(0.38, 0.56));
+    for (let x = x0 - (row % 2) * 0.3; x < x1 - 0.12; ) { const w = Math.max(0.24, Math.min(x1 - x, luck(0.55, 1.15)));
+      ball(land, pick(stone), x + w / 2, h + t / 2, z + 0.12 + luck(-0.05, 0.09), w * 0.56, t * 0.64, 0.3, luck(-0.2, 0.2)); x += w; }
+    h += t * 0.93; }
+  // the coping: big pale stones that stand a little proud of the edge
+  for (let x = x0; x < x1 - 0.1; ) { const w = Math.min(x1 - x, luck(0.7, 1.2)); box(land, pick(capstone), x + w / 2, y - 0.05, z + 0.14, w - 0.07, 0.22, 0.62, luck(-0.04, 0.04)); x += w; }
+  for (let x = x0 + luck(0.2, 1); x < x1 - 0.2; x += luck(0.9, 2.2)) { tuft(x, low, z + 0.5, luck(0.18, 0.34)); if (luck() < 0.35) ball(plants, pick(greens), x, low + 0.12, z + 0.42, 0.26, 0.19, 0.2, x, true); }
 }
-/** Raw rock: big blocky lumps, for what nobody built. */
+/** Raw rock: boulders heaped on a core, for what nobody built. */
+const stonework = ["#d9bfae", "#c9ab9a", "#e6d0c0", "#bd9d8e", "#d3b6a2"];
 function crag(x: number, y: number, z: number, w: number, h: number, d: number) {
-  box(land, pick(limestone), x, y + h / 2, z, w, h, d, luck(-0.12, 0.12));
-  for (let i = 0; i < 5; i++) box(land, pick(limestone), x + luck(-w / 2, w / 2), y + luck(0.2, h * 0.9), z + d / 2 * luck(0.6, 1), luck(0.8, 1.7), luck(0.7, 1.6), luck(0.6, 1.1), luck(-0.3, 0.3));
+  box(land, "#b8988a", x, y + h * 0.42, z, w * 0.78, h * 0.84, d * 0.7, luck(-0.12, 0.12));
+  const n = Math.round(w * h * 1.1) + 3;
+  for (let i = 0; i < n; i++) { const k = luck(0.36, 0.72); ball(land, pick(stonework), x + luck(-w / 2, w / 2) * 0.9, y + (i + 0.5) / n * (h - k * 0.3), z + d * 0.32 + luck(-0.2, 0.25), k * 1.05, k * 0.82, k * 0.8, luck(0, 3), i % 3 === 0); }
+  for (let i = 0; i < 3; i++) { const k = luck(0.4, 0.66); ball(land, pick(stonework), x + luck(-w / 2, w / 2) * 0.7, y + h - 0.1, z + luck(-d / 3, d / 3), k * 1.2, k * 0.6, k, i, true); }
+  if (luck() < 0.7) ball(plants, pick(greens), x + luck(-w / 3, w / 3), y + h + 0.1, z + d * 0.3, luck(0.3, 0.5), 0.3, 0.4, x, true);
+  if (luck() < 0.5) tuft(x + luck(-w / 2, w / 2), y + luck(0.3, h * 0.8), z + d / 2, 0.24);
 }
 /** A stair going up to the north. */
 function stair(x: number, w: number, z0: number, y0: number, z1: number, y1: number, worn: string[], sway = 0) {
-  const n = Math.round((y1 - y0) / 0.32);
-  for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, d = (z0 - z1) / n, y = y0 + (y1 - y0) * (i + 1) / n;
-    box(land, worn[i % worn.length], x + sway * Math.sin(u * 5) , (y + y0 - 0.4) / 2, z0 - (i + 0.5) * d, w + luck(-0.12, 0.12), y - y0 + 0.4, d + 0.06); }
+  const n = Math.round((y1 - y0) / 0.32), d = (z0 - z1) / n;
+  for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, y = y0 + (y1 - y0) * (i + 1) / n, at = x + sway * Math.sin(u * 5), front = z0 - i * d, tread = worn[i % worn.length];
+    box(land, "#9c705c", at, (y + y0 - 0.5) / 2, front - d / 2, w - 0.04, y - y0 + 0.5, d + 0.04);
+    for (let a = at - w / 2; a < at + w / 2 - 0.05; ) { const l = Math.min(at + w / 2 - a, luck(0.6, 1.3)); box(land, tread, a + l / 2, y - 0.04, front - d / 2 + 0.03, l - 0.04, 0.13 + luck(0, 0.02), d + 0.03, luck(-0.025, 0.025)); a += l; }
+    for (const side of [-1, 1]) if (i % 2 === 0) { const sx = at + side * (w / 2 + 0.2), zz = front - d, yy = y0 + (y1 - y0) * Math.min(n, i + 2) / n;
+      ball(land, pick(drystone), sx, yy - 0.34, zz, 0.3, 0.34, d * 1.25, luck(-0.2, 0.2)); ball(land, pick(capstone), sx + luck(-0.04, 0.04), yy + 0.08, zz, 0.27, 0.22, d * 1.15, luck(-0.3, 0.3));
+      if (luck() < 0.3) tuft(sx + side * 0.2, yy + 0.1, zz, 0.2); }
+  }
 }
 const settle = (n: number, y: number, x: number, z: number, turn = 0, make: () => void) => {
   const before = scene.children.length; make();
@@ -57,6 +81,7 @@ function house(x0: number, x1: number, back: number, front: number, y: number, h
     box(land, clay[2], gap.x, y + (gap.high + h) / 2, front - 0.2, gap.w, h - gap.high, 0.4); face(a, b, front, y + gap.high, y + h, clay);
     box(land, W, gap.x, y + gap.low, front + 0.22, gap.w + 0.4, 0.12, 0.4); box(land, W, gap.x, y + gap.high, front + 0.18, gap.w + 0.4, 0.14, 0.3); }
   for (const [x, up] of windows) { box(land, "#3b2020", x, y + up, front + 0.2, 0.5, 0.62, 0.16); box(land, W, x, y + up + 0.36, front + 0.24, 0.72, 0.1, 0.2); }
+  box(land, "#a9765c", mid, y + h - 0.1, front + 0.14, w - 0.06, 0.2, 0.1);
   box(land, "#d9b483", mid, y + h + 0.1, (back + front) / 2, w + 0.3, 0.24, front - back + 0.35); box(land, "#e6c592", mid, y + h + 0.2, (back + front) / 2, w - 0.35, 0.12, front - back - 0.3);
   // reeds on the roof, laid by hand
   for (let z = back + 0.1; z < front - 0.05; z += 0.42) for (let x = x0 + 0.1; x < x1 - 0.2; ) { const l = Math.min(x1 - 0.1 - x, luck(0.7, 1.5)); box(land, pick(["#d2a86c", "#dcb67c", "#c99d62", "#e2c08a"]), x + l / 2, y + h + 0.24 + luck(0, 0.05), z + 0.2, l - 0.04, 0.1, 0.4, luck(-0.03, 0.03)); x += l; }
@@ -73,7 +98,7 @@ for (const [x, z, y, w, h, d] of [[-14.5, -13, 0, 9, 4.6, 9], [14.5, -14, 0, 9, 
   for (let i = 0; i < 6; i++) crag(x + luck(-w / 2, w / 2), y, z + d / 2 - 0.4, luck(1.6, 2.8), h * luck(0.55, 1), 1.4);
 }
 // ── 1 · The lower yard: beasts and herdsmen, inside the gate
-level(-9.5, 9.5, 1, -13, L0 + 0.05, -1);
+level(-9.5, 9.5, 1, -13, L0 + 0.05, -1, earth, rocks, true);
 house(-9.4, -0.35, 1.5, 5.6, -0.1, 4.3, [[-6.8, 2.9], [-4.1, 1.5], [-2, 3]]); house(2.35, 9.3, 1.5, 4.5, -0.1, 3.8, [[3.9, 2.6], [5.2, 1.2], [7.4, 2.5]]);
 for (const x of [-0.25, 2.25]) box(land, "#fff0d4", x, 1.3, 1.5, 0.35, 2.7, 0.7);
 box(land, "#b3402a", 1, 2.8, 1.5, 3.1, 0.34, 0.8);
@@ -90,7 +115,7 @@ for (const [x, z] of [[-5.6, 9.8], [6.4, 8.4]]) silverOlive(x, -0.1, z, 1.1);
 // ── the one stair up
 stair(1, 3.2, -9, 0, -13, L1, limestone);
 // ── 2 · The spring
-level(-0.6 - 9, -0.6, -11.2, -22, L1, 0, limestone); level(2.6, 9.6, -11.2, -22, L1, 0, limestone); level(-0.6, 2.6, -13, -22, L1, 0, limestone);
+level(-0.6 - 9, -0.6, -11.2, -22, L1, 0, earth, rocks, true); level(2.6, 9.6, -11.2, -22, L1, 0, earth, rocks, true); level(-0.6, 2.6, -13, -22, L1, 0, earth, rocks, true);
 // rock face behind it, with the vault
 for (let i = 0; i < 4; i++) crag(-2 + i * 1.33, L1, -22.6 - luck(0, .5), 1.7, 4.1 + luck(-0.7, 0.5), 1.6);
 { const g = group(land, 0.1, L1, -21.4);
@@ -127,7 +152,7 @@ stays(() => {
     cyl(land, "#b3402a", 4.6 + s * 2.05, L2 + 1.7, -31.4, 0.3, 0.24, 1.9); cyl(land, "#b3402a", 4.6 + s * 2.05, L1 + 1.4, -21.2, 0.3, 0.24, 2.8); }
 });
 // ── 3 · Two yards at the top, with a wall between
-level(-9.6, -5.2, -25.6, -38, L2, 0); level(-5.2, -3.2, -26.6, -38, L2, 3); level(-3.2, 2.6, -23.6, -38, L2, 3); level(2.6, 6.6, -26.6, -38, L2, 3); level(6.6, 10.2, -25.6, -38, L2, 0);
+level(-9.6, -5.2, -25.6, -38, L2, 0, earth, rocks, true); level(-5.2, -3.2, -26.6, -38, L2, 3, earth, rocks, true); level(-3.2, 2.6, -23.6, -38, L2, 3); level(2.6, 6.6, -26.6, -38, L2, 3); level(6.6, 10.2, -25.6, -38, L2, 0);
 face(-1.7, -1.1, -24, L2, L2 + 2.1); for (let z = -24; z > -36.5; z -= 1.1) { if (z < -26 && z > -28) continue; box(land, pick(["#ffe9c6", "#fff0d4", "#f7dfb8"]), -1.4, L2 + 1, z - 0.55, 0.6, 2.1 + luck(-.05,.05), 1.1); box(land, "#b3402a", -1.4, L2 + 2.12, z - 0.55, 0.8, 0.16, 1.12); }
 for (const z of [-26.35, -28.25]) { box(land, "#fff0d4", -1.4, L2 + 1.3, z, 0.9, 2.6, 0.42); box(land, "#1d6467", -1.4, L2 + 2.66, z, 1.1, 0.2, 0.62); }
 box(land, "#ffe6bf", -1.4, L2 + 0.05, -27.3, 2.6, 0.08, 1.5);
@@ -143,6 +168,28 @@ ball(land, "#f0cfa2", -3.2, L2 + 0.5, -34.6, 1.1, 1.0, 1.1); box(land, "#3b2020"
 cyl(land, "#7f2331", 4.6, L2 + 0.045, -31.6, 2.7, 2.7, 0.06, 28); cyl(land, "#f0b04a", 4.6, L2 + 0.05, -31.6, 2.5, 2.5, 0.07, 28); cyl(land, "#1d6467", 4.6, L2 + 0.055, -31.6, 2.35, 2.35, 0.08, 28); cyl(land, "#f0b04a", 4.6, L2 + 0.06, -31.6, 0.6, 0.6, 0.09, 12);
 for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; box(land, "#f0b04a", 4.6 + 1.3 * Math.sin(a), L2 + 0.1, -31.6 + 1.3 * Math.cos(a), 0.22, 0.03, 1.1, a); }
 box(land, "#fff0d4", 8.6, L2 + 0.45, -31, 1.5, 0.9, 1); cyl(land, "#6b3a24", 8.6, L2 + 0.98, -31, 0.4, 0.3, 0.16); ball(land, "#ff9a2e", 8.6, L2 + 1.2, -31, 0.22, 0.34, 0.22);
+// The trodden way: pale sand where feet have gone for years, from the gate to the water and on to both stairs.
+function trodden(y: number, ...through: [number, number][]) {
+  for (let i = 1; i < through.length; i++) { const [ax, az] = through[i - 1], [bx, bz] = through[i], long = Math.hypot(bx - ax, bz - az);
+    for (let u = 0; u < long; u += 0.34) { const x = mix_(ax, bx, u / long) + luck(-0.22, 0.22), z = mix_(az, bz, u / long) + luck(-0.2, 0.2), k = luck(0.5, 0.82);
+      cyl(land, pick(["#f4dc9c", "#f7e2a8", "#efd692"]), x, y + 0.03 + luck(0, 0.01), z, k, k, 0.02, 8);
+      if (luck() < 0.2) ball(land, pick(capstone), x + luck(-1, 1), y + 0.05, z + luck(-0.3, 0.3), 0.09, 0.05, 0.08, u); } }
+}
+function mix_(a: number, b: number, u: number) { return a + (b - a) * u; }
+stays(() => { trodden(L0 + 0.05, [1, 0.6], [1.2, -4], [0.8, -8.6]); trodden(L1, [1, -13.4], [0.4, -17], [0.3, -19]); trodden(L1, [0.4, -17], [-2.6, -18.6], [-4.2, -21]); trodden(L1, [0.4, -17], [3, -18.6], [4.6, -21]); });
+// Pots and green things against the walls, where nobody walks.
+stays(() => { for (const [x, z, k] of [[-9, 0.2, .8], [-8.4, 0.3, .6], [8.6, 0.2, .75], [-9, -12.5, .9], [8.8, -12.4, .7]]) pot(land, x, L0 + 0.05, z, k);
+  for (const [x, z, k] of [[-9.2, -2.5, .6], [9.2, -2.2, .7], [-9.3, -9.5, .5], [9.3, -8.5, .6]]) bush(x, L0, z, k); });
+// The court is dressed as the game’s hall is: bordered cloth, fire in bronze bowls, green things in tubs.
+function brazier(x: number, y: number, z: number) { for (const a of [0, 2.1, 4.2]) stick(land, "#5b2d1c", [x + 0.3 * Math.sin(a), y, z + 0.3 * Math.cos(a)], [x, y + 0.85, z], 0.045);
+  cyl(land, "#8a5a2c", x, y + 0.95, z, 0.34, 0.2, 0.24, 10); for (const [dx, h, c] of [[-0.11, 0.34, "#ff8a22"], [0.09, 0.46, "#ffb12e"], [0, 0.26, "#ffe58a"]] as const) cyl(land, c, x + dx, y + 1.06 + h / 2, z, 0.01, 0.13, h, 6); }
+function tub(x: number, y: number, z: number) { cyl(land, "#b4552f", x, y + 0.24, z, 0.36, 0.26, 0.48, 10); for (let i = 0; i < 6; i++) ball(plants, i % 3 ? pick(greens) : "#c4465a", x + luck(-0.24, 0.24), y + 0.56 + luck(0, 0.2), z + luck(-0.18, 0.18), 0.2, 0.17, 0.2, i, true); }
+for (const x of [2.2, 7]) brazier(x, L2, -36.5);
+for (const [x, z] of [[-0.4, -37.6], [0.6, -37.6], [8.4, -37.6], [9.3, -37.6], [9.4, -25.9], [8.2, -25.8]]) tub(x, L2, z);
+cyl(land, "#fbe2b4", 4.6, L2 + 0.035, -31.6, 3.05, 3.05, 0.05, 28); cyl(land, "#1d6467", 4.6, L2 + 0.03, -31.6, 3.3, 3.3, 0.04, 28);
+for (const s of [-1, 1]) { box(land, "#f0b04a", 4.6 + s * 1.82, L3 + 0.09, -45, 0.14, 0.06, 13); for (let z = -38.8; z > -51.3; z -= 0.62) box(land, "#ffd98a", 4.6 + s * 1.5, L3 + 0.11, z, 0.24, 0.03, 0.24, Math.PI / 4); }
+cyl(land, "#f0b04a", 4.6, L3 + 0.11, -43, 1.3, 1.3, 0.04, 24); cyl(land, "#1d6467", 4.6, L3 + 0.13, -43, 1.14, 1.14, 0.04, 24); for (let i = 0; i < 12; i++) box(land, "#f0b04a", 4.6 + 0.6 * Math.sin(i * Math.PI / 6), L3 + 0.16, -43 + 0.6 * Math.cos(i * Math.PI / 6), 0.14, 0.02, 0.8, i * Math.PI / 6);
+for (const x of [2.2, 7]) brazier(x, L3, -39.2);
 // ── 4 · The hall
 stair(4.6, 4.2, -36.4, L2, -38, L3, ["#b3402a", "#c9512f"]); stair(-6, 1.5, -36.8, L2, -38, L3, limestone);
 level(-9.6, 10.2, -38, -52, L3, L2 - 1, ["#e9b98a", "#f0c79b", "#e6b083"]);
@@ -320,15 +367,17 @@ function ok(w: Worker, by: number) { const x = w.on.x - Math.cos(w.head) * by, z
 settle(0, L2 + 0.05, 9.4, Z(-29.2), 0.5, () => goat(1)); settle(0, L2 + 0.05, 7.2, Z(-29.4), -0.6, () => goat(0));
 scene.traverse((o: any) => { if (o.isMesh && o.material.transparent && o.name !== "shade") o.visible = false; });
 // ── Light, as in the game. What stands still is shaded once.
-const sun = new T.DirectionalLight(0xffd9a0, 2.4); sun.position.set(-26, 44, 22); sun.target.position.set(0, 4, -26);
+const sun = new T.DirectionalLight(0xffc77e, 3.05); sun.position.set(-26, 44, 22); sun.target.position.set(0, 4, -26);
 Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 38, bottom: -38, far: 150 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.castShadow = true;
-scene.add(sun, sun.target, new T.HemisphereLight(0xfff1f4, 0xf6c4a4, 1.7)); scene.background = new T.Color("#cdb878");
+scene.add(sun, sun.target, new T.HemisphereLight(0xf3e4f6, 0xd99a78, 1.3)); scene.background = new T.Color("#cdb878");
+{ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!, fade = g.createRadialGradient(32, 32, 0, 32, 32, 32); fade.addColorStop(0, "#ffffffcc"); fade.addColorStop(1, "#ffffff00"); g.fillStyle = fade; g.fillRect(0, 0, 64, 64);
+  const map = new T.CanvasTexture(c); for (const [x, y, z, k] of [[2.2, L2 + 1.3, Z(-36.5), 2.6], [7, L2 + 1.3, Z(-36.5), 2.6], [2.2, L3 + 1.3, Z(-39.2), 2.6], [7, L3 + 1.3, Z(-39.2), 2.6], [8.6, L2 + 1.3, Z(-31), 2.4], [-3.2, L2 + 0.7, Z(-33.4), 2]]) { const m = new T.Sprite(new T.SpriteMaterial({ map, color: "#ff9a35", transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.55 })); m.position.set(x, y, z); m.scale.set(k, k, 1); scene.add(m); } }
 const blob = (who: Person) => { const m = new T.Mesh(new T.CircleGeometry(0.5, 18), new T.MeshBasicMaterial({ color: "#4a2a2a", transparent: true, opacity: 0.26, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.07; who.root.add(m); who.root.traverse((o) => (o.castShadow = false)); };
 [him, ...workers.map((w) => w.p)].forEach(blob); queen.root.traverse((o) => (o.castShadow = false));
 const gl = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true;
 const page = gl.domElement; document.getElementById("view")!.append(page);
 const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 160), off = new T.Vector3(0, 28, 31).multiplyScalar(1.6), look = new T.Vector3(), goal = new T.Vector3(), slant = 28 / Math.hypot(28, 31);
-function fit() { const w = innerWidth, h = innerHeight, a = w / h, high = Math.max(16.95, 10.3 / a) / 0.93; gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.setSize(w, h); Object.assign(cam, { top: high / 2, bottom: -high / 2, right: high * a / 2, left: -high * a / 2 }); cam.updateProjectionMatrix(); }
+function fit() { const w = innerWidth, h = innerHeight, a = w / h, high = Math.max(16.95, 10.3 / a) / 1.16; gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.setSize(w, h); Object.assign(cam, { top: high / 2, bottom: -high / 2, right: high * a / 2, left: -high * a / 2 }); cam.updateProjectionMatrix(); }
 addEventListener("resize", fit); fit();
 // ── Steering: hold or drag to lead him, or tap where he should go.
 const pos = { x: 1, z: 8.8 }; let turn = Math.PI, way: Spot[] = [], thumb: { x: number; y: number; since: number; moved: boolean } | undefined, side = 1, t = 0, y = 0, led = false;
@@ -498,7 +547,7 @@ function gestures() { const near_ = Math.hypot(rude.x - pos.x, rude.z - pos.z);
   him.root.rotation.x = 0.42 * Math.min(1, Math.max(0, (wash - 1) / 1.4)); }
 const names: [string, (p: Spot) => boolean][] = [["The narrow stair", (p) => p.x < -2.9 && between(p.z, -31.6, -21.6)], ["The hall", (p) => p.z < -43.2], ["The servants’ yard", (p) => p.z < -31 && p.x < -1.4], ["Above the spring", (p) => p.z < -28.8 && p.z > -31.6 && p.x > -2.9 && p.x < 2.4], ["The court", (p) => p.z < -28.8 && (p.x < 4.6 || p.z < -31)], ["The narrow stair", (p) => p.z < -21.6 && p.x < 0], ["The broad stair", (p) => p.z < -21.6], ["The spring", (p) => p.z < -11.4], ["Inside the gate", (p) => p.z < 1], ["The gate", () => true]];
 const place = document.getElementById("place")!;
-function live(dt: number) { t += dt; const gone = asleep || ended >= 0 ? 0 : step(dt); if (gone) moved = true; if (!asleep) morning(dt); speak(dt); flash = Math.max(0, flash - dt * 1.1); sun.intensity = 2.4 + 2.6 * flash * flash; if (gone && !led) { led = true; document.body.classList.add("led"); }
+function live(dt: number) { t += dt; const gone = asleep || ended >= 0 ? 0 : step(dt); if (gone) moved = true; if (!asleep) morning(dt); speak(dt); flash = Math.max(0, flash - dt * 1.1); sun.intensity = 3.05 + 2.6 * flash * flash; if (gone && !led) { led = true; document.body.classList.add("led"); }
   y += (height(pos.x, pos.z)! - y) * (1 - Math.exp(-dt * 16));
   him.root.position.set(pos.x, y + 0.05, pos.z); him.root.rotation.y = toward(him.root.rotation.y, turn, dt * 10); him.pose(t, gone, dt, false, false, asleep);
   if (pos.z < -13.2) arrived += dt; household(dt); ending(dt); for (const w of workers) work(w, dt); plod(dt); gestures();
