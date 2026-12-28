@@ -193,6 +193,8 @@ type Kept = {
   stowed: boolean;
   /** Where he walked out on the hall. */
   hallLeft: number;
+  /** What he has answered in a scene that was cut off. */
+  answered?: { scene: SceneName; before: string; words: string[] };
 };
 const asItIs = (): Kept => ({
   facts: { ...facts },
@@ -202,11 +204,14 @@ const asItIs = (): Kept => ({
   lived: [...lived],
   stowed,
   hallLeft,
+  answered,
 });
 /** How things stood when the scene now playing began. A scene changes the facts
  * line by line, so one that is cut off is kept as if it had not begun, and it
- * plays again from its start. */
-let beforeScene: Kept | undefined;
+ * plays again: from its start, or from his last answer. Words may be said twice,
+ * but nothing he has decided is asked again. */
+let beforeScene: Kept | undefined,
+  answered: Kept["answered"];
 function save() {
   oneOff.push("journey saved");
   try {
@@ -263,8 +268,6 @@ try {
     if (facts.at_town && !facts.word_sent && !facts.guarded) finished = false;
     drivenBefore = kept.driven ?? 0;
     pos.set(kept.x, 0, kept.z);
-    // The dogs and the bread are one meeting. Take it again from the dogs.
-    if (facts.met_dogs && !facts.welcomed) facts.met_dogs = false;
     marks = kept.marks ?? [];
     named = kept.named ?? [];
     lived = (kept.lived ?? livedThrough(facts)).filter(
@@ -272,6 +275,7 @@ try {
     );
     stowed = !!kept.stowed;
     hallLeft = kept.hallLeft ?? 0;
+    answered = kept.answered;
     mend(kept.facts ?? {});
   }
 } catch {
@@ -304,8 +308,29 @@ const talking = () => beat?.kind === "speech";
 function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
   // Let any words still in the air finish what they set in motion.
   while (playing && !talking()) forward();
+  const before = JSON.stringify(facts),
+    // Only if nothing has changed since. Otherwise it is another question.
+    again =
+      answered?.scene === name && answered.before === before
+        ? answered.words
+        : [];
+  if (answered?.scene === name) answered = undefined;
   beforeScene = asItIs();
+  beforeScene.answered = { scene: name, before, words: [...again] };
   playing = perform(name, facts);
+  for (const words of again) {
+    let asks = playing.next();
+    while (asks && !asks.answers.length) asks = playing.next();
+    const i = asks?.answers.indexOf(words) ?? -1;
+    if (i < 0) {
+      // The story has been rewritten since. He is asked after all.
+      Object.assign(facts, beforeScene.facts);
+      beforeScene.answered.words = [];
+      playing = perform(name, facts);
+      break;
+    }
+    playing.answer(i);
+  }
   playingName = name;
   if (name === "hall")
     // The line he walked out on is said again, and the ones before it are not.
@@ -378,8 +403,11 @@ function reply(i: number) {
   sound.choose(!!i);
   const was = facts.disguised,
     hid = !facts.shown;
+  beforeScene?.answered?.words.push(beat.answers[i]);
   playing!.answer(i);
   forward();
+  // A phone can close a page without a word.
+  save();
   if ((facts.disguised && !was) || (facts.shown && hid)) {
     set.gifts.flash(t, local(pos));
     sound.divine();
@@ -574,10 +602,17 @@ goals.push(herdsmanGoal, eumaeusGoal, farmhandGoal, {
       }
       facts.staying = false;
       remember("evening", { x: seat.x, z: seat.z });
-      begin("night", swineherd.root.position, () => (asleepAt = t));
+      sleeps();
     });
   },
 });
+/** He has chosen the night, and that is kept if the page closes before it is over. */
+function sleeps() {
+  facts.staying = false;
+  seated = true;
+  begin("night", swineherd.root.position, () => (asleepAt = t));
+  if (beforeScene) beforeScene.facts.staying = true;
+}
 /** 0 by day, 1 in the middle of the night. */
 const hour = () =>
   evening
@@ -686,6 +721,7 @@ function atDusk() {
   prince.left = false;
   work.returning();
 }
+const sonLeaves = () => begin("leaves", undefined, () => (endAt = t + 3));
 const joinGoal: Goal = {
     at: new T.Vector3(seat.x, farm.y, seat.z),
     reach: 1.1,
@@ -709,8 +745,7 @@ const joinGoal: Goal = {
     begin: () =>
       begin("visit", goddess.root.position, () => {
         vanishes = t + 1.2;
-        if (facts.son !== "chosen")
-          begin("leaves", undefined, () => (endAt = t + 3));
+        if (facts.son !== "chosen") sonLeaves();
       }),
   },
   princeGoal: Goal = {
@@ -868,12 +903,18 @@ function screen(p: T.Vector3, up = 0) {
   };
 }
 
-/** What was about to follow when the page was closed: the last card, his first
+/** What was about to follow when the page was closed: the last card, Eumaeus at
+ * the gate, the night, his son leaving, his first
  * words with Eumaeus in the morning, or the ones they set out with. */
 function goesOn() {
   if (stowed) chest.set(niche.x, 0.1, niche.z - 0.55);
   const atFarm = facts.ended && !facts.set_out;
   if (!finished && (atFarm || facts.word_sent || facts.guarded)) endAt = t + 2.5;
+  // What he had just decided holds.
+  if (facts.met_dogs && !facts.welcomed)
+    begin("gate", swineherd.root.position);
+  if (facts.staying) sleeps();
+  if (facts.son === "alone" && lived.includes("visit")) sonLeaves();
   if (facts.son === "ashore" && !facts.early && !lived.includes("morning")) {
     remember("morning", { x: seat.x, z: seat.z });
     begin("morning");

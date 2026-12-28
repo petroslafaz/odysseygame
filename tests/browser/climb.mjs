@@ -2133,13 +2133,13 @@ const CARD = "!document.getElementById('end').hidden";
 /** A scene that ends in a card, closed in the middle and again just after its last
  * line. It is told again from its start, and the card comes. `come` brings
  * him to it, on a page that has just opened. */
-async function cutOff(v, line, come, answer) {
+async function cutOff(v, line, come, back = come) {
   await come();
   await v.until(`${line}`, `${line}.test(climb.beat()?.words)`, 60);
   await reload(v);
-  await come();
+  await back();
   await v.until(`${line} again`, `${line}.test(climb.beat()?.words)`, 60);
-  const said = await savingAtEveryLine(v, answer);
+  const said = await savingAtEveryLine(v);
   assert.ok(said.length > 1, `${line}: ${said}`);
   assert.ok(!(await v.p.evaluate(CARD)), "closed before the card");
   await reload(v);
@@ -2172,7 +2172,8 @@ async function cutOffAsHisSonLeaves() {
     await v.seek("Speak to Athena", 4);
     await v.talk(1);
   };
-  await cutOff(v, /gone on ahead/, toAthena);
+  // Letting him go is not asked of him twice.
+  await cutOff(v, /gone on ahead/, toAthena, async () => {});
   const old = await visit({
     facts: {
       revealed: true,
@@ -2245,7 +2246,22 @@ async function cutOffOnTheWay() {
   await reload(v);
   await kicked();
   await v.until("him again", "/One scoundrel/.test(climb.beat()?.words)", 30);
-  await savingAtEveryLine(v, 1);
+  // He answers, and the page closes on the next line. He is not asked again.
+  await v.until(
+    "the question",
+    "climb.beat()?.answers.length || climb.forward()",
+    30,
+  );
+  await v.p.evaluate(() => climb.reply(1));
+  const next = (await v.beat()).words;
+  await reload(v);
+  await kicked();
+  await v.until(
+    "the same line",
+    `climb.beat()?.words === ${JSON.stringify(next)}`,
+    30,
+  );
+  await savingAtEveryLine(v);
   assert.equal((await v.facts()).bore, "answered");
   // He walks out while they mock him, and closes the page in the court.
   await v.open("straight");
@@ -2261,6 +2277,43 @@ async function cutOffOnTheWay() {
   await v.p.tap("#journal");
   const names = await v.p.locator("#names strong").allTextContents();
   assert.ok(!names.includes("The farmhand"), names.join());
+  assert.deepEqual(v.errors, []);
+}
+
+/** What he does before the dogs, and that he stays the night, both hold. */
+async function cutOffAtTheFarm() {
+  const v = await visit({
+    facts: {
+      revealed: true,
+      gifts_hidden: true,
+      advised: true,
+      disguised: true,
+      climbed: true,
+    },
+    x: 19.9,
+    z: -36.4,
+    finished: false,
+  });
+  await v.go(19, -42);
+  await v.until("the dogs", "climb.beat()?.answers.length", 20);
+  await v.p.evaluate(() => climb.reply(1));
+  await v.until(
+    "the gate",
+    "climb.facts().met_dogs && (climb.beat()?.who === 'Eumaeus' || climb.forward())",
+    20,
+  );
+  await reload(v);
+  assert.equal((await v.beat())?.who, "Eumaeus", "not the dogs again");
+  assert.ok((await v.facts()).called);
+  await savingAtEveryLine(v);
+  assert.ok((await v.facts()).welcomed);
+  await v.seek("Sit by the fire", 12);
+  await v.say("Stay here for the night");
+  await v.pass(1);
+  assert.ok(await v.beat(), "the night has begun");
+  await reload(v);
+  await savingAtEveryLine(v);
+  await v.until("sleep", "climb.farm().asleep", 5);
   assert.deepEqual(v.errors, []);
 }
 
@@ -2385,6 +2438,7 @@ const SECONDS = {
   cutOffByTheMaid: 22,
   cutOffInTheChair: 22,
   cutOffOnTheWay: 22,
+  cutOffAtTheFarm: 20,
   cutOffInTheCave: 14,
 };
 /** Deals the tests out, longest first, each to whoever has least to do. */
@@ -2451,6 +2505,7 @@ try {
     cutOffByTheMaid,
     cutOffInTheChair,
     cutOffOnTheWay,
+    cutOffAtTheFarm,
     cutOffInTheCave,
   ];
   const only = process.argv.slice(2);
