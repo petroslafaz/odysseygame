@@ -141,8 +141,20 @@ const checks = {
         dusk: true,
         met_queen: true,
       }),
-      true,
+      false,
       "Penelope",
+    );
+    assert.equal(
+      over({
+        ended: "secret",
+        at_town: true,
+        word_sent: true,
+        dusk: true,
+        met_queen: true,
+        met_nurse: true,
+      }),
+      true,
+      "the nurse",
     );
     assert.equal(
       over({ ended: "missed", at_town: true, guarded: true }),

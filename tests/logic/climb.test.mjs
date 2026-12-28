@@ -447,62 +447,61 @@ console.log(`farm: ${days} ways to reach the night`);
   };
   const says = (said, words) => said.some((beat) => words.test(beat.words));
   for (const ended of ["secret", "household", "uneasy", "rumour", "missed"])
-    for (const came of ["front", "door"])
-      {
-        const friend = ended === "household";
-        if (came === "door" && !friend) continue;
-        const facts = {
-          ...FACTS,
-          gifts_hidden: true,
-          revealed: true,
-          climbed: true,
-          aged: true,
-          set_out: true,
-          at_palace: true,
-          bore: "endured",
-          ended,
-        };
-        // Everyone hears which way in is his, and why he is going.
-        const arrives = lines("court", facts);
-        assert.equal(says(arrives, /at the servants’ door/), friend);
-        assert.equal(says(arrives, /straight ahead/), !friend);
-        assert.ok(says(arrives, /Which of them are still mine/));
-        assert.ok(says(arrives, /still pray for their king/));
-        // He is told how things are, and never what to do about it (issue #90).
-        assert.ok(!says(arrives, /\b(beg|look for|mind|come in)\b/i));
-        // The journal says what he is after, all the way through.
-        const after = (words) =>
-          assert.match(recall(facts)("journal_thought"), words);
-        after(/^Who in this house is still mine/);
-        const door = lines("passage", facts);
-        assert.ok(door.every((beat) => beat.kind !== "speech"));
-        assert.equal(facts.told, friend);
-        assert.equal(says(door, /by the front/), !friend);
-        facts.came = came;
-        const seen = lines("hall", facts);
-        // Each way in shows something that the other one doesn't.
-        assert.equal(says(seen, /turned to look at me/), came === "front");
-        assert.equal(
-          seen.some((beat) => beat.who === "Amphinomus"),
-          came === "front",
-        );
-        lines("bread", facts);
-        after(/^Antinous/);
-        lines("pourer", facts);
-        const blow = lines("footstool", facts);
-        assert.ok(!says(blow, /crept in/));
-        // The stool has the hall to itself: the maids wait their turn.
-        assert.ok(!says(blow, /maid/i));
-        after(/sorry to see that/);
-        // Nobody is asked for it. Penelope sends for him.
-        const word = lines("word", facts);
-        assert.ok(says(word, /still pray for our king/));
-        assert.ok(says(word, /She wants to see you/));
-        assert.ok(facts.word_sent);
-        after(/at dusk/);
-        const card = recall(facts)("town_card");
-        assert.equal(card.split(" / ").length, 2);
-      }
+    for (const came of ["front", "door"]) {
+      const friend = ended === "household";
+      if (came === "door" && !friend) continue;
+      const facts = {
+        ...FACTS,
+        gifts_hidden: true,
+        revealed: true,
+        climbed: true,
+        aged: true,
+        set_out: true,
+        at_palace: true,
+        bore: "endured",
+        ended,
+      };
+      // Everyone hears which way in is his, and why he is going.
+      const arrives = lines("court", facts);
+      assert.equal(says(arrives, /at the servants’ door/), friend);
+      assert.equal(says(arrives, /straight ahead/), !friend);
+      assert.ok(says(arrives, /Which of them are still mine/));
+      assert.ok(says(arrives, /still pray for their king/));
+      // He is told how things are, and never what to do about it (issue #90).
+      assert.ok(!says(arrives, /\b(beg|look for|mind|come in)\b/i));
+      // The journal says what he is after, all the way through.
+      const after = (words) =>
+        assert.match(recall(facts)("journal_thought"), words);
+      after(/^Who in this house is still mine/);
+      const door = lines("passage", facts);
+      assert.ok(door.every((beat) => beat.kind !== "speech"));
+      assert.equal(facts.told, friend);
+      assert.equal(says(door, /by the front/), !friend);
+      facts.came = came;
+      const seen = lines("hall", facts);
+      // Each way in shows something that the other one doesn't.
+      assert.equal(says(seen, /turned to look at me/), came === "front");
+      assert.equal(
+        seen.some((beat) => beat.who === "Amphinomus"),
+        came === "front",
+      );
+      lines("bread", facts);
+      after(/^Antinous/);
+      lines("pourer", facts);
+      const blow = lines("footstool", facts);
+      assert.ok(!says(blow, /crept in/));
+      // The stool has the hall to itself: the maids wait their turn.
+      assert.ok(!says(blow, /maid/i));
+      after(/sorry to see that/);
+      // Nobody is asked for it. Penelope sends for him.
+      const word = lines("word", facts);
+      assert.ok(says(word, /still pray for our king/));
+      assert.ok(says(word, /She wants to see you/));
+      assert.ok(facts.word_sent);
+      after(/at dusk/);
+      const card = recall(facts)("town_card");
+      assert.equal(card.split(" / ").length, 2);
+    }
   console.log("court: two ways in, and either can be finished");
 }
 
@@ -632,11 +631,17 @@ if (!share) {
   for (const face of [0, 1]) {
     const facts = { ...FACTS },
       beach = play("shepherd athena leave_beach", facts, face);
-    assert.ok(!has(beach, /Go first|Tell no one|loves you/), "she gives orders");
+    assert.ok(
+      !has(beach, /Go first|Tell no one|loves you/),
+      "she gives orders",
+    );
     assert.ok(has(beach, /Eumaeus/) && has(beach, /your house/), "both ways");
     const out = play("town_road go_alone", facts);
     assert.ok(facts.early && facts.set_out && !facts.ended);
-    assert.ok(out.every((beat) => beat.kind === "sight"), "nothing stops him");
+    assert.ok(
+      out.every((beat) => beat.kind === "sight"),
+      "nothing stops him",
+    );
     // Back to the farm, and it goes on as if he had never left.
     const back = { ...facts, early: false, set_out: false, turned_back: true };
     assert.equal(recall(back)("journal_place"), "On the hill");
@@ -650,13 +655,17 @@ if (!share) {
       facts,
       face,
     );
-    assert.ok(town.every((beat) => !["Eumaeus", "Telemachus"].includes(beat.who)));
+    assert.ok(
+      town.every((beat) => !["Eumaeus", "Telemachus"].includes(beat.who)),
+    );
     assert.ok(!has(town, /Eumaeus/), "nobody he hasn't met is spoken of");
     assert.ok(facts.away && facts.heard && facts.ended === "missed");
     if (face) {
       // A lord gets a chair and a guard, and Penelope can't send for him.
       assert.deepEqual(
-        town.map((beat) => beat.cue).filter((cue) => /chair|guards|turns/.test(cue)),
+        town
+          .map((beat) => beat.cue)
+          .filter((cue) => /chair|guards|turns/.test(cue)),
         ["chair", "guards", "turns"],
       );
       assert.ok(facts.guarded && !facts.struck && !facts.word_sent);
@@ -723,15 +732,77 @@ if (!share) {
         assert.equal(has(/They’ve sent a ship/), !!from.away);
         assert.equal(has(/gold cup/), !!from.away);
         assert.ok(has(/Eurycleia nursed me/));
-        const ask = recall(facts),
-          card = ask("town_card");
-        assert.equal(card.split(" / ").length, 2);
-        assert.equal(/suitors will have heard/.test(card), !!name);
-        assert.equal(/still at sea/.test(card), !!from.away);
+        const ask = recall(facts);
         assert.equal(ask("journal_book", 5).split(" / ").length, 4);
         assert.ok(ask("journal_line", "queen"));
       }
   console.log("Penelope: four ways to answer her, and she knows him by none");
+}
+
+// The nurse and the scar (issue #138). She always knows him. Who else hears of it
+// depends on what he does then, and on who was left in the hall by the talk before.
+{
+  const LIT = ["dark", "light"],
+    DID = ["held", "hushed", "spoke"];
+  for (const gave of ["cretan", "name"])
+    for (const clasp of ["told", "kept"])
+      for (const lit of LIT)
+        for (const did of DID)
+          for (const away of [true, false]) {
+            const facts = {
+                ...FACTS,
+                gifts_hidden: true,
+                disguised: true,
+                word_sent: true,
+                dusk: true,
+                queen_down: true,
+                met_queen: true,
+                gave,
+                clasp,
+                away,
+              },
+              said = [],
+              picks = [LIT.indexOf(lit), DID.indexOf(did)],
+              scene = perform("nurse", facts);
+            for (let beat; (beat = scene.next());) {
+              said.push(beat);
+              if (beat.answers.length) scene.answer(picks.shift());
+            }
+            const has = (words) => said.some((beat) => words.test(beat.words)),
+              at = (words) => said.findIndex((beat) => words.test(beat.words)),
+              cues = said.map((beat) => beat.cue).filter(Boolean),
+              listening = gave === "cretan" && clasp === "kept";
+            assert.ok(facts.met_nurse);
+            assert.deepEqual([facts.lit, facts.nurse], [lit, did]);
+            // He sees what it could cost before each choice.
+            assert.ok(said[at(/^The scar/)].warns);
+            assert.equal(has(/still has a cup/), listening);
+            assert.equal(cues.includes("turns"), lit === "dark");
+            assert.equal(cues.includes("leaves"), listening && did === "spoke");
+            // Athena turns her mind away only from a man in the dark.
+            assert.equal(
+              has(/why are you crying/i),
+              lit === "light" && did !== "spoke",
+            );
+            assert.equal(
+              has(/There are signs/),
+              did === "spoke",
+              "she doubts it",
+            );
+            assert.equal(has(/When you want their names/), did === "hushed");
+            assert.equal(cues.at(-1), "fetches");
+            const ask = recall(facts),
+              card = ask("town_card");
+            assert.equal(card.split(" / ").length, 2);
+            assert.equal(
+              /suitors will have heard/.test(card),
+              gave === "name" || (listening && did === "spoke"),
+            );
+            assert.equal(/still at sea/.test(card), away);
+            assert.equal(ask("journal_book", 5).split(" / ").length, 4);
+            assert.ok(ask("journal_line", "nurse"));
+          }
+  console.log("the nurse: she knows him, and he decides who else does");
 }
 
 // A box of talk is three lines at most on a phone 390 wide, which is about 116

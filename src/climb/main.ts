@@ -732,7 +732,7 @@ const asking: Record<Asks, () => void> = {
 function goesOn() {
   if (stowed) chest.set(niche.x, 0.1, niche.z - 0.55);
   const atFarm = facts.ended && !facts.set_out;
-  if (!finished && (atFarm || facts.met_queen || facts.guarded)) endAt = t + 2.5;
+  if (!finished && (atFarm || facts.met_nurse || facts.guarded)) endAt = t + 2.5;
   if (facts.word_sent && !facts.dusk) duskAt = t + 2.5;
   // What he had just decided holds, whether or not he would go back to them.
   const scene = ASKS.find((name) => name === journey.cutOff());
@@ -919,7 +919,7 @@ function theEnd() {
   el("ending").textContent = title;
   el("comes").textContent = words;
   el("continued").innerHTML = town
-    ? `<b>To be continued.</b> ${facts.met_queen ? "The nurse, the scar and the bow aren’t" : "A way to Penelope past the guards isn’t"} built on the hill yet. An older game, on a smaller island, goes on to the bow.`
+    ? `<b>To be continued.</b> ${facts.met_nurse ? "The morning and the bow aren’t" : "A way to Penelope past the guards isn’t"} built on the hill yet. An older game, on a smaller island, goes on to the bow.`
     : "<b>Morning.</b> The road to town is open.";
   el("setout").hidden = town;
   el("onward").hidden = !town;
@@ -2207,6 +2207,8 @@ if (checking)
         melantho: { x: hearthside.melantho.x, z: hearthside.melantho.z },
         listens: hearthside.listens(),
         seated: hearthside.seated(),
+        nurse: { x: hearthside.nurse.x, z: hearthside.nurse.z },
+        nurseHere: hearthside.nurseHere(),
       }),
       /** For scripts/same-game, which writes down all that can be seen. */
       world: () => ({ scene, cam, playing: playingName }),

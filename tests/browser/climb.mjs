@@ -1643,7 +1643,8 @@ async function theFrontAndTheMaid() {
 }
 
 /** Waits for Penelope, sits down with her, and gives these answers, up to the
- * last card. Gives all that was said. */
+ * last card. To the nurse too, or he turns from the fire and covers her mouth.
+ * Gives all that was said. */
 async function byTheFire(v, ...answers) {
   await v.until("Penelope", "climb.evening().seated && !climb.beat()", 60);
   await v.seek("Sit with Penelope");
@@ -1655,7 +1656,7 @@ async function byTheFire(v, ...answers) {
       if (b && said.at(-1) !== b.words) said.push(b.words);
       climb.pass(0.5);
       if (b?.kind !== "speech") continue;
-      if (b.answers.length) climb.reply(answers.shift());
+      if (b.answers.length) climb.reply(answers.shift() ?? 0);
       else climb.forward();
     }
     return said;
@@ -1684,13 +1685,56 @@ async function penelopeByTheFire() {
   );
   assert.match(await byTheFire(v, 1, 0), /Then you’ve met him/);
   assert.equal((await evening()).listens, false, "Melantho has gone with it");
-  assert.match(await v.p.textContent("#ending"), /^A name by the fire/);
+  assert.match(await v.p.textContent("#ending"), /^A hand over her mouth/);
   assert.match(await v.p.textContent("#comes"), /suitors will have heard/);
   await v.shown("dusk-3-card");
   // The journal has it, and opening the page again finds the same evening.
   await reload(v);
   assert.ok(await v.p.isVisible("#end"));
   assert.equal((await evening()).listens, false);
+  assert.deepEqual(v.errors, []);
+}
+
+/** Issue #138: the nurse comes to him by herself once Penelope has called her. An
+ * answer holds if the page closes on the next line, and what
+ * she says aloud sends Melantho out. */
+async function theNurseAndTheScar() {
+  const v = await atTable(
+      "nurse",
+      { queen_down: true, gave: "cretan", clasp: "kept", met_queen: true },
+      8.15,
+      -88.5,
+    ),
+    evening = () => v.p.evaluate(() => climb.evening()),
+    asks = "climb.beat()?.answers.length || climb.forward()";
+  assert.equal(await v.p.isHidden("#end"), true);
+  await v.until("the nurse", "climb.beat()?.who === 'Eurycleia'", 20);
+  const { nurse, nurseHere, listens } = await evening();
+  assert.ok(nurseHere && listens);
+  assert.ok(Math.hypot(nurse.x - 8.15, nurse.z + 88.5) < 2, "she is at his feet");
+  await v.until("the first choice", asks, 20);
+  await v.shown("nurse-1-the-basin");
+  await v.p.evaluate(() => climb.reply(0));
+  await v.pass(1);
+  await v.shown("nurse-2-in-the-dark");
+  await reload(v);
+  await v.until("the second choice", asks, 40);
+  assert.equal((await v.facts()).lit, "dark");
+  await v.shown("nurse-3-she-knows");
+  await v.p.evaluate(() => climb.reply(2));
+  await v.until(
+    "the card",
+    "!document.getElementById('end').hidden || (climb.beat()?.kind === 'speech' && climb.forward())",
+    60,
+  );
+  assert.match(await v.p.textContent("#ending"), /^The nurse’s word/);
+  assert.match(await v.p.textContent("#comes"), /suitors will have heard/);
+  const after = await evening();
+  assert.equal(after.listens, false, "Melantho has gone with it");
+  assert.equal(after.nurseHere, false, "she has gone for more water");
+  await reload(v);
+  assert.ok(await v.p.isVisible("#end"));
+  assert.equal((await evening()).nurseHere, false);
   assert.deepEqual(v.errors, []);
 }
 
@@ -2782,6 +2826,7 @@ const SECONDS = {
   cutOffByTheMaid: 22,
   penelopeByTheFire: 24,
   onFromTheMaidsWord: 26,
+  theNurseAndTheScar: 26,
   cutOffInTheChair: 22,
   cutOffOnTheWay: 22,
   cutOffAtTheFarm: 20,
@@ -2824,6 +2869,7 @@ try {
     ownFaceInTheHall,
     penelopeByTheFire,
     onFromTheMaidsWord,
+    theNurseAndTheScar,
     walkingOnWhileTheySpeak,
     goldLeftBehind,
     headsApart,

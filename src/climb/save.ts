@@ -108,10 +108,10 @@ export function openJourney(usual: string, slot: string): Opened {
     });
     // The story used to stop at the bread. Now it goes on from there.
     journey.finished = kept.finished && !!facts.ended;
-    // The road used to end at the town wall, later at Argos, and then at the word
-    // from Penelope. Now it goes on to her fire, so a journey saved at any of those
-    // ends is not over.
-    if (facts.at_town && !facts.met_queen && !facts.guarded)
+    // The road used to end at the town wall, later at Argos, at the word from
+    // Penelope, and then by her fire. Now it goes on to the nurse, so a journey
+    // saved at any of those ends is not over.
+    if (facts.at_town && !facts.met_nurse && !facts.guarded)
       journey.finished = false;
     journey.driven = kept.driven ?? 0;
     journey.at = { x: kept.x, z: kept.z };
