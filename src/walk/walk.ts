@@ -531,13 +531,16 @@ function follow(dt: number) { const by = pos.z < -13.5 && pos.z > -21.4 ? 1 : 0;
 function from(where: Spot, face: number) { Object.assign(pos, where); y = height(where.x, where.z)!; turn = him.root.rotation.y = face; way = []; live(0.001); follow(-1); }
 /** Everybody back to where a visit begins. */
 // Three lines before he wakes, so that someone new knows where they start. As in the game’s intro, each comes as one, moves on by itself and can be tapped on.
-const story = ["After twenty years, Odysseus is home, dressed as a beggar.", "Men feast in his house and court his wife, Penelope.", "Only his son and his old nurse know him. He slept by the door."];
+const home = ["After twenty years, Odysseus is home, dressed as a beggar.", "Men feast in his house and court his wife, Penelope."];
+// The gate is only the way up: nothing happens there that his son or nurse would know of.
+const stories = { morning: [...home, "Only his son and his old nurse know him. He slept by the door."], gate: [...home, "His house is at the top of the hill."] };
+let story = stories.morning;
 const intro = document.getElementById("intro")!; let next = 0, timer = 0;
 function ended_intro() { clearTimeout(timer); intro.hidden = true; document.body.classList.remove("telling"); }
 function tell() { clearTimeout(timer); if (next >= story.length) return ended_intro(); intro.appendChild(document.createElement("p")).textContent = story[next++]; timer = setTimeout(tell, next < story.length ? 2600 : 4500) as unknown as number; }
-function open_intro(on: boolean) { ended_intro(); intro.textContent = ""; next = 0; if (!on || (location.hash === "#check" && !location.search.includes("intro"))) return; intro.hidden = false; document.body.classList.add("telling"); tell(); }
+function open_intro(how: "gate" | "morning") { ended_intro(); intro.textContent = ""; next = 0; story = stories[how]; if ((location.hash === "#check" && !location.search.includes("intro"))) return; intro.hidden = false; document.body.classList.add("telling"); tell(); }
 intro.onclick = tell;
-function begin(how: "gate" | "morning") { open_intro(how === "morning"); lines.length = 0; shown = 0; saying.className = bubble.className = ""; line = { who: "", text: "" }; saying.textContent = bubble.textContent = ""; dawn = -1; tale = ""; told = moved = wall = inside = false; window_ = 0; wine = -1; broad = how === "morning" ? 1 : 0; stain.visible = pool.visible = taunted = caught = false; came = 0; met.clear(); known.clear(); noted.clear(); end.clear(); key = watched = quiet = grazes = false; wash = tears = still_ = stood_ = asked = close = 0; stare = ended = -1; arrived = 0; drawn = -99; tries = 0;
+function begin(how: "gate" | "morning") { open_intro(how); lines.length = 0; shown = 0; saying.className = bubble.className = ""; line = { who: "", text: "" }; saying.textContent = bubble.textContent = ""; dawn = -1; tale = ""; told = moved = wall = inside = false; window_ = 0; wine = -1; broad = how === "morning" ? 1 : 0; stain.visible = pool.visible = taunted = caught = false; came = 0; met.clear(); known.clear(); noted.clear(); end.clear(); key = watched = quiet = grazes = false; wash = tears = still_ = stood_ = asked = close = 0; stare = ended = -1; arrived = 0; drawn = -99; tries = 0;
   const day = how === "morning"; asleep = day; document.body.classList.toggle("asleep", day); hides.visible = day; led = false; document.body.classList.remove("led");
   put(maids[0], 0); put(girl, 1, day ? ages : undefined, day ? { x: 5, z: -46 } : undefined); if (day) girl.holds = "hip"; put(swineherd, day ? 1 : 0, day ? 34 : undefined); put(workers[3], 0); put(workers[4], 0);
   put(rude, day ? 0 : 1); put(crony, day ? 0 : 1); put(son, 0); put(nurse, 0); put(cowman, 0); Object.assign(beast, { x: 5.9, z: -4.6 }); heifer.root.rotation.y = -0.5; heifer.root.position.y = 0; queen.root.position.x = -8.3;
