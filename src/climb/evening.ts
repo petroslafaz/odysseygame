@@ -104,7 +104,8 @@ export function daylight(sun: T.DirectionalLight) {
     rested = 0;
   /** Says whether the shadows have moved enough to be drawn again. */
   return (dt: number, high: number, night = 0, morning = false) => {
-    n += (night - n) * (1 - Math.exp(-dt * 0.8));
+    // A page opened at night is dark from the start.
+    n = k < 0 ? night : n + (night - n) * (1 - Math.exp(-dt * 0.8));
     const turned = morning !== risen;
     risen = morning;
     dusk.value = n;

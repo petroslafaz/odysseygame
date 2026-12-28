@@ -684,6 +684,56 @@ if (!share) {
   console.log("farm or town: either way can be walked, and town costs him");
 }
 
+// Penelope by the fire (issue #136). She doubts his name whatever he knows, and
+// Melantho carries it off. The clasp wins a stranger her trust, and her plan.
+{
+  for (const name of [0, 1])
+    for (const clasp of [0, 1])
+      for (const from of [{}, { away: true, gifts_hidden: false }]) {
+        const facts = {
+            ...FACTS,
+            gifts_hidden: true,
+            disguised: true,
+            word_sent: true,
+            dusk: true,
+            ...from,
+          },
+          said = [],
+          picks = [name, clasp];
+        for (const part of ["dusk", "queen"]) {
+          const scene = perform(part, facts);
+          for (let beat; (beat = scene.next());) {
+            said.push(beat);
+            if (beat.answers.length) scene.answer(picks.shift());
+          }
+        }
+        const has = (words) => said.some((beat) => words.test(beat.words)),
+          cues = said.map((beat) => beat.cue).filter(Boolean),
+          at = (words) => said.findIndex((beat) => words.test(beat.words));
+        assert.ok(facts.met_queen);
+        assert.equal(facts.gave, ["cretan", "name"][name]);
+        assert.equal(facts.clasp, ["told", "kept"][clasp]);
+        // What it would cost is seen before he is asked.
+        assert.ok(said[at(/has stopped clearing/)].warns);
+        assert.ok(at(/has stopped clearing/) < at(/who you are/));
+        // Melantho goes with his name, or is sent out so that he can be trusted.
+        assert.equal(cues.includes("leaves"), !!name || !clasp);
+        assert.equal(cues.includes("weeps"), !clasp);
+        assert.equal(has(/his bow/), !name && !clasp, "her plan");
+        assert.equal(has(/They’ve sent a ship/), !!from.away);
+        assert.equal(has(/gold cup/), !!from.away);
+        assert.ok(has(/Eurycleia nursed me/));
+        const ask = recall(facts),
+          card = ask("town_card");
+        assert.equal(card.split(" / ").length, 2);
+        assert.equal(/suitors will have heard/.test(card), !!name);
+        assert.equal(/still at sea/.test(card), !!from.away);
+        assert.equal(ask("journal_book", 5).split(" / ").length, 4);
+        assert.ok(ask("journal_line", "queen"));
+      }
+  console.log("Penelope: four ways to answer her, and she knows him by none");
+}
+
 // A box of talk is three lines at most on a phone 390 wide, which is about 116
 // letters. Petros found four too long.
 {

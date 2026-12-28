@@ -122,5 +122,17 @@ export function diamonds(
         (m) =>
           m.on && Math.hypot(m.at.x - x, m.at.y - TALL / 2 - y) < 26,
       )?.who,
+    /** Whose body it has come down on, from the feet up, of those with a diamond. */
+    touched: (x: number, y: number, feet: (at: Vector3) => Point) =>
+      all.find((m) => {
+        if (!m.on) return false;
+        const foot = feet(m.who.at),
+          up = { x: m.at.x - foot.x, y: m.at.y - foot.y },
+          along =
+            ((x - foot.x) * up.x + (y - foot.y) * up.y) /
+            (up.x ** 2 + up.y ** 2 || 1),
+          by = Math.min(1, Math.max(0, along));
+        return Math.hypot(foot.x + up.x * by - x, foot.y + up.y * by - y) < 22;
+      })?.who,
   };
 }

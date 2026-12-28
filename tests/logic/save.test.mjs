@@ -130,8 +130,19 @@ const checks = {
     );
     assert.equal(
       over({ ended: "secret", at_town: true, word_sent: true }),
-      true,
+      false,
       "the maid",
+    );
+    assert.equal(
+      over({
+        ended: "secret",
+        at_town: true,
+        word_sent: true,
+        dusk: true,
+        met_queen: true,
+      }),
+      true,
+      "Penelope",
     );
     assert.equal(
       over({ ended: "missed", at_town: true, guarded: true }),

@@ -82,6 +82,8 @@ import { followHim } from "./seen";
 import { doorway, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
 import { trusted } from "./court";
+import { fireside, waitsAt } from "./fireside";
+import { penelopeStory } from "./scenes/penelope";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
@@ -179,7 +181,7 @@ function save() {
   oneOff.push("journey saved");
   journey.save();
 }
-set.court.keepDoor(!trusted(facts));
+set.court.keepDoor(!trusted(facts) && !facts.dusk);
 Object.assign(pos, free(pos));
 pos.y = ground(pos.x, pos.z);
 // Whoever sets out from the farm has Eumaeus beside him, wherever he is kept.
@@ -212,7 +214,7 @@ function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
   for (const words of again) {
     let asks = playing.next();
     while (asks && !asks.answers.length) {
-      palace.cue(asks.cue);
+      if (!palace.cue(asks.cue)) night.cue(asks.cue);
       asks = playing.next();
     }
     const i = asks?.answers.indexOf(words) ?? -1;
@@ -240,6 +242,7 @@ function forward() {
   saidAt = t;
   if (playingName === "hall") palace.toldOne();
   if (palace.cue(beat?.cue ?? "")) stop();
+  else if (night.cue(beat?.cue ?? "")) stop();
   else if (beat?.cue === "stagger") staggered = t;
   else if (beat?.cue) argosDid = beat.cue;
   if (!beat) {
@@ -484,7 +487,9 @@ function sleeps() {
 }
 /** 0 by day, 1 in the middle of the night. */
 const hour = () =>
-  evening
+  facts.dusk
+    ? 0.8
+    : evening
     ? 0.45
     : leg >= 0
       ? // The day comes up while the ship comes in.
@@ -631,11 +636,37 @@ const palace = courtStory(
       paint();
     },
     end: (after) => (endAt = t + after),
+    nightfall: (after) => (duskAt = t + after),
     ending: () => !!endAt,
   },
   opened.hallLeft,
 );
-goals.push(...palace.goals);
+// ───────── The evening after it: what happens there is in scenes/penelope.ts
+const hearthside = fireside(),
+  night = penelopeStory({
+    facts,
+    him: pos,
+    house: hearthside,
+    begin,
+    playing: () => playingName,
+    end: (after) => (endAt = t + after),
+    ending: () => !!endAt,
+  });
+/** Where he sits in the house, if he is sitting. */
+const seatInside = () => palace.seat() ?? night.seat();
+goals.push(...palace.goals, ...night.goals);
+/** The men have gone home, and he waits where the fire is. */
+function nightFalls() {
+  stop();
+  facts.dusk = true;
+  set.court.keepDoor(false);
+  pos.set(waitsAt.x, ground(waitsAt.x, waitsAt.z), waitsAt.z);
+  turn = Math.PI;
+  journey.remember("dusk", pos);
+  save();
+  // It is dark before he can see it, so nothing fades while he looks.
+  turned = day(9, pos.y, hour(), morning) || turned;
+}
 // He closed the page somewhere in between.
 if (facts.slept && !facts.son) {
   asleepAt = 0.01;
@@ -693,6 +724,7 @@ const asking: Record<Asks, () => void> = {
   melanthius: () =>
     begin("melanthius", outskirts.herder, () => outskirts.leads()),
   ...palace.asking,
+  ...night.asking,
 };
 /** What was about to follow when the page was closed: the last card, Eumaeus at
  * the gate, the night, his son leaving, his first
@@ -700,7 +732,8 @@ const asking: Record<Asks, () => void> = {
 function goesOn() {
   if (stowed) chest.set(niche.x, 0.1, niche.z - 0.55);
   const atFarm = facts.ended && !facts.set_out;
-  if (!finished && (atFarm || facts.word_sent || facts.guarded)) endAt = t + 2.5;
+  if (!finished && (atFarm || facts.met_queen || facts.guarded)) endAt = t + 2.5;
+  if (facts.word_sent && !facts.dusk) duskAt = t + 2.5;
   // What he had just decided holds, whether or not he would go back to them.
   const scene = ASKS.find((name) => name === journey.cutOff());
   if (scene) return asking[scene]();
@@ -798,14 +831,7 @@ function tap(x: number, y: number) {
   // A finger on someone's diamond means him, not the ground behind his head.
   const marked = news.under(x, y);
   if (marked) {
-    approach(
-      goals.find((g) => g.at === marked.at && g.open()) ?? {
-        at: marked.stand ?? marked.at,
-        reach: marked.reach ?? 1.9,
-        // What he has to say begins by itself, once he is near.
-        begin: () => {},
-      },
-    );
+    goToHear(marked);
     return;
   }
   const reach = Math.max(34, innerWidth * 0.08);
@@ -814,7 +840,10 @@ function tap(x: number, y: number) {
     const s = screen(g.at, g.at === chest ? 0.4 : 1);
     return Math.hypot(s.x - x, (s.y - y) * 0.7) < reach;
   });
+  // His body means the same: some are heard from a place that is not beside them.
+  const touched = goal ? undefined : news.touched(x, y, screen);
   if (goal) approach(goal);
+  else if (touched) goToHear(touched);
   else {
     heading = undefined;
     const to = camera.under(x, y);
@@ -825,6 +854,17 @@ function tap(x: number, y: number) {
         : to,
     );
   }
+}
+/** Goes to where someone with something new to say is heard. */
+function goToHear(who: Speaker) {
+  approach(
+    goals.find((g) => g.at === who.at && g.open()) ?? {
+      at: who.stand ?? who.at,
+      reach: who.reach ?? 1.9,
+      // What he has to say begins by itself, once he is near.
+      begin: () => {},
+    },
+  );
 }
 function approach(goal: Bound) {
   if (far(pos, goal.at) < goal.reach) {
@@ -879,7 +919,7 @@ function theEnd() {
   el("ending").textContent = title;
   el("comes").textContent = words;
   el("continued").innerHTML = town
-    ? "<b>To be continued.</b> Penelope, the night and the bow aren’t built on the hill yet. An older game, on a smaller island, goes on to the bow."
+    ? `<b>To be continued.</b> ${facts.met_queen ? "The nurse, the scar and the bow aren’t" : "A way to Penelope past the guards isn’t"} built on the hill yet. An older game, on a smaller island, goes on to the bow.`
     : "<b>Morning.</b> The road to town is open.";
   el("setout").hidden = town;
   el("onward").hidden = !town;
@@ -925,7 +965,7 @@ function walk(dt: number) {
     heading = undefined;
     return 0;
   }
-  if (talking() || seated || palace.inChair() || hugging || leg >= 0) return 0;
+  if (talking() || seated || seatInside() || hugging || leg >= 0) return 0;
   let x = 0,
     z = 0;
   for (const key of keys) {
@@ -1007,6 +1047,7 @@ let shouted = -1000;
 let vanishing = 0,
   dogsAt = 0,
   endAt = 0,
+  duskAt = 0,
   // When Melanthius's boot landed.
   staggered = -9;
 
@@ -1106,6 +1147,10 @@ function notice() {
     save();
     theEnd();
   }
+  if (duskAt && t > duskAt) {
+    duskAt = 0;
+    cut(nightFalls);
+  }
   if (!playing && !facts.saw_cave && inCave() && still > 0.9) begin("cave");
   rest();
   // Athena comes to the gate when nobody else is left to see her.
@@ -1125,7 +1170,8 @@ function notice() {
   // Words in the air don't hold him up in the town. The next person speaks over them.
   const wordsDone = !playing || (!talking() && t - saidAt > 1.2);
   if (facts.set_out && wordsDone && !endAt) {
-    if (!facts.met_goatherd && outskirts.near(pos)) {
+    if (facts.dusk) night.happens();
+    else if (!facts.met_goatherd && outskirts.near(pos)) {
       stop();
       asking.melanthius();
     } else if (
@@ -1306,7 +1352,9 @@ function others(dt: number) {
     sent: prince.eumaeus(coming),
   });
   work.farmhand(moment(farmhandGoal));
-  if (facts.set_out && !facts.early) escort(dt, speaker === "Eumaeus");
+  // He is back with his pigs by nightfall, as in Homer.
+  if (facts.dusk) swineherd.root.visible = false;
+  else if (facts.set_out && !facts.early) escort(dt, speaker === "Eumaeus");
   else if (facts.welcomed && playingName !== "gate")
     prince.left = work.eumaeus(moment(eumaeusGoal)) || prince.left;
   else comesOut(dt, speaker === "Eumaeus");
@@ -1329,6 +1377,7 @@ function others(dt: number) {
     maidComes: palace.maidComes(),
     sitting: palace.inChair(),
   });
+  hearthside.update(t, dt, pos, night.evening(speaker));
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = new T.Vector3(pos.x - yard.x, top, pos.z - yard.z);
   const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
@@ -1413,7 +1462,7 @@ function odysseus(dt: number, gone: number) {
     Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 14));
   const speaks = beat?.kind === "speech" && beat.who === "Odysseus",
     lying = asleepAt ? true : playingName === "night" && beat?.kind === "sight",
-    crouch = (playingName === "gate" && !facts.called) || (seated && !lying) || palace.inChair();
+    crouch = (playingName === "gate" && !facts.called) || (seated && !lying) || !!seatInside();
   cover.visible = lying;
   if (lying) {
     const a = own.root.rotation.y;
@@ -1435,7 +1484,7 @@ function odysseus(dt: number, gone: number) {
     body.root.rotation.y = own.root.rotation.y;
     body.pose(t, gone, dt, speaks, false, crouch, hugging);
     lay(body, lying);
-    if (palace.inChair()) body.root.position.y += 0.34;
+    if (seatInside()) body.root.position.y += 0.34;
     body.root.rotation.order = "YXZ";
     body.root.rotation.z = 0.22 * lurch;
     body.root.rotation.x += 0.1 * lurch;
@@ -1473,7 +1522,7 @@ function resize() {
 addEventListener("resize", resize);
 /** What is to be seen in what he is living through now. */
 function shots() {
-  const list = palace.shots();
+  const list = [...palace.shots(), ...night.shots()];
   // Two men asleep, one of them outside.
   if (asleepAt || playingName === "night")
     list.push({
@@ -1528,7 +1577,7 @@ const follow = (dt: number, snap = false) =>
       him: pos,
       still,
       talking: talking(),
-      partner: talking() ? partner : undefined,
+      partner: talking() || night.close() ? partner : undefined,
       shots: shots(),
       away: atTheShip(),
     },
@@ -1638,6 +1687,7 @@ const inTown = () => facts.set_out,
       { id: "baker", at: set.upper.baker, here: inTown, says: "Baker" },
       { id: "lad", at: set.upper.boy, here: inTown, up: 2.1 },
       ...palace.people,
+      ...night.people,
     ],
     (who) => recall(facts)("name_of", who),
     screen,
@@ -1653,6 +1703,7 @@ const unheard: Speaker[] = [
       news: () => facts.revealed && !facts.advised && !facts.climbed,
     },
     ...palace.unheard,
+    ...night.unheard,
   ],
   news = diamonds(unheard, ({ at, head }) =>
     head ? screen(head.getWorldPosition(spot), 0.8) : screen(at, 2.75),
@@ -1683,7 +1734,7 @@ function nameThem() {
     place: el("place").textContent ?? "",
     line: beat?.words ?? "",
     speaker: beat && beat.kind !== "sight" ? beat.who : "",
-    quiet: talking(),
+    quiet: talking() || night.close(),
     // Nothing is written over the ship, the dark, his sleep, an embrace, the
     // hound, the stool or the last card.
     hushed,
@@ -1700,7 +1751,7 @@ function nameThem() {
   news.update({
     dt,
     him: pos,
-    calm: !hushed && !talking() && !palace.heardOut(),
+    calm: !hushed && !talking() && !palace.heardOut() && !night.heardOut(),
     floor,
     bubble,
     named: names.top,
@@ -1723,6 +1774,7 @@ function labels() {
   if (beat?.kind === "aside") {
     // In the house, over whoever is speaking, as his name is.
     const who =
+      night.speaks(beat.who) ??
       palace.speaks(beat.who) ??
       {
         Athena: goddess.root.position,
@@ -1909,12 +1961,12 @@ function live(passed: number) {
     pos.z += (seat.z - pos.z) * Math.min(1, dt * 5);
     turn = Math.atan2(hearth.x - pos.x, hearth.z - pos.z);
   }
-  if (palace.inChair()) {
-    const c = set.court;
+  const sits = seatInside();
+  if (sits) {
     path = [];
-    pos.x += (c.chair.x - pos.x) * Math.min(1, dt * 5);
-    pos.z += (c.chair.z - pos.z) * Math.min(1, dt * 5);
-    turn = Math.atan2(c.chief.x - pos.x, c.chief.z - pos.z);
+    pos.x += (sits.at.x - pos.x) * Math.min(1, dt * 5);
+    pos.z += (sits.at.z - pos.z) * Math.min(1, dt * 5);
+    turn = Math.atan2(sits.face.x - pos.x, sits.face.z - pos.z);
   }
   if (playing && !talking()) {
     // Walking on lets go of a thought. Overheard words carry on.
@@ -2147,6 +2199,14 @@ if (checking)
           at: screen(set.court.pourer, 2.35).x,
           y: screen(set.court.pourer, 2.35).y,
         },
+      }),
+      evening: () => ({
+        queen: { x: hearthside.queen.x, z: hearthside.queen.z },
+        /** The middle of her, on the page. */
+        her: screen(hearthside.queen, 0.9),
+        melantho: { x: hearthside.melantho.x, z: hearthside.melantho.z },
+        listens: hearthside.listens(),
+        seated: hearthside.seated(),
       }),
       /** For scripts/same-game, which writes down all that can be seen. */
       world: () => ({ scene, cam, playing: playingName }),
