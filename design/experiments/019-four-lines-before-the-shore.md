@@ -12,7 +12,7 @@ If a new journey opens with a few short lines that say who Odysseus is and what 
 
 > Twenty years away from home. Most think Odysseus is dead.
 >
-> 108 men feast in his palace. Each wants his wife, Penelope.
+> 108 men court his wife, Penelope. They want his son Telemachus dead.
 >
 > He wakes on a shore he doesn’t recognise.
 
@@ -22,15 +22,16 @@ The lines appear under the gold sun of the loading screen, each rising out of th
 
 | Beat | Label |
 | --- | --- |
-| The years, the belief that he is dead, the suitors in his hall | *Homer*, Od. 1 |
+| The years, the belief that he is dead, the suitors who court his wife | *Homer*, Od. 1 |
+| The suitors’ plan to kill Telemachus | *Homer*, Od. 4 and 16 |
 | Waking on a shore he doesn’t know | *Homer*, Od. 13 |
 | A storyteller saying it before he wakes | *Invented* |
 
-**Who knows what.** The player knows about the suitors before Odysseus does. That is dramatic irony, as in the poem, which shows the suitors long before he lands. He still hears it from Athena.
+**Who knows what.** The player knows about the suitors, and the danger to his son, before Odysseus does. That is dramatic irony, as in the poem, which shows the suitors long before he lands. He still hears of the suitors from Athena, and of the plan against his son later, from the people he meets.
 
 ## What it must not say
 
-That the shore is Ithaca, that the shepherd is Athena, that Telemachus is in danger, or what to do next.
+That the shore is Ithaca, that the shepherd is Athena, how they mean to kill Telemachus, or what to do next.
 
 ## When it plays
 
@@ -42,6 +43,8 @@ On a journey with nothing kept, and on *Start again from the shore*. Not on a ke
 ## Decided on the way
 
 - **Three lines, not four** (Petros, 27 December, #117). Playtesters said the game has a lot of text. The 108 are Homer’s count of the suitors (Od. 16).
+- **Telemachus is named, and in danger** (Petros, 28 December, #145). It was held back before. The feast made room for it, since the hall shows that later, and the verse stays at two lines.
+- **“Court”, not “want”** (Petros, 28 December). “Want his wife” left him asking what they want with her.
 - **“He” to the end** (Petros, 26 December). An earlier last line said “You wake on a shore you don’t recognise.” The first person to read it who was not making the game found the turn jarring.
 - **Whole lines, not word by word** (Petros, 27 December, choosing from four versions). Word by word felt mechanical here. The dialogue keeps it.
 - **1.5 seconds between lines** (Petros, 27 December). Word by word, almost three seconds and then one felt slow, and 0.4 was tried. Whole lines need more room, so he went up through 0.9 and 1.2 to 1.5.

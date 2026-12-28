@@ -107,7 +107,8 @@ for (const hide of [true, false])
   const all = lines.join(" ");
   assert.match(all, /Odysseus/);
   assert.match(all, /Penelope/);
-  assert.doesNotMatch(all, /Ithaca|Athena|Telemachus|\b[Yy]ou/);
+  assert.match(all, /Telemachus/);
+  assert.doesNotMatch(all, /Ithaca|Athena|\b[Yy]ou/);
 }
 console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
 
