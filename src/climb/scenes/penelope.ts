@@ -83,6 +83,7 @@ export function penelopeStory(stage: Stage) {
   house.already(evening(""));
 
   return {
+    now: () => facts.dusk,
     asking,
     evening,
     /** A line is said. True if the house does something at this cue. */
