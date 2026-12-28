@@ -293,8 +293,9 @@ async function byRoad() {
   await v.pass(1.5);
   assert.match((await v.beat()).words, /^You’ve come a long way, old man/);
   await v.capture("3b-well");
-  // Halfway up, the page is closed and opened again.
-  await v.pass(4);
+  // Halfway up, the page is closed and opened again. She has finished: closed
+  // while she speaks, she would say it again (issue #124).
+  await v.until("the end of her words", "!climb.beat()", 10);
   const left = await v.at();
   await v.open();
   const back = await v.at();
