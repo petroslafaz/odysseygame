@@ -9,7 +9,11 @@
 button{pointer-events:auto;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#12303f;color:#ffe9b0;font:inherit;font-size:14px;white-space:nowrap}
 button:focus-visible{outline:3px solid #ffe9b0}
 #hint{margin-top:4px;color:#fff7df;text-shadow:0 1px 5px #1c1410,0 0 2px #1c1410;pointer-events:none;transition:opacity .8s}
-#say{margin:0 auto 10px;padding:0 18px;max-width:440px;min-height:2.7em;display:flow-root;color:#fff7df;font-size:18px;line-height:1.35;white-space:pre-line;text-wrap:balance;text-shadow:0 1px 6px #1c1410,0 0 3px #1c1410;opacity:0;transition:opacity .45s}#say.on{opacity:1}#say b{color:#ffe0a0}#say.thought{font-style:italic}#tap{display:none;margin:0 0 10px;color:#fff7df;font-size:19px;text-shadow:0 1px 5px #1c1410,0 0 2px #1c1410}.asleep #tap{display:block}.asleep #hint,.asleep #place,.asleep #say{display:none}
+#say{margin:0 auto 10px;width:fit-content;max-width:min(92vw,440px);padding:8px 14px;border-radius:14px;background:#14100dd9;color:#fff7df;font-size:18px;font-style:italic;line-height:1.35;white-space:pre-line;text-wrap:balance;opacity:0;transition:opacity .35s}#say.on{opacity:1}
+#bubble,.plate{position:fixed;left:0;top:0;pointer-events:none;opacity:0;text-align:center}#bubble.on,.plate.on{opacity:1}
+#bubble{z-index:2;width:max-content;max-width:min(76vw,280px);padding:8px 12px;border-radius:14px;background:#fff8e6;color:#2a1a10;font-size:17px;line-height:1.3;box-shadow:0 2px 10px #0006;text-wrap:balance;transition:opacity .25s}#bubble b{display:block;font-size:13px;color:#8a3416}
+.plate{z-index:1;padding:2px 8px 3px;border-radius:8px;background:#14100dcc;color:#ffe9b0;font-size:13px;line-height:1.2;white-space:nowrap}.plate small{display:block;font-size:11px;color:#fff7df}
+#tap{display:none;margin:0 0 10px;color:#fff7df;font-size:19px;text-shadow:0 1px 5px #1c1410,0 0 2px #1c1410}.asleep #tap{display:block}.asleep #hint,.asleep #place,.asleep #say{display:none}
 .led #hint{opacity:0}#wait{position:fixed;inset:0;display:grid;place-items:center;color:#3c2a1c}.ready #wait{display:none}
 @media(prefers-reduced-motion:reduce){#hint{transition:none}}
 </style></head><body>
