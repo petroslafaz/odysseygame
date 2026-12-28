@@ -75,7 +75,7 @@ import { flock } from "./wayside";
 import { saveSlot } from "./from";
 import { introduce, introduced, told } from "./intro";
 import { nameplates } from "./names";
-import { diamonds, type Speaker } from "./marks";
+import { diamonds, wordsOver, type Speaker } from "./marks";
 import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
@@ -375,6 +375,11 @@ type Goal = {
   at: T.Vector3;
   reach: number;
   label: string;
+  /** How far the words stand over the foot of the thing itself, or over the
+   * middle of a head (issue #141). */
+  over: number;
+  /** Whom they stand on, where he goes to a place beside someone. */
+  on?: Pick<Speaker, "at" | "head">;
   open: () => boolean;
   begin: () => void;
 };
@@ -386,6 +391,7 @@ const goals: Goal[] = [
     at: shepherd.root.position,
     reach: 1.75,
     label: "Speak to the shepherd",
+    over: 2.55,
     open: () => !facts.revealed,
     begin: () => begin("shepherd", shepherd.root.position),
   },
@@ -393,6 +399,7 @@ const goals: Goal[] = [
     at: goddess.root.position,
     reach: 1.75,
     label: "Speak to Athena",
+    over: 2.55,
     open: () => facts.revealed && !facts.advised && !facts.climbed,
     begin: () => asking.athena(),
   },
@@ -400,6 +407,7 @@ const goals: Goal[] = [
     at: chest,
     reach: 1.5,
     label: "Take up the gifts",
+    over: 1.15,
     open: () =>
       facts.revealed &&
       !facts.gifts_hidden &&
@@ -427,6 +435,7 @@ const argosGoal: Goal = {
   at: argosSpot,
   reach: 2.4,
   label: "Look at the old hound",
+  over: 1.15,
   open: () => facts.at_town && !facts.at_palace && !talking(),
   begin: lookAtArgos,
 };
@@ -434,6 +443,7 @@ const herdsmanGoal: Goal = {
   at: herdsman.root.position,
   reach: 2,
   label: "Speak to the herdsman",
+  over: 2.55,
   open: () => facts.climbed && !facts.met_herdsman && herdsman.root.visible,
   begin: () => begin("herdsman", herdsman.root.position),
 };
@@ -448,6 +458,7 @@ const eumaeusGoal: Goal = {
     at: swineherd.root.position,
     reach: 1.9,
     label: "Speak to Eumaeus",
+    over: 2.55,
     open: () =>
       awhile() &&
       playingName !== "farmer" &&
@@ -460,6 +471,7 @@ const eumaeusGoal: Goal = {
   farmhandGoal: Goal = {
     at: work.lad,
     reach: 1.9,
+    over: 2.55,
     get label() {
       return facts.word === "overheard"
         ? "Stop the farmhand"
@@ -475,6 +487,7 @@ goals.push(herdsmanGoal, eumaeusGoal, farmhandGoal, {
   at: new T.Vector3(seat.x, farm.y, seat.z),
   reach: 1.1,
   label: "Sit by the fire",
+  over: 1.15,
   open: awhile,
   begin: () => asking.fire(),
 });
@@ -593,6 +606,7 @@ const joinGoal: Goal = {
     at: new T.Vector3(seat.x, farm.y, seat.z),
     reach: 1.1,
     label: "Sit down with them",
+    over: 1.15,
     open: () => facts.son === "greeted" && !seated,
     begin: () => asking.message(),
   },
@@ -600,6 +614,7 @@ const joinGoal: Goal = {
     at: goddess.root.position,
     reach: 1.75,
     label: "Speak to Athena",
+    over: 2.55,
     open: () => visiting && facts.son === "alone" && playingName !== "visit",
     begin: () => asking.visit(),
   },
@@ -607,6 +622,7 @@ const joinGoal: Goal = {
     at: prince.at,
     reach: 1.9,
     label: "Speak to Telemachus",
+    over: 2.55,
     open: () => facts.son === "chosen" && !hugging && playingName !== "reveal",
     begin: () =>
       begin("reveal", prince.at, () => {
@@ -828,6 +844,10 @@ canvas.addEventListener(
   { passive: false },
 );
 function tap(x: number, y: number) {
+  if (offer?.touched(x, y)) {
+    el("action").click();
+    return;
+  }
   // A finger on someone's diamond means him, not the ground behind his head.
   const marked = news.under(x, y);
   if (marked) {
@@ -878,8 +898,17 @@ el("action").onclick = () => {
   const goal = beside();
   if (goal && !talking()) goal.begin();
 };
-const beside = () =>
-  goals.find((g) => g.open() && far(pos, g.at) < g.reach + 0.75);
+/** The nearest of what he can do from here, since the words stand on it. */
+const beside = () => {
+  let found: Goal | undefined;
+  for (const g of goals)
+    if (
+      g.open() &&
+      far(pos, g.at) < Math.min(g.reach + 0.75, found ? far(pos, found.at) : Infinity)
+    )
+      found = g;
+  return found;
+};
 const arrows: Record<string, [number, number]> = {
   w: [0, -1],
   arrowup: [0, -1],
@@ -1708,6 +1737,34 @@ const unheard: Speaker[] = [
   news = diamonds(unheard, ({ at, head }) =>
     head ? screen(head.getWorldPosition(spot), 0.8) : screen(at, 2.75),
   );
+/** The words over what he stands beside. */
+const words = wordsOver(el("action"));
+let offer: ReturnType<typeof words> | undefined;
+function offered(goal: Goal | undefined) {
+  const action = el("action");
+  action.hidden = !goal;
+  if (goal && action.textContent !== goal.label)
+    action.textContent = goal.label;
+  const head = screen(pos, 1.9),
+    feet = screen(pos);
+  const { at, head: hers }: Pick<Speaker, "at" | "head"> = goal?.on ?? goal ?? { at: pos };
+  offer = words(
+    !goal
+      ? undefined
+      : {
+          at,
+          top: hers
+            ? screen(hers.getWorldPosition(spot), goal.over)
+            : screen(at, goal.over),
+          foot: screen(at),
+          clear: [
+            { left: head.x - 14, right: head.x + 14, top: head.y, bottom: feet.y },
+            ...(beat?.kind === "aside" && spoken ? [spoken] : []),
+          ],
+          faces: names.faces(at),
+        },
+  );
+}
 /** Where the speech bubble is now. */
 let spoken: { left: number; top: number; right: number; bottom: number },
   namedAt = 0;
@@ -1746,7 +1803,8 @@ function nameThem() {
       bottom: feet.y,
     },
     floor,
-    marks: news.boxes(),
+    marks: offer ? [...news.boxes(), offer] : news.boxes(),
+    offered: offer?.at,
   });
   news.update({
     dt,
@@ -1755,6 +1813,7 @@ function nameThem() {
     floor,
     bubble,
     named: names.top,
+    offer,
   });
 }
 let taught = facts.revealed;
@@ -1764,11 +1823,8 @@ function labels() {
   // The button shows what he hears, not what was asked for.
   const on = String(sound.sounding());
   if (el("audio").ariaPressed !== on) el("audio").ariaPressed = on;
-  const action = el("action"),
-    close = talking() || heading || dogsAt || seated ? undefined : beside();
-  action.hidden = !close;
-  if (close && action.textContent !== close.label)
-    action.textContent = close.label;
+  const close =
+    talking() || heading || dogsAt || seated ? undefined : beside();
   taught ||= strides > 2.5;
   el("hint").classList.toggle("on", !taught && !close && t > 0.8);
   if (beat?.kind === "aside") {
@@ -1808,6 +1864,7 @@ function labels() {
     el("aside").style.transform =
       `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
   }
+  offered(close);
   nameThem();
   const veil = el("mist");
   veil.hidden = mist < 0.01;
@@ -2214,6 +2271,16 @@ if (checking)
       world: () => ({ scene, cam, playing: playingName }),
       names: () => names.shown(),
       diamonds: () => news.boxes(),
+      /** All that he could go up to now. */
+      offers: () =>
+        goals
+          .filter((g) => g.open())
+          .map(({ label, reach, at: { x, z } }) => ({ label, reach, x, z })),
+      beach: () => ({
+        shepherd: { x: shepherd.root.position.x, z: shepherd.root.position.z },
+        athena: { x: goddess.root.position.x, z: goddess.root.position.z },
+        chest: { ...chestAt },
+      }),
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),
       draw: (now = performance.now()) => frame(now),
