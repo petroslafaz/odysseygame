@@ -6,3 +6,5 @@ dist-map/
 .env*
 *.log
 site/
+# Compiled from the .ink files by npm run ink
+narrative/*.json
