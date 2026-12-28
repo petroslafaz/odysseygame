@@ -5,6 +5,7 @@
 import {
   FACTS,
   looksOld,
+  nameOut,
   perform,
   recall,
   type Facts,
@@ -427,25 +428,45 @@ export const SCENES: Record<string, Scene> = {
     },
   ],
   waking: [9, 0, M, "Thunder from a clear sky"],
-  broom: [9, 1, L, "The nurse with a broom"],
-  bowcase: [9, 1, R, "The bow goes by"],
-  pigs: [9, 2, L, "Eumaeus brings three pigs"],
-  late: [9, 2, R, "Your son comes home"],
+  broom: [
+    9,
+    1,
+    L,
+    "The nurse with a broom",
+    stop("Go to her, and ask about the key"),
+  ],
+  mill: [9, 1, R, "The last woman at the mill", stop("Pass near her")],
+  pigs: [
+    9,
+    2,
+    L,
+    "Eumaeus and three pigs",
+    {
+      nothing: ["Nothing", "Say nothing about the king"],
+      ask: ["Who is that man?", "Ask who the man with the heifer is"],
+      scar: ["The scar", "Show him the scar"],
+      pass: ["Not visited", "Walk past"],
+    },
+  ],
   cowherd: [
     9,
-    3,
-    M,
+    2,
+    R,
     "Philoetius, your cowherd",
     {
       swear: [
-        "The king will come today",
-        "Swear the king will come home today",
+        "An oath, overheard",
+        "Swear by the altar that his king will come home",
       ],
-      scar: ["The scar", "Tell him, and show the scar"],
-      nothing: ["Nothing", "Say nothing about the king"],
+      gate: ["An oath at the gate", "Walk him to the gate, and swear it there"],
+      scar: ["The scar", "Walk him to the gate, and show the scar"],
+      nothing: ["Nothing", "Thank him, and say no more"],
+      pass: ["Not visited", "Walk past"],
     },
   ],
-  men: [9, 4, M, "The suitors come back"],
+  late: [9, 3, R, "Your son comes home"],
+  door: [9, 3, L, "At the hall door"],
+  men: [9, 4, M, "You sit down, and the men come in"],
   end: [9, 5, M, "What comes next"],
 };
 export const LINES =
@@ -453,7 +474,7 @@ export const LINES =
 goat_boy-headland headland-ledge ledge-dogs well-spring spring-herdsman herdsman-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
 farmhand-again fire-evening again-evening evening-night night-voyage voyage-passing voyage-footsteps passing-footsteps footsteps-message message-visit visit-leaves visit-reveal
 reveal-homeward leaves-ended homeward-ended ended-setout setout-melanthius alone-melanthius melanthius-edge edge-weaver edge-baker weaver-lad baker-upper lad-argos upper-argos
-argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-chair footstool-word word-dusk dusk-queen queen-nurse nurse-waking waking-broom waking-bowcase broom-pigs bowcase-pigs pigs-late pigs-cowherd late-cowherd cowherd-men men-end chair-end`
+argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-chair footstool-word word-dusk dusk-queen queen-nurse nurse-waking waking-broom waking-mill broom-pigs mill-cowherd pigs-door cowherd-late cowherd-door late-door door-men men-end chair-end`
     .split(/\s+/)
     .map((e) => e.split("-"));
 export const LANE = ["fork", "evening", "footsteps"]; // these can leave for town alone
@@ -484,6 +505,7 @@ export const HOMER: Choices = {
   word: "maid",
   queen: "clasp",
   nurse: "hold",
+  pigs: "nothing",
   cowherd: "swear",
 };
 for (const [id, n] of Object.entries(SCENES))
@@ -774,17 +796,41 @@ export function walk(ch: Choices): Journey {
           : /Whisper/,
     );
     run("waking", "before_dawn");
-    run("broom", "sweepers");
-    run("broom", "broom");
-    if (ask(f, "knows_of_the_bow") === "true") run("bowcase", "bowcase");
-    run("pigs", "pigs");
+    maybe("broom", "broom");
+    maybe("mill", "last_bread");
+    // By the altar Melanthius hears him, and everywhere if the men have his name.
+    const watched = nameOut(f);
+    put("pigs");
+    if (ch.pigs !== "pass") {
+      f.overhears = watched;
+      const asks = ch.pigs === "ask",
+        nothing = /Say nothing/;
+      const [picked] = run(
+        "pigs",
+        "pigs",
+        asks ? /Ask who/ : ch.pigs === "scar" ? /scar/ : nothing,
+        nothing,
+      );
+      if (!picked) at.pigs.did = "none";
+    }
+    put("cowherd");
+    if (ch.cowherd !== "pass") {
+      f.overhears = true;
+      const aside = /gate|scar/.test(ch.cowherd) && !watched;
+      if (aside) {
+        run("cowherd", "cowherd", /walk with me/);
+        f.overhears = false;
+      }
+      const said = !aside && ch.cowherd !== "nothing" ? "swear" : ch.cowherd;
+      run(
+        "cowherd",
+        "cowherd",
+        { scar: /scar/, nothing: /Thank him/ }[said] ?? /Swear/,
+      );
+      at.cowherd.did = said;
+    }
     if (f.away) run("late", "son_walks_in");
-    run(
-      "cowherd",
-      "cowherd",
-      { swear: /Swear/, scar: /scar/, nothing: /nothing/ }[ch.cowherd] ??
-        /Swear/,
-    );
+    run("door", "hall_door");
     run("men", "men_return");
   } else run("chair", "chair", ch.chair === "refuse" ? /Refuse/ : /Cretan/);
   put("end", undefined, card("town_card", f));

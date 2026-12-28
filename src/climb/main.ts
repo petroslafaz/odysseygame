@@ -489,13 +489,11 @@ function sleeps() {
 }
 /** 0 by day, 1 in the middle of the night. */
 const hour = () =>
-  facts.thundered
-    ? // It grows light once Zeus has answered, and the men come back by day.
-      facts.met_cowherd
+  facts.first_light
+    ? // Early, until the men come back to eat.
+      facts.men_in
       ? 0
-      : facts.swept
-        ? 0.12
-        : 0.3
+      : 0.16
     : facts.dusk
     ? 0.8
     : evening

@@ -7,7 +7,7 @@
 //    there is, for a reader to judge (.claude/skills/read-paths).
 // Usage: npm run paths [-- --list | --only <words in a journey's name>]
 import { pathToFileURL } from "node:url";
-import { FACTS, looksOld, perform, recall } from "../src/climb/journey.ts";
+import { FACTS, looksOld, nameOut, perform, recall } from "../src/climb/journey.ts";
 
 const FACES = {
   disguised: /no one knows/,
@@ -99,7 +99,7 @@ export function walk({
   clasp = /Describe/,
   fire = /Turn away/,
   nurse = /Cover/,
-  cowherd = /Swear/,
+  morning = MORNING[1].morning,
 }) {
   const facts = { ...FACTS },
     lines = [];
@@ -197,12 +197,20 @@ export function walk({
     play("queen", name, clasp);
     play("nurse", fire, nurse);
     play("before_dawn");
-    play("sweepers");
-    play("broom");
-    if (recall(facts)("knows_of_the_bow") === "true") play("bowcase");
-    play("pigs");
+    for (const [scene, ...answers] of morning) {
+      // Melanthius hears him by the altar, and everywhere if the men have his name.
+      const watched = nameOut(facts);
+      if (watched && scene === "cowherd aside") continue;
+      facts.overhears =
+        watched || (scene.startsWith("cowherd") && !facts.cowherd_aside);
+      // What isn't offered to a man who is watched, he leaves unsaid.
+      play(
+        scene.split(" ")[0],
+        ...answers.map((a) => (watched && a === SCAR_NOW ? NOTHING : a)),
+      );
+    }
     if (facts.away) play("son_walks_in");
-    play("cowherd", cowherd);
+    play("hall_door");
     play("men_return");
   } else play("chair", kick === BEAR ? /Cretan/ : /Refuse/);
   if (lost) return;
@@ -250,11 +258,37 @@ const SCAR = [
   },
 ];
 
-// What he tells the cowherd of his king.
-const KING = [
-  { swore: "swears the king will come", cowherd: /Swear/ },
-  { swore: "shows Philoetius the scar", cowherd: /scar/ },
-  { swore: "tells Philoetius nothing", cowherd: /nothing/ },
+// Whom he goes to in the morning before he sits down, and what he says to them.
+const SCAR_NOW = /scar/,
+  NOTHING = /Say nothing|Thank him/,
+  WALK = ["cowherd aside", /walk with me/];
+const MORNING = [
+  { goes: "goes straight in", morning: [] },
+  {
+    goes: "swears to Philoetius by the altar",
+    morning: [["pigs", NOTHING], ["cowherd", /Swear/]],
+  },
+  {
+    goes: "tells Eumaeus, and swears by the altar",
+    morning: [["pigs", SCAR_NOW], ["cowherd", /Swear/]],
+  },
+  {
+    goes: "asks for the key, and tells Philoetius at the gate",
+    morning: [["broom"], WALK, ["cowherd", SCAR_NOW]],
+  },
+  {
+    goes: "asks who Philoetius is, and tells him nothing",
+    morning: [
+      ["last_bread"],
+      ["pigs", /Ask who/, NOTHING],
+      ["cowherd", NOTHING],
+    ],
+  },
+  {
+    goes: "swears at the gate, and then tells Eumaeus",
+    morning: [WALK, ["cowherd", /Swear/], ["pigs", SCAR_NOW], ["broom"]],
+  },
+  { goes: "tells Philoetius nothing", morning: [["cowherd", NOTHING]] },
 ];
 
 /** Every journey there is to walk, with a name that says what he did. */
@@ -272,8 +306,8 @@ export function journeys() {
             for (const door of ["front", "servants’ door"]) {
               const tells = TELLS[turn % TELLS.length],
                 scar = SCAR[Math.floor(turn / TELLS.length) % SCAR.length],
-                // Seven to a turn, to keep step with neither of them.
-                king = KING[Math.floor(turn++ / 7) % KING.length];
+                // Seven of them, so that they keep step with neither.
+                day = MORNING[turn++ % MORNING.length];
               const lines = walk({
                 face,
                 gold,
@@ -284,7 +318,7 @@ export function journeys() {
                 door,
                 ...tells,
                 ...scar,
-                ...king,
+                ...day,
               });
               if (!lines) continue;
               // What he tells Penelope goes round with the rest, or there would
@@ -301,7 +335,7 @@ export function journeys() {
                   : "comes in by the servants’ door",
                 lines.some((l) => l.scene === "queen") && tells.says,
                 lines.some((l) => l.scene === "nurse") && scar.did,
-                lines.some((l) => l.scene === "cowherd") && king.swore,
+                lines.some((l) => l.scene === "before_dawn") && day.goes,
               ];
               all.push({ name: name.filter(Boolean).join(", "), lines });
             }

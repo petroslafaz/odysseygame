@@ -1,45 +1,52 @@
 import { human, pigs } from "../people/actors";
 import { top } from "../world/island";
-import { bake, ball, box, cyl, group, scene, sin, stick } from "../world/art";
+import { bake, ball, box, group, scene, sin, stick } from "../world/art";
+import { goat } from "../world/square";
 import { cow } from "../world/yard";
-import { at, chiefAt, doorAt, kinderAt, mockerAt, old } from "./court";
+import { at, chiefAt, kinderAt, mockerAt, old, princeAt, tableAt } from "./court";
 import { dressed, step, walker } from "./farmday";
 import { nameOut, type Facts, type SceneName } from "./journey";
 import { clear, free, ground, movable, type Spot } from "./land";
 
 // The court on the morning of the bow (issue #140): his bed of hides in the porch,
-// the maids who slip out, Eurycleia with a broom, Eumaeus with three pigs,
-// Philoetius with a heifer, and the suitors on their way in to eat (Od. 20). The
-// maid with the bow, and a son who comes home late, are there only for some. Where
-// each stands is invented. scenes/morning.ts says who comes, and when.
+// Eurycleia with a broom by the servants' door, Eumaeus with three pigs, Philoetius
+// with a heifer, Melanthius with two goats, and the suitors on their way in to eat
+// (Od. 20). They are all at work before he gets up, and he goes to whom he likes.
+// Where each stands is invented, and so is who can hear whom: Melanthius is close to
+// the altar, and far from the gate and the door. scenes/morning.ts says what happens.
 
 type Person = ReturnType<typeof human>;
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
-/** His bed in the porch, and what he looks out on from it. */
+/** His bed in the porch. */
 export const bedAt = at(2.5, -2.9),
-  outOver = at(0.2, 3);
+  /** His stool, just inside the hall, and what he looks at from it. */
+  stoolAt = at(0.4, -7.3),
+  acrossHall = at(-2.4, -6.6);
 const gateAt = at(0, 6.6),
-  outside = at(3.2, 11),
   threshold = old(33.4, -52),
-  inside = old(33.4, -54.6),
-  broomAt = at(-1.4, -0.9),
-  porchAt = at(-2.9, -2.9),
-  penAt = at(6.3, 2.9),
-  besidePen = at(4.9, 3.3),
-  besideDoor = old(27.55, -50.8),
-  strawAt = at(-5.2, 3.9),
-  besideStraw = at(-3.7, 4.5);
+  broomAt = at(-4.7, -2.6),
+  pigsAt = at(-4.7, 3.2),
+  besidePigs = at(-3, 2.2),
+  altarAt = at(2, 1.7),
+  heiferAt = at(3.7, 3.8),
+  // Where Philoetius walks to with him, out of Melanthius's hearing.
+  asideAt = at(-0.9, 3.6),
+  goatsAt = [at(6.2, -0.7), at(5.9, -3)],
+  besideGoats = at(4.7, -1.3),
+  // Where he waits for the men, once he has something to tell them.
+  besideHall = at(-1.7, -2.9);
+/** From this near, Melanthius hears what is said. */
+const EARSHOT = 4.6;
 
-/** Six of them are enough to fill the gate: how far each stops from him, and where
- * he sits down. Antinous is beside him, so that neither hides the other. */
-const men: { role: "antinous" | "guest"; off: Spot; sits: Spot }[] = [
-  { role: "antinous", off: { x: 1.5, z: 0.4 }, sits: chiefAt },
-  { role: "guest", off: { x: 2.7, z: 1.3 }, sits: mockerAt },
-  { role: "guest", off: { x: 0.2, z: 1.9 }, sits: kinderAt },
-  { role: "guest", off: { x: 1.6, z: 2.3 }, sits: old(27.75, -55.38) },
-  { role: "guest", off: { x: 2.9, z: 2.9 }, sits: old(38.8, -55.38) },
-  { role: "guest", off: { x: -1.2, z: 2.6 }, sits: old(27.75, -61.03) },
+/** Six of them are enough to fill the door, and where each sits down. */
+const men: { role: "antinous" | "guest"; sits: Spot }[] = [
+  { role: "antinous", sits: chiefAt },
+  { role: "guest", sits: mockerAt },
+  { role: "guest", sits: kinderAt },
+  { role: "guest", sits: old(27.75, -55.38) },
+  { role: "guest", sits: old(38.8, -55.38) },
+  { role: "guest", sits: old(27.75, -61.03) },
 ];
 
 export type Dawn = {
@@ -50,10 +57,6 @@ export type Dawn = {
   scene: SceneName | undefined;
   /** What the court has done as lines were said. */
   did: Set<string>;
-  /** Eumaeus is on his way in, or has come. The same of the others. */
-  eumaeus: boolean;
-  cowherd: boolean;
-  men: boolean;
   /** Antinous's man has been told to stay beside him. */
   watched: boolean;
 };
@@ -86,16 +89,14 @@ export function firstLight(swineherd: Person) {
   };
   const stand = (who: Person, p: Spot) =>
     who.root.position.set(p.x, ground(p.x, p.z), p.z);
-  const nurse = mk("nurse", doorAt),
-    maids = [0, 1, 2].map(() => mk("maid", doorAt)),
-    bearer = mk("maid", doorAt),
-    cowherd = mk("farmer", outside),
-    son = mk("son", outside),
-    suitors = men.map(({ role }) => mk(role, outside));
+  const nurse = mk("nurse", broomAt),
+    cowherd = mk("farmer", altarAt),
+    herder = mk("goatherd", besideGoats),
+    son = mk("son", gateAt),
+    suitors = men.map(({ role }) => mk(role, gateAt));
   // The same dress as when she washed his feet.
   dressed(nurse, "#477d86", "#8fae4a");
   dressed(nurse, "#234658", "#4c6b2c");
-  dressed(maids[1], "#ba5727", "#97295e");
   // He is not Eumaeus's twin: a red-brown man of the pastures.
   dressed(cowherd, "#e4dbcb", "#5a3a26");
   dressed(cowherd, "#b64621", "#2f6f63");
@@ -107,13 +108,13 @@ export function firstLight(swineherd: Person) {
   for (let i = -2; i <= 2; i++)
     stick(broom, "#cfab45", [0, 0.3, 0.13], [i * 0.08, 0, 0.28], 0.045);
   bake(broom, undefined, false);
-  // The bow, in its case, up against her shoulder, or her arms would hide it.
-  const bow = group(bearer.root, 0.46, 0.4, 0.5);
-  bow.rotation.z = -0.12;
-  stick(bow, "#5d3320", [0, 0, 0], [0, 2.3, 0], 0.14);
-  for (const y of [0, 0.75, 1.55, 2.3])
-    ball(bow, "#ffba43", 0, y, 0, 0.17, 0.1, 0.17);
-  bake(bow, undefined, false);
+  // The stool they let him have.
+  const stool = group(scene, stoolAt.x, ground(stoolAt.x, stoolAt.z), stoolAt.z);
+  box(stool, "#693428", 0, 0.4, 0, 0.5, 0.07, 0.4);
+  for (const x of [-1, 1])
+    for (const z of [-1, 1])
+      box(stool, "#693428", x * 0.2, 0.18, z * 0.14, 0.05, 0.36, 0.05);
+  bake(stool, undefined, false);
 
   // ───────── The beasts
   const before = scene.children.length,
@@ -122,34 +123,40 @@ export function firstLight(swineherd: Person) {
   drove.add(...scene.children.slice(before, -1));
   // The three of them go round a place of their own. This is the middle of it.
   const middle = { x: 11.97, z: -8.3 };
-  const pigsAt = { ...outside };
+  drove.position.set(
+    pigsAt.x - middle.x,
+    ground(pigsAt.x, pigsAt.z) - top - 0.05,
+    pigsAt.z - middle.z,
+  );
   const heifer = cow();
-  let stride = 0;
-  const heiferAt = { ...outside };
-  const pen = movable(penAt.x, penAt.z, -0.25),
-    straw = movable(strawAt.x, strawAt.z, -0.25);
-  let penned = false,
-    tied = false;
-  /** Goes there at this pace. Says how far it went. */
-  const drives = (from: Spot, to: Spot, dt: number, pace: number) => {
-    const left = far(from, to),
-      gone = left > 0.05 ? Math.min(left, dt * pace) : 0;
-    if (gone) {
-      from.x += ((to.x - from.x) / left) * gone;
-      from.z += ((to.z - from.z) / left) * gone;
-    }
-    return gone;
-  };
-  /** In by the gate, and not through the wall. */
-  const driven = (from: Spot, to: Spot, dt: number, pace: number) =>
-    drives(from, from.z > gateAt.z + 0.2 ? gateAt : to, dt, pace);
+  heifer.root.position.set(
+    heiferAt.x,
+    ground(heiferAt.x, heiferAt.z),
+    heiferAt.z,
+  );
+  heifer.root.rotation.y = -1.9;
+  const goats = goatsAt.map((spot, i) => {
+    const already = scene.children.length,
+      pose = goat(i),
+      parts = scene.children.slice(already),
+      holder = group(scene);
+    holder.add(...parts);
+    holder.position.y = ground(spot.x, spot.z) - top;
+    return { pose, parts, holder, spot };
+  });
+  /** They are in the way only while they are there. */
+  const blocks = [
+    { spot: pigsAt, r: 1.1 },
+    { spot: heiferAt, r: 0.95 },
+    ...goatsAt.map((spot) => ({ spot, r: 0.45 })),
+  ].map(({ spot, r }) => {
+    const moves = movable(spot.x, spot.z, -0.25);
+    return (there: boolean) => moves(spot.x, spot.z, there ? r : -0.25);
+  });
 
   const goes = new Map(
     [...everyone, swineherd].map((who) => [who, walker(who)] as const),
   );
-  /** Who has left the court, and how far along the way out the others are. */
-  const gone = new Set<Person>(),
-    passed = new Map<Person, number>();
   /** Walks there, and stands facing that. True once he is there. */
   function walks(
     who: Person,
@@ -163,23 +170,18 @@ export function firstLight(swineherd: Person) {
     who.pose(t + to.x, goes.get(who)!(to, dt, face, pace), dt, talks);
     return far(who.root.position, to) < 0.15;
   }
-  /** Walks out of the picture, for good. */
-  function leaves(
-    who: Person,
-    by: Spot[],
-    t: number,
-    dt: number,
-    pace: number,
-  ) {
-    if (gone.has(who)) return;
-    const to = by[passed.get(who) ?? 0];
-    if (walks(who, to, to, t, dt, pace)) {
-      const next = (passed.get(who) ?? 0) + 1;
-      if (next < by.length) passed.set(who, next);
-      else gone.add(who);
+  /** Goes to his seat at the tables, and sits down. */
+  function sitsDown(who: Person, sits: Spot, t: number, dt: number, pace: number) {
+    const p = who.root.position;
+    if (!seated.has(who)) {
+      if (walks(who, sits, sits, t, dt, pace)) seated.add(who);
+      return;
     }
+    step(who, sits, dt, { x: threshold.x, z: sits.z });
+    who.pose(t + sits.x, 0, dt, false, false, true);
+    p.y = ground(sits.x, sits.z) + 0.34;
   }
-  const seated = new Set<number>();
+  const seated = new Set<Person>();
   /** How long the first of the men has been on his way in. */
   let since = 0;
   let shown = false,
@@ -217,10 +219,10 @@ export function firstLight(swineherd: Person) {
     return far(who.root.position, place) < 0.2;
   }
 
-  const met = { eumaeus: false, cowherd: false, nurse: false };
   return {
     nurse: nurse.root.position,
     cowherd: cowherd.root.position,
+    herder: herder.root.position,
     son: son.root.position,
     chief: suitors[0].root.position,
     mocker: suitors[1].root.position,
@@ -229,213 +231,183 @@ export function firstLight(swineherd: Person) {
     chiefHead: suitors[0].head,
     mockerHead: suitors[1].head,
     kinderHead: suitors[2].head,
-    /** Each has come to where he has something to say. */
-    met: () => met,
     /** Whether he is there to be seen. */
-    here: (who: "nurse" | "cowherd" | "son" | "suitors") =>
-      shown && { nurse, cowherd, son, suitors: suitors[0] }[who].root.visible,
-    /** Philoetius is with him at once, for a page that opens on what he told him. */
-    beside(him: Spot) {
-      stand(cowherd, beside(cowherd, him));
-      Object.assign(heiferAt, strawAt);
-      met.cowherd = true;
-    },
+    here: (who: "nurse" | "cowherd" | "herder" | "son" | "suitors") =>
+      shown &&
+      { nurse, cowherd, herder, son, suitors: suitors[0] }[who].root.visible,
+    /** Melanthius would hear what is said to someone who stands there. */
+    hears: (who: Spot) => far(herder.root.position, who) < EARSHOT,
     /** The page has opened on a morning that had got this far. */
     already({ facts: f }: Dawn) {
-      if (f.thundered) maids.forEach((who) => gone.add(who));
-      if (f.nurse_out) stand(nurse, f.swept ? porchAt : broomAt);
-      if (f.saw_bow) gone.add(bearer);
-      if (f.pigs_in) {
-        Object.assign(pigsAt, penAt);
-        stand(swineherd, besideDoor);
-      }
-      if (f.son_back) gone.add(son);
-      if (f.met_cowherd) {
-        Object.assign(heiferAt, strawAt);
-        stand(cowherd, besideStraw);
-      }
-      if (f.feast)
-        men.forEach(({ sits }, i) => {
-          if (i === 3 && nameOut(f)) return stand(suitors[i], at(1.2, -1.2));
-          stand(suitors[i], sits);
-          seated.add(i);
-        });
+      if (f.cowherd_aside) stand(cowherd, asideAt);
+      if (f.overheard) stand(herder, besideHall);
+      const sit = (who: Person, sits: Spot) => {
+        stand(who, sits);
+        seated.add(who);
+      };
+      if (!f.away || f.son_back) sit(son, princeAt);
+      if (!f.feast) return;
+      men.forEach(({ sits }, i) => {
+        if (i !== 3 || !nameOut(f)) return sit(suitors[i], sits);
+        stand(suitors[i], free(off(stoolAt, 1.4, -0.2)));
+      });
+      if (f.overheard || nameOut(f)) sit(herder, tableAt);
     },
     update(t: number, dt: number, him: Spot, w: Dawn) {
       const f = w.facts;
+      if (shown !== w.here) blocks.forEach((block) => block(w.here));
       shown = w.here;
-      bed.visible = shown;
-      drove.visible = shown && w.eumaeus;
-      heifer.root.visible = shown && w.cowherd;
+      for (const thing of [bed, stool, drove, heifer.root])
+        thing.visible = shown;
+      for (const { holder } of goats) holder.visible = shown;
       if (!shown) {
         for (const who of everyone) who.root.visible = false;
         return;
       }
-      if (w.eumaeus) swineherd.root.visible = true;
-
-      // ── Three of the maids run across the court and out, while it is dark.
-      maids.forEach((who, i) => {
-        who.root.visible = w.did.has("slips") && !gone.has(who);
-        if (who.root.visible)
-          leaves(who, [gateAt, outside], t + i, dt, 3.1 - i * 0.45);
-      });
-
-      // ── Eurycleia sweeps in the middle of the court, and then in the porch.
-      nurse.root.visible = f.thundered;
-      if (f.thundered) {
-        // She stops beside him while they talk.
-        const place =
-            w.scene === "broom"
-              ? beside(nurse, him)
-              : f.swept
-                ? porchAt
-                : broomAt,
-          talks = w.speaker === "Eurycleia",
-          // She only looks up at a man she isn't afraid of.
-          looks = talks || (!f.swept && far(nurse.root.position, him) < 3);
-        met.nurse = walks(
-          nurse,
-          place,
-          looks && f.nurse !== "held" ? him : off(place, 0.5, 2),
-          t,
-          dt,
-          2.2,
-          talks,
-        );
-        nurse.arm.rotation.x = -0.75 + (talks ? 0 : 0.3 * sin(t * 3.2));
-        broom.rotation.z = talks ? 0 : 0.28 * sin(t * 3.2);
-        if (f.nurse === "held") nurse.head.rotation.x = 0.42;
+      if (!came) {
+        came = true;
+        stand(swineherd, besidePigs);
       }
+      swineherd.root.visible = true;
+      nurse.root.visible = cowherd.root.visible = herder.root.visible = true;
 
-      // ── The bow goes by, from the women's side to the hall.
-      bearer.root.visible = w.did.has("bow") && !gone.has(bearer);
-      if (bearer.root.visible) {
-        leaves(
-          bearer,
-          [at(-5.6, -2.1), at(-1.2, -1.9), threshold, inside],
-          t,
-          dt,
-          1.25,
-        );
-        bearer.arm.rotation.x = bearer.right.rotation.x = -1.1;
-      }
-
-      // ── Eumaeus and his pigs. He comes up to him, and then goes to the door.
-      if (w.eumaeus) {
-        if (!came) {
-          came = true;
-          if (!f.pigs_in) stand(swineherd, outside);
-        }
-        driven(pigsAt, penAt, dt, 2.1);
-        if (!penned && far(pigsAt, penAt) < 0.1) {
-          penned = true;
-          pen(penAt.x, penAt.z, 1.1);
-        }
-        const talks = w.speaker === "Eumaeus";
-        if (f.pigs_in && w.scene !== "pigs")
-          walks(swineherd, besideDoor, him, t, dt, 2.4, talks);
-        else if (!penned) walks(swineherd, besidePen, penAt, t, dt, 2.1);
-        else met.eumaeus = comesUp(swineherd, him, t, dt, talks);
-        for (const pig of herd) pig(t);
-        drove.position.set(
-          pigsAt.x - middle.x,
-          ground(pigsAt.x, pigsAt.z) - top - 0.05,
-          pigsAt.z - middle.z,
-        );
-      }
-
-      // ── His son, a day late, straight across the court to his mother.
-      son.root.visible = w.did.has("son") && !gone.has(son);
-      if (son.root.visible) {
-        if (w.speaker === "Telemachus")
-          son.pose(
-            t,
-            step(son, son.root.position, dt, swineherd.root.position),
-            dt,
-            true,
-          );
-        else leaves(son, [gateAt, at(2, 0.2), threshold, inside], t, dt, 1.9);
-      }
-
-      // ── Philoetius ties up the heifer, and comes over with his hand out.
-      cowherd.root.visible = w.cowherd;
-      if (w.cowherd) {
-        const step_ = driven(heiferAt, strawAt, dt, 1.9),
-          to = step_
-            ? heiferAt.z > gateAt.z + 0.2
-              ? gateAt
-              : strawAt
-            : at(-9, 4);
-        stride += step_ * 4.55;
-        const { root, head, legs, tail } = heifer,
-          a =
-            Math.atan2(to.x - heiferAt.x, to.z - heiferAt.z) - root.rotation.y;
-        root.position.set(
-          heiferAt.x,
-          ground(heiferAt.x, heiferAt.z),
-          heiferAt.z,
-        );
-        root.rotation.y +=
-          Math.atan2(sin(a), Math.cos(a)) * Math.min(1, dt * 4);
-        legs.forEach(
-          (leg, i) =>
-            (leg.rotation.x =
-              (i === 0 || i === 3 ? 1 : -1) * sin(stride) * (step_ ? 0.43 : 0)),
-        );
-        head.rotation.x = step_ ? 0.13 : 0.3 + 0.12 * sin(t * 0.8);
-        tail.rotation.z = 0.25 * sin(t * 1.7);
-        if (!tied && far(heiferAt, strawAt) < 0.1) {
-          tied = true;
-          straw(strawAt.x, strawAt.z, 0.95);
-        }
-        const talks = w.speaker === "Philoetius";
-        if (w.did.has("goes") || (f.met_cowherd && w.scene !== "cowherd"))
+      // ── Eurycleia sweeps by the door she has the key to.
+      {
+        const talks = w.speaker === "Eurycleia",
+          afraid = f.nurse === "held",
+          // She keeps glancing at him, until they have talked.
+          looks = talks || (!f.swept && sin(t * 0.8) > 0.2);
+        if (w.scene === "broom") comesUp(nurse, him, t, dt, talks);
+        else
           walks(
-            cowherd,
-            besideStraw,
-            f.cowherd_knows === "told" ? him : heiferAt,
+            nurse,
+            broomAt,
+            looks && !afraid ? him : off(broomAt, 0.5, 2),
             t,
             dt,
-            2,
+            2.2,
             talks,
           );
-        else if (!tied) walks(cowherd, besideStraw, heiferAt, t, dt, 1.9);
-        else met.cowherd = comesUp(cowherd, him, t, dt, talks);
-        // He weeps into his hand.
-        if (w.did.has("weeps") && !w.did.has("goes")) {
+        nurse.arm.rotation.x = -0.75 + (talks ? 0 : 0.3 * sin(t * 3.2));
+        broom.rotation.z = talks ? 0 : 0.28 * sin(t * 3.2);
+        if (afraid) nurse.head.rotation.x = 0.42;
+      }
+
+      // ── Eumaeus, by his pigs.
+      {
+        const talks = w.speaker === "Eumaeus";
+        if (w.scene === "pigs") comesUp(swineherd, him, t, dt, talks);
+        else
+          walks(
+            swineherd,
+            besidePigs,
+            // He can't keep his eyes off a man he has just been told about.
+            f.swineherd_told ? him : pigsAt,
+            t,
+            dt,
+            2.1,
+            talks,
+          );
+        for (const pig of herd) pig(t);
+      }
+
+      // ── Philoetius, by the altar with his heifer. He looks across at him.
+      {
+        const { head, tail } = heifer,
+          talks = w.speaker === "Philoetius" || w.speaker === "Cowherd",
+          place = f.cowherd_aside ? asideAt : altarAt;
+        head.rotation.x = 0.3 + 0.12 * sin(t * 0.8);
+        tail.rotation.z = 0.25 * sin(t * 1.7);
+        // He sets off for the gate as he says that he will.
+        if (w.scene === "cowherd" && !w.did.has("aside"))
+          comesUp(cowherd, him, t, dt, talks);
+        else walks(cowherd, place, him, t, dt, 1.9, talks);
+        if (w.did.has("weeps") && w.scene === "cowherd") {
           cowherd.head.rotation.x = 0.5 + 0.03 * sin(t * 5);
           cowherd.arm.rotation.x = -1.9;
         }
       }
 
-      // ── The suitors, in at the gate one behind the other, and then to their seats.
+      // ── Melanthius ties his goats. He stops work and comes a step closer when
+      // there is something to hear. If the men have a name for the stranger, he
+      // goes where the stranger goes.
+      for (const { pose, parts, spot } of goats) {
+        pose(t + spot.z, spot.x, spot.z, false, true);
+        parts[0].rotation.y = 0.9 + 0.3 * sin(t * 0.4 + spot.z);
+      }
+      {
+        const p = herder.root.position,
+          talks = w.speaker === "Melanthius",
+          follows = nameOut(f),
+          listens = f.overhears && (w.scene === "cowherd" || w.scene === "pigs");
+        if (f.men_in && (follows || f.overheard))
+          sitsDown(herder, tableAt, t, dt, 2.5);
+        else if (follows) {
+          // A few steps behind him, and never into the hall before the men.
+          const away = far(p, him),
+            z = Math.max(threshold.z + 1.2, him.z),
+            to =
+              away < 3.6 && away > 2.2
+                ? { x: p.x, z: p.z }
+                : free({
+                    x: him.x + ((p.x - him.x) / (away || 1)) * 2.8,
+                    z: Math.max(z, him.z + ((p.z - him.z) / (away || 1)) * 2.8),
+                  });
+          walks(herder, to, him, t, dt, 2.3, talks);
+        } else if (f.overheard && w.scene !== "cowherd")
+          walks(herder, besideHall, him, t, dt, 2.4, talks);
+        else {
+          const to = listens
+            ? {
+                x: besideGoats.x + (him.x - besideGoats.x) * 0.3,
+                z: besideGoats.z + (him.z - besideGoats.z) * 0.3,
+              }
+            : besideGoats;
+          walks(herder, to, listens || talks ? him : goatsAt[0], t, dt, 1.2, talks);
+          // At work he bends to the rope.
+          if (!listens && !talks) {
+            herder.root.rotation.x = 0.2 + 0.05 * sin(t * 2);
+            herder.arm.rotation.x = -1 + 0.3 * sin(t * 2.6);
+          } else herder.root.rotation.x = 0;
+        }
+      }
+
+      // ── His son, in his place, or on his way to it a day late.
+      const atHome = !f.away || (f.son_back && !w.did.has("son"));
+      son.root.visible = atHome || w.did.has("son");
+      if (atHome) sitsDown(son, princeAt, t, dt, 2);
+      else if (son.root.visible) {
+        if (w.scene === "son_walks_in" && far(son.root.position, him) < 3)
+          walks(son, son.root.position, him, t, dt, 1);
+        else sitsDown(son, princeAt, t, dt, 1.9);
+      }
+
+      // ── The suitors, one behind the other. Two of them stop at his stool.
+      const stopping = nameOut(f) ? 1 : 2;
+      if (f.men_in) since += dt;
       suitors.forEach((who, i) => {
-        who.root.visible = w.men;
-        if (!w.men) return;
-        const { off: away, sits } = men[i],
-          p = who.root.position,
+        who.root.visible = f.men_in && (f.feast || since > i * 0.4);
+        if (!who.root.visible) return;
+        const { sits } = men[i],
           name = ["Antinous", "Eurymachus", "Amphinomus"][i],
           talks = w.speaker === name;
-        if (seated.has(i)) {
-          step(who, sits, dt, { x: threshold.x, z: sits.z });
-          who.pose(t + i, 0, dt, !name && sin(t * 0.6 + i) > 0.5, false, true);
-          p.y = ground(sits.x, sits.z) + 0.34;
-          return;
-        }
         if (i === 3 && w.watched) {
           // On the other side of him from Antinous.
-          walks(who, free(off(him, -1.3, 0.3)), him, t, dt, 2.2);
+          walks(who, free(off(stoolAt, 1.4, -0.2)), him, t, dt, 2.4);
           return;
         }
-        if (w.did.has("sits") || f.feast) {
-          // The door is narrow, so they go in in turn.
-          if (walks(who, sits, him, t, dt, 2.7 - i * 0.2)) seated.add(i);
-          return;
-        }
-        // One behind the other. The last is still on the road as the first stops.
-        if (!i) since += dt;
-        if (since < i * 0.55) who.pose(t, 0, dt);
-        else walks(who, free(off(him, away.x, away.z)), him, t, dt, 2.6, talks);
+        if ((i && i !== stopping) || (f.feast && w.scene !== "men_return"))
+          sitsDown(who, sits, t, dt, 2.9 - i * 0.15);
+        else
+          walks(
+            who,
+            free(i ? off(stoolAt, -2.9, -0.8) : off(stoolAt, -1.7, 0.2)),
+            him,
+            t,
+            dt,
+            3.2,
+            talks,
+          );
       });
     },
   };

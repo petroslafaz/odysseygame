@@ -4,7 +4,6 @@ import { fork } from "node:child_process";
 import { readFileSync } from "node:fs";
 import {
   FACTS,
-  knowsOfTheBow,
   livedThrough,
   nameOut,
   perform,
@@ -810,78 +809,106 @@ if (!share) {
   console.log("the nurse: she knows him, and he decides who else does");
 }
 
-// The morning of the bow (issue #140). Each person who comes in shows what he did the
-// night before, and what he tells Philoetius of his king is his to choose.
+// The morning of the bow (issue #140). He goes to whom he likes, or to nobody. What he
+// says near Melanthius is heard, and a man whose name is out is heard everywhere.
 {
-  const TOLD = ["sworn", "told", "silent"];
-  for (const gave of ["cretan", "name"])
-    for (const clasp of ["told", "kept"])
-      for (const nurse of ["held", "hushed", "spoke"])
-        for (const away of [true, false])
-          for (const told of TOLD) {
-            const facts = {
-                ...FACTS,
-                disguised: true,
-                at_town: true,
-                dusk: true,
-                met_queen: true,
-                met_nurse: true,
-                lit: "dark",
-                gave,
-                clasp,
-                nurse,
-                away,
-              },
-              said = [],
-              bow = gave === "cretan" && clasp === "told",
-              out = gave === "name" || (clasp === "kept" && nurse === "spoke");
-            assert.equal(nameOut(facts), out, "the game and climb.ink agree");
-            assert.equal(knowsOfTheBow(facts), bow);
-            for (const part of [
-              "before_dawn",
-              "sweepers",
-              "broom",
-              ...(bow ? ["bowcase"] : []),
-              "pigs",
-              ...(away ? ["son_walks_in"] : []),
-              "cowherd",
-              "men_return",
-            ]) {
-              const scene = perform(part, facts);
-              for (let beat; (beat = scene.next());) {
-                said.push(beat);
-                if (beat.answers.length) scene.answer(TOLD.indexOf(told));
-              }
-            }
-            const has = (words) => said.some((beat) => words.test(beat.words)),
-              ask = recall(facts),
-              card = ask("town_card");
-            assert.equal(has(/bar the women’s door/), nurse === "hushed");
-            assert.equal(has(/doesn’t look up/), nurse === "held");
-            assert.equal(has(/not to say it again/), nurse === "spoke");
-            assert.equal(has(/called himself the king/), out);
-            assert.equal(has(/Your Majesty/), out);
-            assert.equal(facts.cowherd_knows, told);
-            assert.equal(
-              said.some((beat) => beat.cue === "weeps"),
-              told === "told",
-            );
-            assert.ok(facts.feast);
-            assert.equal(card.split(" / ").length, 2);
-            assert.equal(/Antinous has a man/.test(card), out);
-            assert.equal(/Your son is home/.test(card), away);
-            assert.equal(ask("journal_book", 6).split(" / ").length, 4);
-            for (const scene of [
-              "before_dawn",
-              "broom",
-              "cowherd",
-              "men_return",
-            ])
-              assert.ok(ask("journal_line", scene), scene);
-          }
-  console.log(
-    "the morning: everyone who comes in shows what he did last night",
-  );
+  const start = {
+    ...FACTS,
+    disguised: true,
+    welcomed: true,
+    at_town: true,
+    dusk: true,
+    met_queen: true,
+    met_nurse: true,
+    lit: "dark",
+    gave: "cretan",
+    clasp: "told",
+    nurse: "hushed",
+  };
+  /** Plays these scenes, with the answers he gives and whether he is overheard. */
+  const plays = (before, ...parts) => {
+    const facts = { ...start, ...before },
+      said = [],
+      offered = [];
+    for (const [part, hears, ...answers] of [
+      ["before_dawn"],
+      ...parts,
+      ["hall_door"],
+      ["men_return"],
+    ]) {
+      facts.overhears = !!hears;
+      const scene = perform(part, facts);
+      for (let beat; (beat = scene.next());) {
+        said.push(beat.words);
+        if (!beat.answers.length) continue;
+        offered.push(beat.answers.join(" / "));
+        const want = answers.shift(),
+          i = beat.answers.findIndex((a) => want?.test(a));
+        assert.ok(i >= 0, `${part}: ${want} in ${beat.answers}`);
+        scene.answer(i);
+      }
+    }
+    assert.ok(facts.feast);
+    const ask = recall(facts);
+    assert.equal(ask("journal_book", 6).split(" / ").length, 4);
+    for (const [part] of parts)
+      if (part !== "last_bread") assert.ok(ask("journal_line", part), part);
+    return { facts, said, offered, card: ask("town_card"), has: (w) => said.some((s) => w.test(s)) };
+  };
+  // Nobody has to be spoken to.
+  const straight = plays({});
+  assert.ok(straight.has(/Going in already/));
+  assert.match(straight.card, /never spoke to him/);
+  assert.ok(straight.said.length <= 8, "it is the shortest morning");
+
+  // In the open the scar is not offered, and the oath is heard.
+  const open = plays({}, ["pigs", false, /scar/], ["cowherd", true, /Swear/]);
+  assert.ok(!/scar/.test(open.offered[1]));
+  assert.ok(open.facts.overheard && open.facts.swineherd_told);
+  assert.ok(open.has(/you swear oaths/));
+  assert.match(open.card, /Eumaeus knows you now.*Melanthius heard you/);
+
+  // At the gate nobody hears either of them.
+  for (const [answer, knows] of [[/scar/, "told"], [/Swear/, "sworn"], [/Thank/, "silent"]]) {
+    const quiet = plays({}, ["cowherd", true, /walk/], ["cowherd", false, answer]);
+    assert.equal(quiet.facts.cowherd_knows, knows);
+    assert.equal(quiet.facts.overheard, false);
+    assert.ok(quiet.has(/taste my fists/));
+    assert.ok(!/walk/.test(quiet.offered[1]), "he has walked already");
+  }
+
+  // Asking who Philoetius is leaves him free to tell Eumaeus after it.
+  const asks = plays({}, ["pigs", false, /Ask who/, /scar/]);
+  assert.ok(asks.facts.cowherd_named && asks.facts.swineherd_told);
+  assert.ok(!/Ask who/.test(asks.offered[1]));
+
+  for (const nurse of ["held", "hushed", "spoke"])
+    for (const gave of ["cretan", "name"])
+      for (const clasp of ["told", "kept"]) {
+        const out = gave === "name" || (clasp === "kept" && nurse === "spoke"),
+          before = { nurse, gave, clasp, away: true },
+          day = plays(
+            before,
+            ["broom", out],
+            ["pigs", out, /Say nothing/],
+            ["cowherd", true, /Thank/],
+            ["son_walks_in"],
+          );
+        assert.equal(nameOut(day.facts), out, "the game and climb.ink agree");
+        assert.ok(day.has(/Who keeps the key/));
+        assert.equal(day.has(/looks at her broom/), nurse === "held");
+        assert.equal(day.has(/After you, my king/), out);
+        assert.equal(day.has(/Make way for the king/), out);
+        // Watched, he can neither show a scar nor walk out of hearing.
+        assert.equal(day.offered.some((o) => /scar|walk/.test(o)), !out);
+        assert.equal(/Antinous has a man/.test(day.card), out);
+        assert.match(day.card, /Your son is home/);
+      }
+  // A man Eumaeus knows already is asked nothing by him.
+  const known = plays({ claim: "known" }, ["pigs", false]);
+  assert.deepEqual(known.offered, []);
+  assert.ok(known.has(/the last one/));
+  console.log("the morning: he goes to whom he likes, and Melanthius may hear");
 }
 
 // A box of talk is three lines at most on a phone 390 wide, which is about 116

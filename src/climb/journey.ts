@@ -91,13 +91,18 @@ export const FACTS = {
   met_nurse: false,
   first_light: false,
   thundered: false,
-  nurse_out: false,
   swept: false,
-  saw_bow: false,
   pigs_in: false,
   son_back: false,
   met_cowherd: false,
   cowherd_knows: "",
+  overhears: false,
+  overheard: false,
+  swineherd_told: false,
+  cowherd_named: false,
+  cowherd_aside: false,
+  heard_mill: false,
+  warned: false,
   men_in: false,
   feast: false,
 };
@@ -110,9 +115,6 @@ export const looksOld = (f: Facts) =>
 export const nameOut = (f: Facts) =>
   f.gave === "name" ||
   (f.gave === "cretan" && f.clasp === "kept" && f.nurse === "spoke");
-/** Penelope tells a Cretan she trusts what she means to do. climb.ink asks the same. */
-export const knowsOfTheBow = (f: Facts) =>
-  f.gave === "cretan" && f.clasp === "told";
 export type SceneName =
   | "shepherd"
   | "gifts"
@@ -179,12 +181,12 @@ export type SceneName =
   | "queen"
   | "nurse"
   | "before_dawn"
-  | "sweepers"
   | "broom"
-  | "bowcase"
+  | "last_bread"
   | "pigs"
   | "son_walks_in"
   | "cowherd"
+  | "hall_door"
   | "men_return";
 /** The scenes that ask him something. main.ts must be able to go on with each of
  * them when the page opens, and test:paths fails if one is missing here. */
@@ -202,6 +204,7 @@ export const ASKS = [
   "chair",
   "queen",
   "nurse",
+  "pigs",
   "cowherd",
 ] as const satisfies readonly SceneName[];
 export type Asks = (typeof ASKS)[number];

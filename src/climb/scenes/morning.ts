@@ -1,16 +1,23 @@
 import { Vector3 } from "three";
 import type { Shot } from "../camera";
-import { bedAt, outOver, type Dawn, type firstLight } from "../firstlight";
+import {
+  acrossHall,
+  bedAt,
+  stoolAt,
+  type Dawn,
+  type firstLight,
+} from "../firstlight";
 import { at } from "../court";
-import { knowsOfTheBow, nameOut, type Facts, type SceneName } from "../journey";
-import type { Spot } from "../land";
+import { nameOut, type Facts, type SceneName } from "../journey";
+import { ground, home, type Spot } from "../land";
 import type { Speaker } from "../marks";
 import type { Person } from "../names";
 
-// The morning of the bow (issue #140): what happens in the court from before it is
-// light until the men sit down to eat. climb.ink has the words, ../firstlight.ts
-// the people who come in, and main.ts runs the scenes that begin here. They come
-// one at a time. The nurse waits for him, and the others walk up to him.
+// The morning of the bow (issue #140): what happens in the court from the thunder
+// until the men sit down to eat. climb.ink has the words, ../firstlight.ts the people,
+// and main.ts runs the scenes that begin here. Everyone is at work, and nobody comes
+// to him: he goes to whom he likes, in any order, or to nobody. The morning ends when
+// he sits down on his stool in the hall, and at no other time.
 
 /** What this place needs from the game. */
 type Stage = {
@@ -31,32 +38,19 @@ type Stage = {
 };
 
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
-/** What the court does as a line is said: the maids slip out, it thunders, the bow
- * goes by, his son comes in. Philoetius weeps and goes back to the heifer. The men
- * come in, one of them is told to watch him, and they sit down to eat. */
-const CUES = [
-  "slips",
-  "thunder",
-  "bow",
-  "son",
-  "weeps",
-  "goes",
-  "men",
-  "watch",
-  "sits",
-];
+/** He is in the way into the hall, and not on his way past it. */
+const atDoor = (p: Spot) =>
+  Math.abs(p.x - home.x) < 1.8 && p.z < home.z - 3.4 && p.z > home.z - 5;
+/** What the court does as a line is said. */
+const CUES = ["thunder", "listens", "aside", "weeps", "hears", "son", "men", "watch"];
 
 export function morningStory(stage: Stage) {
   const { facts, him, house, begin, playing } = stage;
   const did = new Set<string>();
   const here = () => facts.first_light;
-  /** He has talked to the nurse, and seen the bow go by if he was to see it. */
-  const nurseDone = () =>
-    facts.swept && (facts.saw_bow || !knowsOfTheBow(facts));
-  const allHome = () => facts.son_back || !facts.away;
-  /** Who is on his way in. */
-  let coming: "pigs" | "cowherd" | "" = "";
-  /** A breath between one person and the next. */
+  /** He has sat down to wait for the men. */
+  let sat = facts.men_in;
+  /** A breath between one thing and the next. */
   let since = 0;
   const later = (after: number) => {
     since ||= stage.time();
@@ -68,21 +62,34 @@ export function morningStory(stage: Stage) {
     speaker,
     scene: playing(),
     did,
-    eumaeus: facts.pigs_in || coming === "pigs",
-    cowherd: facts.met_cowherd || coming === "cowherd",
-    men: facts.men_in,
     watched: did.has("watch") || (facts.feast && nameOut(facts)),
   });
+  // What Melanthius can hear is settled as the talk begins, and is kept with it.
   const asking = {
+    pigs: () => begin("pigs", stage.eumaeus),
     cowherd: () => {
-      if (!house.met().cowherd) house.beside(him);
-      coming = "cowherd";
+      did.delete("aside");
       begin("cowherd", house.cowherd);
     },
   };
-  /** He sits up on his bed until it has thundered. */
-  const inBed = () => here() && !facts.thundered && playing() === "before_dawn";
-  const goesOn = () => here() && !stage.ending();
+  /** There is something to say to him, and Melanthius may hear it. */
+  const goesTo = (who: Vector3, talk: () => void) => () => {
+    facts.overhears = nameOut(facts) || house.hears(who);
+    talk();
+  };
+  /** He may go where he likes, and is not in the middle of a talk. */
+  const abroad = () =>
+    here() &&
+    !sat &&
+    !stage.ending() &&
+    !["broom", "pigs", "cowherd"].includes(playing() ?? "");
+  const talked = () =>
+    facts.swept || facts.pigs_in || facts.cowherd_aside || facts.met_cowherd;
+  const news = {
+    nurse: () => abroad() && !facts.swept,
+    eumaeus: () => abroad() && !facts.pigs_in,
+    cowherd: () => abroad() && !facts.met_cowherd,
+  };
   house.already(dawn(""));
 
   return {
@@ -95,66 +102,88 @@ export function morningStory(stage: Stage) {
       if (name === "thunder") stage.thunders();
       return true;
     },
-    seat: () => (inBed() ? { at: bedAt, face: outOver } : undefined),
+    seat: () =>
+      here() && sat ? { at: stoolAt, face: acrossHall } : undefined,
     heardOut: () => here() && !!playing(),
-    /** What happens here, in order. */
+    /** What happens here, by where he is. */
     happens() {
       if (playing()) {
         since = 0;
         return;
       }
+      const late = facts.away && !facts.son_back;
       if (!facts.thundered) begin("before_dawn");
-      else if (!facts.nurse_out) {
-        if (house.met().nurse) begin("sweepers");
-      } else if (!facts.swept) {
-        if (far(him, house.nurse) < 2.3) begin("broom", house.nurse);
-      } else if (!nurseDone()) begin("bowcase");
-      else if (!facts.pigs_in) {
-        if (later(1.2)) coming = "pigs";
-        if (house.met().eumaeus) begin("pigs", stage.eumaeus);
-      } else if (!allHome()) {
-        if (later(1.6)) begin("son_walks_in");
-      } else if (!facts.met_cowherd) {
-        if (later(2)) coming = "cowherd";
-        if (coming && house.met().cowherd) asking.cowherd();
-      } else if (!facts.feast && later(2.4))
-        begin("men_return", house.chief, () => stage.end(3.4));
+      else if (facts.feast) return;
+      // His son comes once he has talked to someone, or is about to go in.
+      else if (late && (sat || atDoor(him) || (talked() && later(2))))
+        begin("son_walks_in");
+      else if (sat) {
+        if (later(1)) begin("men_return", house.chief, () => stage.end(3.4));
+      } else if (!facts.warned && atDoor(him)) begin("hall_door");
+      else if (!facts.heard_mill && far(him, stage.miller) < 2.1)
+        begin("last_bread");
     },
-    goals: [],
+    goals: [
+      {
+        at: house.nurse,
+        reach: 1.9,
+        label: "Speak to Eurycleia",
+        open: news.nurse,
+        begin: () => begin("broom", house.nurse),
+      },
+      {
+        at: stage.eumaeus,
+        reach: 1.9,
+        label: "Speak to Eumaeus",
+        open: news.eumaeus,
+        begin: goesTo(stage.eumaeus, asking.pigs),
+      },
+      {
+        at: house.cowherd,
+        reach: 1.9,
+        get label() {
+          return facts.cowherd_named || facts.cowherd_aside
+            ? "Speak to Philoetius"
+            : "Speak to the cowherd";
+        },
+        open: news.cowherd,
+        begin: goesTo(house.cowherd, asking.cowherd),
+      },
+      {
+        at: new Vector3(stoolAt.x, ground(stoolAt.x, stoolAt.z), stoolAt.z),
+        reach: 1.3,
+        label: "Sit down and wait for the men",
+        open: abroad,
+        begin: () => (sat = true),
+      },
+    ],
     /** Whoever comes in is to be seen as he does. */
     shots(): Shot[] {
-      if (!goesOn()) return [];
+      if (!here() || stage.ending()) return [];
       const scene = playing();
-      if (scene === "before_dawn" || scene === "son_walks_in")
-        return [
-          {
-            at: scene === "before_dawn" ? at(-2.6, 1) : at(0, 2.4),
-            share: 0.6,
-          },
-        ];
-      if (scene === "men_return") return [{ at: at(-0.4, 1.8), share: 0.6 }];
-      if (scene === "bowcase") return [{ at: at(-1.5, -2.6), share: 0.5 }];
-      if (scene) return [];
-      if (coming === "pigs" && !facts.pigs_in)
-        return [{ at: at(3, 3), share: 0.5 }];
-      if (coming === "cowherd" && !facts.met_cowherd)
-        return [{ at: at(-3, 3), share: 0.5 }];
+      // From his bed he sees everyone there is to go to.
+      if (scene === "before_dawn" || (!scene && far(him, bedAt) < 1.5))
+        return [{ at: at(-0.2, 0.6), share: 0.85, across: 13 }];
+      if (scene === "hall_door") return [{ at: at(-0.8, -3), share: 0.5 }];
+      if (scene === "son_walks_in" && !sat)
+        return [{ at: at(0, 3.4), share: 0.6 }];
+      // Whom Melanthius hears, he is seen to hear.
+      if (scene === "cowherd" && facts.overhears && !facts.cowherd_aside)
+        return [{ at: house.herder, share: 0.4 }];
       return [];
     },
     people: [
-      {
-        id: "nurse",
-        at: house.nurse,
-        here: () => house.here("nurse"),
-        // Once they have talked, she is one of those about the court.
-        get matters() {
-          return !facts.swept;
-        },
-      },
+      { id: "nurse", at: house.nurse, here: () => house.here("nurse"), matters: true },
       {
         id: "philoetius",
         at: house.cowherd,
         here: () => house.here("cowherd"),
+        matters: true,
+      },
+      {
+        id: "melanthius",
+        at: house.herder,
+        here: () => house.here("herder"),
         matters: true,
       },
       {
@@ -189,12 +218,9 @@ export function morningStory(stage: Stage) {
       },
     ] as Person[],
     unheard: [
-      {
-        id: "nurse",
-        at: house.nurse,
-        news: () => here() && facts.nurse_out && !facts.swept,
-        reach: 1.9,
-      },
+      { id: "nurse", at: house.nurse, news: news.nurse, reach: 1.9 },
+      { id: "eumaeus", at: stage.eumaeus, news: news.eumaeus, reach: 1.9 },
+      { id: "philoetius", at: house.cowherd, news: news.cowherd, reach: 1.9 },
     ] as Speaker[],
     /** Over whom passing words are written here. */
     speaks: (who: string): Vector3 | undefined =>
@@ -202,6 +228,8 @@ export function morningStory(stage: Stage) {
         ? {
             Eurycleia: house.nurse,
             Eumaeus: stage.eumaeus,
+            Cowherd: house.cowherd,
+            Melanthius: house.herder,
             Telemachus: house.son,
             "Grinding woman": stage.miller,
             Odysseus: him,
