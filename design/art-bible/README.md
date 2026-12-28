@@ -29,3 +29,7 @@ node design/art-bible/build.mjs --palace
 - `studio.ts` registers studies using existing builders. Add a stable ID, source, pose or dimensions as needed and a short description. Keep model definitions in the game. `sources.mjs` isolates scene-local details in memory. Its boundaries need checking when a scene changes. The optional experiments use fixed ranges at their pinned revision with shared helpers from this checkout.
 - `evidence.mjs` groups variants and connects the rendered studies to builders and call sites. `app.js` contains the human-authored comparisons and draft standards. Revisit those observations when the art changes.
 - `build.mjs` renders the studies in a fresh headless browser, checks geometry and thumbnails, opens the finished page and exercises the comparison and navigation. Only publish after a successful exit. The game never imports this directory or invokes the build.
+
+## Pages
+
+After relevant merges to `main`, the separate **Art Bible** workflow refreshes [the published catalogue](https://petroslafaz.github.io/odysseygame/art-bible/). It can also be run manually on `main`. Only the publishing job has write permission. It copies a successful build to the `art-bible/` directory on `gh-pages`. A failed render leaves the previous page in place. Check **Progress** for its revision.
