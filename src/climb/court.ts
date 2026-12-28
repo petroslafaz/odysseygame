@@ -34,7 +34,10 @@ import type { Facts } from "./journey";
 //
 // Everything below is in the court's own frame: x to the east, z towards the
 // gate, from the middle of the house. See `at()` for the way out into the world.
-const at = (x: number, z: number): Spot => ({ x: home.x + x, z: home.z + z });
+export const at = (x: number, z: number): Spot => ({
+  x: home.x + x,
+  z: home.z + z,
+});
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 const luck = randomSequence(1777),
   pick = <A>(from: A[]) => from[Math.floor(luck(0, from.length))];
@@ -65,9 +68,9 @@ const chairAt = old(36.5, -58.7),
   halfway = old(33.2, -58.6);
 // Melantho with the wine, and where she bends to Melanthius's ear.
 const pourerAt = old(36.7, -56.6),
-  whisperAt = old(37.5, -55.4),
-  // The two who speak when he comes in by the front. One mocks, one doesn't.
-  mockerAt = old(38.8, -57.64),
+  whisperAt = old(37.5, -55.4);
+/** The two who speak when he comes in by the front. One mocks, one doesn't. */
+export const mockerAt = old(38.8, -57.64),
   kinderAt = old(27.75, -58.77);
 
 /** What there is to come upon. Each is seen once, by going near. */
@@ -447,6 +450,8 @@ export function court() {
       // At dusk the men have gone home, and fireside.ts has whoever is left.
       const near = far(him, at(0, -6)) < 34 && !f.dusk;
       for (const root of everyone) root.visible = near;
+      // The last woman at the mill is there before it is light.
+      miller.root.visible = far(him, at(0, -6)) < 34 && (near || f.first_light);
       // His place is empty while he is still at sea.
       prince.root.visible = near && !f.away;
       disc.visible = near;

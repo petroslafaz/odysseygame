@@ -1,5 +1,5 @@
 // Walks whole journeys through narrative/climb.ink, from the shore to the
-// nurse and the scar, and keeps every line with who said it and what was true then.
+// morning of the bow, and keeps every line with who said it and what was true then.
 // Two things use it:
 //  - tests/logic/paths.test.mjs checks on every change that what people call
 //    him fits the face he wears, on every journey.
@@ -99,6 +99,7 @@ export function walk({
   clasp = /Describe/,
   fire = /Turn away/,
   nurse = /Cover/,
+  cowherd = /Swear/,
 }) {
   const facts = { ...FACTS },
     lines = [];
@@ -195,6 +196,14 @@ export function walk({
     play("dusk");
     play("queen", name, clasp);
     play("nurse", fire, nurse);
+    play("before_dawn");
+    play("sweepers");
+    play("broom");
+    if (recall(facts)("knows_of_the_bow") === "true") play("bowcase");
+    play("pigs");
+    if (facts.away) play("son_walks_in");
+    play("cowherd", cowherd);
+    play("men_return");
   } else play("chair", kick === BEAR ? /Cretan/ : /Refuse/);
   if (lost) return;
   const ask = recall(facts);
@@ -241,6 +250,13 @@ const SCAR = [
   },
 ];
 
+// What he tells the cowherd of his king.
+const KING = [
+  { swore: "swears the king will come", cowherd: /Swear/ },
+  { swore: "shows Philoetius the scar", cowherd: /scar/ },
+  { swore: "tells Philoetius nothing", cowherd: /nothing/ },
+];
+
 /** Every journey there is to walk, with a name that says what he did. */
 export function journeys() {
   const all = [];
@@ -255,7 +271,9 @@ export function journeys() {
           for (const jug of [true, false])
             for (const door of ["front", "servants’ door"]) {
               const tells = TELLS[turn % TELLS.length],
-                scar = SCAR[Math.floor(turn++ / TELLS.length) % SCAR.length];
+                scar = SCAR[Math.floor(turn / TELLS.length) % SCAR.length],
+                // Seven to a turn, to keep step with neither of them.
+                king = KING[Math.floor(turn++ / 7) % KING.length];
               const lines = walk({
                 face,
                 gold,
@@ -266,6 +284,7 @@ export function journeys() {
                 door,
                 ...tells,
                 ...scar,
+                ...king,
               });
               if (!lines) continue;
               // What he tells Penelope goes round with the rest, or there would
@@ -282,6 +301,7 @@ export function journeys() {
                   : "comes in by the servants’ door",
                 lines.some((l) => l.scene === "queen") && tells.says,
                 lines.some((l) => l.scene === "nurse") && scar.did,
+                lines.some((l) => l.scene === "cowherd") && king.swore,
               ];
               all.push({ name: name.filter(Boolean).join(", "), lines });
             }

@@ -212,17 +212,16 @@ const hall: Moment = {
   z: -80.4,
 };
 // That evening. The men have gone home, and Penelope is about to come down.
+const evening: Partial<Facts> = {
+  in_hall: true,
+  fed: true,
+  struck: true,
+  stood: "silent",
+  word_sent: true,
+  dusk: true,
+};
 const dusk: Moment = {
-  facts: {
-    ...hall.facts,
-    in_hall: true,
-    met_prince: true,
-    fed: true,
-    struck: true,
-    stood: "silent",
-    word_sent: true,
-    dusk: true,
-  },
+  facts: { ...hall.facts, ...evening, met_prince: true },
   lived: [...hall.lived, "hall", "prince", "bread", "footstool", "word"],
   x: 6.2,
   z: -85.3,
@@ -239,6 +238,39 @@ const nurse: Moment = {
   lived: [...dusk.lived, "dusk", "queen"],
   x: 8.15,
   z: -88.5,
+};
+// Before it is light, the day of the bow. The nurse is on his side, and Penelope has
+// told him what she means to do.
+const dawn: Moment = {
+  facts: {
+    ...nurse.facts,
+    clasp: "told",
+    lit: "dark",
+    nurse: "hushed",
+    met_nurse: true,
+    first_light: true,
+  },
+  lived: [...nurse.lived, "nurse"],
+  x: 9,
+  z: -80.9,
+};
+// The same, but Melantho has carried his name to the suitors, he frightened the
+// nurse, and his son is not home yet.
+const named: Moment = {
+  ...dawn,
+  facts: {
+    ...straight.facts,
+    ...evening,
+    gave: "name",
+    clasp: "kept",
+    lit: "dark",
+    nurse: "held",
+    met_queen: true,
+    met_nurse: true,
+    queen_down: true,
+    first_light: true,
+  },
+  lived: [...straight.lived, "hall", "bread", "footstool", "word", "dusk", "queen", "nurse"],
 };
 // The same mornings, but he left the Phaeacians' gold on the beach (issue #28).
 const left = (m: Moment): Moment => ({
@@ -266,6 +298,8 @@ const moments: Record<string, Moment> = {
   lord,
   dusk,
   nurse,
+  dawn,
+  named,
   gold: left(town),
   goldhall: left(hall),
 };
@@ -291,6 +325,8 @@ export const starts: { key: string; label: string }[] = [
   { key: "lord", label: "The court, if you kept your own face" },
   { key: "dusk", label: "Penelope by the fire" },
   { key: "nurse", label: "The old nurse is called" },
+  { key: "dawn", label: "The morning of the bow" },
+  { key: "named", label: "The same, if the suitors have your name" },
   { key: "gold", label: "Inside the town wall, if you left the gold" },
   { key: "goldhall", label: "The foot of the hall, if you left the gold" },
 ].filter((s) => s.key in moments);

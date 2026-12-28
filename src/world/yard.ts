@@ -337,8 +337,9 @@ function garden() {
   return stone;
 }
 
-function heifer() {
-  const root = group(scene, 35.8, top, -106.5),
+/** Her body, to be stood and walked by whoever asks for it. */
+export function cow() {
+  const root = group(scene),
     body = group(root),
     head = group(root, 0, 1.14, 0.86),
     tail = group(root, 0, 1.21, -0.82);
@@ -382,6 +383,11 @@ function heifer() {
       bake(limb, undefined, false);
       legs.push(limb);
     }
+  return { root, body, head, tail, legs };
+}
+function heifer() {
+  const { root, body, head, tail, legs } = cow();
+  root.position.set(35.8, top, -106.5);
   const shadow = shade(0, top, 0, 1.53, 2.55, 0.56);
   let stride = 0;
   const trail: T.Vector3[] = [];

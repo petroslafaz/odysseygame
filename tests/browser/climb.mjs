@@ -1643,7 +1643,7 @@ async function theFrontAndTheMaid() {
 }
 
 /** Waits for Penelope, sits down with her, and gives these answers, up to the
- * last card. To the nurse too, or he turns from the fire and covers her mouth.
+ * morning. To the nurse too, or he turns from the fire and covers her mouth.
  * Gives all that was said. */
 async function byTheFire(v, ...answers) {
   await v.until("Penelope", "climb.evening().seated && !climb.beat()", 60);
@@ -1651,7 +1651,7 @@ async function byTheFire(v, ...answers) {
   await v.until("her question", "climb.beat()?.who === 'Penelope'", 10);
   const said = await v.p.evaluate((answers) => {
     const said = [];
-    for (let i = 0; i < 400 && document.getElementById("end").hidden; i++) {
+    for (let i = 0; i < 400 && !climb.facts().first_light; i++) {
       const b = climb.beat();
       if (b && said.at(-1) !== b.words) said.push(b.words);
       climb.pass(0.5);
@@ -1661,11 +1661,11 @@ async function byTheFire(v, ...answers) {
     }
     return said;
   }, answers);
-  assert.ok(await v.p.isVisible("#end"), "the evening never ends");
+  assert.ok((await v.facts()).first_light, "the evening never ends");
   return said.join(" / ");
 }
 
-/** Issue #136: Penelope comes down to him, and he sits with her until the card.
+/** Issue #136: Penelope comes down to him, and he sits with her until the nurse has gone.
  * Melantho listens, and goes when she has something to carry. */
 async function penelopeByTheFire() {
   const v = await visit("dusk");
@@ -1684,14 +1684,12 @@ async function penelopeByTheFire() {
     "only Penelope has something new to say",
   );
   assert.match(await byTheFire(v, 1, 0), /Then you’ve met him/);
-  assert.equal((await evening()).listens, false, "Melantho has gone with it");
-  assert.match(await v.p.textContent("#ending"), /^A hand over her mouth/);
-  assert.match(await v.p.textContent("#comes"), /suitors will have heard/);
-  await v.shown("dusk-3-card");
-  // The journal has it, and opening the page again finds the same evening.
-  await reload(v);
-  assert.ok(await v.p.isVisible("#end"));
+  const { gave, clasp, nurse } = await v.facts();
+  assert.deepEqual([gave, clasp, nurse], ["name", "told", "held"]);
+  // By the morning nobody of the evening is left.
+  await v.pass(1);
   assert.equal((await evening()).listens, false);
+  assert.equal(await v.p.isHidden("#end"), true);
   assert.deepEqual(v.errors, []);
 }
 
@@ -1723,18 +1721,59 @@ async function theNurseAndTheScar() {
   await v.shown("nurse-3-she-knows");
   await v.p.evaluate(() => climb.reply(2));
   await v.until(
-    "the card",
-    "!document.getElementById('end').hidden || (climb.beat()?.kind === 'speech' && climb.forward())",
+    "her going for more water",
+    "(climb.facts().met_nurse && !climb.beat()) || (climb.beat()?.kind === 'speech' && climb.forward())",
     60,
   );
-  assert.match(await v.p.textContent("#ending"), /^The nurse’s word/);
-  assert.match(await v.p.textContent("#comes"), /suitors will have heard/);
-  const after = await evening();
-  assert.equal(after.listens, false, "Melantho has gone with it");
-  assert.equal(after.nurseHere, false, "she has gone for more water");
+  assert.equal((await evening()).listens, false, "Melantho has gone with it");
+  // Closed before the night is over, it goes on to the morning.
+  assert.equal((await v.facts()).first_light, false);
+  await reload(v);
+  await v.until("the morning", "climb.facts().first_light", 10);
+  await v.pass(1);
+  assert.equal((await evening()).nurseHere, false);
+  assert.deepEqual(v.errors, []);
+}
+
+/** Issue #140: the court wakes round him. The nurse waits for him to come to her, the
+ * others come up to him one at a time, and what he tells the cowherd holds if the
+ * page closes on the next line. Here the suitors have his name, and his son was at sea. */
+async function theMorningOfTheBow() {
+  const v = await visit("named");
+  await v.until("the maids", "/maids run out/.test(climb.beat()?.words)", 20);
+  await v.shown("morning-1-before-dawn");
+  await v.until("the nurse", "climb.facts().nurse_out && !climb.beat()", 60);
+  await v.shown("morning-2-the-nurse-sweeps");
+  // Nobody else comes until he has gone to her.
+  await v.pass(8);
+  assert.equal(await v.beat(), undefined);
+  assert.deepEqual(
+    await v.p.evaluate(() => climb.diamonds().map(({ who }) => who)),
+    ["nurse"],
+  );
+  await v.go(5.2, -77.6);
+  const on = "(climb.beat()?.kind === 'speech' && climb.forward())";
+  await v.until("she has talked", `climb.facts().swept || ${on}`, 30);
+  await v.until("Eumaeus", "climb.beat()?.who === 'Eumaeus'", 40);
+  await v.shown("morning-3-eumaeus");
+  await v.until("his son", `climb.facts().son_back || ${on}`, 40);
+  await v.until("Philoetius", "climb.beat()?.who === 'Philoetius'", 40);
+  await v.until("the choice", `climb.beat()?.answers.length || ${on}`, 30);
+  await v.shown("morning-4-philoetius");
+  await v.p.evaluate(() => climb.reply(1));
+  await reload(v);
+  await v.until("his answer", "/Look at my leg/.test(climb.beat()?.words)", 5);
+  assert.equal((await v.facts()).cowherd_knows, "told");
+  await v.until("the men", `climb.beat()?.who === 'Antinous' || ${on}`, 60);
+  await v.pass(3);
+  await v.shown("morning-5-the-men");
+  const card = `!document.getElementById('end').hidden || ${on}`;
+  await v.until("the card", card, 60);
+  assert.match(await v.p.textContent("#ending"), /^The feast begins/);
+  assert.match(await v.p.textContent("#comes"), /a man beside you/);
+  await v.shown("morning-6-card");
   await reload(v);
   assert.ok(await v.p.isVisible("#end"));
-  assert.equal((await evening()).nurseHere, false);
   assert.deepEqual(v.errors, []);
 }
 
@@ -2827,6 +2866,7 @@ const SECONDS = {
   penelopeByTheFire: 24,
   onFromTheMaidsWord: 26,
   theNurseAndTheScar: 26,
+  theMorningOfTheBow: 30,
   cutOffInTheChair: 22,
   cutOffOnTheWay: 22,
   cutOffAtTheFarm: 20,
@@ -2870,6 +2910,7 @@ try {
     penelopeByTheFire,
     onFromTheMaidsWord,
     theNurseAndTheScar,
+    theMorningOfTheBow,
     walkingOnWhileTheySpeak,
     goldLeftBehind,
     headsApart,

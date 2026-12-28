@@ -22,6 +22,7 @@ export const ZONES: [name: string, ground: string, ink: string][] = [
   ["The palace court", "#b9634a", "#fff7df"],
   ["The hall", "#80506b", "#fff7df"],
   ["The hall at dusk", "#33406b", "#fff7df"],
+  ["The court at first light", "#e8b48c", "#2c2431"],
 ];
 const L = 26,
   R = 70,
@@ -425,14 +426,34 @@ export const SCENES: Record<string, Scene> = {
       ],
     },
   ],
-  end: [8, 3, M, "What comes next"],
+  waking: [9, 0, M, "Thunder from a clear sky"],
+  broom: [9, 1, L, "The nurse with a broom"],
+  bowcase: [9, 1, R, "The bow goes by"],
+  pigs: [9, 2, L, "Eumaeus brings three pigs"],
+  late: [9, 2, R, "Your son comes home"],
+  cowherd: [
+    9,
+    3,
+    M,
+    "Philoetius, your cowherd",
+    {
+      swear: [
+        "The king will come today",
+        "Swear the king will come home today",
+      ],
+      scar: ["The scar", "Tell him, and show the scar"],
+      nothing: ["Nothing", "Say nothing about the king"],
+    },
+  ],
+  men: [9, 4, M, "The suitors come back"],
+  end: [9, 5, M, "What comes next"],
 };
 export const LINES =
   `wake-mist wake-shepherd mist-shepherd shepherd-gifts shepherd-cave gifts-athena cave-athena athena-climb climb-goat_boy climb-well
 goat_boy-headland headland-ledge ledge-dogs well-spring spring-herdsman herdsman-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
 farmhand-again fire-evening again-evening evening-night night-voyage voyage-passing voyage-footsteps passing-footsteps footsteps-message message-visit visit-leaves visit-reveal
 reveal-homeward leaves-ended homeward-ended ended-setout setout-melanthius alone-melanthius melanthius-edge edge-weaver edge-baker weaver-lad baker-upper lad-argos upper-argos
-argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-chair footstool-word word-dusk dusk-queen queen-nurse nurse-end chair-end`
+argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-chair footstool-word word-dusk dusk-queen queen-nurse nurse-waking waking-broom waking-bowcase broom-pigs bowcase-pigs pigs-late pigs-cowherd late-cowherd cowherd-men men-end chair-end`
     .split(/\s+/)
     .map((e) => e.split("-"));
 export const LANE = ["fork", "evening", "footsteps"]; // these can leave for town alone
@@ -463,6 +484,7 @@ export const HOMER: Choices = {
   word: "maid",
   queen: "clasp",
   nurse: "hold",
+  cowherd: "swear",
 };
 for (const [id, n] of Object.entries(SCENES))
   if (n[4]?.stop && !HOMER[id]) HOMER[id] = "stop";
@@ -751,6 +773,19 @@ export function walk(ch: Choices): Journey {
           ? /Let her/
           : /Whisper/,
     );
+    run("waking", "before_dawn");
+    run("broom", "sweepers");
+    run("broom", "broom");
+    if (ask(f, "knows_of_the_bow") === "true") run("bowcase", "bowcase");
+    run("pigs", "pigs");
+    if (f.away) run("late", "son_walks_in");
+    run(
+      "cowherd",
+      "cowherd",
+      { swear: /Swear/, scar: /scar/, nothing: /nothing/ }[ch.cowherd] ??
+        /Swear/,
+    );
+    run("men", "men_return");
   } else run("chair", "chair", ch.chair === "refuse" ? /Refuse/ : /Cretan/);
   put("end", undefined, card("town_card", f));
   return at;

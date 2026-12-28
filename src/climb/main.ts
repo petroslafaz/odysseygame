@@ -85,6 +85,8 @@ import { trusted } from "./court";
 import { fireside, waitsAt } from "./fireside";
 import { penelopeStory } from "./scenes/penelope";
 import { inOrder } from "./scenes/places";
+import { morningStory } from "./scenes/morning";
+import { bedAt, firstLight } from "./firstlight";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
 import "./climb.css";
@@ -442,7 +444,7 @@ const herdsmanGoal: Goal = {
 // By the fire, then lying down beside it. Nothing brings the night but him.
 let seated = false,
   asleepAt = 0,
-  morning = !!facts.son;
+  morning = !!facts.son || facts.first_light;
 const awhile = () => facts.welcomed && !facts.slept && !seated;
 const eumaeusGoal: Goal = {
     at: swineherd.root.position,
@@ -487,7 +489,14 @@ function sleeps() {
 }
 /** 0 by day, 1 in the middle of the night. */
 const hour = () =>
-  facts.dusk
+  facts.thundered
+    ? // It grows light once Zeus has answered, and the men come back by day.
+      facts.met_cowherd
+      ? 0
+      : facts.swept
+        ? 0.12
+        : 0.3
+    : facts.dusk
     ? 0.8
     : evening
     ? 0.45
@@ -649,11 +658,29 @@ const hearthside = fireside(),
     house: hearthside,
     begin,
     playing: () => playingName,
+    sleeps: (after) => (dawnAt = t + after),
+    sleepy: () => !!dawnAt || !!cutTo,
+  });
+// ───────── And the morning after that: what happens there is in scenes/morning.ts
+const court = firstLight(swineherd),
+  dawn = morningStory({
+    facts,
+    him: pos,
+    house: court,
+    eumaeus: swineherd.root.position,
+    miller: set.court.miller,
+    time: () => t,
+    begin,
+    playing: () => playingName,
+    thunders() {
+      thunderAt = t;
+      sound.thunder();
+    },
     end: (after) => (endAt = t + after),
     ending: () => !!endAt,
   });
 // ───────── The house, with every story in it. A new one is added here.
-const house = inOrder(palace, night);
+const house = inOrder(palace, night, dawn);
 goals.push(...house.goals);
 /** The men have gone home, and he waits where the fire is. */
 function nightFalls() {
@@ -665,6 +692,16 @@ function nightFalls() {
   journey.remember("dusk", pos);
   save();
   // It is dark before he can see it, so nothing fades while he looks.
+  turned = day(9, pos.y, hour(), morning) || turned;
+}
+/** Before it is light, he lies awake in the porch. */
+function dayBreaks() {
+  stop();
+  facts.first_light = morning = true;
+  pos.set(bedAt.x, ground(bedAt.x, bedAt.z), bedAt.z);
+  turn = 0;
+  journey.remember("dawn", pos);
+  save();
   turned = day(9, pos.y, hour(), morning) || turned;
 }
 // He closed the page somewhere in between.
@@ -731,8 +768,9 @@ const asking: Record<Asks, () => void> = {
 function goesOn() {
   if (stowed) chest.set(niche.x, 0.1, niche.z - 0.55);
   const atFarm = facts.ended && !facts.set_out;
-  if (!finished && (atFarm || facts.met_nurse || facts.guarded)) endAt = t + 2.5;
+  if (!finished && (atFarm || facts.feast || facts.guarded)) endAt = t + 2.5;
   if (facts.word_sent && !facts.dusk) duskAt = t + 2.5;
+  if (facts.met_nurse && !facts.first_light) dawnAt = t + 2.5;
   // What he had just decided holds, whether or not he would go back to them.
   const scene = ASKS.find((name) => name === journey.cutOff());
   if (scene) return asking[scene]();
@@ -918,7 +956,7 @@ function theEnd() {
   el("ending").textContent = title;
   el("comes").textContent = words;
   el("continued").innerHTML = town
-    ? `<b>To be continued.</b> ${facts.met_nurse ? "The morning and the bow aren’t" : "A way to Penelope past the guards isn’t"} built on the hill yet. An older game, on a smaller island, goes on to the bow.`
+    ? `<b>To be continued.</b> ${facts.feast ? "The feast and the bow aren’t" : "A way to Penelope past the guards isn’t"} built on the hill yet. An older game, on a smaller island, goes on to the bow.`
     : "<b>Morning.</b> The road to town is open.";
   el("setout").hidden = town;
   el("onward").hidden = !town;
@@ -1047,6 +1085,9 @@ let vanishing = 0,
   dogsAt = 0,
   endAt = 0,
   duskAt = 0,
+  dawnAt = 0,
+  // When it thundered.
+  thunderAt = -9,
   // When Melanthius's boot landed.
   staggered = -9;
 
@@ -1149,6 +1190,10 @@ function notice() {
   if (duskAt && t > duskAt) {
     duskAt = 0;
     cut(nightFalls);
+  }
+  if (dawnAt && t > dawnAt) {
+    dawnAt = 0;
+    cut(dayBreaks);
   }
   if (!playing && !facts.saw_cave && inCave() && still > 0.9) begin("cave");
   rest();
@@ -1353,6 +1398,7 @@ function others(dt: number) {
   });
   work.farmhand(moment(farmhandGoal));
   // He is back with his pigs by nightfall, as in Homer.
+  // The morning brings him in with three of them.
   if (facts.dusk) swineherd.root.visible = false;
   else if (facts.set_out && !facts.early) escort(dt, speaker === "Eumaeus");
   else if (facts.welcomed && playingName !== "gate")
@@ -1378,6 +1424,7 @@ function others(dt: number) {
     sitting: palace.inChair(),
   });
   hearthside.update(t, dt, pos, night.evening(speaker));
+  court.update(t, dt, pos, dawn.dawn(speaker));
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = new T.Vector3(pos.x - yard.x, top, pos.z - yard.z);
   const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
@@ -1937,6 +1984,8 @@ function live(passed: number) {
       // The sun comes round while he sleeps, before the view leaves him.
       morning || leg >= 0 || (!!asleepAt && t > asleepAt + 1),
     ) || turned;
+  // The whole court is lit by it, and then the first grey light comes back.
+  sun.intensity += 5 * Math.max(0, 1 - (t - thunderAt) / 0.5);
   const gone = walk(dt);
   strides += gone;
   still = gone ? 0 : still + dt;

@@ -69,6 +69,33 @@ const FITS = [
     fits: (l) => l.facts.gave === "cretan" && l.facts.clasp === "kept",
   },
   {
+    what: "his name gone to the suitors",
+    words: /beggar called himself the king|Make way for the king|Your Majesty/,
+    fits: (l) =>
+      l.facts.gave === "name" ||
+      (l.facts.clasp === "kept" && l.facts.nurse === "spoke"),
+  },
+  {
+    what: "his son coming home late",
+    words: /salt on his cloak|Their ship was waiting/,
+    fits: (l) => l.facts.away,
+  },
+  {
+    what: "Penelope’s plan with the bow",
+    words: /Penelope said she would bring it out/,
+    fits: (l) => l.facts.gave === "cretan" && l.facts.clasp === "told",
+  },
+  {
+    what: "Eumaeus speaking to his king",
+    words: /Tell me it’s the last one/,
+    fits: (l) => l.facts.claim === "known",
+  },
+  {
+    what: "Eumaeus’s first words to him",
+    words: /I’m Eumaeus\. I keep/,
+    fits: (l) => !l.facts.welcomed,
+  },
+  {
     what: "his son not knowing him",
     words: /I don’t know you, stranger/,
     fits: (l) => l.facts.aged || !(l.facts.spoke_with_son || l.facts.passed),

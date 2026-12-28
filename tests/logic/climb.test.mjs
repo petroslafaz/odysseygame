@@ -4,7 +4,9 @@ import { fork } from "node:child_process";
 import { readFileSync } from "node:fs";
 import {
   FACTS,
+  knowsOfTheBow,
   livedThrough,
+  nameOut,
   perform,
   recall,
 } from "../../src/climb/journey.ts";
@@ -792,14 +794,11 @@ if (!share) {
             assert.equal(has(/When you want their names/), did === "hushed");
             assert.equal(cues.at(-1), "fetches");
             const ask = recall(facts),
-              thinks = ask("journal_thought"),
-              card = ask("town_card");
-            assert.equal(card.split(" / ").length, 2);
+              thinks = ask("journal_thought");
             assert.equal(
-              /suitors will have heard/.test(card),
-              gave === "name" || (listening && did === "spoke"),
+              ask("name_is_out"),
+              String(gave === "name" || (listening && did === "spoke")),
             );
-            assert.equal(/still at sea/.test(card), away);
             assert.equal(ask("journal_book", 5).split(" / ").length, 4);
             assert.ok(ask("journal_line", "nurse"));
             // He has only told her himself if he gave his name.
@@ -809,6 +808,74 @@ if (!share) {
             );
           }
   console.log("the nurse: she knows him, and he decides who else does");
+}
+
+// The morning of the bow (issue #140). Each person who comes in shows what he did the
+// night before, and what he tells Philoetius of his king is his to choose.
+{
+  const TOLD = ["sworn", "told", "silent"];
+  for (const gave of ["cretan", "name"])
+    for (const clasp of ["told", "kept"])
+      for (const nurse of ["held", "hushed", "spoke"])
+        for (const away of [true, false])
+          for (const told of TOLD) {
+            const facts = {
+                ...FACTS,
+                disguised: true,
+                at_town: true,
+                dusk: true,
+                met_queen: true,
+                met_nurse: true,
+                lit: "dark",
+                gave,
+                clasp,
+                nurse,
+                away,
+              },
+              said = [],
+              bow = gave === "cretan" && clasp === "told",
+              out =
+                gave === "name" || (clasp === "kept" && nurse === "spoke");
+            assert.equal(nameOut(facts), out, "the game and climb.ink agree");
+            assert.equal(knowsOfTheBow(facts), bow);
+            for (const part of [
+              "before_dawn",
+              "sweepers",
+              "broom",
+              ...(bow ? ["bowcase"] : []),
+              "pigs",
+              ...(away ? ["son_walks_in"] : []),
+              "cowherd",
+              "men_return",
+            ]) {
+              const scene = perform(part, facts);
+              for (let beat; (beat = scene.next()); ) {
+                said.push(beat);
+                if (beat.answers.length) scene.answer(TOLD.indexOf(told));
+              }
+            }
+            const has = (words) => said.some((beat) => words.test(beat.words)),
+              ask = recall(facts),
+              card = ask("town_card");
+            assert.equal(has(/bar the women’s door/), nurse === "hushed");
+            assert.equal(has(/doesn’t look up/), nurse === "held");
+            assert.equal(has(/not to say it again/), nurse === "spoke");
+            assert.equal(has(/called himself the king/), out);
+            assert.equal(has(/Your Majesty/), out);
+            assert.equal(facts.cowherd_knows, told);
+            assert.equal(
+              said.some((beat) => beat.cue === "weeps"),
+              told === "told",
+            );
+            assert.ok(facts.feast);
+            assert.equal(card.split(" / ").length, 2);
+            assert.equal(/Antinous has a man/.test(card), out);
+            assert.equal(/Your son is home/.test(card), away);
+            assert.equal(ask("journal_book", 6).split(" / ").length, 4);
+            for (const scene of ["before_dawn", "broom", "cowherd", "men_return"])
+              assert.ok(ask("journal_line", scene), scene);
+          }
+  console.log("the morning: everyone who comes in shows what he did last night");
 }
 
 // A box of talk is three lines at most on a phone 390 wide, which is about 116
