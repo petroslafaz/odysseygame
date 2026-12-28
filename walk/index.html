@@ -14,10 +14,13 @@ button:focus-visible{outline:3px solid #ffe9b0}
 #bubble{z-index:2;width:max-content;max-width:min(76vw,280px);padding:8px 12px;border-radius:14px;background:#fff8e6;color:#2a1a10;font-size:17px;line-height:1.3;box-shadow:0 2px 10px #0006;text-wrap:balance;transition:opacity .25s}#bubble b{display:block;font-size:13px;color:#8a3416}
 .plate{z-index:1;padding:2px 8px 3px;border-radius:8px;background:#14100dcc;color:#ffe9b0;font-size:13px;line-height:1.2;white-space:nowrap}.plate small{display:block;font-size:11px;color:#fff7df}
 #tap{display:none;margin:0 0 10px;color:#fff7df;font-size:19px;text-shadow:0 1px 5px #1c1410,0 0 2px #1c1410}.asleep #tap{display:block}.asleep #hint,.asleep #place,.asleep #say{display:none}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:0 28px;background:#14100de6;color:#fff7df;font-size:21px;line-height:1.4;text-align:center;text-wrap:balance}#intro[hidden]{display:none}
+#intro p{margin:0;max-width:340px;animation:in 1.4s cubic-bezier(.4,0,.4,1) both}@keyframes in{from{opacity:0}}.telling #tap{display:none}
 .led #hint{opacity:0}#wait{position:fixed;inset:0;display:grid;place-items:center;color:#3c2a1c}.ready #wait{display:none}
-@media(prefers-reduced-motion:reduce){#hint{transition:none}}
+@media(prefers-reduced-motion:reduce){#hint{transition:none}#intro p{animation:none}}
 </style></head><body>
 <div id="wait">Laying the stones…</div><div id="view"></div>
+<div id="intro" hidden></div>
 <div id="top"><button id="gate" aria-label="Start at the gate">Gate</button><button id="morning" aria-label="Start on the morning of the bow">Morning</button></div>
 <div id="foot"><p id="say" aria-live="polite"></p><p id="tap">Tap to wake</p><span id="place" role="status"></span><div id="hint">Drag to lead him, or tap where he should go</div></div>
 <script type="module" src="../src/walk/walk.ts"></script></body></html>

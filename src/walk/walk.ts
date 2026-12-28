@@ -333,7 +333,7 @@ addEventListener("resize", fit); fit();
 // ── Steering: hold or drag to lead him, or tap where he should go.
 const pos = { x: 1, z: 8.8 }; let turn = Math.PI, way: Spot[] = [], thumb: { x: number; y: number; since: number; moved: boolean } | undefined, side = 1, t = 0, y = 0, led = false;
 const keys = new Set<string>(), arrows: Record<string, number[]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
-addEventListener("keydown", (e) => { if (asleep && (arrows[e.key] || e.key === " " || e.key === "Enter")) { document.body.classList.remove("asleep"); wake(); } if (arrows[e.key]) { keys.add(e.key); e.preventDefault(); } }); addEventListener("keyup", (e) => keys.delete(e.key)); addEventListener("blur", () => keys.clear());
+addEventListener("keydown", (e) => { if (!intro.hidden) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); tell(); } return; } if (asleep && (arrows[e.key] || e.key === " " || e.key === "Enter")) { document.body.classList.remove("asleep"); wake(); } if (arrows[e.key]) { keys.add(e.key); e.preventDefault(); } }); addEventListener("keyup", (e) => keys.delete(e.key)); addEventListener("blur", () => keys.clear());
 const leads = () => !!thumb && (thumb.moved || performance.now() - thumb.since > 220);
 let began = 0;
 page.onpointerdown = (e) => { if (asleep) { document.body.classList.remove("asleep"); wake(); return; } began = e.timeStamp; page.setPointerCapture(e.pointerId); thumb = { x: e.clientX, y: e.clientY, since: performance.now(), moved: false }; };
@@ -530,7 +530,14 @@ function follow(dt: number) { const by = pos.z < -13.5 && pos.z > -21.4 ? 1 : 0;
   look.lerp(goal, dt < 0 ? 1 : 1 - Math.exp(-dt * 3.4)); cam.position.copy(look).add(off); cam.lookAt(look); cam.updateMatrixWorld(); labels(); }
 function from(where: Spot, face: number) { Object.assign(pos, where); y = height(where.x, where.z)!; turn = him.root.rotation.y = face; way = []; live(0.001); follow(-1); }
 /** Everybody back to where a visit begins. */
-function begin(how: "gate" | "morning") { lines.length = 0; shown = 0; saying.className = bubble.className = ""; line = { who: "", text: "" }; saying.textContent = bubble.textContent = ""; dawn = -1; tale = ""; told = moved = wall = inside = false; window_ = 0; wine = -1; broad = how === "morning" ? 1 : 0; stain.visible = pool.visible = taunted = caught = false; came = 0; met.clear(); known.clear(); noted.clear(); end.clear(); key = watched = quiet = grazes = false; wash = tears = still_ = stood_ = asked = close = 0; stare = ended = -1; arrived = 0; drawn = -99; tries = 0;
+// Three lines before he wakes, so that someone new knows where they start. As in the game’s intro, each comes as one, moves on by itself and can be tapped on.
+const story = ["After twenty years, Odysseus is home, dressed as a beggar.", "Men feast in his house and court his wife, Penelope.", "Only his son and his old nurse know him. He slept by the door."];
+const intro = document.getElementById("intro")!; let next = 0, timer = 0;
+function ended_intro() { clearTimeout(timer); intro.hidden = true; document.body.classList.remove("telling"); }
+function tell() { clearTimeout(timer); if (next >= story.length) return ended_intro(); intro.appendChild(document.createElement("p")).textContent = story[next++]; timer = setTimeout(tell, next < story.length ? 2600 : 4500) as unknown as number; }
+function open_intro(on: boolean) { ended_intro(); intro.textContent = ""; next = 0; if (!on || (location.hash === "#check" && !location.search.includes("intro"))) return; intro.hidden = false; document.body.classList.add("telling"); tell(); }
+intro.onclick = tell;
+function begin(how: "gate" | "morning") { open_intro(how === "morning"); lines.length = 0; shown = 0; saying.className = bubble.className = ""; line = { who: "", text: "" }; saying.textContent = bubble.textContent = ""; dawn = -1; tale = ""; told = moved = wall = inside = false; window_ = 0; wine = -1; broad = how === "morning" ? 1 : 0; stain.visible = pool.visible = taunted = caught = false; came = 0; met.clear(); known.clear(); noted.clear(); end.clear(); key = watched = quiet = grazes = false; wash = tears = still_ = stood_ = asked = close = 0; stare = ended = -1; arrived = 0; drawn = -99; tries = 0;
   const day = how === "morning"; asleep = day; document.body.classList.toggle("asleep", day); hides.visible = day; led = false; document.body.classList.remove("led");
   put(maids[0], 0); put(girl, 1, day ? ages : undefined, day ? { x: 5, z: -46 } : undefined); if (day) girl.holds = "hip"; put(swineherd, day ? 1 : 0, day ? 34 : undefined); put(workers[3], 0); put(workers[4], 0);
   put(rude, day ? 0 : 1); put(crony, day ? 0 : 1); put(son, 0); put(nurse, 0); put(cowman, 0); Object.assign(beast, { x: 5.9, z: -4.6 }); heifer.root.rotation.y = -0.5; heifer.root.position.y = 0; queen.root.position.x = -8.3;
