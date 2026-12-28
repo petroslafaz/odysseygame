@@ -56,8 +56,9 @@ function crag(x: number, y: number, z: number, w: number, h: number, d: number) 
 function stair(x: number, w: number, z0: number, y0: number, z1: number, y1: number, worn: string[], sway = 0) {
   const n = Math.round((y1 - y0) / 0.32), d = (z0 - z1) / n;
   for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, y = y0 + (y1 - y0) * (i + 1) / n, at = x + sway * Math.sin(u * 5), front = z0 - i * d, tread = worn[i % worn.length];
-    box(land, "#9c705c", at, (y + y0 - 0.5) / 2, front - d / 2, w - 0.04, y - y0 + 0.5, d + 0.04);
-    for (let a = at - w / 2; a < at + w / 2 - 0.05; ) { const l = Math.min(at + w / 2 - a, luck(0.6, 1.3)); box(land, tread, a + l / 2, y - 0.04, front - d / 2 + 0.03, l - 0.04, 0.13 + luck(0, 0.02), d + 0.03, luck(-0.025, 0.025)); a += l; }
+    box(land, "#" + new T.Color(tread).multiplyScalar(0.72).getHexString(), at, (y + y0 - 0.5) / 2, front - d / 2, w - 0.02, y - y0 + 0.5, d);
+    box(land, tread, at, y - 0.04, front - d / 2, w, 0.13, d);
+    box(land, "#" + new T.Color(tread).multiplyScalar(1.2).getHexString(), at, y + 0.005, front - 0.06, w, 0.07, 0.13); // a pale lip, so each step still reads
     for (const side of [-1, 1]) if (i % 2 === 0) { const sx = at + side * (w / 2 + 0.2), zz = front - d, yy = y0 + (y1 - y0) * Math.min(n, i + 2) / n;
       ball(land, pick(drystone), sx, yy - 0.34, zz, 0.3, 0.34, d * 1.25, luck(-0.2, 0.2)); ball(land, pick(capstone), sx + luck(-0.04, 0.04), yy + 0.08, zz, 0.27, 0.22, d * 1.15, luck(-0.3, 0.3));
       if (luck() < 0.3) tuft(sx + side * 0.2, yy + 0.1, zz, 0.2); }
@@ -144,7 +145,6 @@ stair(1, 3.2, -9, 0, -13, L1, limestone);
 // ── 2 · The spring
 level(-0.6 - 9, -0.6, -11.2, -22, L1, 0, earth, rocks, true); level(2.6, 9.6, -11.2, -22, L1, 0, earth, rocks, true); level(-0.6, 2.6, -13, -22, L1, 0, earth, rocks, true);
 // rock face behind it, with the vault
-for (let i = 0; i < 4; i++) crag(-2 + i * 1.33, L1, -22.6 - luck(0, .5), 1.7, 4.1 + luck(-0.7, 0.5), 1.6);
 { const g = group(land, 0.1, L1, -21.4);
   // corbelled: each course comes further in
   for (let i = 0; i < 6; i++) for (const s of [-1, 1]) box(g, pick(rocks), s * (1.75 - i * 0.17 + (i > 3 ? -(i - 3) * 0.12 : 0)), 0.24 + i * 0.47, 0, 0.95, 0.44, 1.5);
@@ -160,8 +160,9 @@ box(land, "#f0e1d0", 5.6, L1 + 0.3, -14.2, 2.4, 0.3, 0.7); box(land, "#dbc5b5", 
 stays(() => {
   stair(-4.2, 1.7, -21.4, L1, -31.8, L2, limestone, 0.25);
   for (const [x, z, h, w] of [[-6.1, -23.6, 1.3, 1.5], [-6.1, -27.4, 5, 1.5]]) crag(x, L1, z, w, h, 3.6);
-  for (const [z, h] of [[-24.8, 5], [-26.8, 5.6], [-28.4, 5.9]]) for (let i = 0; i < 4; i++) crag(-2 + i * 1.35, L1, z - luck(0, 0.4), 1.8, h + luck(-0.5, 0.1), 2);
-  for (const [x, z, y] of [[-1.9, -25.6, 7.9], [1.6, -27.4, 8.6], [0.4, -24.3, 7.8]]) bush(x, y, z, 0.6);
+  level(-2.7, 2.7, -21.9, -26, L1 + 3.4, L1, earth, rocks, true);
+  level(-2.7, 2.7, -26, -30.8, L1 + 5.4, L1 + 3.4, earth, rocks, true);
+  for (const [x, z, y] of [[-1.7, -24.4, L1 + 3.4], [1.8, -24.9, L1 + 3.4], [0.3, -29, L1 + 5.4]]) bush(x, y, z, 0.6);
   level(6.9, 9.6, -21.8, -31, 6.1, L1); level(-9.6, -6.6, -21.8, -31, 5.6, L1);
   silverOlive(8.3, 6.1, -26, 1.1); silverOlive(-8.5, 5.6, -24.4, 0.9); bush(8.2, 6.1, -23, 0.6);
   for (const [x, w, h] of [[-8.4, 2.2, 2.6], [-7.4, 1, 2.9]]) crag(x, 5.6, -28.2, w, h, 2.4);
