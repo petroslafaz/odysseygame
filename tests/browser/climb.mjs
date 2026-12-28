@@ -1707,7 +1707,12 @@ async function onFromTheMaidsWord() {
   await v.until("Penelope", "climb.evening().seated && !climb.beat()", 60);
   await reload(v);
   assert.ok((await v.p.evaluate(() => climb.evening())).seated);
-  await v.seek("Sit with Penelope");
+  // A finger on Penelope herself does what one on her diamond does.
+  const { settle, over } = marking(v);
+  assert.deepEqual(over(await settle(2)), ["penelope"]);
+  const { her } = await v.p.evaluate(() => climb.evening());
+  await v.p.touchscreen.tap(her.x, her.y);
+  await v.until("her question", "climb.beat()?.who === 'Penelope'", 15);
   const question = "climb.beat()?.answers.length || climb.forward()";
   await v.until("who he is", question, 30);
   await v.p.evaluate(() => climb.reply(1));

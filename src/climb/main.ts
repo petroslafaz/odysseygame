@@ -831,14 +831,7 @@ function tap(x: number, y: number) {
   // A finger on someone's diamond means him, not the ground behind his head.
   const marked = news.under(x, y);
   if (marked) {
-    approach(
-      goals.find((g) => g.at === marked.at && g.open()) ?? {
-        at: marked.stand ?? marked.at,
-        reach: marked.reach ?? 1.9,
-        // What he has to say begins by itself, once he is near.
-        begin: () => {},
-      },
-    );
+    goToHear(marked);
     return;
   }
   const reach = Math.max(34, innerWidth * 0.08);
@@ -847,7 +840,10 @@ function tap(x: number, y: number) {
     const s = screen(g.at, g.at === chest ? 0.4 : 1);
     return Math.hypot(s.x - x, (s.y - y) * 0.7) < reach;
   });
+  // His body means the same: some are heard from a place that is not beside them.
+  const touched = goal ? undefined : news.touched(x, y, screen);
   if (goal) approach(goal);
+  else if (touched) goToHear(touched);
   else {
     heading = undefined;
     const to = camera.under(x, y);
@@ -858,6 +854,17 @@ function tap(x: number, y: number) {
         : to,
     );
   }
+}
+/** Goes to where someone with something new to say is heard. */
+function goToHear(who: Speaker) {
+  approach(
+    goals.find((g) => g.at === who.at && g.open()) ?? {
+      at: who.stand ?? who.at,
+      reach: who.reach ?? 1.9,
+      // What he has to say begins by itself, once he is near.
+      begin: () => {},
+    },
+  );
 }
 function approach(goal: Bound) {
   if (far(pos, goal.at) < goal.reach) {
@@ -2195,6 +2202,8 @@ if (checking)
       }),
       evening: () => ({
         queen: { x: hearthside.queen.x, z: hearthside.queen.z },
+        /** The middle of her, on the page. */
+        her: screen(hearthside.queen, 0.9),
         melantho: { x: hearthside.melantho.x, z: hearthside.melantho.z },
         listens: hearthside.listens(),
         seated: hearthside.seated(),
