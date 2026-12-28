@@ -161,6 +161,8 @@ export function wordsOver(node: HTMLElement) {
           foot: Point;
           /** What they must not cover: himself, and what is being said. */
           clear: Box[];
+          /** Other people's faces, which they cover only if there is no other room. */
+          faces: Box[];
         }
       | undefined,
   ) => {
@@ -189,19 +191,30 @@ export function wordsOver(node: HTMLElement) {
           bottom,
         };
       },
-      // With a little room to spare before it goes back up, or it would jump
-      // up and down as he moves.
-      covers = (box: Box, room: number) =>
-        box.top < 66 + room ||
-        now.clear.some((one) =>
-          meet(one, {
+      covers = (under: boolean, room = 0) => {
+        const box = stands(under),
+          wider = {
             left: box.left - room,
             right: box.right + room,
             top: box.top - room,
             bottom: box.bottom + room,
-          }),
+          },
+          over = (one: Box) => meet(one, wider);
+        return (
+          (wider.top < 66 || now.clear.some(over) ? 10 : 0) +
+          now.faces.filter(over).length
         );
-    below = covers(stands(false), below ? 10 : 0) && !covers(stands(true), 0);
+      };
+    // Over the head unless that covers more. It goes back up once there is a
+    // little room to spare, or it would jump up and down as he moves.
+    const down = covers(true),
+      up = covers(false);
+    below = down < up || (below && up === down && covers(false, 10) > down);
+    // No room at all, as when the man himself is speaking: they wait for it.
+    if (Math.min(up, down) >= 10) {
+      node.hidden = true;
+      return;
+    }
     const box = stands(below);
     node.classList.toggle("below", below);
     node.style.setProperty("--to", `${(now.top.x - x).toFixed(1)}px`);

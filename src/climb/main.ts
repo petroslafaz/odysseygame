@@ -376,7 +376,8 @@ type Goal = {
   reach: number;
   label: string;
   /** How far over its foot the words stand, where they stand on the thing itself
-   * and not at the foot of the page. Only on the beach so far (issue #141). */
+   * and not at the foot of the page. The court and the hall keep
+   * the box so far (issue #141). */
   over?: number;
   open: () => boolean;
   begin: () => void;
@@ -433,6 +434,7 @@ const argosGoal: Goal = {
   at: argosSpot,
   reach: 2.4,
   label: "Look at the old hound",
+  over: 1.15,
   open: () => facts.at_town && !facts.at_palace && !talking(),
   begin: lookAtArgos,
 };
@@ -440,6 +442,7 @@ const herdsmanGoal: Goal = {
   at: herdsman.root.position,
   reach: 2,
   label: "Speak to the herdsman",
+  over: 2.55,
   open: () => facts.climbed && !facts.met_herdsman && herdsman.root.visible,
   begin: () => begin("herdsman", herdsman.root.position),
 };
@@ -454,6 +457,7 @@ const eumaeusGoal: Goal = {
     at: swineherd.root.position,
     reach: 1.9,
     label: "Speak to Eumaeus",
+    over: 2.55,
     open: () =>
       awhile() &&
       playingName !== "farmer" &&
@@ -466,6 +470,7 @@ const eumaeusGoal: Goal = {
   farmhandGoal: Goal = {
     at: work.lad,
     reach: 1.9,
+    over: 2.55,
     get label() {
       return facts.word === "overheard"
         ? "Stop the farmhand"
@@ -481,6 +486,7 @@ goals.push(herdsmanGoal, eumaeusGoal, farmhandGoal, {
   at: new T.Vector3(seat.x, farm.y, seat.z),
   reach: 1.1,
   label: "Sit by the fire",
+  over: 1.15,
   open: awhile,
   begin: () => asking.fire(),
 });
@@ -599,6 +605,7 @@ const joinGoal: Goal = {
     at: new T.Vector3(seat.x, farm.y, seat.z),
     reach: 1.1,
     label: "Sit down with them",
+    over: 1.15,
     open: () => facts.son === "greeted" && !seated,
     begin: () => asking.message(),
   },
@@ -606,6 +613,7 @@ const joinGoal: Goal = {
     at: goddess.root.position,
     reach: 1.75,
     label: "Speak to Athena",
+    over: 2.55,
     open: () => visiting && facts.son === "alone" && playingName !== "visit",
     begin: () => asking.visit(),
   },
@@ -613,6 +621,7 @@ const joinGoal: Goal = {
     at: prince.at,
     reach: 1.9,
     label: "Speak to Telemachus",
+    over: 2.55,
     open: () => facts.son === "chosen" && !hugging && playingName !== "reveal",
     begin: () =>
       begin("reveal", prince.at, () => {
@@ -888,8 +897,17 @@ el("action").onclick = () => {
   const goal = beside();
   if (goal && !talking()) goal.begin();
 };
-const beside = () =>
-  goals.find((g) => g.open() && far(pos, g.at) < g.reach + 0.75);
+/** The nearest of what he can do from here, since the words stand on it. */
+const beside = () => {
+  let found: Goal | undefined;
+  for (const g of goals)
+    if (
+      g.open() &&
+      far(pos, g.at) < Math.min(g.reach + 0.75, found ? far(pos, found.at) : Infinity)
+    )
+      found = g;
+  return found;
+};
 const arrows: Record<string, [number, number]> = {
   w: [0, -1],
   arrowup: [0, -1],
@@ -1740,6 +1758,7 @@ function offered(goal: Goal | undefined) {
             { left: head.x - 14, right: head.x + 14, top: head.y, bottom: feet.y },
             ...(beat?.kind === "aside" && spoken ? [spoken] : []),
           ],
+          faces: names.faces(goal.at),
         },
   );
 }
@@ -2249,6 +2268,11 @@ if (checking)
       world: () => ({ scene, cam, playing: playingName }),
       names: () => names.shown(),
       diamonds: () => news.boxes(),
+      /** All that he could go up to now. */
+      offers: () =>
+        goals
+          .filter((g) => g.open())
+          .map(({ label, reach, at: { x, z } }) => ({ label, reach, x, z })),
       beach: () => ({
         shepherd: { x: shepherd.root.position.x, z: shepherd.root.position.z },
         athena: { x: goddess.root.position.x, z: goddess.root.position.z },

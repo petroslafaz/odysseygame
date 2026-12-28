@@ -106,7 +106,8 @@ export function nameplates(
       drift: Infinity,
       /** How long it has been down. */
       down: 1,
-      /** The top of his head on the page, for the checks. */
+      /** The top of his head on the page, and whether he is there at all. */
+      seen: false,
       head: { x: 0, y: 0 },
     };
   });
@@ -151,6 +152,7 @@ export function nameplates(
         for (const p of plates)
           if (!p.on || !ask(p.person.id).startsWith(p.name)) write(p);
       }
+      for (const p of plates) p.seen = false;
       const heads: { p: Plate; x: number; y: number }[] = [];
       const wanted: { p: Plate; rank: number; x: number; y: number }[] = [];
       for (const p of plates) {
@@ -167,6 +169,7 @@ export function nameplates(
         const over = p.person.head?.getWorldPosition(spot),
           { x, y } = over ? screen(over, OVER) : screen(at, up);
         p.head = over ? screen(over, OVER - ABOVE) : screen(at, up - ABOVE);
+        p.seen = true;
         heads.push({ p, ...p.head });
         if (now.dt > 0) p.drift = Math.abs(x - p.x) / now.dt;
         p.x = x;
@@ -275,6 +278,16 @@ export function nameplates(
         );
       }
     },
+    /** The faces of the others who are there, wherever they stand on the page. */
+    faces: (but: Vector3): Box[] =>
+      plates
+        .filter((p) => p.seen && p.person.at !== but)
+        .map(({ head: { x, y } }) => ({
+          left: x - 11,
+          right: x + 11,
+          top: y,
+          bottom: y + 24,
+        })),
     /** The top of the name that is up over someone, if one is. */
     top(at: Vector3) {
       const p = plates.find((one) => one.on && one.person.at === at);
