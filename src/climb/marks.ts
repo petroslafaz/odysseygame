@@ -210,10 +210,11 @@ export function wordsOver(node: HTMLElement) {
       at: now.at,
       box,
       touched: (x: number, y: number) =>
-        x > box.left - 6 &&
-        x < box.right + 6 &&
-        y > box.top - 6 &&
-        y < box.bottom + 6,
+        // Smaller to the eye than to a finger.
+        x > box.left - 8 &&
+        x < box.right + 8 &&
+        y > box.top - 10 &&
+        y < box.bottom + 10,
     };
   };
 }

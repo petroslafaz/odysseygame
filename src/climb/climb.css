@@ -173,37 +173,51 @@ button:focus-visible {
   translate: -50%;
   white-space: nowrap;
 }
-/* On the beach it stands over the person or the thing itself, in the diamond's
-   gold. The page takes the tap, so a thumb held down there still steers him. */
+/* On the beach it stands over the person or the thing itself, as quiet as a
+   name, with the diamond small beside the words. The page takes the tap, so a
+   thumb held down there still steers him. */
 #action.over {
   left: 0;
   top: 0;
   bottom: auto;
   translate: -50% -100%;
-  border: 2px solid #142e3d;
-  background: linear-gradient(160deg, #fff0bf, #ffc84f 60%, #f0b03c);
-  box-shadow:
-    0 0 0 1px #ffe3a6,
-    0 4px 10px #142e3d66;
-  color: #142e3d;
+  min-height: 0;
+  padding: 5px 11px 6px 9px;
+  border-color: #ffda86;
+  border-radius: 14px;
+  background: #142e3df5;
+  box-shadow: 0 3px 6px #142e3d55;
+  color: #ffe3a6;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.25;
   pointer-events: none;
   animation: unfold 0.25s ease-out;
+}
+#action.over::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 7px 1px 2px;
+  border-radius: 1px;
+  background: #ffc84f;
+  rotate: 45deg;
 }
 #action.over::after {
   content: "";
   position: absolute;
-  bottom: -9px;
-  left: calc(50% - 7px + var(--to, 0px));
-  border-top: 9px solid #142e3d;
-  border-left: 7px solid transparent;
-  border-right: 7px solid transparent;
+  bottom: -6px;
+  left: calc(50% - 4px + var(--to, 0px));
+  border-top: 6px solid #ffda86;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
 }
 #action.over.below::after {
   bottom: auto;
-  top: -9px;
+  top: -6px;
   border-top: 0;
-  border-bottom: 9px solid #142e3d;
+  border-bottom: 6px solid #ffda86;
 }
 @keyframes unfold {
   from {

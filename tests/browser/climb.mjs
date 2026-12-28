@@ -997,7 +997,7 @@ async function wordsOnTheBeach() {
   // A thumb held down on them steers him, as anywhere else.
   const before = await v.at(),
     touch = await v.context.newCDPSession(v.p),
-    at = { x: (near.words.left + near.words.right) / 2, y: near.words.top + 20 };
+    at = { x: (near.words.left + near.words.right) / 2, y: near.words.top + 12 };
   const finger = (type, x, y) =>
     touch.send("Input.dispatchTouchEvent", {
       type,

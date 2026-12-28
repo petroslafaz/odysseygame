@@ -389,7 +389,7 @@ const goals: Goal[] = [
     at: shepherd.root.position,
     reach: 1.75,
     label: "Speak to the shepherd",
-    over: 2.75,
+    over: 2.55,
     open: () => !facts.revealed,
     begin: () => begin("shepherd", shepherd.root.position),
   },
@@ -397,7 +397,7 @@ const goals: Goal[] = [
     at: goddess.root.position,
     reach: 1.75,
     label: "Speak to Athena",
-    over: 2.75,
+    over: 2.55,
     open: () => facts.revealed && !facts.advised && !facts.climbed,
     begin: () => asking.athena(),
   },
@@ -405,7 +405,7 @@ const goals: Goal[] = [
     at: chest,
     reach: 1.5,
     label: "Take up the gifts",
-    over: 1.3,
+    over: 1.15,
     open: () =>
       facts.revealed &&
       !facts.gifts_hidden &&

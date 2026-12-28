@@ -12,7 +12,7 @@ It came from Petros: with a diamond over Athena and a box saying “Speak to Ath
 
 ## How it goes
 
-- From afar, the diamond, as before. Once he is beside her it turns into the words, in the same gold. A tap on them speaks to her.
+- From afar, the diamond, as before. Once he is beside her it turns into the words, on a plate as small and dark as a name, with the diamond small beside them. (The first version was larger and gold. Petros found it too loud.) A tap on them speaks to her.
 - Her name plate steps back while the words are up, because they name her already.
 - The gifts get the same words over the chest once he is beside it. They have no diamond from afar, because a diamond means that someone has something to say.
 - The words stand below her, or below the chest, when above would cover Odysseus or a speech bubble.
