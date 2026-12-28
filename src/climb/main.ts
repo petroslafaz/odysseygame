@@ -7,11 +7,9 @@ import { athena } from "../people/athena";
 import * as sound from "../sound";
 import {
   ASKS,
-  FACTS,
   perform,
   type Asks,
   type Beat,
-  livedThrough,
   looksOld,
   recall,
   type Facts,
@@ -30,7 +28,8 @@ import {
 import { dropRecorder } from "../ui/drops";
 import { steadyClock } from "../ui/steady";
 import { frameCounter } from "../ui/framerate";
-import { book, reading, type Mark } from "./book";
+import { book, reading } from "./book";
+import { keepJourney, openJourney } from "./save";
 import {
   cave,
   chestAt,
@@ -166,123 +165,37 @@ bake(footprint, new T.MeshBasicMaterial({ vertexColors: true }), false);
 
 const usual = "ithaca-climb@" + location.pathname,
   slot = saveSlot(usual);
-let facts: Facts = { ...FACTS },
-  finished = false,
-  // Nothing is kept yet, so this is the start of a journey.
-  fresh = true,
-  drivenBefore = 0,
-  // The scenes he has lived through, in order, and moments to go back to.
-  lived: SceneName[] = [],
-  // Whom he has been told the names of, and who they are.
-  named: string[] = [],
-  marks: Mark[] = [];
-const pos = new T.Vector3(start.x, 0, start.z);
+const opened = openJourney(usual, slot),
+  { facts, lived, named } = opened,
+  { x: fromX, z: fromZ } = opened.at ?? start,
+  pos = new T.Vector3(fromX, 0, fromZ);
+let finished = opened.finished;
 // The gold: in his arms, then on the floor of the cave until he comes out.
 let triedAlone = false,
   carried = false,
-  stowed = false;
+  stowed = opened.stowed;
 // How many lines of the hall he has been given, and where he walked out on them.
 let hallTold = 0,
-  hallLeft = 0;
+  hallLeft = opened.hallLeft;
 // What a frame did that most frames don't, for the report on frame drops.
 let oneOff: string[] = [];
-/** All that a save keeps of the journey. */
-type Kept = {
-  facts: Facts;
-  x: number;
-  z: number;
-  driven: number;
-  lived: SceneName[];
-  /** The gold is in the cave, and he has not come out yet. */
-  stowed: boolean;
-  /** Where he walked out on the hall. */
-  hallLeft: number;
-  /** What he has answered in a scene that was cut off. */
-  answered?: { scene: SceneName; words: string[] };
-};
-const asItIs = (): Kept => ({
-  facts: { ...facts },
-  x: pos.x,
-  z: pos.z,
-  driven,
-  lived: [...lived],
-  stowed,
-  hallLeft,
-});
-/** How things stood when the scene now playing began. A scene changes the facts
- * line by line, so one that is cut off is kept as if it had not begun. Once he
- * has answered in it, it goes on by itself from his last answer when the page
- * opens again, wherever he found it. Otherwise it waits for him, from its start. */
-let beforeScene: Kept | undefined,
-  answered: Kept["answered"];
+const journey = keepJourney(
+  slot,
+  opened,
+  () => ({
+    facts: { ...facts },
+    x: pos.x,
+    z: pos.z,
+    driven,
+    lived: [...lived],
+    stowed,
+    hallLeft,
+  }),
+  () => ({ finished, named }),
+);
 function save() {
   oneOff.push("journey saved");
-  try {
-    localStorage.setItem(
-      slot,
-      JSON.stringify({
-        ...(beforeScene ?? asItIs()),
-        finished,
-        named,
-        marks,
-      }),
-    );
-  } catch {
-    // Private browsing can refuse. The walk goes on without a save.
-  }
-}
-/** Saves made before a scene was kept whole can hold half of one. */
-function mend(old: Partial<Facts>) {
-  // His son was leaving, and nothing came of it.
-  if (facts.son === "gone" && !facts.ended && !facts.early) {
-    facts.ended = "missed";
-    facts.aged ||= !facts.disguised;
-  }
-  // Melanthius was still speaking.
-  if (facts.met_goatherd && !facts.bore && !facts.at_town)
-    facts.met_goatherd = false;
-  // The journal used to guess that he had met the farmhand.
-  if (old.met_farmhand === undefined)
-    facts.met_farmhand = lived.includes("farmhand");
-}
-try {
-  // The climb had an address of its own until it became the main game. A
-  // journey begun there goes on here.
-  const before = usual + "climb/",
-    begun = localStorage.getItem(before);
-  if (begun) {
-    if (!localStorage.getItem(usual)) localStorage.setItem(usual, begun);
-    localStorage.removeItem(before);
-  }
-  const kept = JSON.parse(localStorage.getItem(slot) ?? "null");
-  if (kept) {
-    fresh = false;
-    // A fact the game no longer keeps is dropped, or the story would refuse it.
-    facts = {
-      ...FACTS,
-      ...Object.fromEntries(
-        Object.entries(kept.facts ?? {}).filter(([key]) => key in FACTS),
-      ),
-    };
-    // The story used to stop at the bread. Now it goes on from there.
-    finished = kept.finished && !!facts.ended;
-    // The road used to end at the town wall, and later at Argos. Now it goes on
-    // into the house, so a journey saved at either end is not over.
-    if (facts.at_town && !facts.word_sent && !facts.guarded) finished = false;
-    drivenBefore = kept.driven ?? 0;
-    pos.set(kept.x, 0, kept.z);
-    marks = kept.marks ?? [];
-    named = kept.named ?? [];
-    lived = (kept.lived ?? livedThrough(facts)).filter(
-      (name: SceneName) => name !== "dogs" || facts.met_dogs,
-    );
-    stowed = !!kept.stowed;
-    hallLeft = kept.hallLeft ?? 0;
-    answered = kept.answered;
-    mend(kept.facts ?? {});
-  }
-} catch {
-  facts = { ...FACTS };
+  journey.save();
 }
 set.court.keepDoor(!trusted(facts));
 Object.assign(pos, free(pos));
@@ -312,10 +225,7 @@ function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
   // Let any words still in the air finish what they set in motion.
   while (playing && !talking()) forward();
   // What he said before the page was closed, if this is that scene.
-  const again = answered?.scene === name ? answered.words : [];
-  if (answered?.scene === name) answered = undefined;
-  beforeScene = asItIs();
-  beforeScene.answered = { scene: name, words: [...again] };
+  const again = journey.begins(name);
   playing = perform(name, facts);
   for (const words of again) {
     let asks = playing.next();
@@ -326,8 +236,7 @@ function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
     const i = asks?.answers.indexOf(words) ?? -1;
     if (i < 0) {
       // The story has been rewritten since. He is asked after all.
-      Object.assign(facts, beforeScene.facts);
-      beforeScene.answered.words = [];
+      Object.assign(facts, journey.unsaid());
       playing = perform(name, facts);
       break;
     }
@@ -341,11 +250,6 @@ function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
   after = then;
   partner = who;
   forward();
-}
-/** Keep this moment, so that he can come back to it. */
-function remember(name: Mark["name"], { x, z }: Spot) {
-  marks = marks.filter((mark) => mark.name !== name);
-  marks.push({ name, facts: { ...facts }, x, z, driven, lived: [...lived] });
 }
 /** What Argos last did: lift, wag or dies. It stays so. */
 let argosDid = "";
@@ -369,8 +273,9 @@ function forward() {
   else if (beat?.cue) argosDid = beat.cue;
   if (!beat) {
     const then = after;
-    if (playingName === "shepherd") remember("mist", pos);
-    playing = playingName = after = partner = beforeScene = undefined;
+    if (playingName === "shepherd") journey.remember("mist", pos);
+    playing = playingName = after = partner = undefined;
+    journey.ends();
     consider();
     save();
     paint();
@@ -406,7 +311,7 @@ function reply(i: number) {
   sound.choose(!!i);
   const was = facts.disguised,
     hid = !facts.shown;
-  beforeScene?.answered?.words.push(beat.answers[i]);
+  journey.answers(beat.answers[i]);
   playing!.answer(i);
   forward();
   // A phone can close a page without a word.
@@ -604,7 +509,7 @@ function sleeps() {
   facts.staying = false;
   seated = true;
   begin("night", swineherd.root.position, () => (asleepAt = t));
-  if (beforeScene) beforeScene.facts.staying = true;
+  journey.settled({ staying: true });
 }
 /** 0 by day, 1 in the middle of the night. */
 const hour = () =>
@@ -697,7 +602,7 @@ function rest() {
     morning = true;
     seated = false;
     prince.climbs();
-    remember("morning", { x: seat.x, z: seat.z });
+    journey.remember("morning", { x: seat.x, z: seat.z });
     begin("morning");
   }
   if (evening && !playing && !facts.ended && work.back())
@@ -806,7 +711,8 @@ function inTheHouse() {
   // back, because it is about people he can no longer see.
   if (playingName === "hall" && inCourt(pos)) {
     hallLeft = hallTold;
-    playing = beat = playingName = after = partner = beforeScene = undefined;
+    playing = beat = playingName = after = partner = undefined;
+    journey.ends();
     save();
     paint();
     return;
@@ -905,7 +811,7 @@ const asking: Record<Asks, () => void> = {
         return;
       }
       facts.staying = false;
-      remember("evening", { x: seat.x, z: seat.z });
+      journey.remember("evening", { x: seat.x, z: seat.z });
       sleeps();
     });
   },
@@ -915,7 +821,7 @@ const asking: Record<Asks, () => void> = {
     begin("message", prince.at, () => {
       seated = false;
       aloneAt = t;
-      remember("alone", { x: seat.x, z: seat.z });
+      journey.remember("alone", { x: seat.x, z: seat.z });
     });
   },
   visit() {
@@ -942,14 +848,14 @@ function goesOn() {
   const atFarm = facts.ended && !facts.set_out;
   if (!finished && (atFarm || facts.word_sent || facts.guarded)) endAt = t + 2.5;
   // What he had just decided holds, whether or not he would go back to them.
-  const scene = ASKS.find((name) => name === answered?.scene);
-  if (scene && answered?.words.length) return asking[scene]();
+  const scene = ASKS.find((name) => name === journey.cutOff());
+  if (scene) return asking[scene]();
   if (facts.met_dogs && !facts.welcomed)
     begin("gate", swineherd.root.position);
   if (facts.staying) sleeps();
   if (facts.son === "alone" && lived.includes("visit")) sonLeaves();
   if (facts.son === "ashore" && !facts.early && !lived.includes("morning")) {
-    remember("morning", { x: seat.x, z: seat.z });
+    journey.remember("morning", { x: seat.x, z: seat.z });
     begin("morning");
   }
   if (
@@ -1339,7 +1245,7 @@ function notice() {
     !beat?.warns &&
     (met || (further && t > thinksUntil))
   ) {
-    remember("hill", { x: 1, z: 0.6 });
+    journey.remember("hill", { x: 1, z: 0.6 });
     begin("leave_beach");
     vanishing = t + (facts.advised ? 0.6 : 4.6);
   }
@@ -1352,7 +1258,7 @@ function notice() {
   }
   if (dogsAt && t > dogsAt) {
     dogsAt = 0;
-    remember("gate", outside);
+    journey.remember("gate", outside);
     asking.dogs();
   }
   if (endAt && t > endAt) {
@@ -1623,7 +1529,7 @@ function others(dt: number) {
 // The day's boar goes down to the suitors, whether or not anyone is looking.
 const wayDown = droving.getLength(),
   spot = new T.Vector3();
-let driven = drivenBefore,
+let driven = opened.driven,
   stared = 0;
 function drive(dt: number) {
   const man = herdsman.root,
@@ -2246,24 +2152,20 @@ document.addEventListener(
   () => sound.away(document.hidden),
 );
 let leaving = false;
-function reopen(kept?: object) {
+/** Opens the page again on what is kept now. Leaving must not write over it. */
+function reopen() {
   leaving = true;
-  try {
-    if (kept) localStorage.setItem(slot, JSON.stringify(kept));
-    else localStorage.removeItem(slot);
-  } catch {
-    // Nothing was kept.
-  }
   location.reload();
 }
-const pages = book(() => ({ facts, lived, marks }), {
-  back: (mark) =>
-    reopen({
-      ...mark,
-      finished: false,
-      marks: marks.slice(0, marks.indexOf(mark) + 1),
-    }),
-  afresh: () => reopen(),
+const pages = book(() => ({ facts, lived, marks: journey.marks() }), {
+  back: (mark) => {
+    journey.goBack(mark);
+    reopen();
+  },
+  afresh: () => {
+    journey.replace();
+    reopen();
+  },
   opened: () => {
     drops.paint();
     stop();
@@ -2289,7 +2191,7 @@ el("setout").onclick = () => {
     path = [];
     swineherd.root.position.set(at.x - 1.3, ground(at.x - 1.3, at.z), at.z);
     consider();
-    remember("road", pos);
+    journey.remember("road", pos);
     save();
     begin("setout", swineherd.root.position);
   });
@@ -2488,7 +2390,7 @@ function frame(now: number) {
   oneOff = [];
   if (frames === 2) {
     document.body.classList.add("ready");
-    if (introduced(fresh, checking)) {
+    if (introduced(opened.fresh, checking)) {
       const shore = levels(heard(0)).sea;
       intro = introduce(
         told() ? opening() : [],
@@ -2546,7 +2448,7 @@ if (checking)
       /** What a reload would find now. */
       kept: () => {
         save();
-        return JSON.parse(localStorage.getItem(slot)!);
+        return journey.stored();
       },
       goal: (i: number) => goals[i].open() && approach(goals[i]),
       forward: () => talking() && !beat!.answers.length && forward(),

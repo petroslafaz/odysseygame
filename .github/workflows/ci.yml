@@ -163,7 +163,9 @@ jobs:
             words-*)
               npm run test:map
               npm run test:words -- "${SUITE#words-}" ;;
-            paths) npm run test:paths ;;
+            paths)
+              npm run test:save
+              npm run test:paths ;;
             climb-*)
               npm run standalone
               # GitHub's machines come with Chrome, which saves fetching one.

@@ -510,3 +510,5 @@ The skiff label and thought, the other two scenery thoughts and the journal's on
 - The compiled story is no longer stored (#126, tooling): `climb.json` was one long line, so two branches that changed the story always conflicted in it. npm now builds it on install and before each build and check. Nothing changes in the game.
 
 - A way to tell that nothing changed (#127, tooling): before `src/climb/main.ts` is split, `npm run same-game` plays thirteen journeys, some of them interrupted, in the game as it was and as it is. It compares what can be seen and what is saved at every step of the clock (refined in Codex’s review, passed on by Petros, Dec 28). The recordings are thrown away. Nothing changes in the game.
+
+- Saving in a file of its own (#127 step 1, tooling): what a save holds, how a scene that was cut off is kept and how older saves are mended moved from `src/climb/main.ts` to `src/climb/save.ts`, with checks of old saves that need no browser. Nothing changes in the game, and a journey already begun goes on.
