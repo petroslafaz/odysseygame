@@ -375,10 +375,11 @@ type Goal = {
   at: T.Vector3;
   reach: number;
   label: string;
-  /** How far over its foot the words stand, where they stand on the thing itself
-   * and not at the foot of the page. The court and the hall keep
-   * the box so far (issue #141). */
-  over?: number;
+  /** How far the words stand over the foot of the thing itself, or over the
+   * middle of a head (issue #141). */
+  over: number;
+  /** Whom they stand on, where he goes to a place beside someone. */
+  on?: Pick<Speaker, "at" | "head">;
   open: () => boolean;
   begin: () => void;
 };
@@ -1736,8 +1737,7 @@ const unheard: Speaker[] = [
   news = diamonds(unheard, ({ at, head }) =>
     head ? screen(head.getWorldPosition(spot), 0.8) : screen(at, 2.75),
   );
-/** The words over what he stands beside, where they have taken the place of the
- * box at the foot of the page. */
+/** The words over what he stands beside. */
 const words = wordsOver(el("action"));
 let offer: ReturnType<typeof words> | undefined;
 function offered(goal: Goal | undefined) {
@@ -1747,18 +1747,21 @@ function offered(goal: Goal | undefined) {
     action.textContent = goal.label;
   const head = screen(pos, 1.9),
     feet = screen(pos);
+  const { at, head: hers }: Pick<Speaker, "at" | "head"> = goal?.on ?? goal ?? { at: pos };
   offer = words(
-    goal?.over === undefined
+    !goal
       ? undefined
       : {
-          at: goal.at,
-          top: screen(goal.at, goal.over),
-          foot: screen(goal.at),
+          at,
+          top: hers
+            ? screen(hers.getWorldPosition(spot), goal.over)
+            : screen(at, goal.over),
+          foot: screen(at),
           clear: [
             { left: head.x - 14, right: head.x + 14, top: head.y, bottom: feet.y },
             ...(beat?.kind === "aside" && spoken ? [spoken] : []),
           ],
-          faces: names.faces(goal.at),
+          faces: names.faces(at),
         },
   );
 }

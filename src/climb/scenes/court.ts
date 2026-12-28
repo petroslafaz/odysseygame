@@ -224,13 +224,14 @@ export function courtStory(
       }
     },
 
-    /** What he can do here by the button. The jug is asked for, as the hound is.
+    /** What he can do here by the words over it. The jug is asked for, as the hound is.
      * Nothing else stops him with a box unless he walks up to someone. */
     goals: [
       {
         at: house.servant,
         reach: 1.9,
         label: "Take the jug",
+        over: 2.55,
         open: () =>
           facts.in_court && !facts.dusk && facts.jug === "" && !facts.met_jars && !talking(),
         begin: () => begin("jug", house.servant),

@@ -166,9 +166,8 @@ export function wordsOver(node: HTMLElement) {
         }
       | undefined,
   ) => {
-    node.classList.toggle("over", !!now);
     if (!now) {
-      node.style.transform = of = "";
+      of = "";
       return;
     }
     // Measured once for each of them, not in every frame.

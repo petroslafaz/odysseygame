@@ -956,7 +956,7 @@ function wording(v) {
   const stand = async (x, z) => {
     await v.p.evaluate(([x, z]) => climb.put(x, z), [x, z]);
     const marks = await settle(1.5);
-    // The words unfold.
+    // The words fade in.
     await v.p.waitForTimeout(400);
     return { marks: over(marks), words: await words() };
   };
@@ -986,7 +986,7 @@ function wording(v) {
     }
   };
   /** He stands on every side of it in turn. */
-  const beside = async (label, name) => {
+  const beside = async (label, name, near = 0.8) => {
     let sides = 0;
     for (let i = 0; i < 6; i++) {
       const it = await v.p.evaluate(
@@ -995,7 +995,7 @@ function wording(v) {
       );
       assert.ok(it, `no "${label}" to be had`);
       const a = (i * Math.PI) / 3,
-        r = it.reach * 0.8,
+        r = it.reach * near,
         seen = await stand(it.x + Math.sin(a) * r, it.z + Math.cos(a) * r);
       // Whatever is nearer has the words. He is asked about that instead.
       const nearest = await v.p.evaluate(() => {
@@ -1080,6 +1080,36 @@ async function wordsOnTheRoad() {
   clear(await stand(23, -73.8), "Look at the old hound");
   await hound.capture("words-hound");
   assert.deepEqual([...v.errors, ...hound.errors], []);
+}
+async function wordsInTheHouse() {
+  const v = await visit("courtyard"),
+    { beside, tap, words, settle } = wording(v);
+  await v.pass(24);
+  await beside("Take the jug", "jug");
+  await tap();
+  await settle(0.5);
+  assert.equal(await words(), undefined);
+  assert.notEqual((await v.facts()).jug, "", "the tap takes the jug");
+  assert.deepEqual(v.errors, []);
+}
+async function wordsByTheFire() {
+  const v = await visit("dusk"),
+    { beside, tap, settle, stand } = wording(v);
+  await v.until("Penelope", "climb.evening().seated && !climb.beat()", 90);
+  // Nearer than this he sits down, and she speaks.
+  await beside("Sit with Penelope", "penelope", 1.35);
+  assert.deepEqual((await stand(8.15, -83.5)).marks, ["penelope"]);
+  await v.p.evaluate(() => {
+    const { x, z } = climb
+      .offers()
+      .find((one) => one.label === "Sit with Penelope");
+    climb.put(x, z + 1.6);
+  });
+  await settle(0.5);
+  await tap();
+  await v.pass(1);
+  assert.equal((await v.beat()).kind, "speech");
+  assert.deepEqual(v.errors, []);
 }
 async function wordsAtTheFarm() {
   const v = await visit({ facts: { ...fed, observed: true }, x: 19, z: -44 }),
@@ -3085,6 +3115,8 @@ try {
     wordsOnTheBeach,
     wordsOnTheRoad,
     wordsAtTheFarm,
+    wordsInTheHouse,
+    wordsByTheFire,
     wordsWithHisSon,
     pages,
     cutOffInTheEvening,

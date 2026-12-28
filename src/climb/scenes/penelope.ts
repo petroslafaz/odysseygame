@@ -113,6 +113,9 @@ export function penelopeStory(stage: Stage) {
         at: new Vector3(hisSeat.x, ground(hisSeat.x, hisSeat.z), hisSeat.z),
         reach: 1.2,
         label: "Sit with Penelope",
+        // On her, where the diamond was, and not on the empty seat.
+        on: { at: house.queen, head: house.queenHead },
+        over: 0.65,
         open: () => waits() && house.seated() && !playing(),
         begin: asking.queen,
       },

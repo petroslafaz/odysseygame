@@ -17,14 +17,14 @@ It came from Petros: with a diamond over Athena and a box saying “Speak to Ath
 - The gifts get the same words over the chest once he is beside it. They have no diamond from afar, because a diamond means that someone has something to say.
 - The words stand below her, or below the chest, when above would cover Odysseus or a speech bubble.
 - A thumb held down on the words still steers him. Only a tap counts.
-- First the shepherd, Athena on the beach, and the gifts. Since the evening of 28 December also the road and the farm (Petros said yes): the herdsman, the farmhand, Eumaeus, the seat by the fire, Telemachus, Athena’s visit and the old hound. Those have no diamond from afar. The court and the hall keep the box at the foot of the page.
+- First the shepherd, Athena on the beach, and the gifts. Since the evening of 28 December also the road and the farm (Petros said yes): the herdsman, the farmhand, Eumaeus, the seat by the fire, Telemachus, Athena’s visit and the old hound. Those have no diamond from afar. The court and the hall followed the same evening, before Petros let any of it into the main game: the jug, and Penelope, whose words stand on her and not on the empty seat beside her. The box at the foot of the page is gone from the whole game.
 - With two people near him, the words stand on the nearer one. They keep off the faces of others where there is room, and wait while the man himself is speaking and there is none.
 
 **Label.** *Invented*, and outside the story: no words, choices or consequences change.
 
 ## Biggest risk
 
-In the hall, where people stand close together, words over one could cover the face of another. That is why the hall comes last.
+Where people stand close together, as in the court, words over one could cover the face of another.
 
 ## Questions for the player
 
@@ -34,4 +34,4 @@ In the hall, where people stand close together, words over one could cover the f
 
 ## Decision
 
-Petros to play it, from `?from=shore`, `?from=beach`, `?from=fork` and `?from=farm`.
+Petros to play it, from `?from=shore`, `?from=beach`, `?from=fork`, `?from=farm`, `?from=courtyard` and `?from=dusk`.
