@@ -438,7 +438,8 @@ function household(dt: number) { if (asleep || ended >= 0) return; const free = 
   quiet = at && near.length > 0;
   if (at && !near.length && !known.size) think("water", "The water covers every word. Two men could talk here.");
   if (quiet && cows && near.some(([n]) => n === "Philoetius") && Math.hypot(cowman.x - across_.x, cowman.z - across_.z) > 0.6) walkVia(cowman, 1, [across_]);
-  const seen = !quiet && !tears ? false : (goats.x > 2.6 && goats.z > -31.4 && goats.z < -13);
+  if (noted.has("gone") && goats.leg < 0) { goats.rest = 60; noted.delete("gone"); } // he has seen nothing, and stays below for a while
+  const seen = (quiet || tears > 0) && !noted.has("gone") && (goats.x > 2.6 && goats.z > -31.4 && goats.z < -13);
   // Melanthius comes by on the broad stair. He stops, turns, and comes closer.
   if (level_(pos.z) && near.length && !noted.has("sent")) { noted.add("sent"); if (goats.leg < 0) goats.rest = Math.min(goats.rest, 0.5); }
   if (seen && stare < 0 && !watched) { stare = 0; goats.hold = 2.4; wash = Math.min(wash, 0.4); if (!tears) { if (quiet) think("scar", "If I wash here, they’ll see the scar."); think("goats", "Melanthius. He can’t hear us over the water. But he can see."); } }
@@ -446,14 +447,14 @@ function household(dt: number) { if (asleep || ended >= 0) return; const free = 
     if (stare > 2.4 && stare - dt <= 2.4) walkVia(goats, 1, [{ x: 4.3, z: -18.6 }]);
     if (stare > 2.4 && goats.leg < 0) { goats.rest = ages; goats.head = toward(goats.head, Math.atan2(pos.x - goats.x, pos.z - goats.z), dt * 5); }
     still_ = quiet || tears > 0 ? 0 : still_ + dt;
-    if (still_ > 4 && stare > 5) { stare = -1; still_ = 0; walkVia(goats, 1, [{ x: 7.4, z: -8.2 }]); } }
+    if (still_ > 4 && stare > 5) { stare = -1; still_ = 0; noted.add("gone"); walkVia(goats, 1, [{ x: 7.4, z: -8.2 }]); } }
   if (!quiet) wash = Math.max(0, wash - dt * 3);
   else if (maids.some((m) => Math.hypot(m.x - 0.3, m.z + 19.2) < 2.4)) { think("girls", "Not in front of the girls."); }
   else { think("scar", "If I wash here, they’ll see the scar."); if (!lines.length && shown < 1.2) wash += dt; }
   if (wash > 3.4) { wash = 0; tears = 9; hush(); for (const [n] of near) known.add(n);
     for (const [n] of near) say(n, n === "Eumaeus" ? "My king. You ate at my fire, and you never said." : "It’s you. You’re here, and they made you beg.");
     say("Odysseus", near.length > 1 ? "Not a word. Wait for my sign." : near[0][0] === "Eumaeus" ? "I had to know who was still mine." : "Quietly. Dry your eyes, and wait for my sign."); }
-  if (tears > 0) { tears -= dt; if (!watched && goats.x > 2.6 && goats.z > -31.4 && goats.z < -13) { watched = true; if (stare < 0) { stare = 0; goats.hold = 2.4; } say("", known.has("Philoetius") ? "Melanthius saw a grown man cry over a beggar." : "Melanthius saw Eumaeus bow to a beggar."); } }
+  if (tears > 0) { tears -= dt; if (!watched && seen) { watched = true; if (stare < 0) { stare = 0; goats.hold = 2.4; } say("", known.has("Philoetius") ? "Melanthius saw a grown man cry over a beggar." : "Melanthius saw Eumaeus bow to a beggar."); } }
   // The stool in the hall. Sitting down ends the morning.
   if (dawn >= 0 && gap(seat) < 2.2) think("stool", "When I sit down, the morning is over.");
   if (dawn >= 0 && gap(seat) < 0.75 && !way.length && !thumb && !keys.size && noted.has("stool") && !lines.length && shown < 2.6) sit(); }
