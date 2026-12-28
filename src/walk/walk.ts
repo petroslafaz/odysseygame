@@ -53,6 +53,14 @@ function crag(x: number, y: number, z: number, w: number, h: number, d: number) 
   if (luck() < 0.5) tuft(x + luck(-w / 2, w / 2), y + luck(0.3, h * 0.8), z + d / 2, 0.24);
 }
 /** A stair going up to the north. */
+/** Rock that stands on its own foot: the biggest at the bottom, each above it smaller and further in. */
+function outcrop(x: number, y: number, z: number, w: number, h: number) {
+  let up = y;
+  for (let tier = 0, wide = w; up < y + h - 0.2; tier++, wide *= 0.74) { if (tier > 3) break; const tall = Math.min(y + h - up, wide * 0.55);
+    for (let i = 0; i < 3; i++) ball(land, pick(stonework), x + (i - 1) * wide * 0.3 + luck(-0.08, 0.08), up + tall * 0.4, z - tier * 0.14 + luck(-0.08, 0.1), wide * luck(0.3, 0.4), tall * luck(0.62, 0.74), wide * luck(0.26, 0.34), luck(0, 3), tier > 0 && i === 1);
+    up += tall * 0.8; }
+  ball(plants, pick(greens), x + luck(-w / 4, w / 4), up + 0.05, z - 0.2, 0.32, 0.22, 0.3, x, true); tuft(x + w * 0.4, y + 0.02, z + 0.3, 0.3);
+}
 function stair(x: number, w: number, z0: number, y0: number, z1: number, y1: number, worn: string[], sway = 0) {
   const n = Math.round((y1 - y0) / 0.32), d = (z0 - z1) / n;
   for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, y = y0 + (y1 - y0) * (i + 1) / n, at = x + sway * Math.sin(u * 5), front = z0 - i * d, tread = worn[i % worn.length];
@@ -161,6 +169,8 @@ stays(() => {
   stair(-4.2, 1.7, -21.4, L1, -31.8, L2, limestone, 0.25);
   for (const [x, z, h, w] of [[-6.1, -23.6, 1.3, 1.5], [-6.1, -27.4, 5, 1.5]]) crag(x, L1, z, w, h, 3.6);
   level(-2.7, 2.7, -21.9, -26, L1 + 3.4, L1, earth, rocks, true);
+  // Living rock shows through the walls: beside the water, and in two shoulders on the ledges.
+  for (const [x, y, z, w, h] of [[-2.2, L1, -21.25, 1.9, 2.7], [2.25, L1, -21.25, 1.6, 1.9], [-0.4, L1 + 3.2, -22.5, 2.6, 1.6], [1.5, L1 + 3.4, -25.4, 2, 1.8], [-1.5, L1 + 5.4, -27.2, 1.9, 1.2]]) outcrop(x, y, z, w, h);
   level(-2.7, 2.7, -26, -30.8, L1 + 5.4, L1 + 3.4, earth, rocks, true);
   for (const [x, z, y] of [[-1.7, -24.4, L1 + 3.4], [1.8, -24.9, L1 + 3.4], [0.3, -29, L1 + 5.4]]) bush(x, y, z, 0.6);
   level(6.9, 9.6, -21.8, -31, 6.1, L1); level(-9.6, -6.6, -21.8, -31, 5.6, L1);
@@ -279,7 +289,7 @@ function height(x: number, z: number): number | undefined {
   if (between(x, -9.3, 9.9) && between(z, -51.5, -38)) return z > -38.7 && !(between(x, -6.8, -5.2) || between(x, 2.2, 7)) ? undefined : L3;
 }
 // What stands in the way: rounds, and squares.
-const rounds: [number, number, number][] = [[-8.6, -1.6, .55], [8.5, -10.4, .55], [8.2, -18.4, .55], [8.9, -7.5, .8], [-2.2, -19.6, .45], [-2.8, -19.1, .45], [2.3, -19.5, .45], [-7.4, -15.6, .55], [5.6, -14.2, .9], [7.9, -20.2, .7], [8.6, -13, .6],
+const rounds: [number, number, number][] = [[-2.2, -21.25, .75], [2.25, -21.25, .65], [-8.6, -1.6, .55], [8.5, -10.4, .55], [8.2, -18.4, .55], [8.9, -7.5, .8], [-2.2, -19.6, .45], [-2.8, -19.1, .45], [2.3, -19.5, .45], [-7.4, -15.6, .55], [5.6, -14.2, .9], [7.9, -20.2, .7], [8.6, -13, .6],
   [-5.4, -30.4, 1], [-3.2, -34.6, 1.2], [8.6, -31, .95], [9.4, -29.2, .5], [7.2, -29.4, .5], [.2, -39, .6], [9, -39, .6], [.2, -44.5, .6], [9, -44.5, .6], [2.55, -26.2, .3], [6.65, -26.2, .3], [2.55, -21.2, .3], [6.65, -21.2, .3], ...[0,1,2,3,4].map((i): [number, number, number] => [-8.9 + (i % 2) * .7, -33 + i * .75, .5])];
 const squares: [number, number, number, number][] = [[-9, -4, -7.8, -3.8], [-9.6, -6.1, -12.4, -10.1], [-1.8, 2, -21.6, -19.5], [-1.8, -1, -36.6, -28.1], [-1.8, -1, -26.5, -23.4], [6.1, 8.1, -41.7, -40.9], [-9.7, -6.95, -38.5, -36.1]];
 for (const r of rounds) r[1] = Z(r[1]);
