@@ -2442,6 +2442,21 @@ async function decisionsHoldAtTheFarm() {
   });
   assert.deepEqual(v.errors, []);
 }
+/** An answer that can't be read must not keep the page from opening. */
+async function answerDamaged() {
+  const v = await visit({
+    facts: fed,
+    x: 19,
+    z: -44,
+    lived: ["shepherd", "dogs", "gate"],
+    answered: {},
+  });
+  assert.equal((await v.facts()).welcomed, true);
+  assert.equal(await v.beat(), undefined);
+  await v.seek("Speak to Eumaeus", 8);
+  assert.equal((await v.beat()).who, "Eumaeus");
+  assert.deepEqual(v.errors, []);
+}
 async function decisionsHoldByTheFire() {
   const v = await visit("farm");
   const yard = [19, -44],
@@ -2737,6 +2752,7 @@ try {
     cutOffInTheCave,
     decisionsHoldAtTheFarm,
     decisionsHoldByTheFire,
+    answerDamaged,
     decisionsHoldInTheHall,
   ];
   const only = process.argv.slice(2);

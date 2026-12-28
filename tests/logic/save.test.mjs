@@ -202,6 +202,47 @@ const checks = {
     next.ends();
     assert.deepEqual(next.begins("athena"), []);
   },
+  "answers that can't be read are dropped, and nothing else is"() {
+    const save = {
+      facts: { ...FACTS, revealed: true, welcomed: true },
+      x: 19,
+      z: -44,
+      driven: 3,
+      lived: ["shepherd", "gate"],
+      named: ["Athena"],
+      marks: [{ name: "mist" }],
+    };
+    const sound = open(save);
+    for (const answered of [
+      {},
+      null,
+      7,
+      "farmer",
+      [],
+      { scene: "farmer" },
+      { words: ["my name"] },
+      { scene: "farmer", words: "my name" },
+      { scene: "farmer", words: { length: 1 } },
+      { scene: "farmer", words: ["my name", 1] },
+      { scene: "farmer", words: [null] },
+      { scene: "nobody", words: ["my name"] },
+      { scene: "toString", words: ["my name"] },
+    ]) {
+      const what = JSON.stringify(answered),
+        j = open({ ...save, answered });
+      assert.equal(j.answered, undefined, what);
+      assert.deepEqual(
+        { ...j, answered: undefined },
+        { ...sound, answered: undefined },
+        what,
+      );
+      const kept = keepJourney(OWN, j, Object, Object);
+      assert.equal(kept.cutOff(), undefined, what);
+      assert.deepEqual(kept.begins("farmer"), [], what);
+    }
+    const good = { scene: "farmer", words: ["my name"] };
+    assert.deepEqual(open({ ...save, answered: good }).answered, good);
+  },
   "another scene doesn't take his answers"() {
     const { kept, reopen, now } = journey();
     kept.begins("athena");

@@ -1,5 +1,11 @@
 import type { Mark } from "./book";
-import { FACTS, livedThrough, type Facts, type SceneName } from "./journey.ts";
+import {
+  ASKS,
+  FACTS,
+  livedThrough,
+  type Facts,
+  type SceneName,
+} from "./journey.ts";
 
 // What is kept of the journey, on this phone only: what a save holds, how a
 // scene that was cut off is kept, and how older saves are mended. It knows
@@ -54,6 +60,19 @@ function mend({ facts, lived }: Opened, old: Partial<Facts>) {
     facts.met_farmhand = lived.includes("farmhand");
 }
 
+/** His answers in the scene that was cut off, if they can be read. If not, only
+ * they are lost: the scene waits for him from its start. */
+function answersIn(kept: unknown): Kept["answered"] {
+  const { scene, words } = (kept ?? {}) as { scene?: unknown; words?: unknown },
+    asks = ASKS.find((name) => name === scene);
+  if (
+    asks &&
+    Array.isArray(words) &&
+    words.every((said) => typeof said === "string")
+  )
+    return { scene: asks, words };
+}
+
 /** The journey kept in this slot, or a new one. `usual` is where his own is. */
 export function openJourney(usual: string, slot: string): Opened {
   const journey: Opened = {
@@ -102,7 +121,7 @@ export function openJourney(usual: string, slot: string): Opened {
     );
     journey.stowed = !!kept.stowed;
     journey.hallLeft = kept.hallLeft ?? 0;
-    journey.answered = kept.answered;
+    journey.answered = answersIn(kept.answered);
     mend(journey, kept.facts ?? {});
   } catch {
     journey.facts = { ...FACTS };
