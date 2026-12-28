@@ -1,6 +1,6 @@
-# Ithaca
+# Odyssey: Homecoming
 
-**[Play Ithaca in your browser](https://petroslafaz.github.io/odysseygame/)**
+**[Play Odyssey: Homecoming in your browser](https://petroslafaz.github.io/odysseygame/)**
 
 After twenty years away, Odysseus wakes on a shore he barely recognises. Who can you trust with your name?
 

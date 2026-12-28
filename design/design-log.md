@@ -46,9 +46,11 @@ On Petros’s feedback that the court felt small, and his question why not go ba
 
 26 December 2026 · Issue #84 · Rule change · [Experiment 019](experiments/019-four-lines-before-the-shore.md) · Awaiting Petros’s playthrough
 
-A new journey opens with four lines under the sun of the loading screen: the twenty years, the belief that he is dead, the suitors and Penelope, and a shore he doesn’t recognise (*Homer*, Od. 1 and 13; the storyteller is *invented*). They can be tapped through or skipped. They never say that the shore is Ithaca. Preserve: everything from the beach on. `?from=shore` always opens a new journey, and `?intro=off` leaves the lines out, to compare players with and without them.
+A new journey opens with four lines under the sun of the loading screen: the twenty years, the belief that he is dead, the suitors who feast in his palace, court Penelope and mean to kill Telemachus, and a shore he doesn’t recognise (*Homer*, Od. 1, 4, 13 and 16; the storyteller is *invented*). They can be tapped through or skipped. They never say that the shore is Ithaca. Preserve: everything from the beach on. `?from=shore` always opens a new journey, and `?intro=off` leaves the lines out, to compare players with and without them.
 
 **Three lines (#117, polish, 27 December).** Petros cut the four lines to three, since playtesters found a lot of text: twenty years away and thought dead, 108 men in his palace who want his wife, and a shore he doesn’t recognise.
+
+**A title (#147, polish, 28 December).** The opening screen says *Odyssey: Homecoming*, because the game tells the return and not the voyage. Petros chose it over The Return and The Reckoning. It doesn’t say that the shore is Ithaca.
 
 **The sea (#86, polish).** Before the lines the sun offers *Begin with sound* or *Begin quietly*, because a browser plays nothing until it is touched. With sound, the waves rise before the first word and carry on to the beach.
 
