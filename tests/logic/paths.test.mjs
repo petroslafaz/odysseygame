@@ -3,6 +3,7 @@
 // This walks them all (scripts/paths.mjs) and reads each line against the facts.
 import assert from "node:assert/strict";
 import { journeys } from "../../scripts/paths.mjs";
+import { ASKS } from "../../src/climb/journey.ts";
 
 const kicked = (l) => ["endured", "answered"].includes(l.facts.bore);
 // Words that are only true of some journeys, and when they are true.
@@ -92,6 +93,13 @@ assert.equal(
 );
 // A rule whose words are gone from the story checks nothing.
 for (const rule of FITS) assert.ok(met.has(rule), `no line has ${rule.what}`);
+// A page closed after an answer goes on with that scene, if the game knows it asks.
+const asks = new Set(
+  all.flatMap(({ lines }) =>
+    lines.filter((l) => l.offered).map((l) => l.scene),
+  ),
+);
+assert.deepEqual([...asks].sort(), [...ASKS].sort(), "ASKS in journey.ts");
 // All three faces reach the hall, by every way of leaving the farm.
 for (const words of [
   "own face",

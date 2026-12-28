@@ -293,8 +293,9 @@ async function byRoad() {
   await v.pass(1.5);
   assert.match((await v.beat()).words, /^You’ve come a long way, old man/);
   await v.capture("3b-well");
-  // Halfway up, the page is closed and opened again.
-  await v.pass(4);
+  // Halfway up, the page is closed and opened again. She has finished: closed
+  // while she speaks, she would say it again (issue #124).
+  await v.until("the end of her words", "!climb.beat()", 10);
   const left = await v.at();
   await v.open();
   const back = await v.at();
@@ -797,22 +798,30 @@ async function whoIsInTheHall() {
     assert.ok(named(hall).includes(name), `${name}, not ${named(hall)}`);
   // His son is past the edge of the page from here, so his name waits.
   assert.ok(!named(hall).includes("Telemachus"));
-  assert.equal(hall.find((one) => one.name === "Antinous").role, "Leads the suitors");
+  assert.equal(
+    hall.find((one) => one.name === "Antinous").role,
+    "Leads the suitors",
+  );
   await shown("names-1-hall");
   // None of them covers another, or the way he taps.
   hall.forEach((a, i) =>
-    hall.slice(i + 1).forEach((b) =>
-      assert.ok(
-        a.box.right <= b.box.left ||
-          b.box.right <= a.box.left ||
-          a.box.bottom <= b.box.top ||
-          b.box.bottom <= a.box.top,
-        `${a.name} over ${b.name}`,
+    hall
+      .slice(i + 1)
+      .forEach((b) =>
+        assert.ok(
+          a.box.right <= b.box.left ||
+            b.box.right <= a.box.left ||
+            a.box.bottom <= b.box.top ||
+            b.box.bottom <= a.box.top,
+          `${a.name} over ${b.name}`,
+        ),
       ),
-    ),
   );
   assert.equal(
-    await v.p.evaluate(({ x, y }) => document.elementFromPoint(x + 9, y + 9).tagName, hall[0].box),
+    await v.p.evaluate(
+      ({ x, y }) => document.elementFromPoint(x + 9, y + 9).tagName,
+      hall[0].box,
+    ),
     "CANVAS",
   );
   // They go by themselves, come back without the introduction when someone is
@@ -820,7 +829,8 @@ async function whoIsInTheHall() {
   // The bard keeps his while the page tells of his song.
   // Two of the suitors speak first, and are named as they are spoken of.
   let left = await look(8);
-  for (let i = 0; i < 30 && String(named(left)) !== "Phemius"; i++) left = await look(1);
+  for (let i = 0; i < 30 && String(named(left)) !== "Phemius"; i++)
+    left = await look(1);
   assert.deepEqual(named(left), ["Phemius"]);
   await shown("names-2-spoken-of");
   // A step nearer the tables and there he is.
@@ -866,11 +876,17 @@ async function whoIsOnTheShore() {
   );
   slid.forEach((now, i) => {
     if (i && now !== undefined && slid[i - 1] !== undefined)
-      assert.ok(Math.abs(now - slid[i - 1]) < 1.5, `her name slid ${now - slid[i - 1]}`);
+      assert.ok(
+        Math.abs(now - slid[i - 1]) < 1.5,
+        `her name slid ${now - slid[i - 1]}`,
+      );
   });
   assert.ok(slid.some((one) => one !== undefined) && slid.at(-1) === undefined);
   // Up and down at most once more on the way.
-  assert.ok(slid.filter((one, i) => i && !one !== !slid[i - 1]).length <= 3, "it blinks");
+  assert.ok(
+    slid.filter((one, i) => i && !one !== !slid[i - 1]).length <= 3,
+    "it blinks",
+  );
   assert.deepEqual(v.errors, []);
 }
 
@@ -1273,7 +1289,11 @@ async function straightToTheHall() {
   assert.equal((await v.facts()).heard, false);
   await v.go(6.5, -83.4);
   await v.until("the mocking again", "climb.beat()?.who === 'Eurymachus'", 5);
-  await v.until("the empty place", "/place by the door/.test(climb.beat()?.words)", 40);
+  await v.until(
+    "the empty place",
+    "/place by the door/.test(climb.beat()?.words)",
+    40,
+  );
   await v.shown("92-2-empty-place");
   await v.until("the danger", "climb.facts().heard", 20);
   await v.go(6.5, -86);
@@ -1442,7 +1462,11 @@ async function theCourtAndTheHall() {
 async function oneThingAtATime(v) {
   for (let i = 0; i < 60; i++) {
     if ((await v.facts()).word_sent) return;
-    assert.equal(await v.p.isVisible("#action"), false, "a button by the stool");
+    assert.equal(
+      await v.p.isVisible("#action"),
+      false,
+      "a button by the stool",
+    );
     await v.pass(0.5);
   }
 }
@@ -1569,7 +1593,10 @@ async function ownFaceInTheHall() {
   await v.pass(2);
   await v.shown("lord-7-turned-back");
   const now = await v.at();
-  assert.ok(Math.hypot(now.x - sat.x, now.z - sat.z) < 0.3, "he keeps his chair");
+  assert.ok(
+    Math.hypot(now.x - sat.x, now.z - sat.z) < 0.3,
+    "he keeps his chair",
+  );
   await v.until("the card", "!document.getElementById('end').hidden", 40);
   const facts = await v.facts();
   assert.ok(facts.guarded && !facts.struck && !facts.word_sent);
@@ -1581,7 +1608,9 @@ async function ownFaceInTheHall() {
 async function headsApart() {
   const v = await visit("hall");
   await v.pass(1);
-  await v.p.evaluate(() => climb.set({ in_hall: true, fed: true, saw_pourer: true }));
+  await v.p.evaluate(() =>
+    climb.set({ in_hall: true, fed: true, saw_pourer: true }),
+  );
   const close = await v.p.evaluate(() => {
     const least = {};
     for (let i = 0; i < 120; i++) {
@@ -2067,6 +2096,386 @@ async function leavesDrawnOnce() {
   assert.deepEqual(v.errors, []);
 }
 
+// ───────── Closed and opened again (issue #124)
+
+/** Plays the scene that is on, as someone who saves at every line. Whatever the
+ * line, the save must be the one from before the scene, or a reload would keep
+ * half of it. Returns what was said. */
+const savingAtEveryLine = (v, answer = 0) =>
+  v.p.evaluate((answer) => {
+    const said = [],
+      { facts, x, z, lived } = climb.kept(),
+      first = JSON.stringify({ facts, x, z, lived });
+    for (let i = 0; i < 400; i++) {
+      const b = climb.beat();
+      if (!b) return said;
+      if (said.at(-1) !== b.words) {
+        said.push(b.words);
+        const { facts, x, z, lived } = climb.kept();
+        if (JSON.stringify({ facts, x, z, lived }) !== first)
+          throw Error("half a scene is kept at: " + b.words);
+      }
+      if (b.kind === "speech" && i % 4 === 3)
+        if (b.answers.length) climb.reply(answer);
+        else climb.forward();
+      climb.pass(0.25);
+    }
+    throw Error("the scene never ends");
+  }, answer);
+async function reload(v) {
+  await v.p.evaluate(() => (window.old = true));
+  await v.p.reload();
+  await v.p.waitForFunction(
+    () => !window.old && document.body?.classList.contains("ready"),
+  );
+}
+const CARD = "!document.getElementById('end').hidden";
+/** A scene that ends in a card, closed in the middle and again just after its last
+ * line. It is told again from its start, and the card comes. `come` brings
+ * him to it, on a page that has just opened. */
+async function cutOff(v, line, come, back = come) {
+  await come();
+  await v.until(`${line}`, `${line}.test(climb.beat()?.words)`, 60);
+  await reload(v);
+  await back();
+  await v.until(`${line} again`, `${line}.test(climb.beat()?.words)`, 60);
+  const said = await savingAtEveryLine(v);
+  assert.ok(said.length > 1, `${line}: ${said}`);
+  assert.ok(!(await v.p.evaluate(CARD)), "closed before the card");
+  await reload(v);
+  await v.until("the card", CARD, 10);
+  assert.deepEqual(v.errors, []);
+}
+
+/** The evening by the fire. Its card opens the road to town. */
+async function cutOffInTheEvening() {
+  const v = await visit("reunion");
+  await v.p.evaluate(() =>
+    climb.set({ son: "known", shown: true, aged: true, confided: true }),
+  );
+  await reload(v);
+  await cutOff(v, /Athena has made me old/, async () => {});
+  await v.p.tap("#setout");
+  await v.until("the road", "climb.facts().set_out", 5);
+  await v.until("Eumaeus", "climb.beat()?.who === 'Eumaeus'", 5);
+  // Their first words on the road are not lost either.
+  await reload(v);
+  assert.equal((await v.beat())?.who, "Eumaeus");
+  assert.deepEqual(v.errors, []);
+}
+
+/** His son leaves him. A save from before this was mended is set right too. */
+async function cutOffAsHisSonLeaves() {
+  const v = await visit("reunion");
+  const toAthena = async () => {
+    await v.until("Athena", "climb.farm().athena", 40);
+    await v.seek("Speak to Athena", 4);
+    await v.talk(1);
+  };
+  // Letting him go is not asked of him twice.
+  await cutOff(v, /gone on ahead/, toAthena, async () => {});
+  const old = await visit({
+    facts: {
+      revealed: true,
+      advised: true,
+      disguised: true,
+      climbed: true,
+      met_dogs: true,
+      welcomed: true,
+      slept: true,
+      son: "gone",
+    },
+    x: 18.2,
+    z: -51.3,
+    finished: false,
+  });
+  await old.until("the card", CARD, 10);
+  assert.equal((await old.facts()).ended, "missed");
+}
+
+const AT_TABLE = {
+  in_court: true,
+  met_medon: true,
+  met_jars: true,
+  jug: "given",
+  in_hall: true,
+  came: "front",
+  met_prince: true,
+  fed: true,
+  saw_pourer: true,
+};
+/** Puts him at the tables, and keeps it. */
+async function atTable(from, facts, x, z) {
+  const v = await visit(from);
+  await v.p.evaluate(
+    ([facts, x, z]) => {
+      climb.set(facts);
+      climb.put(x, z);
+      climb.kept();
+    },
+    [{ ...AT_TABLE, ...facts }, x, z],
+  );
+  await reload(v);
+  return v;
+}
+async function cutOffByTheMaid() {
+  const v = await atTable("hall", { struck: true, stood: "silent" }, 7.2, -86);
+  await cutOff(v, /Not all of us pour/, async () => {});
+}
+async function cutOffInTheChair() {
+  const v = await atTable("lord", {}, 8.6, -86);
+  await cutOff(
+    v,
+    /A guest, and nobody told me/,
+    async () => void (await v.go(10.4, -89.4)),
+  );
+}
+
+/** Scenes that no card follows: the kick, and the news in the hall. */
+async function cutOffOnTheWay() {
+  const v = await visit("spring");
+  const kicked = () => v.go(66, -32);
+  await kicked();
+  await v.until("Melanthius", "climb.beat()?.who === 'Melanthius'", 30);
+  // As far as the boot, and no answer given.
+  await v.until(
+    "the boot",
+    "/boot lands/.test(climb.beat()?.words) || climb.forward()",
+    30,
+  );
+  await reload(v);
+  await kicked();
+  await v.until("him again", "/One scoundrel/.test(climb.beat()?.words)", 30);
+  // He answers, and the page closes on the next line. He is not asked again.
+  await v.until(
+    "the question",
+    "climb.beat()?.answers.length || climb.forward()",
+    30,
+  );
+  await v.p.evaluate(() => climb.reply(1));
+  const next = (await v.beat()).words;
+  await reload(v);
+  assert.equal((await v.beat())?.words, next);
+  await savingAtEveryLine(v);
+  assert.equal((await v.facts()).bore, "answered");
+  // He walks out while they mock him, and closes the page in the court.
+  await v.open("straight");
+  await v.go(6.5, -83.4);
+  await v.until("the mocking", "climb.beat()?.who === 'Eurymachus'", 30);
+  await v.go(6.5, -78);
+  await v.pass(12);
+  await reload(v);
+  await v.go(6.5, -83.4);
+  await v.until("the mocking again", "climb.beat()?.who === 'Eurymachus'", 5);
+  await v.until("the danger", "climb.facts().heard", 40);
+  // He has the news, and has never met the farmhand.
+  await v.p.tap("#journal");
+  const names = await v.p.locator("#names strong").allTextContents();
+  assert.ok(!names.includes("The farmhand"), names.join());
+  assert.deepEqual(v.errors, []);
+}
+
+const MET = {
+    revealed: true,
+    gifts_hidden: true,
+    advised: true,
+    disguised: true,
+    climbed: true,
+    met_dogs: true,
+    welcomed: true,
+  },
+  SLEPT = { ...MET, sat: true, slept: true },
+  ON_ROAD = {
+    ...SLEPT,
+    son: "known",
+    aged: true,
+    shown: true,
+    ended: "secret",
+    set_out: true,
+  },
+  IN_HALL = {
+    ...ON_ROAD,
+    met_goatherd: true,
+    bore: "endured",
+    at_town: true,
+    at_palace: true,
+    in_court: true,
+    met_medon: true,
+  };
+/** Answers a scene, closes the page on the next line, and opens it again. He
+ * walks up to nobody: what he decided must be so at once, and the talk goes on. */
+async function answeredThenClosed(v, scene, facts, [x, z], answer, becomes) {
+  const before = await v.p.evaluate(
+    ([scene, facts, x, z, answer]) => {
+      climb.set(facts);
+      climb.put(x, z);
+      climb.ask(scene);
+      for (let i = 0; i < 80 && !climb.beat().answers.length; i++) {
+        climb.pass(0.2);
+        climb.forward();
+      }
+      const i = climb.beat().answers.findIndex((a) => a.includes(answer));
+      if (i < 0) throw Error(`${scene}: ${climb.beat().answers}`);
+      climb.reply(i);
+      return { facts: climb.facts(), words: climb.beat()?.words };
+    },
+    [scene, facts, x, z, answer],
+  );
+  await reload(v);
+  assert.deepEqual(await v.facts(), before.facts, `${scene} after a reload`);
+  assert.equal((await v.beat())?.words, before.words, scene);
+  // Some of it comes a line or two later.
+  const so = `Object.entries(${JSON.stringify(becomes)}).every(
+    ([fact, value]) => climb.facts()[fact] === value)`;
+  await v.until(`${scene}: ${so}`, `${so} || climb.forward()`, 4);
+}
+/** Athena, as a player would come to her, and then everyone at the farm. */
+async function decisionsHoldAtTheFarm() {
+  const v = await visit("beach");
+  await v.seek("Speak to Athena", 5);
+  await v.until(
+    "her question",
+    "climb.beat()?.answers.length || climb.forward()",
+    20,
+  );
+  await v.p.evaluate(() => climb.reply(0));
+  assert.match((await v.beat()).words, /not even your own son/);
+  await reload(v);
+  assert.ok((await v.facts()).disguised);
+  await v.p.tap("#journal");
+  assert.doesNotMatch(await v.p.textContent("#face"), /King/);
+  await v.p.tap("#close");
+  await v.p.evaluate(() => climb.draw());
+  await v.capture("124-athena");
+  // He leaves without another word to her.
+  await v.go(1, 0.6);
+  assert.ok((await v.facts()).disguised);
+  const yard = [19, -44],
+    plain = { claim: "none", observed: false, word: "quiet", earshot: false };
+  const at = (...rest) => answeredThenClosed(v, ...rest);
+  await at("dogs", { ...MET, met_dogs: false, welcomed: false }, yard, "help", {
+    called: true,
+  });
+  await at("farmer", { ...MET, ...plain, observed: true }, yard, "scar", {
+    claim: "known",
+  });
+  await at("farmer", { ...MET, ...plain, earshot: true }, yard, "my name", {
+    claim: "doubted",
+    word: "overheard",
+  });
+  assert.deepEqual(v.errors, []);
+}
+async function decisionsHoldByTheFire() {
+  const v = await visit("farm");
+  const yard = [19, -44],
+    fire = [18.2, -51.3];
+  const at = (...rest) => answeredThenClosed(v, ...rest);
+  await at(
+    "farmhand",
+    { ...MET, claim: "doubted", word: "overheard" },
+    yard,
+    "silver",
+    { word: "stopped" },
+  );
+  await at("fire", { ...MET, word: "stopped" }, fire, "loyal", {
+    pressed: true,
+  });
+  await at("message", { ...SLEPT, heard: true, son: "greeted" }, fire, "ship", {
+    confided: true,
+  });
+  await at("visit", { ...SLEPT, son: "alone" }, fire, "my own face", {
+    son: "chosen",
+    shown: true,
+  });
+  assert.deepEqual(v.errors, []);
+}
+async function decisionsHoldInTheHall() {
+  const v = await visit("hall");
+  const at = (...rest) => answeredThenClosed(v, ...rest);
+  await at(
+    "jars",
+    { ...IN_HALL, bore: "answered", met_jars: false, jug: "" },
+    [6.5, -78],
+    "Eumaeus",
+    { vouched: true },
+  );
+  await at("footstool", { ...IN_HALL, ...AT_TABLE }, [8.6, -86], "Answer", {
+    stood: "answered",
+  });
+  await at(
+    "chair",
+    {
+      ...IN_HALL,
+      ...AT_TABLE,
+      struck: false,
+      stood: "",
+      disguised: false,
+      aged: false,
+      shown: false,
+      son: "",
+      ended: "",
+    },
+    [8.6, -86],
+    "Refuse",
+    { stood: "refused" },
+  );
+  // He is still in the chair, and it goes on to the card.
+  assert.equal((await v.p.evaluate(() => climb.court())).stool, "chair");
+  await savingAtEveryLine(v);
+  await v.until("the card", CARD, 10);
+  assert.deepEqual(v.errors, []);
+}
+
+/** What he does before the dogs, and that he stays the night, both hold. */
+async function cutOffAtTheFarm() {
+  const v = await visit({
+    facts: {
+      revealed: true,
+      gifts_hidden: true,
+      advised: true,
+      disguised: true,
+      climbed: true,
+    },
+    x: 19.9,
+    z: -36.4,
+    finished: false,
+  });
+  await v.go(19, -42);
+  await v.until("the dogs", "climb.beat()?.answers.length", 20);
+  await v.p.evaluate(() => climb.reply(1));
+  await v.until(
+    "the gate",
+    "climb.facts().met_dogs && (climb.beat()?.who === 'Eumaeus' || climb.forward())",
+    20,
+  );
+  await reload(v);
+  assert.equal((await v.beat())?.who, "Eumaeus", "not the dogs again");
+  assert.ok((await v.facts()).called);
+  await savingAtEveryLine(v);
+  assert.ok((await v.facts()).welcomed);
+  await v.seek("Sit by the fire", 12);
+  await v.say("Stay here for the night");
+  await v.pass(1);
+  assert.ok(await v.beat(), "the night has begun");
+  await reload(v);
+  await savingAtEveryLine(v);
+  await v.until("sleep", "climb.farm().asleep", 5);
+  assert.deepEqual(v.errors, []);
+}
+
+/** The gold is in the cave, and the page is closed before he comes out. */
+async function cutOffInTheCave() {
+  const v = await visit("beach");
+  await v.seek("Take up the gifts", 4);
+  await v.go(-2.4, -7.2);
+  await v.pass(1);
+  assert.ok((await v.p.evaluate(() => climb.kept())).stowed, "in the cave");
+  await reload(v);
+  await v.go(0, 0);
+  await v.until("the stone", "climb.facts().gifts_hidden", 20);
+  assert.deepEqual(v.errors, []);
+}
+
 // ───────── The journal and the pause menu, and a journey kept before they existed
 async function pages() {
   const v = await visit();
@@ -2170,6 +2579,16 @@ const SECONDS = {
   whatTheSpringSaw: 13,
   theCourtAndTheHall: 12,
   strictPhone: 12,
+  cutOffInTheEvening: 26,
+  cutOffAsHisSonLeaves: 26,
+  cutOffByTheMaid: 22,
+  cutOffInTheChair: 22,
+  cutOffOnTheWay: 22,
+  cutOffAtTheFarm: 20,
+  cutOffInTheCave: 14,
+  decisionsHoldAtTheFarm: 28,
+  decisionsHoldByTheFire: 28,
+  decisionsHoldInTheHall: 26,
 };
 /** Deals the tests out, longest first, each to whoever has least to do. */
 function shares(tests, count) {
@@ -2230,6 +2649,16 @@ try {
     whoIsInTheHall,
     whoIsOnTheShore,
     pages,
+    cutOffInTheEvening,
+    cutOffAsHisSonLeaves,
+    cutOffByTheMaid,
+    cutOffInTheChair,
+    cutOffOnTheWay,
+    cutOffAtTheFarm,
+    cutOffInTheCave,
+    decisionsHoldAtTheFarm,
+    decisionsHoldByTheFire,
+    decisionsHoldInTheHall,
   ];
   const only = process.argv.slice(2);
   const [, share, of] = only[0]?.match(/^(\d+)\/(\d+)$/) ?? [];
