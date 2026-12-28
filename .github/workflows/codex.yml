@@ -1,0 +1,77 @@
+name: Codex
+
+# Build the sample branch and refresh after merge. Game deployments have no dependency on this job.
+on:
+  push:
+    branches: [main, codex/illustrated-codex]
+    paths:
+      - "src/**"
+      - "design/art-bible/**"
+      - "design/codex/**"
+      - "package*.json"
+      - ".github/workflows/codex.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/illustrated-codex'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Render the farm and check both sample journeys
+        run: CHROMIUM="$(command -v google-chrome)" node design/codex/build.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: codex
+          path: dist/codex/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v8
+        with:
+          name: codex
+          path: ${{ runner.temp }}/codex
+      - name: Update only the Codex on Pages
+        run: |
+          dest=codex
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            dest=h/codex-illustrated-codex/codex
+          fi
+          echo "[Open the Codex](https://petroslafaz.github.io/odysseygame/$dest/)" >> "$GITHUB_STEP_SUMMARY"
+          test -s "$RUNNER_TEMP/codex/index.html"
+          git config user.name ithaca-deploy
+          git config user.email deploy@users.noreply.github.com
+          # A concurrent game publish may get there first. Reapply just our folder.
+          for attempt in 1 2 3 4; do
+            git fetch --depth=1 origin gh-pages
+            git checkout -B gh-pages FETCH_HEAD
+            mkdir -p "$dest"
+            cp "$RUNNER_TEMP/codex/index.html" "$dest/index.html"
+            git add -- "$dest/index.html"
+            git diff --cached --quiet && exit 0
+            git commit -m "Refresh Codex from ${GITHUB_SHA::7}"
+            git push origin HEAD:gh-pages && exit 0
+          done
+          exit 1

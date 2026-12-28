@@ -2,6 +2,10 @@
 
 **Since 24 December 2026** · [Play the main game](https://petroslafaz.github.io/odysseygame/) · [The older game](https://petroslafaz.github.io/odysseygame/old/)
 
+**Illustrated Codex · Farm preview** (#151, part of #150) · [At the gate](https://petroslafaz.github.io/odysseygame/codex/) · [After the scar](https://petroslafaz.github.io/odysseygame/codex/?moment=scar)
+
+Can the player recognise Eumaeus and recall what he knows? These two sample journeys use the same portrait. His words change with the encounter. The page stands alone, with no connection to a game save or the live journal.
+
 **16 December 2026** · [Play v0.10](https://petroslafaz.github.io/odysseygame/old/) · [Try v0.11 at the farm](https://petroslafaz.github.io/odysseygame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
 
 **Current question** — Can a player explain what they gain by staying anonymous and what they gain by being recognised?
