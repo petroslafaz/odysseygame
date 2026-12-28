@@ -34,6 +34,7 @@ export const FACTS = {
   weaving: false,
   pressed: false,
   apologised: false,
+  met_farmhand: false,
   heard: false,
   sat: false,
   staying: false,

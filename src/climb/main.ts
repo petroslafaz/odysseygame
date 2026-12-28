@@ -173,20 +173,48 @@ let facts: Facts = { ...FACTS },
   named: string[] = [],
   marks: Mark[] = [];
 const pos = new T.Vector3(start.x, 0, start.z);
+// The gold: in his arms, then on the floor of the cave until he comes out.
+let triedAlone = false,
+  carried = false,
+  stowed = false;
+// How many lines of the hall he has been given, and where he walked out on them.
+let hallTold = 0,
+  hallLeft = 0;
 // What a frame did that most frames don't, for the report on frame drops.
 let oneOff: string[] = [];
+/** All that a save keeps of the journey. */
+type Kept = {
+  facts: Facts;
+  x: number;
+  z: number;
+  driven: number;
+  lived: SceneName[];
+  /** The gold is in the cave, and he has not come out yet. */
+  stowed: boolean;
+  /** Where he walked out on the hall. */
+  hallLeft: number;
+};
+const asItIs = (): Kept => ({
+  facts: { ...facts },
+  x: pos.x,
+  z: pos.z,
+  driven,
+  lived: [...lived],
+  stowed,
+  hallLeft,
+});
+/** How things stood when the scene now playing began. A scene changes the facts
+ * line by line, so one that is cut off is kept as if it had not begun, and it
+ * plays again from its start. */
+let beforeScene: Kept | undefined;
 function save() {
   oneOff.push("journey saved");
   try {
     localStorage.setItem(
       slot,
       JSON.stringify({
-        facts,
-        x: pos.x,
-        z: pos.z,
+        ...(beforeScene ?? asItIs()),
         finished,
-        driven,
-        lived,
         named,
         marks,
       }),
@@ -194,6 +222,20 @@ function save() {
   } catch {
     // Private browsing can refuse. The walk goes on without a save.
   }
+}
+/** Saves made before a scene was kept whole can hold half of one. */
+function mend(old: Partial<Facts>) {
+  // His son was leaving, and nothing came of it.
+  if (facts.son === "gone" && !facts.ended && !facts.early) {
+    facts.ended = "missed";
+    facts.aged ||= !facts.disguised;
+  }
+  // Melanthius was still speaking.
+  if (facts.met_goatherd && !facts.bore && !facts.at_town)
+    facts.met_goatherd = false;
+  // The journal used to guess that he had met the farmhand.
+  if (old.met_farmhand === undefined)
+    facts.met_farmhand = lived.includes("farmhand");
 }
 try {
   // The climb had an address of its own until it became the main game. A
@@ -228,6 +270,9 @@ try {
     lived = (kept.lived ?? livedThrough(facts)).filter(
       (name: SceneName) => name !== "dogs" || facts.met_dogs,
     );
+    stowed = !!kept.stowed;
+    hallLeft = kept.hallLeft ?? 0;
+    mend(kept.facts ?? {});
   }
 } catch {
   facts = { ...FACTS };
@@ -259,6 +304,7 @@ const talking = () => beat?.kind === "speech";
 function begin(name: SceneName, who?: T.Vector3, then?: () => void) {
   // Let any words still in the air finish what they set in motion.
   while (playing && !talking()) forward();
+  beforeScene = asItIs();
   playing = perform(name, facts);
   playingName = name;
   if (name === "hall")
@@ -296,7 +342,7 @@ function forward() {
   if (!beat) {
     const then = after;
     if (playingName === "shepherd") remember("mist", pos);
-    playing = playingName = after = partner = undefined;
+    playing = playingName = after = partner = beforeScene = undefined;
     consider();
     save();
     paint();
@@ -709,8 +755,8 @@ function afterTheStool() {
 }
 // Which way he last came into the hall. It is noted as he crosses, because by the
 // time the hall is described he may have walked on.
-let cameBy = facts.told ? "door" : "front",
-  within = inHall(pos);
+let within = inHall(pos),
+  cameBy = within ? facts.came : facts.told ? "door" : "front";
 function crosses() {
   const now = facts.in_court && inHall(pos);
   if (now && !within) cameBy = far(pos, doorAt) < 2 ? "door" : "front";
@@ -733,9 +779,6 @@ function crosses() {
 const heardOut = () =>
   (playingName === "passage" && trusted(facts)) ||
   ["hall", "footstool", "chair", "word"].includes(playingName ?? "");
-// How many lines of the hall he has been given, and where he walked out on them.
-let hallTold = 0,
-  hallLeft = 0;
 /** What the house does as he comes into it, in the order it meets him. */
 function inTheHouse() {
   const c = set.court;
@@ -747,7 +790,7 @@ function inTheHouse() {
   // back, because it is about people he can no longer see.
   if (playingName === "hall" && inCourt(pos)) {
     hallLeft = hallTold;
-    playing = beat = playingName = after = partner = undefined;
+    playing = beat = playingName = after = partner = beforeScene = undefined;
     save();
     paint();
     return;
@@ -813,11 +856,7 @@ if (facts.slept && !facts.son) {
   seated = true;
 }
 if (["alone", "chosen", "gone"].includes(facts.son)) prince.left = true;
-let triedAlone = false,
-  // In his arms, then on the floor of the cave until he comes out.
-  carried = false,
-  stowed = false,
-  heading: Goal | undefined;
+let heading: Goal | undefined;
 const spare = new T.Vector3();
 function screen(p: T.Vector3, up = 0) {
   spare.copy(p);
@@ -827,6 +866,26 @@ function screen(p: T.Vector3, up = 0) {
     x: ((spare.x + 1) / 2) * innerWidth,
     y: ((1 - spare.y) / 2) * innerHeight,
   };
+}
+
+/** What was about to follow when the page was closed: the last card, his first
+ * words with Eumaeus in the morning, or the ones they set out with. */
+function goesOn() {
+  if (stowed) chest.set(niche.x, 0.1, niche.z - 0.55);
+  const atFarm = facts.ended && !facts.set_out;
+  if (!finished && (atFarm || facts.word_sent || facts.guarded)) endAt = t + 2.5;
+  if (facts.son === "ashore" && !facts.early && !lived.includes("morning")) {
+    remember("morning", { x: seat.x, z: seat.z });
+    begin("morning");
+  }
+  if (
+    facts.set_out &&
+    !facts.early &&
+    !facts.met_goatherd &&
+    !facts.at_town &&
+    !lived.includes("setout")
+  )
+    begin("setout", swineherd.root.position);
 }
 
 // ───────── Walking. Tap a place, or hold a thumb down and steer.
@@ -1141,9 +1200,9 @@ function gifts() {
   }
   // She shuts it behind him.
   if (stowed && !playing && pos.z > cork.shut.z + 2) {
-    stowed = false;
     set.nymphs.seal();
     begin("gifts");
+    stowed = false;
   }
   if (carried) {
     chest.set(
@@ -2300,6 +2359,7 @@ resize();
 paint();
 theEnd();
 if (facts.son === "known" && !facts.ended) atDusk();
+goesOn();
 renderer.setAnimationLoop(frame);
 
 if (checking)
@@ -2314,6 +2374,11 @@ if (checking)
         z: herdsman.root.position.z,
         visible: herdsman.root.visible,
       }),
+      /** What a reload would find now. */
+      kept: () => {
+        save();
+        return JSON.parse(localStorage.getItem(slot)!);
+      },
       goal: (i: number) => goals[i].open() && approach(goals[i]),
       forward: () => talking() && !beat!.answers.length && forward(),
       reply,

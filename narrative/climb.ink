@@ -52,6 +52,7 @@ VAR observed = false      // he heard Eumaeus pray for his master
 VAR weaving = false       // he heard how Penelope holds out
 VAR pressed = false       // he asked who is loyal
 VAR apologised = false
+VAR met_farmhand = false
 VAR heard = false         // he knows the suitors are waiting for Telemachus
 VAR sat = false
 VAR staying = false       // he chose the night
@@ -525,6 +526,7 @@ I won’t tell a soul. But your son must hear it from you, not from me. # speake
 
 // He knows the ship under the headland, and he tells everyone everything.
 === farmhand ===
+~ met_farmhand = true
 { word == "overheard":
     -> to_town ->
 - else:
@@ -1802,7 +1804,7 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "The herdsman / One of Eumaeus’s men"
     }
 - 8:
-    { heard or word != "quiet":
+    { met_farmhand or word != "quiet":
         ~ return "The farmhand / He helps Eumaeus, and tells the town everything he hears."
     }
 - 9:
