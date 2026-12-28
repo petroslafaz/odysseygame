@@ -40,6 +40,8 @@ const icons = {
 const data = {
   eumaeus: ["Eumaeus", "Your swineherd", "farmer", "People"],
   athena: ["Athena", "Daughter of Zeus", "goddess", "People"],
+  penelope: ["Penelope", "Your wife", "queen", "People"],
+  palace: ["The palace", "My home on Ithaca", "court", "Places"],
   farm: ["Eumaeus’s hut", "The farm above the bay", "farm", "Places"],
   bread: ["The loaf", "At the farm gate", "bread", "Objects"],
   xenia: ["Xenia", "Guest and host", "xenia", "Customs"],
@@ -71,7 +73,10 @@ const row = (id, full = false) => {
   );
 };
 const rule = (t) => '<div class="rule eyebrow">' + t + "</div>";
-const links = (ids) => rule("Explore further") + ids.map((id) => row(id)).join("");
+function links(ids) {
+  const visible = ids.filter((id) => available[id]);
+  return visible.length ? rule("Explore further") + visible.map((id) => row(id)).join("") : "";
+}
 const landscape = `<svg class="backdrop" preserveAspectRatio="none" viewBox="0 0 390 260" aria-hidden="true">
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#72aeae"/><stop offset=".48" stop-color="#ffce87"/><stop offset="1" stop-color="#efa74e"/></linearGradient><radialGradient id="glow"><stop stop-color="#fff5be"/><stop offset="1" stop-color="#ffe4a3" stop-opacity="0"/></radialGradient></defs>
 <path fill="url(#sky)" d="M0 0h390v260H0Z"/><circle fill="url(#glow)" cx="105" cy="73" r="89"/><circle fill="#fff3be" cx="105" cy="73" r="29"/>
@@ -88,6 +93,13 @@ const landscape = `<svg class="backdrop" preserveAspectRatio="none" viewBox="0 0
 <g fill="none" stroke="#424751" stroke-width="1.5" stroke-linecap="round"><path d="M59 43q5-2 8 3 0-4 6-7M83 29q4-1 6 3 1-4 5-5M245 51q4-2 7 3 1-4 5-4"/></g>
 <g fill="#9d7646"><path d="M79 211l7-3 12 4-11 1zm186-21 13-2 8 3-11 1zm25 14 13-3 15 4-23 1zM52 165l12-1 7 2-11 1zM96 148l5-3 10 2-7 2z"/></g></svg>`;
 function scene(id) {
+  if (id === "palace" || id === "penelope")
+    return (
+      '<div class="scene interior">' +
+      img("court", "hall") +
+      (id === "penelope" ? img("queen", "focus") : "") +
+      "</div>"
+    );
   const turning = id === "eumaeus";
   const fg = { farm: "farm", athena: "goddess", bread: "bread", homer: "seat" }[id];
   return (
@@ -111,18 +123,33 @@ function scene(id) {
         "Drag to turn</button>"
       : fg
         ? img(fg, "focus " + fg)
-        : img("farmer", "host") + img("beggar", "guest")) +
+        : img("farmer", "host") + img(facts.disguised ? "beggar" : "king", "guest")) +
     "</div>"
   );
 }
-const known = new URLSearchParams(location.search).get("moment") === "scar";
+const known = facts.known;
 const story = {
   eumaeus: known
     ? "I showed him the scar on my leg. He called me his king and promised to keep my secret. He wants me to tell my son myself."
-    : "He drove the dogs away and offered me bread. He thinks I’m a stranger. Then he told me about the empty stool.",
+    : facts.doubted
+      ? "I told him my name. He has fed too many men who claimed to be his king. He did not believe me."
+      : facts.tale
+        ? "I told him I came from Crete. He gave me food and asked for no more stories."
+        : "He drove the dogs away and offered me bread. " +
+          (facts.disguised
+            ? "He thinks I’m a stranger. Then he told me about the empty stool."
+            : "For a moment he nearly called me by my name."),
+  palace:
+    "At the stable doors I found Argos. I raised him before I sailed for Troy. He knew me before I spoke.",
+  penelope: facts.named
+    ? "I told my wife my name. She did not believe me. Even so, she asked the nurse to wash my feet."
+    : facts.clasp
+      ? "I described the clasp on the cloak she gave me. To her I am a stranger who once met her husband."
+      : "I sat with my wife by the fire. She heard my story and asked the nurse to bring warm water for my feet.",
   farm: "Above the bay, among the pens, stands the hut of my swineherd. His dogs know every stranger on the hill. Today that included me.",
   athena:
-    "I mistook her for a young shepherd. Now I walk my own island in the shape of an old beggar, and no one knows my face.",
+    "On the shore I took her for a young shepherd. She lifted the mist and showed me Ithaca." +
+    (facts.disguised ? " She gave me the face of an old beggar." : ""),
   bread:
     "He offered me bread before he asked my name. In my own house, men I never invited are eating his pigs.",
   xenia: "Zeus protects strangers. A host offers food and shelter. A guest respects the house.",
@@ -132,8 +159,10 @@ const story = {
 const extra = {
   eumaeus: known
     ? "<blockquote>“My king. And my dogs nearly had you!”</blockquote>"
-    : "<blockquote>“Twenty years, and I still set a place for him.”</blockquote>",
-  athena: "<h2>At the shore</h2>She told me where to find Eumaeus, high above the bay.",
+    : !facts.disguised
+      ? "<blockquote>“For a moment there, I nearly called you by his name.”</blockquote>"
+      : "<blockquote>“Twenty years, and I still set a place for him.”</blockquote>",
+  athena: facts.advised ? "<h2>At the shore</h2>She told me where to find Eumaeus, high above the bay." : "",
   bread:
     "<h2>At the gate</h2>The offer tells me something about the man who made it. He has no reason to think I can repay him.",
   xenia:
@@ -145,6 +174,8 @@ const related = {
   eumaeus: ["farm", "bread", "xenia", "homer"],
   farm: ["eumaeus", "bread", "homer"],
   athena: ["eumaeus", "farm"],
+  penelope: ["palace", "xenia"],
+  palace: ["penelope", "farm", "xenia"],
   bread: ["xenia", "eumaeus", "homer"],
   xenia: ["bread", "eumaeus", "homer"],
   homer: ["farm", "eumaeus", "xenia"],
@@ -166,18 +197,19 @@ function entry(id) {
   );
 }
 function index() {
+  const sections = ["People", "Places", "Objects", "Customs", "Homer"]
+    .map((kind) => {
+      const entries = Object.keys(data).filter((id) => available[id] && data[id][3] === kind);
+      return entries.length ? rule(kind) + entries.map((id) => row(id, true)).join("") : "";
+    })
+    .join("");
   return (
-    '<div class="text index"><div class="eyebrow">Odyssey · Ithaca</div><h1>Codex</h1><p class="intro">What I have learned along the way.</p>' +
-    ["People", "Places", "Objects", "Customs", "Homer"]
-      .map(
-        (k) =>
-          rule(k) +
-          Object.keys(data)
-            .filter((id) => data[id][3] === k)
-            .map((id) => row(id, true))
-            .join(""),
-      )
-      .join("") +
+    '<div class="text index"><div class="eyebrow">Odyssey · Ithaca</div><h1>Codex</h1><p class="intro">' +
+    (sections
+      ? "What I have learned along the way."
+      : "My journey has begun. The people and places I discover will appear here.") +
+    "</p>" +
+    sections +
     "</div>"
   );
 }
@@ -203,20 +235,29 @@ function journal() {
     '</button><p class="hint">This sample leaves your game save untouched.</p></div>'
   );
 }
-let path = ["index", "eumaeus"],
+let path = sample ? ["index", "eumaeus"] : ["index"],
   angle = 0;
-const samples =
-  '<aside class="samples">Sample · ' +
-  (known ? "After the scar" : "At the gate") +
-  '<a href="?moment=' +
-  (known ? "gate" : "scar") +
-  '">Try the other moment</a></aside>';
+function switcher() {
+  const controls = [];
+  if (sample) controls.push('<a href="?moment=' + (known ? "gate" : "scar") + '">Try the other moment</a>');
+  if (journey.normal && (sample || replay)) controls.push('<a href="./">My journey</a>');
+  if (journey.again && (sample || !replay)) controls.push('<a href="?again">My replay</a>');
+  if (!sample) controls.push('<a href="../' + (replay ? "?again" : "") + '">Back to game</a>');
+  return '<aside class="samples">' + controls.join("") + "</aside>";
+}
+const label = sample
+  ? known
+    ? "Sample · After the scar"
+    : "Sample · At the gate"
+  : replay
+    ? "My replay"
+    : "My journey";
 function draw() {
   const book = document.querySelector("#book"),
     id = path.at(-1),
     prev = path.at(-2);
   const nav =
-    id === "journal"
+    id === "journal" || (!sample && id === "index")
       ? ""
       : "<button data-back>" +
         back +
@@ -228,13 +269,17 @@ function draw() {
     '<div class="sun">' +
     seal +
     "</div>" +
-    (id === "journal"
-      ? '<span class="eyebrow">Journal</span>'
-      : '<button class="close" aria-label="Return to journal" data-to="journal">' + cross + "</button>") +
-    "</nav><main>" +
+    (!sample
+      ? '<span class="eyebrow active-slot">' + label + "</span>"
+      : id === "journal"
+        ? '<span class="eyebrow">Journal</span>'
+        : '<button class="close" aria-label="Return to journal" data-to="journal">' + cross + "</button>") +
+    "</nav>" +
+    (sample ? '<div class="sample-label">' + label + "</div>" : "") +
+    "<main>" +
     (id === "journal" ? journal() : id === "index" ? index() : entry(id)) +
     "</main>" +
-    samples;
+    switcher();
   book.querySelectorAll("[data-to]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -249,7 +294,7 @@ function draw() {
   if (b)
     b.onclick = () => {
       if (path.length > 1) path.pop();
-      else path = ["journal"];
+      else path = [sample ? "journal" : "index"];
       draw();
     };
   if (id === "eumaeus") {

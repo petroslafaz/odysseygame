@@ -1,3 +1,4 @@
+import { checkJourney } from "./check.mjs";
 import fs from "node:fs";
 import { chromium } from "playwright-core";
 import { rolldown } from "rolldown";
@@ -17,7 +18,12 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
 });
 try {
-  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const p = await context.newPage();
   const errors = [];
   p.on("pageerror", (err) => errors.push(err));
   await p.setContent("<script>const META=" + JSON.stringify(meta).replaceAll("<", "\\u003c") + "</script>");
@@ -27,6 +33,9 @@ try {
     art.prepare();
     let plates = {};
     for (let [id, n, w, h, ang, el] of [
+      ["queen", 1, 430, 530, 0.45, 0.18],
+      ["court", 1, 720, 510, 0.28, 0.92],
+      ["king", 1, 260, 350, -0.44, 0.15],
       ["farmer", 32, 460, 600, 0.46, 0.17],
       ["farm", 1, 710, 480, -0.5, 0.2],
       ["tree", 1, 600, 490, 0.48, 0.27],
@@ -77,7 +86,9 @@ try {
 
   html = html
     .replace("/*styles*/", () => fs.readFileSync("design/codex/style.css", "utf8"))
-    .replace("/*app*/", () => fs.readFileSync("design/codex/app.js", "utf8"));
+    .replace("/*app*/", () =>
+      ["journey.js", "app.js"].map((file) => fs.readFileSync("design/codex/" + file, "utf8")).join("\n"),
+    );
   // Smoke test both sample journeys on an isolated origin before publishing.
   await p.route("**/*", (r) =>
     r.request().url().startsWith("http://codex.test/")
@@ -85,7 +96,7 @@ try {
       : r.abort(),
   );
   p.setDefaultTimeout(7000);
-  await p.goto("http://codex.test/");
+  await p.goto("http://codex.test/odysseygame/codex/");
   if (errors.length) throw errors[0];
   await p.getByText("He drove the dogs away", { exact: false }).waitFor();
   const portrait = p.locator(".figure");
@@ -103,10 +114,11 @@ try {
   await p.locator("[data-to=index]").tap();
   await p.locator("[data-to=athena]").tap();
   await p.getByRole("heading", { name: "Athena" }).waitFor();
+  await checkJourney(p);
   if (errors.length) throw errors[0];
   fs.mkdirSync("dist/codex", { recursive: true });
   fs.writeFileSync("dist/codex/index.html", html);
-  console.log("Verified both sample journeys in dist/codex/index.html");
+  console.log("Verified samples and saved journeys in dist/codex/index.html");
 } finally {
   await browser.close();
 }
