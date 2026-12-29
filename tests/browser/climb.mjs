@@ -352,6 +352,7 @@ async function byRoad() {
     (await v.facts()).observed ? 13 : 12,
   );
   assert.equal(await v.p.locator("#books details").count(), 2);
+  await v.p.tap("#tab-homer");
   await v.p.tap("#books details:last-child summary");
   const poem = v.p.locator("#books details:last-child p").first();
   await poem.waitFor();
@@ -1389,6 +1390,7 @@ async function fatherAndSon() {
   await v.p.evaluate(() => document.querySelector("#stay").click());
   await v.p.tap("#journal");
   assert.equal(await v.p.locator("#books details").count(), 4);
+  await v.p.tap("#tab-people");
   assert.match(await v.p.textContent("#names"), /He knows you now/);
   // The last card is still there for someone who comes back to it.
   await v.p.tap("#close");
@@ -2711,6 +2713,7 @@ async function cutOffOnTheWay() {
   await v.until("the danger", "climb.facts().heard", 40);
   // He has the news, and has never met the farmhand.
   await v.p.tap("#journal");
+  await v.p.tap("#tab-people");
   const names = await v.p.locator("#names strong").allTextContents();
   assert.ok(!names.includes("The farmhand"), names.join());
   assert.deepEqual(v.errors, []);
@@ -2940,9 +2943,17 @@ async function pages() {
   // On the unknown shore it gives nothing away.
   await p.tap("#journal");
   assert.equal(await p.textContent("#where"), "An unknown shore");
-  assert.deepEqual(await names(), ["Penelope", "Telemachus"]);
-  assert.ok(!(await p.locator("#books details").count()));
   assert.ok(await p.locator("#lived").isHidden());
+  assert.ok(!(await p.locator("#books details").count()));
+  await p.tap("#tab-people");
+  assert.deepEqual(await names(), ["Penelope", "Telemachus"]);
+  // He hasn't seen either of them yet, so there is no face and nothing to open.
+  assert.equal(await p.locator("#names .unseen").count(), 2);
+  assert.equal(await p.locator("#names button").count(), 0);
+  assert.deepEqual(await p.locator("#names small").allTextContents(), [
+    "Not seen since you left",
+    "Not met yet",
+  ]);
   await p.tap("#close");
   // Time stands still while he reads.
   await p.keyboard.press("Escape");
@@ -3001,6 +3012,7 @@ async function pages() {
   assert.equal(past.length, 4);
   assert.match(past[2], /gifts still lying on the sand/);
   assert.match(past[3], /took you for a suitor/);
+  await p.tap("#tab-people");
   assert.deepEqual(await names(), [
     "Penelope",
     "Telemachus",
@@ -3009,6 +3021,23 @@ async function pages() {
     "The suitors",
     "The goat boy",
   ]);
+  // Two he has met have a face. He can turn one of them, and go back to the rest.
+  assert.equal(await p.locator("#names canvas:not(.unseen)").count(), 2);
+  await p.tap("#meet-athena");
+  assert.equal(await p.textContent("#who"), "Athena");
+  const drawn = () =>
+    p.evaluate(() => document.querySelector("#stand canvas").toDataURL());
+  const front = await drawn();
+  await p.tap("#turn");
+  assert.notEqual(await drawn(), front);
+  await p.tap("#everyone");
+  assert.ok(await p.locator("#names").isVisible());
+  // By keyboard, and back at the journey when it is opened again.
+  await p.locator("#tab-people").press("ArrowRight");
+  assert.ok(await p.locator("#homer").isVisible());
+  await p.tap("#close");
+  await p.tap("#journal");
+  assert.ok(await p.locator("#journey").isVisible());
   assert.deepEqual(v.errors, []);
 }
 

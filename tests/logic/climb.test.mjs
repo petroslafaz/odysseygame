@@ -102,6 +102,18 @@ for (const hide of [true, false])
           ])
             assert.equal(!!ask("journal_person", who), met);
         }
+// The journal shows no face before he has seen it for himself.
+{
+  const seen = (facts, who) => recall({ ...FACTS, ...facts })("seen", who);
+  const early = { revealed: true, advised: true, climbed: true };
+  for (const who of ["penelope", "telemachus", "eumaeus", "suitors"])
+    assert.equal(seen(early, who), "false", who);
+  assert.equal(seen({ ...early, son: "ashore" }, "telemachus"), "false");
+  assert.equal(seen({ ...early, passed: true }, "telemachus"), "true");
+  assert.equal(seen({ ...early, welcomed: true }, "eumaeus"), "true");
+  assert.equal(seen({ ...early, word_sent: true }, "penelope"), "false");
+  assert.equal(seen({ ...early, queen_down: true }, "penelope"), "true");
+}
 // The intro says who he is and what is wrong at home, and keeps the shore secret.
 {
   const ask = recall({ ...FACTS }),

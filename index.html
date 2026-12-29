@@ -235,24 +235,50 @@
     <dialog id="panel" aria-label="Odyssey: Homecoming">
       <button id="close" aria-label="Close">×</button>
       <section id="notes">
-        <h2>Journal</h2>
-        <h3 id="where"></h3>
-        <p id="face"></p>
-        <p id="thought"></p>
-        <details id="lived" open>
-          <summary>Your journey so far</summary>
-          <div id="past"></div>
-        </details>
-        <details>
-          <summary>Who’s who</summary>
+        <div class="top">
+          <h2>Journal</h2>
+          <div id="tabs" role="tablist" aria-label="Journal">
+            <button role="tab" id="tab-journey" aria-controls="journey">
+              Journey
+            </button>
+            <button role="tab" id="tab-people" aria-controls="people">
+              People
+            </button>
+            <button role="tab" id="tab-homer" aria-controls="homer">
+              Homer
+            </button>
+          </div>
+        </div>
+        <div id="journey" role="tabpanel" aria-labelledby="tab-journey">
+          <h3 id="where"></h3>
+          <p id="face"></p>
+          <p id="thought"></p>
+          <div id="lived">
+            <h3>Your journey so far</h3>
+            <div id="past"></div>
+          </div>
+        </div>
+        <div id="people" role="tabpanel" aria-labelledby="tab-people">
           <div id="names"></div>
-        </details>
-        <h3>Beside the poem</h3>
-        <p id="later">
-          When you have left the shore, you can compare your journey with
-          Homer’s here.
-        </p>
-        <div id="books"></div>
+          <div id="person" hidden>
+            <button id="everyone">‹ Everyone</button>
+            <button id="turn">Drag to turn</button>
+            <div id="stand">
+              <canvas width="640" height="520" aria-hidden="true"></canvas>
+            </div>
+            <h3 id="who"></h3>
+            <p id="about"></p>
+            <p id="knows"></p>
+          </div>
+        </div>
+        <div id="homer" role="tabpanel" aria-labelledby="tab-homer">
+          <h3>Beside the poem</h3>
+          <p id="later">
+            When you have left the shore, you can compare your journey with
+            Homer’s here.
+          </p>
+          <div id="books"></div>
+        </div>
       </section>
       <section id="menu" hidden>
         <h2>Paused</h2>

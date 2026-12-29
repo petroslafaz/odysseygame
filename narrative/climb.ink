@@ -2508,8 +2508,8 @@ The road bends away to the right. A goat path goes straight up.
 - "about": ~ return "A goatherd. You met him at the spring."
 - "knows":
     {
-    - jug == "given" and bore == "marked": ~ return "He looked you over there. When you brought him wine, he didn’t know you."
-    - jug == "given": ~ return "He kicked you there. When you brought him wine, he didn’t know you."
+    - jug == "given" and bore == "marked": ~ return "He looked you over. When you brought him wine, he didn’t know you."
+    - jug == "given": ~ return "He kicked you. When you brought him wine, he didn’t know you."
     - bore == "marked": ~ return "To him, you’re a fine traveller he doesn’t trust."
     - bore == "answered": ~ return "To him, you’re the beggar who answered him back."
     - bore == "endured": ~ return "To him, you’re a beggar to kick."
@@ -2772,6 +2772,39 @@ The road bends away to the right. A goat path goes straight up.
 // The few words beside a speaker's name in the box.
 === function role_of(speaker)
 ~ return person(speaking(speaker), "role")
+
+// Whether he has set eyes on them in this journey, so the journal can show a face.
+// It never shows him his son or his wife before he has seen them for himself.
+=== function seen(who)
+{ who:
+- "penelope": ~ return queen_down or met_queen
+- "telemachus": ~ return son_has_seen_him()
+- "eumaeus": ~ return watched or welcomed
+- "suitors": ~ return in_court
+}
+~ return true
+
+// What the journal says under someone who has no face yet.
+=== function not_seen(who)
+{ seen(who):
+    ~ return ""
+}
+{ who == "penelope" or who == "eumaeus":
+    ~ return "Not seen since you left"
+}
+~ return "Not met yet"
+
+// Whether the journal draws them in the hall, or out on the island.
+=== function indoors(who)
+{ who:
+- "penelope": ~ return true
+- "suitors": ~ return true
+- "medon": ~ return true
+- "antinous": ~ return true
+- "melantho": ~ return true
+- "nurse": ~ return true
+}
+~ return false
 
 // Someone in the journal: "Name / who that is / what he makes of Odysseus now".
 === function journal_person(who)
