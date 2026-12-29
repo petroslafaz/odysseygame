@@ -1,10 +1,13 @@
-// The story map (/story/) takes its words from climb.ink, but its places and the
-// names of its choices are written by hand in src/ui/storyWalk.ts. This fails
-// when climb.ink has a scene or an answer that the map can't reach.
+// The story map (/story/) takes its words from climb.ink, but where its
+// scenes stand and which choices they have are written by hand in
+// src/ui/storyWalk.ts. This fails when climb.ink has a scene or an answer that the
+// map can't reach, or no words for one that it can.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  choice,
   compare,
+  deed,
   HOMER,
   JOURNEYS,
   known,
@@ -12,20 +15,23 @@ import {
   LINES,
   performed,
   SCENES,
+  title,
   walk,
 } from "../../src/ui/storyWalk.ts";
 
 // Not on the map: she only sends him away if he wanders up to her too soon.
 const LEFT_OUT = ["maid_early"];
 
-const choices = Object.entries(SCENES).filter(([, scene]) => scene[4]);
+const choices = Object.entries(SCENES).filter(([, scene]) => scene[3]);
 for (const [id, scene] of choices)
-  assert.ok(scene[4][HOMER[id]], `the first journey has no answer at ${id}`);
+  assert.ok(
+    scene[3].includes(HOMER[id]),
+    `the first journey has no answer at ${id}`,
+  );
 for (const id of [...LINES.flat(), ...LANE])
   assert.ok(SCENES[id], `a line on the map leads to ${id}, which isn't there`);
 
-for (const [id, scene] of Object.entries(SCENES))
-  assert.ok(scene[3], `${id} has no title`);
+for (const id in SCENES) assert.ok(title(id), `${id} has no title`);
 
 // Each ready-made journey, and each again with one choice changed.
 const seen = new Set(),
@@ -42,8 +48,7 @@ const go = (journey) => {
 const ends = JOURNEYS.map(([, set]) => {
   const journey = { ...HOMER, ...set };
   for (const [id, scene] of choices)
-    for (const answer of Object.keys(scene[4]))
-      go({ ...journey, [id]: answer });
+    for (const answer of scene[3]) go({ ...journey, [id]: answer });
   return go(journey).ended?.name;
 });
 assert.deepEqual(ends, [
@@ -57,10 +62,24 @@ assert.deepEqual(ends, [
 ]);
 for (const id in SCENES) assert.ok(seen.has(id), `no journey comes to ${id}`);
 for (const [id, scene] of choices)
-  for (const answer of Object.keys(scene[4]))
+  for (const answer of scene[3])
     assert.ok(did.has(`${id}: ${answer}`), `${id}: ${answer} never happens`);
 
 const ink = readFileSync("narrative/climb.ink", "utf8");
+// The map's choices are the game's buttons. A line of its own is only for what has none.
+const buttons = new Set(
+  [...ink.matchAll(/^\s*[+*].*?\[([^\]]+)\]/gm)].map(([, words]) => words),
+);
+assert.ok(buttons.size > 30, "the buttons in climb.ink were found");
+for (const [id, scene] of choices)
+  for (const answer of scene[3]) {
+    // Every other journey falls back on this one, so one is enough.
+    assert.ok(choice(id, answer, HOMER), `${id}: ${answer} has no words`);
+    assert.ok(
+      !buttons.has(deed(id, answer)),
+      `deed() in climb.ink retypes the button "${deed(id, answer)}"`,
+    );
+  }
 const scenes = [
   ...ink
     .split("=== play ===")[1]

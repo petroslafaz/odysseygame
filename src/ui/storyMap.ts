@@ -5,7 +5,9 @@ import "@fontsource/dm-sans/latin-400-italic.css";
 import "@fontsource/dm-sans/latin-700.css";
 import "./storyMap.css";
 import {
+  choice,
   compare,
+  did,
   HOMER,
   JOURNEYS,
   known,
@@ -13,6 +15,9 @@ import {
   LINES,
   same,
   SCENES,
+  silent,
+  title,
+  unless,
   walk,
   ZONES,
   type Choices,
@@ -35,7 +40,7 @@ let ch: Choices = { ...HOMER },
 let last: { id: string; before: Journey } | undefined;
 try {
   const kept = JSON.parse(localStorage.getItem(KEEP) ?? "{}");
-  for (const k in ch) if (SCENES[k][4]?.[kept[k]]) ch[k] = kept[k];
+  for (const k in ch) if (SCENES[k][3]?.includes(kept[k])) ch[k] = kept[k];
 } catch {}
 const HEAD = 46,
   ROW = 82,
@@ -58,12 +63,6 @@ const xy = (id: string) => [
   SCENES[id][2],
   TOP[SCENES[id][0]] + HEAD + SCENES[id][1] * ROW + 32,
 ];
-const label = (id: string, did: string) =>
-  did === "none"
-    ? "Nothing to answer"
-    : SCENES[id][4]?.[did]?.[0] ||
-      (id === "farmhand" && did === "let" ? "You let him go" : "");
-
 const ART = [
   // small drawings at the right of each heading, 120 × 40
   `<path d="M20 26h52l-9 10H30z" fill="#6b3f2a"/><path d="M45 25V3l20 19z" fill="#fff1cf"/><path d="M0 37q15-6 30 0t30 0 30 0 30 0" stroke="#8fd0d6" stroke-width="3" fill="none"/>`,
@@ -87,7 +86,7 @@ function build() {
     Object.entries(SCENES)
       .map(([id, n]) => {
         const [x, y] = xy(id);
-        return `<button id="n-${id}" class="${n[4] && !n[4].stop ? "choice" : ""}" style="left:${x}%;top:${y}px"><b>${esc(n[3])}</b><span></span></button>`;
+        return `<button id="n-${id}" class="${n[3] && !n[3].includes("stop") ? "choice" : ""}" style="left:${x}%;top:${y}px"><b>${esc(title(id))}</b><span></span></button>`;
       })
       .join("");
   map.onclick = (e) => {
@@ -136,11 +135,11 @@ function draw() {
     b.classList.toggle("news", news.has(id));
     b.classList.toggle("sel", id === open);
     b.lastElementChild!.textContent = here
-      ? (here.name ?? label(id, here.did))
+      ? (here.name ?? did(id, here.did))
       : "";
     b.setAttribute(
       "aria-label",
-      SCENES[id][3] +
+      title(id) +
         (here ? "" : ", not on your journey") +
         (news.has(id) ? ", changed" : ""),
     );
@@ -159,7 +158,7 @@ const says = (l: Line, fresh = false) =>
     ? `<p class="pick">You: ${esc(l.text)}</p>`
     : `<p class="${l.big ? "big" : l.who ? "" : "thought"}${fresh ? " fresh" : ""}">${l.who ? `<b>${esc(l.who)}</b> ` : ""}${esc(l.text)}</p>`;
 const chips = (ids: string[]) =>
-  `<div class="chips">${ids.map((i) => `<button data-go="${i}">${esc(SCENES[i][3])}</button>`).join("")}</div>`;
+  `<div class="chips">${ids.map((i) => `<button data-go="${i}">${esc(title(i))}</button>`).join("")}</div>`;
 
 /** The nearest journey that comes to this scene, for one he misses now. */
 function reach(id: string) {
@@ -195,7 +194,7 @@ function show(id: string, keep = false) {
     n = SCENES[id],
     here = now[id],
     sheet = $("sheet");
-  let html = `<header><div><small>${ZONES[n[0]][0]}</small><h3>${esc(n[3])}</h3></div><button id="close" aria-label="Close">×</button></header><div id="body">`;
+  let html = `<header><div><small>${ZONES[n[0]][0]}</small><h3>${esc(title(id))}</h3></div><button id="close" aria-label="Close">×</button></header><div id="body">`;
   if (!here) {
     const t = reach(id);
     html +=
@@ -206,7 +205,7 @@ function show(id: string, keep = false) {
             .join("") +
           `<h4>To come here</h4><p>${Object.keys(t)
             .filter((k) => t[k] !== ch[k])
-            .map((k) => `${esc(SCENES[k][3])}: ${esc(SCENES[k][4]![t[k]][1])}`)
+            .map((k) => `${esc(title(k))}: ${esc(choice(k, t[k], t))}`)
             .join(
               "<br>",
             )}</p><button class="go" id="reach">Change my journey</button>`
@@ -218,20 +217,20 @@ function show(id: string, keep = false) {
       cur = new Set(here.lines.map((l) => l.text));
     html +=
       here.lines.map((l) => says(l, !!before && !old.has(l.text))).join("") ||
-      `<p class="note">Nothing is said. You ${id === "gifts" ? "leave the gifts where they lie" : id === "athena" ? "never hear her advice, and keep your own face" : "walk past"}.</p>`;
+      `<p class="note">${esc(silent(id))}</p>`;
     if (before) {
       const gone = before.filter((l) => !cur.has(l.text));
       if (gone.length)
         html += `<h4>Before your last change</h4><div class="was">${gone.map((l) => says(l)).join("")}</div>`;
     }
-    if (n[4]) {
+    if (n[3]) {
       html +=
         `<h4>What do you do?</h4><div class="opts">` +
-        Object.entries(n[4])
-          .map(([k, o]) => {
+        n[3]
+          .map((k) => {
             const can =
               here.did !== "none" && walk({ ...ch, [id]: k })[id].did === k;
-            return `<button data-pick="${k}" ${can ? "" : "disabled"} aria-pressed="${here.did === k}">${esc(o[1])}${can ? "" : `<small>${esc(o[2] || "Not possible here.")}</small>`}</button>`;
+            return `<button data-pick="${k}" ${can ? "" : "disabled"} aria-pressed="${here.did === k}">${esc(choice(id, k, ch))}${can ? "" : `<small>${esc(unless(id, k))}</small>`}</button>`;
           })
           .join("") +
         `</div>`;
@@ -268,7 +267,7 @@ function show(id: string, keep = false) {
     k = all.indexOf(id);
   const prev = path.filter((i) => all.indexOf(i) < k).pop(),
     next = path.find((i) => all.indexOf(i) > k);
-  html += `</div><footer><button id="prev" ${prev ? "" : "disabled"}>Back</button><button id="next" ${next ? "" : "disabled"}>${next ? "Next: " + esc(SCENES[next][3]) : "The end"}</button></footer>`;
+  html += `</div><footer><button id="prev" ${prev ? "" : "disabled"}>Back</button><button id="next" ${next ? "" : "disabled"}>${next ? "Next: " + esc(title(next)) : "The end"}</button></footer>`;
   const y = keep ? $("body").scrollTop : 0;
   sheet.innerHTML = html;
   sheet.hidden = false;
@@ -320,11 +319,9 @@ function why(id: string) {
     found: [string, string, Line[]][] = [];
   const tries = all
     .slice(0, all.indexOf(id))
-    .filter((k) => SCENES[k][4] && now[k])
+    .filter((k) => SCENES[k][3] && now[k])
     .flatMap((k) =>
-      Object.keys(SCENES[k][4]!)
-        .filter((o) => o !== now[k].did)
-        .map((o) => [k, o] as const),
+      SCENES[k][3]!.filter((o) => o !== now[k].did).map((o) => [k, o] as const),
     );
   const seen = new Set<string>();
   const step = () => {
@@ -350,7 +347,7 @@ function why(id: string) {
         found
           .map(
             ([k, o, l]) =>
-              `<details><summary>${esc(SCENES[k][3])}: ${esc(SCENES[k][4]![o][1])}</summary>${l.length ? l.map((x) => says(x)).join("") : `<p class="note">Some of these lines wouldn’t be said.</p>`}</details>`,
+              `<details><summary>${esc(title(k))}: ${esc(choice(k, o, ch))}</summary>${l.length ? l.map((x) => says(x)).join("") : `<p class="note">Some of these lines wouldn’t be said.</p>`}</details>`,
           )
           .join("");
   };
