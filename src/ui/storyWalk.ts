@@ -1,7 +1,7 @@
 // The story map (/story/): which scenes a journey comes to, and what is said there.
-// Every word comes from climb.ink, run scene by scene as the game runs it. The
-// places, the order and the names of the choices are written here by hand, so
-// tests/logic/map.test.mjs fails when a scene in climb.ink is missing.
+// Every word comes from climb.ink, run scene by scene as the game runs it. Where a
+// scene stands, what it leads to and which choices it has are written here by hand,
+// so tests/logic/map.test.mjs fails when a scene in climb.ink is missing.
 import {
   FACTS,
   looksOld,
@@ -18,419 +18,95 @@ export const ZONES: [name: string, ground: string, ink: string][] = [
   [written("place", "bay"), "#1f7188", "#fff7df"],
   [written("place", "hill"), "#d9b670", "#2c2431"],
   [written("place", "farm"), "#8b9a55", "#1d2413"],
-  [written("place", "farm") + " at dawn", "#e59f78", "#2c2431"],
+  [written("place", "farm_dawn"), "#e59f78", "#2c2431"],
   [written("place", "road"), "#cfa765", "#2c2431"],
   [written("place", "town"), "#efe0bd", "#2c2431"],
   [written("place", "court"), "#b9634a", "#fff7df"],
   [written("place", "hall"), "#80506b", "#fff7df"],
-  [written("place", "hall") + " at dusk", "#33406b", "#fff7df"],
+  [written("place", "hall_dusk"), "#33406b", "#fff7df"],
 ];
 const L = 26,
   R = 70,
   M = 48;
-/** What he can do in a scene: [label on the map, what he does, why he can't]. */
-type Options = Record<string, [label: string, does: string, unless?: string]>;
-type Scene = [
-  zone: number,
-  row: number,
-  x: number,
-  title: string,
-  options?: Options,
-];
-const stop = (label: string, past = "Walk past"): Options => ({
-  stop: ["", label],
-  pass: ["Not visited", past],
-});
-/** What the journal calls someone. */
-const whoIs = (id: string) => recall(FACTS)("person", id, "title");
+const STOP = ["stop", "pass"];
+type Scene = [zone: number, row: number, x: number, choices?: string[]];
 export const SCENES: Record<string, Scene> = {
-  wake: [0, 0, M, "Wake on the shore"],
-  mist: [
-    0,
-    1,
-    L,
-    "Lost in the mist",
-    stop("Look for a way up first", "Go straight to the shepherd"),
-  ],
-  shepherd: [0, 1, R, "The shepherd is Athena"],
-  gifts: [
-    0,
-    2,
-    L,
-    "The Phaeacians’ gifts",
-    {
-      hide: ["Hidden in the cave", "Carry them to the cave"],
-      leave: ["Left on the beach", "Leave them on the beach"],
-    },
-  ],
-  cave: [0, 2, R, "The Nymphs’ cave", stop("Look round the cave")],
-  athena: [
-    0,
-    3,
-    M,
-    "Athena’s advice",
-    {
-      beggar: ["An old beggar’s face", "Give me a face no one knows"],
-      own: ["Your own face", "I’ll go as I am"],
-      none: ["You don’t ask her", "Leave without talking to her"],
-    },
-  ],
-  climb: [
-    0,
-    4,
-    M,
-    "Leave the beach",
-    {
-      goat: ["By the goat path", "Take the goat path"],
-      road: ["By the road", "Take the road"],
-    },
-  ],
-  goat_boy: [
-    1,
-    0,
-    L,
-    whoIs("goat_boy"),
-    stop("Pass close to him", "Keep away from him"),
-  ],
-  well: [1, 0, R, whoIs("woman"), stop("Stop at the well")],
-  headland: [1, 1, L, "The headland", stop("Walk out and look at the sea")],
-  spring: [1, 1, R, "Your face in the spring", stop("Look into the water")],
-  ledge: [1, 2, L, "Ledge over the farm", stop("Stop and watch Eumaeus")],
-  herdsman: [1, 2, R, whoIs("herdsman"), stop("Speak to him")],
-  fork: [
-    1,
-    3,
-    R,
-    "Farm or town?",
-    {
-      farm: ["On to the farm", "Go up to Eumaeus’s farm"],
-      town: ["Straight to town", "Go straight to town, alone"],
-    },
-  ],
-  dogs: [
-    2,
-    0,
-    M,
-    "The dogs",
-    {
-      crouch: ["You crouch", "Crouch low"],
-      call: ["You call for help", "Call for help"],
-    },
-  ],
-  gate: [2, 1, M, "Eumaeus at the gate"],
-  prayer: [2, 2, L, "Eumaeus prays", stop("Stand near while he prays")],
-  farmer: [
-    2,
-    2,
-    R,
-    "“Who are you?”",
-    {
-      silent: ["You say nothing", "Say nothing"],
-      crete: ["“I’m from Crete”", "Tell him I’m from Crete"],
-      lad: [
-        "Your name, overheard",
-        "Tell him my name while the farmhand can hear",
-      ],
-      alone: [
-        "Your name, alone",
-        "Tell him my name, away from the farmhand",
-        "In your own face, or once you have heard him pray, you show the scar instead.",
-      ],
-      scar: [
-        "You show the scar",
-        "Show him my scar, away from the farmhand",
-        "He isn’t ready yet. First hear him pray, or go in your own face.",
-      ],
-    },
-  ],
-  farmhand: [
-    2,
-    3,
-    L,
-    whoIs("farmhand"),
-    {
-      let: [
-        "",
-        "Let him go to town",
-        "He only runs to town if he has overheard your name.",
-      ],
-      pay: [
-        "You pay for silence",
-        "Give him my silver to keep quiet",
-        "He only needs paying if he has overheard your name.",
-      ],
-      hear: [
-        "He tells you the news",
-        "Speak to him",
-        "He has overheard your name, and he is off to town with it.",
-      ],
-      pass: ["Not visited", "Walk past"],
-    },
-  ],
-  fire: [
-    2,
-    3,
-    R,
-    "By the fire",
-    {
-      queen: ["About Penelope", "Ask about Penelope"],
-      loyal: [
-        "Who is loyal?",
-        "Ask who is loyal to her",
-        "Once he knows you, there is no need to ask.",
-      ],
-      both: [
-        "Penelope, then loyalty",
-        "Ask about Penelope, then who is loyal",
-        "Once he knows you, there is no need to ask.",
-      ],
-      sorry: [
-        "You ask, then apologise",
-        "Ask who is loyal, then say I’m sorry",
-        "Once he knows you, there is no need to ask.",
-      ],
-      sit: ["You just sit", "Sit, and ask nothing"],
-      pass: ["Not visited", "Walk past"],
-    },
-  ],
-  again: [
-    2,
-    4,
-    L,
-    "Back to Eumaeus",
-    {
-      pass: ["You don’t go back", "Don’t talk to him again"],
-      scar: [
-        "You show the scar",
-        "Go back, and show him my scar",
-        "Not now. Either he knows already, or he isn’t ready to look.",
-      ],
-    },
-  ],
-  evening: [
-    2,
-    4,
-    R,
-    "Evening",
-    {
-      stay: ["You stay the night", "Stay here for the night"],
-      go: ["You leave alone", "Take the road to town alone"],
-    },
-  ],
-  night: [2, 5, M, "Night at the farm"],
-  voyage: [3, 0, M, "Telemachus lands"],
-  passing: [
-    3,
-    1,
-    L,
-    "Your son on the road",
-    stop("Walk out and pass him", "Wait at the farm"),
-  ],
-  footsteps: [
-    3,
-    1,
-    R,
-    "Telemachus arrives",
-    {
-      sit: ["You sit with them", "Sit down with them"],
-      go: ["You leave alone", "Take the road to town alone"],
-    },
-  ],
-  message: [
-    3,
-    2,
-    L,
-    "Alone with your son",
-    {
-      tell: [
-        "You tell what you know",
-        "Tell him what I’ve learned",
-        "You have learned nothing he needs. The farmhand and the fire have news.",
-      ],
-      hush: ["You say nothing", "Say nothing"],
-    },
-  ],
-  visit: [
-    3,
-    2,
-    R,
-    "Athena comes back",
-    {
-      tell: [
-        "You’ll tell him",
-        "Tell him who I am",
-        "He won’t stay. You gave them too many reasons to doubt you.",
-      ],
-      let: ["You let him go", "Let him go"],
-    },
-  ],
-  leaves: [3, 3, L, "He leaves for town"],
-  reveal: [3, 3, R, "Father and son"],
-  homeward: [3, 4, R, "Eumaeus returns"],
-  ended: [3, 5, M, "How the farm ends"],
-  setout: [4, 0, L, "Down with Eumaeus"],
-  alone: [4, 0, R, "Down alone"],
-  melanthius: [
-    4,
-    1,
-    M,
-    "Melanthius at the spring",
-    {
-      quiet: [
-        "You take it",
-        "Say nothing",
-        "He doesn’t kick a man who looks like a lord.",
-      ],
-      answer: [
-        "You answer him",
-        "Answer him, quietly",
-        "He doesn’t kick a man who looks like a lord.",
-      ],
-    },
-  ],
-  edge: [5, 0, M, "The town gate"],
-  weaver: [5, 1, L, whoIs("weaver"), stop("Go by her door")],
-  baker: [5, 1, R, whoIs("baker"), stop("Go by her door")],
-  lad: [5, 2, L, whoIs("lad"), stop("Go near him")],
-  upper: [5, 2, R, "Your own walls"],
-  argos: [5, 3, M, "Argos"],
-  court: [6, 0, M, "Your own court"],
-  yard: [
-    6,
-    1,
-    L,
-    "Look round the court",
-    stop("Look at everything", "Go straight on"),
-  ],
-  jug: [
-    6,
-    1,
-    R,
-    "The jug of wine",
-    {
-      pass: ["Not carried", "Leave it"],
-      stop: ["You carry it", "Carry it for the servant"],
-    },
-  ],
-  medon: [6, 2, L, "Medon the herald"],
-  jars: [
-    6,
-    2,
-    R,
-    "Melanthius again",
-    {
-      vouch: [
-        "You name who brought you",
-        "Say who brought me",
-        "He doesn’t stop you this time.",
-      ],
-      quiet: [
-        "You keep walking",
-        "Say nothing, and keep walking",
-        "He doesn’t stop you this time.",
-      ],
-    },
-  ],
-  passage: [
-    6,
-    3,
-    M,
-    "Which door?",
-    {
-      front: ["By the front", "Go in by the front"],
-      door: [
-        "By the servants’ door",
-        "Go in by the servants’ door",
-        "Only if Eumaeus and Telemachus both know you, and trust you.",
-      ],
-    },
-  ],
-  hall: [7, 0, M, "Into the hall"],
-  prince: [
-    7,
-    1,
-    L,
-    "Telemachus in the hall",
-    stop("Go near him", "Keep away from him"),
-  ],
-  bread: [7, 1, R, "Bread at the tables"],
-  pourer: [7, 2, L, "Maid with the wine", stop("Watch her")],
-  footstool: [
-    7,
-    2,
-    R,
-    "Antinous’s stool",
-    {
-      quiet: ["You say nothing", "Say nothing"],
-      answer: ["You answer him", "Answer him, quietly"],
-    },
-  ],
-  chair: [
-    7,
-    3,
-    L,
-    "A chair from Antinous",
-    {
-      cretan: ["“I’m a Cretan”", "Say I’m a Cretan, on my way home"],
-      refuse: ["You refuse your name", "Refuse to give my name"],
-    },
-  ],
-  word: [
-    7,
-    3,
-    R,
-    "Word from Penelope",
-    {
-      maid: ["The maid by the stair", "Ask the maid by the stair"],
-      wine: ["The wrong maid first", "Ask the maid with the wine first"],
-    },
-  ],
-  dusk: [8, 0, M, "Penelope comes down"],
-  queen: [
-    8,
-    1,
-    M,
-    "“Tell me who you are”",
-    {
-      clasp: [
-        "A Cretan, and the clasp",
-        "Say I’m a Cretan, and describe the clasp",
-      ],
-      cretan: [
-        "A Cretan who forgets",
-        "Say I’m a Cretan, and that it was too long ago",
-      ],
-      name: ["Your name", "Tell her I’m Odysseus, and that I don’t remember"],
-      both: [
-        "Your name, and the clasp",
-        "Tell her I’m Odysseus, and describe the clasp",
-      ],
-    },
-  ],
-  nurse: [
-    8,
-    2,
-    M,
-    "The nurse finds the scar",
-    {
-      hold: [
-        "A hand over her mouth",
-        "Turn from the fire, and cover her mouth",
-      ],
-      whisper: ["A whisper", "Turn from the fire, and whisper to her"],
-      speak: ["She tells Penelope", "Turn from the fire, and let her speak"],
-      caught: [
-        "A whisper, in the light",
-        "Stay in the light, and whisper to her",
-      ],
-      shown: [
-        "She tells her, in the light",
-        "Stay in the light, and let her speak",
-      ],
-    },
-  ],
-  end: [8, 3, M, "What comes next"],
+  wake: [0, 0, M],
+  mist: [0, 1, L, STOP],
+  shepherd: [0, 1, R],
+  gifts: [0, 2, L, ["hide", "leave"]],
+  cave: [0, 2, R, STOP],
+  athena: [0, 3, M, ["beggar", "own", "none"]],
+  climb: [0, 4, M, ["goat", "road"]],
+  goat_boy: [1, 0, L, STOP],
+  well: [1, 0, R, STOP],
+  headland: [1, 1, L, STOP],
+  spring: [1, 1, R, STOP],
+  ledge: [1, 2, L, STOP],
+  herdsman: [1, 2, R, STOP],
+  fork: [1, 3, R, ["farm", "town"]],
+  dogs: [2, 0, M, ["crouch", "call"]],
+  gate: [2, 1, M],
+  prayer: [2, 2, L, STOP],
+  farmer: [2, 2, R, ["silent", "crete", "lad", "alone", "scar"]],
+  farmhand: [2, 3, L, ["let", "pay", "hear", "pass"]],
+  fire: [2, 3, R, ["queen", "loyal", "both", "sorry", "sit", "pass"]],
+  again: [2, 4, L, ["pass", "scar"]],
+  evening: [2, 4, R, ["stay", "go"]],
+  night: [2, 5, M],
+  voyage: [3, 0, M],
+  passing: [3, 1, L, STOP],
+  footsteps: [3, 1, R, ["sit", "go"]],
+  message: [3, 2, L, ["tell", "hush"]],
+  visit: [3, 2, R, ["tell", "let"]],
+  leaves: [3, 3, L],
+  reveal: [3, 3, R],
+  homeward: [3, 4, R],
+  ended: [3, 5, M],
+  setout: [4, 0, L],
+  alone: [4, 0, R],
+  melanthius: [4, 1, M, ["quiet", "answer"]],
+  edge: [5, 0, M],
+  weaver: [5, 1, L, STOP],
+  baker: [5, 1, R, STOP],
+  lad: [5, 2, L, STOP],
+  upper: [5, 2, R],
+  argos: [5, 3, M],
+  court: [6, 0, M],
+  yard: [6, 1, L, STOP],
+  jug: [6, 1, R, ["pass", "stop"]],
+  medon: [6, 2, L],
+  jars: [6, 2, R, ["vouch", "quiet"]],
+  passage: [6, 3, M, ["front", "door"]],
+  hall: [7, 0, M],
+  prince: [7, 1, L, STOP],
+  bread: [7, 1, R],
+  pourer: [7, 2, L, STOP],
+  footstool: [7, 2, R, ["quiet", "answer"]],
+  chair: [7, 3, L, ["cretan", "refuse"]],
+  word: [7, 3, R],
+  dusk: [8, 0, M],
+  queen: [8, 1, M, ["clasp", "cretan", "name", "both"]],
+  nurse: [8, 2, M, ["hold", "whisper", "speak", "caught", "shown"]],
+  end: [8, 3, M],
 };
+const read = new Map<string, string>();
+/** What climb.ink writes for the map alone. */
+function mapped(name: string, ...about: string[]) {
+  const key = [name, ...about].join(" ");
+  let words = read.get(key);
+  if (words === undefined)
+    read.set(key, (words = recall(FACTS)(name, ...about)));
+  return words;
+}
+export const title = (id: string) => mapped("scene_title", id);
+/** What he did there, under the title. */
+export const did = (id: string, choice = "") => mapped("did", id, choice);
+export const unless = (id: string, choice: string) =>
+  mapped("unless", id, choice);
+export const silent = (id: string) => mapped("silent", id);
+/** What he does there, where the game has no button for it. */
+export const deed = (id: string, choice: string) => mapped("deed", id, choice);
 export const LINES =
   `wake-mist wake-shepherd mist-shepherd shepherd-gifts shepherd-cave gifts-athena cave-athena athena-climb climb-goat_boy climb-well
 goat_boy-headland headland-ledge ledge-dogs well-spring spring-herdsman herdsman-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
@@ -464,12 +140,11 @@ export const HOMER: Choices = {
   passage: "front",
   footstool: "answer",
   chair: "cretan",
-  word: "maid",
   queen: "clasp",
   nurse: "hold",
 };
 for (const [id, n] of Object.entries(SCENES))
-  if (n[4]?.stop && !HOMER[id]) HOMER[id] = "stop";
+  if (n[3]?.includes("stop") && !HOMER[id]) HOMER[id] = "stop";
 export const JOURNEYS: [name: string, choices: Choices][] = [
   ["Closest to Homer", {}],
   [
@@ -539,9 +214,6 @@ function act(scene: string, facts: Facts, answers: RegExp[]) {
 }
 const ask = (facts: Facts, name: string, ...about: number[]) =>
   recall(facts)(name, ...about);
-// The wrong maid (#81) is only a choice while climb.ink has her.
-if (!act("pourer_word", { ...FACTS }, []).lines.length) SCENES.word.length = 4;
-
 const FARMER: Record<string, [near: boolean, answer: RegExp]> = {
   silent: [true, /Say nothing/],
   crete: [true, /Crete/],
@@ -736,9 +408,7 @@ export function walk(ch: Choices): Journey {
       "footstool",
       ch.footstool === "answer" ? /Answer/ : /Say nothing/,
     );
-    if (ch.word === "wine") run("word", "pourer_word");
     run("word", "word");
-    at.word.did = ch.word;
     f.dusk = true;
     run("dusk", "dusk");
     run(
@@ -760,6 +430,33 @@ export function walk(ch: Choices): Journey {
   } else run("chair", "chair", ch.chair === "refuse" ? /Refuse/ : /Cretan/);
   put("end", undefined, card("town_card", f));
   return at;
+}
+/** The buttons he presses there for this choice, in order. Getting up from the fire
+ * ends every talk there, so it tells the choices apart from nothing. */
+export const pressed = (at: Journey, id: string) =>
+  at[id].lines
+    .filter((l) => l.pick && !(id === "fire" && /Get up/.test(l.text)))
+    .map((l) => l.text);
+/** The buttons for this choice on this journey, if he can make it there. */
+function buttons(id: string, option: string, journey: Choices) {
+  const at = walk({ ...journey, [id]: option });
+  return at[id]?.did === option ? pressed(at, id).join(" · ") : "";
+}
+/** The words of a choice: the game's own buttons on this journey. When this journey
+ * doesn't have them, those of the nearest that does: one other choice changed, or
+ * else a ready-made journey. */
+export function choice(id: string, option: string, journey: Choices): string {
+  const own = deed(id, option);
+  if (own) return own;
+  let words = buttons(id, option, journey);
+  for (const k in SCENES)
+    for (const other of SCENES[k][3] ?? [])
+      if (!words && k !== id && other !== journey[k])
+        words = buttons(id, option, { ...journey, [k]: other });
+  for (const [, set] of JOURNEYS)
+    words ||= buttons(id, option, { ...HOMER, ...set });
+  if (!words && journey !== HOMER) return choice(id, option, HOMER);
+  return words && words + mapped("manner", id, option);
 }
 /** What people make of Odysseus by the end of this scene, and whether that is
  * since the scene before it. */

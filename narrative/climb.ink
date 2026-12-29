@@ -1619,6 +1619,229 @@ There are signs that only my husband and I know. A scar isn’t one of them. # s
 }
 ~ return ""
 
+// ───────────── The story map (issue #157)
+// The map at story/ shows these, and the game doesn't. A scene goes by its name on
+// the map, which is not always the name of a knot: some have several.
+
+=== function scene_title(box)
+{ box:
+- "wake": ~ return "Wake on the shore"
+- "mist": ~ return "Lost in the mist"
+- "shepherd": ~ return "The shepherd is Athena"
+- "gifts": ~ return "The Phaeacians’ gifts"
+- "cave": ~ return "The Nymphs’ cave"
+- "athena": ~ return "Athena’s advice"
+- "climb": ~ return "Leave the beach"
+- "goat_boy": ~ return person("goat_boy", "title")
+- "well": ~ return person("woman", "title")
+- "headland": ~ return "The headland"
+- "spring": ~ return "Your face in the spring"
+- "ledge": ~ return "Ledge over the farm"
+- "herdsman": ~ return person("herdsman", "title")
+- "fork": ~ return "Farm or town?"
+- "dogs": ~ return "The dogs"
+- "gate": ~ return "Eumaeus at the gate"
+- "prayer": ~ return "Eumaeus prays"
+- "farmer": ~ return "“Who are you?”"
+- "farmhand": ~ return person("farmhand", "title")
+- "fire": ~ return "By the fire"
+- "again": ~ return "Back to Eumaeus"
+- "evening": ~ return "Evening"
+- "night": ~ return "Night at the farm"
+- "voyage": ~ return "Telemachus lands"
+- "passing": ~ return "Your son on the road"
+- "footsteps": ~ return "Telemachus arrives"
+- "message": ~ return "Alone with your son"
+- "visit": ~ return "Athena comes back"
+- "leaves": ~ return "He leaves for town"
+- "reveal": ~ return "Father and son"
+- "homeward": ~ return "Eumaeus returns"
+- "ended": ~ return "How the farm ends"
+- "setout": ~ return "Down with Eumaeus"
+- "alone": ~ return "Down alone"
+- "melanthius": ~ return "Melanthius at the spring"
+- "edge": ~ return "The town gate"
+- "weaver": ~ return person("weaver", "title")
+- "baker": ~ return person("baker", "title")
+- "lad": ~ return person("lad", "title")
+- "upper": ~ return "Your own walls"
+- "argos": ~ return "Argos"
+- "court": ~ return "Your own court"
+- "yard": ~ return "Look round the court"
+- "jug": ~ return "The jug of wine"
+- "medon": ~ return "Medon the herald"
+- "jars": ~ return "Melanthius again"
+- "passage": ~ return "Which door?"
+- "hall": ~ return "Into the hall"
+- "prince": ~ return "Telemachus in the hall"
+- "bread": ~ return "Bread at the tables"
+- "pourer": ~ return "Maid with the wine"
+- "footstool": ~ return "Antinous’s stool"
+- "chair": ~ return "A chair from Antinous"
+- "word": ~ return "Word from Penelope"
+- "dusk": ~ return "Penelope comes down"
+- "queen": ~ return "“Tell me who you are”"
+- "nurse": ~ return "The nurse finds the scar"
+- "end": ~ return "What comes next"
+}
+~ return ""
+
+// What he does there, only where the game has no button for it. The map takes the
+// words of a button from the button, so never write them here.
+=== function deed(box, choice)
+~ temp what = box + " " + choice
+{ what:
+- "mist stop": ~ return "Look for a way up first"
+- "mist pass": ~ return "Go straight to the shepherd"
+- "gifts hide": ~ return "Carry them to the cave"
+- "gifts leave": ~ return "Leave them on the beach"
+- "cave stop": ~ return "Look round the cave"
+- "athena none": ~ return "Leave without talking to her"
+- "climb goat": ~ return "Take the goat path"
+- "climb road": ~ return "Take the road"
+- "goat_boy stop": ~ return "Pass close to him"
+- "goat_boy pass": ~ return "Keep away from him"
+- "well stop": ~ return "Stop at the well"
+- "headland stop": ~ return "Walk out and look at the sea"
+- "spring stop": ~ return "Look into the water"
+- "ledge stop": ~ return "Stop and watch Eumaeus"
+- "herdsman stop": ~ return prompt("herdsman")
+- "fork farm": ~ return "Go up to Eumaeus’s farm"
+- "fork town": ~ return "Go straight to town, alone"
+- "prayer stop": ~ return "Stand near while he prays"
+- "farmhand hear": ~ return prompt("farmhand")
+- "fire sit": ~ return "Sit, and ask nothing"
+- "again pass": ~ return "Don’t talk to him again"
+- "evening go": ~ return "Take the road to town alone"
+- "passing stop": ~ return "Walk out and pass him"
+- "passing pass": ~ return "Wait at the farm"
+- "footsteps sit": ~ return prompt("join")
+- "footsteps go": ~ return "Take the road to town alone"
+- "weaver stop": ~ return "Go by her door"
+- "baker stop": ~ return "Go by her door"
+- "lad stop": ~ return "Go near him"
+- "yard stop": ~ return "Look at everything"
+- "yard pass": ~ return "Go straight on"
+- "jug pass": ~ return "Leave it"
+- "jug stop": ~ return prompt("jug")
+- "passage front": ~ return "Go in by the front"
+- "passage door": ~ return "Go in by the servants’ door"
+- "prince stop": ~ return "Go near him"
+- "prince pass": ~ return "Keep away from him"
+- "pourer stop": ~ return "Watch her"
+}
+{ choice == "pass":
+    ~ return "Walk past"
+}
+~ return ""
+
+// Said after the button, where one button is two choices on the map.
+=== function manner(box, choice)
+~ temp what = box + " " + choice
+{ what:
+- "farmer lad": ~ return ", while the farmhand can hear"
+- "farmer alone": ~ return ", away from the farmhand"
+- "farmer scar": ~ return ", away from the farmhand"
+}
+~ return ""
+
+// What he did, in a few words under the title.
+=== function did(box, choice)
+~ temp what = box + " " + choice
+{ what:
+- "gifts hide": ~ return "Hidden in the cave"
+- "gifts leave": ~ return "Left on the beach"
+- "athena beggar": ~ return "An old beggar’s face"
+- "athena own": ~ return "Your own face"
+- "athena none": ~ return "You don’t ask her"
+- "climb goat": ~ return "By the goat path"
+- "climb road": ~ return "By the road"
+- "fork farm": ~ return "On to the farm"
+- "fork town": ~ return "Straight to town"
+- "dogs crouch": ~ return "You crouch"
+- "dogs call": ~ return "You call for help"
+- "farmer silent": ~ return "You say nothing"
+- "farmer crete": ~ return "“I’m from Crete”"
+- "farmer lad": ~ return "Your name, overheard"
+- "farmer alone": ~ return "Your name, alone"
+- "farmer scar": ~ return "You show the scar"
+- "farmhand let": ~ return "You let him go"
+- "farmhand pay": ~ return "You pay for silence"
+- "farmhand hear": ~ return "He tells you the news"
+- "fire queen": ~ return "About Penelope"
+- "fire loyal": ~ return "Who is loyal?"
+- "fire both": ~ return "Penelope, then loyalty"
+- "fire sorry": ~ return "You ask, then apologise"
+- "fire sit": ~ return "You just sit"
+- "again pass": ~ return "You don’t go back"
+- "again scar": ~ return "You show the scar"
+- "evening stay": ~ return "You stay the night"
+- "evening go": ~ return "You leave alone"
+- "footsteps sit": ~ return "You sit with them"
+- "footsteps go": ~ return "You leave alone"
+- "message tell": ~ return "You tell what you know"
+- "message hush": ~ return "You say nothing"
+- "visit tell": ~ return "You’ll tell him"
+- "visit let": ~ return "You let him go"
+- "melanthius quiet": ~ return "You take it"
+- "melanthius answer": ~ return "You answer him"
+- "jug pass": ~ return "Not carried"
+- "jug stop": ~ return "You carry it"
+- "jars vouch": ~ return "You name who brought you"
+- "jars quiet": ~ return "You keep walking"
+- "passage front": ~ return "By the front"
+- "passage door": ~ return "By the servants’ door"
+- "footstool quiet": ~ return "You say nothing"
+- "footstool answer": ~ return "You answer him"
+- "chair cretan": ~ return "“I’m a Cretan”"
+- "chair refuse": ~ return "You refuse your name"
+- "queen clasp": ~ return "A Cretan, and the clasp"
+- "queen cretan": ~ return "A Cretan who forgets"
+- "queen name": ~ return "Your name"
+- "queen both": ~ return "Your name, and the clasp"
+- "nurse hold": ~ return "A hand over her mouth"
+- "nurse whisper": ~ return "A whisper"
+- "nurse speak": ~ return "She tells Penelope"
+- "nurse caught": ~ return "A whisper, in the light"
+- "nurse shown": ~ return "She tells her, in the light"
+}
+{
+- choice == "pass": ~ return "Not visited"
+- choice == "none": ~ return "Nothing to answer"
+}
+~ return ""
+
+// When nothing is said there.
+=== function silent(box)
+{ box:
+- "gifts": ~ return "Nothing is said. You leave the gifts where they lie."
+- "athena": ~ return "Nothing is said. You never hear her advice, and keep your own face."
+}
+~ return "Nothing is said. You walk past."
+
+// Why he can't.
+=== function unless(box, choice)
+~ temp what = box + " " + choice
+{ what:
+- "farmer alone": ~ return "In your own face, or once you have heard him pray, you show the scar instead."
+- "farmer scar": ~ return "He isn’t ready yet. First hear him pray, or go in your own face."
+- "farmhand let": ~ return "He only runs to town if he has overheard your name."
+- "farmhand pay": ~ return "He only needs paying if he has overheard your name."
+- "farmhand hear": ~ return "He has overheard your name, and he is off to town with it."
+- "fire loyal": ~ return "Once he knows you, there is no need to ask."
+- "fire both": ~ return "Once he knows you, there is no need to ask."
+- "fire sorry": ~ return "Once he knows you, there is no need to ask."
+- "again scar": ~ return "Not now. Either he knows already, or he isn’t ready to look."
+- "message tell": ~ return "You have learned nothing he needs. The farmhand and the fire have news."
+- "visit tell": ~ return "He won’t stay. You gave them too many reasons to doubt you."
+- "melanthius quiet": ~ return "He doesn’t kick a man who looks like a lord."
+- "melanthius answer": ~ return "He doesn’t kick a man who looks like a lord."
+- "jars vouch": ~ return "He doesn’t stop you this time."
+- "jars quiet": ~ return "He doesn’t stop you this time."
+- "passage door": ~ return "Only if Eumaeus and Telemachus both know you, and trust you."
+}
+~ return "Not possible here."
+
 // ───────────── The text version
 
 === opening ===
@@ -1637,7 +1860,7 @@ You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mis
 === beach ===
 + {not gifts_hidden} [Carry the gifts to the cave]
     -> gifts -> beach
-+ {not saw_cave} [Look round the cave]
++ {not saw_cave} [{deed("cave", "stop")}]
     -> cave -> beach
 + {not advised} [Go to Athena]
     -> athena -> beach
@@ -1652,17 +1875,17 @@ You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mis
 
 === hill ===
 The road bends away to the right. A goat path goes straight up.
-+ [Take the road]
++ [{deed("climb", "road")}]
     ~ way = "road"
     -> road
-+ [Take the goat path]
++ [{deed("climb", "goat")}]
     ~ way = "goat"
     -> goat_path
 
 === road ===
 + {not saw_face} [Turn off to the spring]
     -> spring -> road
-+ {not met_woman} [Stop at the well]
++ {not met_woman} [{deed("well", "stop")}]
     -> well -> road
 + {not met_herdsman} [Speak to the man driving a boar]
     -> herdsman -> road
@@ -1810,6 +2033,7 @@ The road bends away to the right. A goat path goes straight up.
 - "headland": ~ return "The headland"
 - "pool": ~ return "Arethusa’s spring"
 - "farm": ~ return "Eumaeus’s farm"
+- "farm_dawn": ~ return place("farm") + " at dawn"
 - "road": ~ return "The road to town"
 - "road_spring": ~ return "The spring on the road"
 - "town_wall": ~ return "The wall of the town"
@@ -1818,6 +2042,7 @@ The road bends away to the right. A goat path goes straight up.
 - "stable_doors": ~ return "The stable doors"
 - "court": ~ return "The court"
 - "hall": ~ return "The hall"
+- "hall_dusk": ~ return place("hall") + " at dusk"
 }
 ~ return ""
 

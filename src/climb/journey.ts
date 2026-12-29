@@ -222,6 +222,7 @@ export const WRITTEN = {
     "headland",
     "pool",
     "farm",
+    "farm_dawn",
     "road",
     "road_spring",
     "town_wall",
@@ -230,6 +231,7 @@ export const WRITTEN = {
     "stable_doors",
     "court",
     "hall",
+    "hall_dusk",
   ],
   prompt: [
     "shepherd",
