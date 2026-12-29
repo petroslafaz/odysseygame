@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import {
   FACTS,
   livedThrough,
+  peopleHeKnows,
   perform,
   recall,
 } from "../../src/climb/journey.ts";
@@ -91,12 +92,12 @@ for (const hide of [true, false])
           );
           for (const i of [0, 1])
             assert.equal(ask("journal_book", i).split(" / ").length, 4);
-          for (const [i, met] of [
-            [5, facts.met_woman],
-            [6, facts.met_boy],
-            [7, facts.met_herdsman],
+          for (const [who, met] of [
+            ["woman", facts.met_woman],
+            ["goat_boy", facts.met_boy],
+            ["herdsman", facts.met_herdsman],
           ])
-            assert.equal(!!ask("journal_person", i), met);
+            assert.equal(!!ask("journal_person", who), met);
         }
 // The intro says who he is and what is wrong at home, and keeps the shore secret.
 {
@@ -111,6 +112,92 @@ for (const hide of [true, false])
   assert.doesNotMatch(all, /Ithaca|Athena|\b[Yy]ou/);
 }
 console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
+
+// One entry for each person (issue #153). What it says of him follows the facts, and
+// nobody is in the journal before he has met them.
+{
+  const who = (id, facts) =>
+    peopleHeKnows({ ...FACTS, ...facts }).find((p) => p.id === id);
+  const farm = { revealed: true, climbed: true, welcomed: true },
+    asBeggar = { ...farm, disguised: true, set_out: true, in_hall: true };
+  for (const id of ["melanthius", "medon", "antinous", "melantho", "nurse"])
+    assert.equal(who(id, farm), undefined, `${id} is not met at the farm`);
+  for (const [id, facts, says] of [
+    ["eumaeus", { climbed: true }, /^$/],
+    ["eumaeus", farm, /stranger.*nearly called you/],
+    ["eumaeus", { ...farm, disguised: true }, /^To him, you’re a stranger\.$/],
+    ["eumaeus", { ...farm, tale: true }, /Cretan/],
+    ["eumaeus", { ...farm, claim: "doubted" }, /didn’t believe/],
+    ["eumaeus", { ...farm, tale: true, claim: "known" }, /knows his king/],
+    ["eumaeus", { ...farm, aged: true, ended: "secret" }, /old beggar/],
+    ["telemachus", farm, /^$/],
+    ["telemachus", { ...farm, son: "alone" }, /a stranger/],
+    ["telemachus", { ...farm, son: "known" }, /knows you now/],
+    ["telemachus", { ...farm, son: "gone", early: true, away: true }, /^$/],
+    [
+      "telemachus",
+      { ...farm, son: "gone", early: true, met_prince: true },
+      /suitor/,
+    ],
+    ["penelope", asBeggar, /^$/],
+    ["penelope", { ...asBeggar, word_sent: true }, /doesn’t know it’s you/],
+    [
+      "penelope",
+      { ...asBeggar, met_queen: true, gave: "name", nurse: "spoke" },
+      /and so did Eurycleia/,
+    ],
+    [
+      "melanthius",
+      { ...asBeggar, met_goatherd: true, bore: "answered" },
+      /answered him back/,
+    ],
+    [
+      "melanthius",
+      { ...asBeggar, met_goatherd: true, bore: "endured", jug: "given" },
+      /didn’t know you/,
+    ],
+    [
+      "medon",
+      { ...asBeggar, met_medon: true, gifts_hidden: true },
+      /edge of the room/,
+    ],
+    ["medon", { ...asBeggar, met_medon: true }, /told a stranger was coming/],
+    ["antinous", { ...asBeggar, struck: true, gifts_hidden: true }, /a beggar/],
+    ["antinous", { ...farm, in_hall: true, guarded: true }, /rival/],
+    ["melantho", { ...asBeggar, told: true }, /^$/],
+    [
+      "melantho",
+      { ...asBeggar, queen_down: true, gave: "name" },
+      /tell Penelope your name/,
+    ],
+    [
+      "melantho",
+      {
+        ...asBeggar,
+        queen_down: true,
+        gave: "cretan",
+        clasp: "kept",
+        nurse: "spoke",
+      },
+      /Eurycleia say your name/,
+    ],
+    ["nurse", { ...asBeggar, met_queen: true }, /^$/],
+    ["nurse", { ...asBeggar, met_queen: true, nurse: "hushed" }, /promised/],
+  ])
+    assert.match(
+      who(id, facts)?.knows ?? "not there",
+      says,
+      `${id} ${JSON.stringify(facts)}`,
+    );
+  // The name over someone's head comes from the same entry.
+  const named = (id, facts) => recall({ ...FACTS, ...facts })("name_of", id);
+  assert.equal(named("telemachus"), "A young man");
+  assert.equal(named("telemachus", { passed: true }), "Telemachus / Your son");
+  assert.equal(named("melanthius"), "A goatherd");
+  assert.equal(named("athena"), "Athena / Goddess, your friend");
+  assert.equal(named("pourer", { told: true }), "Melantho / Pours the wine");
+  assert.equal(named("pourer"), "A maid");
+}
 
 // Eumaeus asks once. Keeping the secret and coming back is not the same talk.
 for (const disguised of [true, false])

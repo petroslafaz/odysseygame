@@ -250,6 +250,21 @@ h3 {
   border-radius: 8px;
   padding: 5px 10px;
 }
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.people li {
+  margin: 0 0 9px;
+}
+.people b {
+  color: var(--gold);
+}
+.people i {
+  font-size: 13px;
+  white-space: nowrap;
+}
 .was {
   opacity: 0.8;
 }

@@ -1980,6 +1980,60 @@ The road bends away to the right. A goat path goes straight up.
 - "lad": ~ return "A boy was minding two of Melanthius’s goats."
 - "upper": ~ return "Above the roofs you saw your own walls, with smoke over the court and a lyre under it."
 - "argos": ~ return "Argos lay on the dung heap at the stable doors. He knew you, and died."
+- "court": ~ return "You came into your own court. Strangers eat at your tables there, and your own people serve them."
+- "jug":
+    { jug == "given":
+        ~ return "You carried a jug of wine to Melanthius, and he didn’t know you."
+    }
+    ~ return "A servant gave you a jug of wine to carry to Melanthius."
+- "medon":
+    { talked_of():
+        ~ return "Medon the herald stopped you at the porch. They had been told a stranger was coming."
+    }
+    ~ return "Medon the herald told you to keep to the edge of the room."
+- "jars":
+    { not talked_of() or jug == "given":
+        ~ return ""
+    }
+    { vouched:
+        ~ return "Melanthius asked who had let you in. You said Eumaeus had brought you."
+    }
+    ~ return "Melanthius asked who had let you in. You gave him no one’s name."
+- "passage":
+    { told:
+        ~ return "Eumaeus met you at the servants’ door, and showed you the queen’s maid and Melantho."
+    }
+    ~ return ""
+- "hall":
+    { came == "door":
+        ~ return "You came into the hall by the servants’ door, and no one turned round." + empty_place()
+    }
+    ~ return "You came into the hall. Eurymachus mocked you, and Amphinomus told him to leave you alone." + empty_place()
+- "prince":
+    { son == "known":
+        ~ return "Telemachus told you to eat, and to watch Antinous’s hands."
+    }
+    { beggar():
+        ~ return "Your son didn’t know you. He sent you to beg at the tables."
+    }
+    ~ return "Your son took you for one more suitor."
+- "bread":
+    { beggar():
+        ~ return "You begged for bread round the tables. Only Antinous gave you nothing." + gold_cup()
+    }
+    ~ return "No one offered you a place. Amphinomus gave you bread, and Antinous never took his eyes off you." + gold_cup()
+- "footstool":
+    { stood == "answered":
+        ~ return "You answered Antinous, and he threw a stool at you." + how_he_stood()
+    }
+    ~ return "You said nothing to Antinous, and he threw a stool at you." + how_he_stood()
+- "chair":
+    { stood == "refused":
+        ~ return "Antinous gave you a chair and asked who you were. You wouldn’t say, so he has you watched."
+    }
+    ~ return "Antinous gave you a chair and asked who you were. You said you were a Cretan. He has you watched."
+- "word": ~ return "A maid brought you word that Penelope wants to see you at dusk."
+- "dusk": ~ return "The men went home, and Penelope came down and asked you to sit by the fire."
 - "queen":
     { gave == "name":
         ~ return "You told Penelope who you were. She has heard other men say it, and she didn’t believe you." + clasp_line()
@@ -1994,6 +2048,24 @@ The road bends away to the right. A goat path goes straight up.
 }
 ~ return ""
 
+=== function empty_place()
+{ away:
+    ~ return " Your son’s place was empty. The suitors have sent a ship to kill him."
+}
+~ return ""
+
+=== function gold_cup()
+{ gifts_hidden:
+    ~ return ""
+}
+~ return " He was drinking from a gold cup you left on the beach."
+
+=== function how_he_stood()
+{ slept:
+    ~ return " You stood like a rock."
+}
+~ return " You staggered, and the whole hall laughed."
+
 === function clasp_line()
 { clasp == "told":
     ~ return " You described the clasp she had pinned on him."
@@ -2007,116 +2079,379 @@ The road bends away to the right. A goat path goes straight up.
 }
 ~ return ""
 
-// People, in the order he hears of them: "Name / who they are to him".
-=== function name_of(who)
-// The name over someone's head (issue #89): "Name / who that is to him". Only
-// what Odysseus knows, and nothing about whose side anyone is on. The second
-// part is shown the first time.
-{ who:
-- "shepherd": ~ return "A shepherd"
-- "athena": ~ return "Athena / Goddess, your friend"
-- "eumaeus": ~ return "Eumaeus / Your swineherd"
-- "farmhand": ~ return "A farmhand"
-- "herdsman": ~ return "A herdsman"
-- "woman": ~ return "A woman at the well"
-- "goat_boy": ~ return "A goat boy"
-- "telemachus":
+// ───────────── The people (issue #153)
+// One entry for each person. The name over someone's head, the journal's Who's who
+// and the story map all read it, so what is said of anyone is said once, here.
+//   name   over his head. A stranger is "A shepherd" until he has a name.
+//   role   the few words under it, shown the first time
+//   title  in the journal, if that is not the name
+//   met    whether he is in the journal yet
+//   about  who that is
+//   knows  what he makes of Odysseus now. Empty if there is nothing to say.
+// An entry says only what Odysseus has seen or been told. It never says whose
+// side anyone is on, and never what the game knows and he doesn't.
+// To add someone: an entry, a line in person(), and one in people() if the
+// journal should have him.
+
+=== function who_penelope(part)
+{ part:
+- "name": ~ return "Penelope"
+- "role": ~ return "Your wife"
+- "met": ~ return true
+- "about": ~ return "Your wife, Queen of Ithaca."
+- "knows":
+    {
+    - gave == "name" and nurse == "spoke": ~ return "You told her your name, and so did Eurycleia. She doesn’t believe you’re her husband."
+    - gave == "name": ~ return "She doesn’t believe you’re her husband."
+    - nurse == "spoke": ~ return "Eurycleia told her who you are. She doesn’t believe it."
+    - met_queen and clasp == "told": ~ return "To her, you’re a stranger who once met her husband."
+    - met_queen: ~ return "To her, you’re one more stranger with a story."
+    - word_sent: ~ return "She has asked to see the beggar from the hall. She doesn’t know it’s you."
+    }
+}
+~ return ""
+
+=== function who_telemachus(part)
+{ part:
+- "name":
     { passed or (son != "" and son != "ashore") or set_out:
-        ~ return "Telemachus / Your son"
+        ~ return "Telemachus"
     }
     ~ return "A young man"
-- "melanthius":
+- "role":
+    { person("telemachus", "name") == "Telemachus":
+        ~ return "Your son"
+    }
+- "title": ~ return "Telemachus"
+- "met": ~ return true
+- "about":
+    { son_has_seen_him():
+        ~ return "Your son."
+    }
+    ~ return "Your son. He was a baby when you left."
+- "knows":
+    {
+    - son == "known": ~ return "He knows you now."
+    - met_prince and not beggar(): ~ return "To him, you’re one more suitor."
+    - son_has_seen_him(): ~ return "To him, you’re a stranger."
+    }
+}
+~ return ""
+
+=== function son_has_seen_him()
+// The court takes a man who came down alone past his son's landing, so there
+// "gone" says nothing about whether they have met.
+~ return passed or spoke_with_son or met_prince or (son != "" and son != "ashore" and not early)
+
+=== function who_athena(part)
+{ part:
+- "name": ~ return "Athena"
+- "role": ~ return "Goddess, your friend"
+- "met": ~ return revealed
+- "about": ~ return "The goddess who looks after you."
+- "knows": ~ return "She has known you from the start."
+}
+~ return ""
+
+=== function who_eumaeus(part)
+{ part:
+- "name": ~ return "Eumaeus"
+- "role": ~ return "Your swineherd"
+- "met": ~ return advised or climbed
+- "about":
+    { welcomed:
+        ~ return "Your swineherd."
+    }
+    ~ return "Your swineherd. He lives up the hill."
+- "knows":
+    {
+    - claim == "known": ~ return "He has seen your scar. He knows his king."
+    // He came back to another face by the fire.
+    - aged and not disguised and not early and (set_out or (ended != "" and ended != "missed")): ~ return "To him, you’re an old beggar. He doesn’t know you’re the stranger he took in."
+    - claim == "doubted": ~ return "You told him your name. He didn’t believe you."
+    - tale: ~ return "You told him you were a Cretan. To him, you’re one more wanderer."
+    - welcomed and not disguised: ~ return "To him, you’re a stranger. He nearly called you by your name."
+    - welcomed: ~ return "To him, you’re a stranger."
+    }
+}
+~ return ""
+
+=== function who_suitors(part)
+{ part:
+- "name": ~ return "The suitors"
+- "met": ~ return advised or climbed
+- "about": ~ return "Men who want to marry Penelope. They live off your house while you are away."
+}
+~ return ""
+
+=== function who_melanthius(part)
+{ part:
+- "name":
     { met_goatherd:
-        ~ return "Melanthius / Goatherd"
+        ~ return "Melanthius"
     }
     ~ return "A goatherd"
-- "weaver": ~ return "A weaver"
-- "baker": ~ return "A baker"
-- "lad": ~ return "A boy with goats"
-- "medon": ~ return "Medon / Herald"
-- "penelope": ~ return "Penelope / Your wife"
-- "melantho": ~ return "Melantho / A maid"
-- "nurse": ~ return "Eurycleia / Your childhood nurse"
-- "phemius": ~ return "Phemius / Palace bard"
-- "antinous": ~ return "Antinous / Leads the suitors"
-- "servant": ~ return "A servant"
-- "maid":
+- "role":
+    { met_goatherd:
+        ~ return "Goatherd"
+    }
+- "met": ~ return met_goatherd
+- "about": ~ return "A goatherd. You met him at the spring."
+- "knows":
+    {
+    - jug == "given" and bore == "marked": ~ return "He looked you over there. When you brought him wine, he didn’t know you."
+    - jug == "given": ~ return "He kicked you there. When you brought him wine, he didn’t know you."
+    - bore == "marked": ~ return "To him, you’re a fine traveller he doesn’t trust."
+    - bore == "answered": ~ return "To him, you’re the beggar who answered him back."
+    - bore == "endured": ~ return "To him, you’re a beggar to kick."
+    }
+}
+~ return ""
+
+=== function who_medon(part)
+{ part:
+- "name": ~ return "Medon"
+- "role": ~ return "Herald"
+- "met": ~ return met_medon
+- "about": ~ return "The herald in your house."
+- "knows":
+    { talked_of():
+        ~ return "He had been told a stranger was coming, and he warned you to say nothing."
+    }
+    ~ return "To him, you’re a stranger. He told you to keep to the edge of the room."
+}
+~ return ""
+
+=== function who_antinous(part)
+{ part:
+- "name": ~ return "Antinous"
+- "role": ~ return "Leads the suitors"
+- "met": ~ return in_hall
+- "about": ~ return "He leads the suitors."
+- "knows":
+    {
+    - guarded: ~ return "He takes you for a rival, and he has you watched."
+    - struck and not gifts_hidden: ~ return "He thinks you came with the gold from the beach. He threw a stool at you."
+    - struck: ~ return "To him, you’re a beggar. He threw a stool at you."
+    }
+}
+~ return ""
+
+// He has her name from Eumaeus, or from Penelope at dusk. Until then she is a maid.
+=== function who_melantho(part)
+{ part:
+- "name":
+    { told or dusk:
+        ~ return "Melantho"
+    }
+    ~ return "A maid"
+- "role":
+    {
+    - dusk: ~ return "A maid"
+    - told: ~ return "Pours the wine"
+    }
+- "met": ~ return told or queen_down
+- "about":
+    {
+    - told: ~ return "A maid in your house. Eumaeus says Melanthius hears whatever she hears."
+    - saw_pourer: ~ return "A maid in your house. You saw her laughing with Melanthius."
+    }
+    ~ return "A maid in your house."
+- "knows":
+    {
+    - gave == "name": ~ return "She heard you tell Penelope your name."
+    - melantho_near() and nurse == "spoke": ~ return "She heard Eurycleia say your name."
+    - queen_down: ~ return "To her, you’re an old beggar."
+    }
+}
+~ return ""
+
+=== function who_nurse(part)
+{ part:
+- "name": ~ return "Eurycleia"
+- "role": ~ return "Your childhood nurse"
+- "met": ~ return met_queen
+- "about": ~ return "She nursed you when you were a baby."
+- "knows":
+    { nurse:
+    - "held": ~ return "She has felt your scar, and she knows you. You frightened her into keeping quiet."
+    - "hushed": ~ return "She has felt your scar, and she knows you. She promised to keep quiet."
+    - "spoke": ~ return "She has felt your scar, and she knows you. She told Penelope."
+    }
+}
+~ return ""
+
+=== function who_argos(part)
+{ part:
+- "name": ~ return "Argos"
+- "met": ~ return at_palace
+- "about": ~ return "Your hound. He was a puppy when you left."
+- "knows": ~ return "He knew you, and died."
+}
+~ return ""
+
+=== function who_farmhand(part)
+{ part:
+- "name": ~ return "A farmhand"
+- "title": ~ return "The farmhand"
+- "met": ~ return met_farmhand or word != "quiet"
+- "about": ~ return "He helps Eumaeus, and tells the town everything he hears."
+- "knows":
+    { word:
+    - "overheard": ~ return "He heard you say your name."
+    - "stopped": ~ return "He heard you say your name. You paid him to keep quiet."
+    - "spread": ~ return "He heard you say your name, and took it to town."
+    }
+}
+~ return ""
+
+=== function who_herdsman(part)
+{ part:
+- "name": ~ return "A herdsman"
+- "title": ~ return "The herdsman"
+- "met": ~ return met_herdsman
+- "about": ~ return "One of Eumaeus’s men."
+}
+~ return ""
+
+=== function who_woman(part)
+{ part:
+- "name": ~ return "A woman at the well"
+- "title": ~ return "The woman at the well"
+- "met": ~ return met_woman
+- "about": ~ return "She draws water by the road."
+}
+~ return ""
+
+=== function who_goat_boy(part)
+{ part:
+- "name": ~ return "A goat boy"
+- "title": ~ return "The goat boy"
+- "met": ~ return met_boy
+- "about": ~ return "He minds the last of the goats."
+}
+~ return ""
+
+=== function who_weaver(part)
+{ part:
+- "name": ~ return "A weaver"
+- "title": ~ return "The weaver"
+- "met": ~ return met_weaver
+- "about": ~ return "She works at her loom in the town."
+}
+~ return ""
+
+=== function who_baker(part)
+{ part:
+- "name": ~ return "A baker"
+- "title": ~ return "The baker"
+- "met": ~ return met_baker
+- "about": ~ return "She bakes in the square, under the old olive."
+}
+~ return ""
+
+=== function who_lad(part)
+{ part:
+- "name": ~ return "A boy with goats"
+- "title": ~ return "The boy with goats"
+- "met": ~ return met_lad
+- "about": ~ return "He minds Melanthius’s goats above the lane."
+}
+~ return ""
+
+// These have a name over their heads, and no place in the journal.
+=== function who_maid(part)
+{ part == "name":
     { told:
         ~ return "The queen’s maid"
     }
     ~ return "A maid"
-- "pourer":
-    { told:
-        ~ return "Melantho / Pours the wine"
-    }
-    ~ return "A maid"
-- "cook": ~ return "A kitchen servant"
-- "eurymachus": ~ return "Eurymachus / Suitor"
-- "amphinomus": ~ return "Amphinomus / Suitor"
 }
 ~ return ""
 
-=== function journal_person(i)
-{ i:
-- 0:
-    {
-    - gave == "name": ~ return "Penelope / Your wife. She doesn’t believe you’re her husband."
-    - met_queen and clasp == "told": ~ return "Penelope / Your wife. To her, you’re a stranger who once met her husband."
-    - met_queen: ~ return "Penelope / Your wife. To her, you’re one more stranger with a story."
-    }
-    ~ return "Penelope / Your wife, Queen of Ithaca"
-- 1:
-    {
-    - son == "known": ~ return "Telemachus / Your son. He knows you now."
-    - son != "" and son != "ashore" and not early: ~ return "Telemachus / Your son. To him, you’re a stranger."
-    }
-    ~ return "Telemachus / Your son. He was a baby when you left."
-- 2:
-    { revealed:
-        ~ return "Athena / The goddess who looks after you"
-    }
-- 3:
-    { advised or climbed:
-        ~ return "Eumaeus / Your swineherd. He lives up the hill."
-    }
-- 4:
-    { advised or climbed:
-        ~ return "The suitors / Men who want to marry Penelope. They live off your house while you are away."
-    }
-- 5:
-    { met_woman:
-        ~ return "The woman at the well / She draws water by the road."
-    }
-- 6:
-    { met_boy:
-        ~ return "The goat boy / He minds the last of the goats."
-    }
-- 7:
-    { met_herdsman:
-        ~ return "The herdsman / One of Eumaeus’s men"
-    }
-- 8:
-    { met_farmhand or word != "quiet":
-        ~ return "The farmhand / He helps Eumaeus, and tells the town everything he hears."
-    }
-- 9:
-    { met_weaver:
-        ~ return "The weaver / She works at her loom in the town."
-    }
-- 10:
-    { met_baker:
-        ~ return "The baker / She bakes in the square, under the old olive."
-    }
-- 11:
-    { met_lad:
-        ~ return "The boy with goats / He minds Melanthius’s goats above the lane."
-    }
-- 12:
-    { at_palace:
-        ~ return "Argos / Your hound. He was a puppy when you left."
-    }
+=== function named_only(part, name, role)
+{ part:
+- "name": ~ return name
+- "role": ~ return role
 }
 ~ return ""
+
+=== function person(who, part)
+{ who:
+- "penelope": ~ return who_penelope(part)
+- "telemachus": ~ return who_telemachus(part)
+- "athena": ~ return who_athena(part)
+- "eumaeus": ~ return who_eumaeus(part)
+- "suitors": ~ return who_suitors(part)
+- "melanthius": ~ return who_melanthius(part)
+- "medon": ~ return who_medon(part)
+- "antinous": ~ return who_antinous(part)
+// She pours the wine by day, and clears the cups at dusk.
+- "pourer": ~ return who_melantho(part)
+- "melantho": ~ return who_melantho(part)
+- "nurse": ~ return who_nurse(part)
+- "argos": ~ return who_argos(part)
+- "farmhand": ~ return who_farmhand(part)
+- "herdsman": ~ return who_herdsman(part)
+- "woman": ~ return who_woman(part)
+- "goat_boy": ~ return who_goat_boy(part)
+- "weaver": ~ return who_weaver(part)
+- "baker": ~ return who_baker(part)
+- "lad": ~ return who_lad(part)
+- "maid": ~ return who_maid(part)
+- "shepherd": ~ return named_only(part, "A shepherd", "")
+- "servant": ~ return named_only(part, "A servant", "")
+- "cook": ~ return named_only(part, "A kitchen servant", "")
+- "phemius": ~ return named_only(part, "Phemius", "Palace bard")
+- "eurymachus": ~ return named_only(part, "Eurymachus", "Suitor")
+- "amphinomus": ~ return named_only(part, "Amphinomus", "Suitor")
+}
+~ return ""
+
+// Who can be in the journal: first those the story turns on, in the order he
+// hears of them, then those he passes.
+=== function people(i)
+{ i:
+- 0: ~ return "penelope"
+- 1: ~ return "telemachus"
+- 2: ~ return "athena"
+- 3: ~ return "eumaeus"
+- 4: ~ return "suitors"
+- 5: ~ return "melanthius"
+- 6: ~ return "argos"
+- 7: ~ return "medon"
+- 8: ~ return "antinous"
+- 9: ~ return "melantho"
+- 10: ~ return "nurse"
+- 11: ~ return "farmhand"
+- 12: ~ return "herdsman"
+- 13: ~ return "woman"
+- 14: ~ return "goat_boy"
+- 15: ~ return "weaver"
+- 16: ~ return "baker"
+- 17: ~ return "lad"
+}
+~ return ""
+
+// The name over someone's head (issue #89): "Name / who that is to him". The
+// second part is shown the first time.
+=== function name_of(who)
+~ temp role = person(who, "role")
+{ role != "":
+    ~ return person(who, "name") + " / " + role
+}
+~ return person(who, "name")
+
+// Someone in the journal: "Name / who that is / what he makes of Odysseus now".
+=== function journal_person(who)
+{ not person(who, "met"):
+    ~ return ""
+}
+~ temp name = person(who, "title")
+{ name == "":
+    ~ name = person(who, "name")
+}
+~ return name + " / " + person(who, "about") + " / " + person(who, "knows")
 
 // Each book beside the poem, once he has lived through it.
 // "Title / In the poem / What we changed / Your journey"

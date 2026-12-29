@@ -7,6 +7,7 @@ import {
   compare,
   HOMER,
   JOURNEYS,
+  known,
   LANE,
   LINES,
   performed,
@@ -58,7 +59,10 @@ for (const [id, scene] of choices)
 
 const ink = readFileSync("narrative/climb.ink", "utf8");
 const scenes = [
-  ...ink.split("=== play ===")[1].split("-> DONE")[0].matchAll(/^- "(\w+)":/gm),
+  ...ink
+    .split("=== play ===")[1]
+    .split("-> DONE")[0]
+    .matchAll(/^- "(\w+)":/gm),
 ].map(([, name]) => name);
 assert.ok(scenes.length > 50, "the scenes in climb.ink were found");
 for (const scene of scenes)
@@ -75,6 +79,16 @@ const { words } = compare(
 );
 for (const id of ["weaver", "bread", "footstool"])
   assert.ok(words.includes(id), `gold left on the beach changes ${id}`);
+
+// And what people know, scene by scene, as the journal would say it.
+{
+  const at = walk({ ...HOMER, farmer: "scar" }),
+    of = (id) => known(at, id).find((p) => p.id === "eumaeus");
+  assert.match(of("gate").knows, /a stranger/);
+  assert.match(of("farmer").knows, /knows his king/);
+  assert.ok(of("farmer").fresh, "it is new where it changes");
+  assert.ok(!of("night").fresh, "and only there");
+}
 
 console.log(
   `Story map: ${seen.size} scenes, ${did.size} outcomes, ${scenes.length} scenes in climb.ink.`,

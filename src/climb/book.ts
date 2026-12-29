@@ -1,10 +1,18 @@
 import { playFrom, starts, backToJourney, onCheckpoint } from "./from";
-import { recall, type Facts, type SceneName } from "./journey";
+import { peopleHeKnows, recall, type Facts, type SceneName } from "./journey";
 
 // The journal and the pause menu. The journal holds what has happened and
 // whom he has met. Neither says what to do next.
 export type Mark = {
-  name: "mist" | "hill" | "gate" | "evening" | "morning" | "alone" | "road" | "dusk";
+  name:
+    | "mist"
+    | "hill"
+    | "gate"
+    | "evening"
+    | "morning"
+    | "alone"
+    | "road"
+    | "dusk";
   facts: Facts;
   x: number;
   z: number;
@@ -35,10 +43,6 @@ const titled = (title: string, words: string) =>
 
 function journal(facts: Facts, lived: SceneName[]) {
   const ask = recall(facts);
-  const listed = (name: string) =>
-    Array.from({ length: 14 }, (_, i) => ask(name, i))
-      .filter(Boolean)
-      .map((row) => row.split(" / "));
   el("where").textContent = ask("journal_place");
   el("face").textContent = ask("journal_face");
   el("thought").textContent = ask("journal_thought");
@@ -46,9 +50,13 @@ function journal(facts: Facts, lived: SceneName[]) {
   el("lived").hidden = !past.length;
   el("past").replaceChildren(...past.map((words) => make("p", words)));
   el("names").replaceChildren(
-    ...listed("journal_person").map(([name, who]) => titled(name, who)),
+    ...peopleHeKnows(facts).map(({ name, about, knows }) =>
+      titled(name, `${about} ${knows}`.trim()),
+    ),
   );
-  const books = listed("journal_book");
+  const books = Array.from({ length: 14 }, (_, i) => ask("journal_book", i))
+    .filter(Boolean)
+    .map((row) => row.split(" / "));
   el("later").hidden = !!books.length;
   el("books").replaceChildren(
     ...books.map(([title, poem, changed, yours]) =>
