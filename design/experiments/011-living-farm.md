@@ -2,7 +2,7 @@
 
 **I10 · Pilot complete, human question open · 15 December 2026**
 
-[Play v0.11](https://petroslafaz.github.io/odysseygame/living-farm/?v=0.11) · [Published revision](https://github.com/petroslafaz/odysseygame/commit/f3145b0) · [Original checks](../design-log.md#the-living-farm) · [Next proposal](012-the-stranger.md)
+[Play v0.11](https://petroslafaz.github.io/odysseygame/living-farm/?v=0.11) · [Published revision](https://github.com/petroslafaz/odysseygame/commit/f3145b0) · [Original checks](../design-log-archive.md#the-living-farm) · [Next proposal](012-the-stranger.md)
 
 ## Can I tell who will hear me?
 
@@ -61,7 +61,7 @@ These are readings of the rules, captures and poem. Each reviewer worked separat
 ## Evidence and limits
 
 - **Blind AI visits.** Five separate fresh Chromium sessions, 390 × 844, using a byte-identical local copy of the published farm build. Each player received one [motivation](../player-attitudes.md), touch controls and screenshots. No source, hypothesis or route. The browser paused between inputs. Short visits and still frames can miss animation. Physical phones and human players remain untested in this pilot.
-- **Scripted checks.** On 15 December, `npm run test:story` reached all five farm endings across 8,218 terminal paths. Additional checks reproduced I13 twice and confirmed that listening first takes the listener out of earshot. The [earlier matched runs](../design-log.md#the-living-farm) establish that a first yard claim leaks and a first well claim stays private. Several visual changes shipped together, so no single cue can take credit.
+- **Scripted checks.** On 15 December, `npm run test:story` reached all five farm endings across 8,218 terminal paths. Additional checks reproduced I13 twice and confirmed that listening first takes the listener out of earshot. The [earlier matched runs](../design-log-archive.md#the-living-farm) establish that a first yard claim leaks and a first well claim stays private. Several visual changes shipped together, so no single cue can take credit.
 - **Human visits pending.** Start with “You’re home in disguise. Find out whether you can trust the swineherd. What would you do first?” Note the first cue before opening Options. Ask who might hear before speaking. On replay try the same words elsewhere. Distinguish finding privacy by waiting, walking, using a menu or keeping silent.
 
 **Decision open.** Preserve the different strategies while testing. Before changing the path or adding a marker, learn whether someone looking for a quiet place can discover it. Carry the distinction between deliberate risk and accidental movement into [The Stranger](012-the-stranger.md).

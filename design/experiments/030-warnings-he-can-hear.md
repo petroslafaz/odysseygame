@@ -1,4 +1,4 @@
-# 024 · Warnings he can hear
+# 030 · Warnings he can hear
 
 27 December 2026 · Issue #111 · Rule change (when the warning comes) and polish (sound, look, stone) · Follows [023, Farm or town](023-farm-or-town.md)
 
@@ -49,4 +49,4 @@ In `tests/browser/climb.mjs`, `warned` leaves the beach too early twice and turn
 
 ## Decision
 
-Petros to play it.
+Merged 27 December (PR 114). Petros hasn’t given a verdict yet.

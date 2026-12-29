@@ -40,4 +40,4 @@ Players may chase diamonds and stop looking around.
 
 ## Decision
 
-Petros to play it, from `?from=shore` and `?from=courtyard`.
+Merged 28 December (PR 123), and replaced the same day by [029, One prompt instead of two](029-one-prompt-instead-of-two.md) for whoever he stands beside. Play it from `?from=shore` and `?from=courtyard`.

@@ -35,4 +35,4 @@ One thing had to change with them: in the court and hall, speech bubbles now han
 
 ## Decision
 
-Petros to play it, from `?from=courtyard`, `?from=farm` and `?from=shore`.
+Merged 26 December (PR 91). Petros hasn’t given a verdict yet. Play it from `?from=courtyard`, `?from=farm` and `?from=shore`.

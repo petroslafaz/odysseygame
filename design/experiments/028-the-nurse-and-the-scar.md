@@ -39,3 +39,7 @@ If the nurse knows him by touch while Penelope sits an arm’s length away, then
 ## How to judge it
 
 Start at `?from=nurse`, or at `?from=dusk` to choose first who is still in the hall. Ask a new player: *Who knows who you are now, and how did they find out?*
+
+## Decision
+
+Merged 28 December (PR 139). Petros hasn’t given a verdict yet.

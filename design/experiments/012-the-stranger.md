@@ -1,6 +1,6 @@
 # 012 · The Stranger
 
-**I11 · Live playtest · 15 December 2026** · [Producer feedback](../design-log.md#the-stranger) · [What we learned at the farm](011-living-farm.md)
+**I11 · Live playtest · 15 December 2026** · [Producer feedback](../design-log-archive.md#the-stranger) · [What we learned at the farm](011-living-farm.md)
 
 ## Producer playtest · 15 December 2026
 

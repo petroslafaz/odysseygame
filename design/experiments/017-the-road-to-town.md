@@ -47,4 +47,4 @@ Nobody has played it yet.
 
 ## Decision
 
-Petros to play it.
+Merged 25 December (PR 69). Petros hasn’t given a verdict yet.

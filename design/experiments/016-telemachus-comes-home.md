@@ -66,4 +66,4 @@ Petros, 23 December: the arrival “doesn’t have the charm of the previous ver
 
 ## Decision
 
-Petros to play it.
+Merged 24 December (PR 55). Petros hasn’t given a verdict yet.

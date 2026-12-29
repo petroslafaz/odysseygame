@@ -47,6 +47,7 @@
     "test:contest": "node tests/browser/contest.mjs",
     "test:checks": "node tests/logic/checks.test.mjs",
     "same-game": "node scripts/same-game/index.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
     "check:principles": "node scripts/check-principles.mjs"
   },
   "dependencies": {

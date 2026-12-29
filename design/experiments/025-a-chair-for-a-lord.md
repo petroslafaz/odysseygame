@@ -30,3 +30,7 @@ If coming to the palace in his own face costs him Penelope, players will see the
 ## How to judge it
 
 Start at `?from=lord`, then `?from=straight` for the beggar who came the same way. Ask a new player: *What did your own face get you, and what did it cost?*
+
+## Decision
+
+Merged 27 December (PR 113). Petros chose the trade; he hasn’t given a verdict on how it plays.
