@@ -1,8 +1,8 @@
 {
-  "main": "7589d7ba870adfead11b6a975c8c6d27b1a49ed8",
+  "main": "c31f0d288ec03063054336b914029b25b2d7e6ce",
   "demo": "f7fa8760029b5c8b6721699754d83cfab8c879fe",
-  "files": 78,
-  "graph": 62,
+  "files": 79,
+  "graph": 63,
   "builders": [
     {
       "name": "court",
@@ -1119,6 +1119,10 @@
           31
         ],
         [
+          "src/climb/portraits.ts",
+          48
+        ],
+        [
           "src/climb/scenery.ts",
           272
         ],
@@ -1486,6 +1490,10 @@
           400
         ],
         [
+          "src/climb/portraits.ts",
+          40
+        ],
+        [
           "src/main.ts",
           207
         ]
@@ -1525,6 +1533,10 @@
       },
       "scope": "Main graph",
       "uses": [
+        [
+          "src/climb/portraits.ts",
+          42
+        ],
         [
           "src/climb/upper.ts",
           324
@@ -4635,6 +4647,13 @@
       "nurse",
       "#234658",
       "#4c6b2c"
+    ],
+    [
+      "src/climb/portraits.ts",
+      49,
+      "who",
+      "was",
+      "now"
     ]
   ],
   "modules": {
@@ -4648,7 +4667,8 @@
     ],
     "src/climb/book.ts": [
       "src/climb/from.ts",
-      "src/climb/journey.ts"
+      "src/climb/journey.ts",
+      "src/climb/portraits.ts"
     ],
     "src/climb/camera.ts": [
       "src/world/art.ts",
@@ -4786,6 +4806,13 @@
       "src/world/art.ts",
       "src/world/island.ts",
       "src/climb/land.ts"
+    ],
+    "src/climb/portraits.ts": [
+      "src/world/art.ts",
+      "src/people/actors.ts",
+      "src/people/athena.ts",
+      "src/people/oldHound.ts",
+      "src/climb/farmday.ts"
     ],
     "src/climb/save.ts": [
       "src/climb/journey.ts"
@@ -5340,6 +5367,10 @@
         156
       ],
       [
+        "src/climb/portraits.ts",
+        25
+      ],
+      [
         "src/people/actors.ts",
         64
       ]
@@ -5352,6 +5383,10 @@
       [
         "src/climb/fireside.ts",
         156
+      ],
+      [
+        "src/climb/portraits.ts",
+        25
       ],
       [
         "src/people/actors.ts",
@@ -5762,6 +5797,10 @@
         135
       ],
       [
+        "src/climb/portraits.ts",
+        27
+      ],
+      [
         "src/people/actors.ts",
         74
       ]
@@ -5770,6 +5809,10 @@
       [
         "src/climb/farmday.ts",
         135
+      ],
+      [
+        "src/climb/portraits.ts",
+        27
       ]
     ],
     "#b5873f": [
@@ -5870,6 +5913,10 @@
         158
       ],
       [
+        "src/climb/portraits.ts",
+        26
+      ],
+      [
         "src/people/actors.ts",
         63
       ]
@@ -5878,12 +5925,20 @@
       [
         "src/climb/fireside.ts",
         158
+      ],
+      [
+        "src/climb/portraits.ts",
+        26
       ]
     ],
     "#234658": [
       [
         "src/climb/fireside.ts",
         159
+      ],
+      [
+        "src/climb/portraits.ts",
+        26
       ],
       [
         "src/people/actors.ts",
@@ -5894,6 +5949,10 @@
       [
         "src/climb/fireside.ts",
         159
+      ],
+      [
+        "src/climb/portraits.ts",
+        26
       ]
     ],
     "#b394a6": [
