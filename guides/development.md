@@ -15,11 +15,11 @@ Use Node.js 22.12 or newer and a browser with WebGL 2. Run `npm ci` once, then `
 
 ## Two games
 
-The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. The older game is published from `old/frozen.html`, a finished page that is never built again, so no change to shared code reaches it. Its source stays (`old/index.html`, `src/main.ts`, `src/story/`) because the town, the palace and the bow will be rebuilt from it. Its tests run on that source, by hand only ([What CI runs](#what-ci-runs)). A shared change need not mend the older game’s source.
+The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. The older game is published from `old/frozen.html`, a finished page that is never built again, so no change to shared code reaches it. Its source stays (`old/index.html`, `src/main.ts`, `src/story/`) because what is still missing on the hill, such as the bow, will be rebuilt from it. Its tests run on that source, by hand only ([What CI runs](#what-ci-runs)). A shared change need not mend the older game’s source.
 
 ## Tests
 
-`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`, or run an eighth of them with `npm test -- 1/8`, as CI does. `npm run test:words` plays every route through the hill’s words. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
+`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`, or run a tenth of them with `npm test -- 1/10`, as CI does. `npm run test:words` plays every route through the hill’s words. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
 
 Run `npm run test:story` to check story transitions. The browser tests use Playwright with an installed Chromium executable. Set `CHROMIUM` if yours is outside `/usr/bin/chromium`.
 
@@ -57,10 +57,10 @@ Verify the main game in a fresh browser with `CLIMB_URL="https://petroslafaz.git
 | Change | What runs |
 | --- | --- |
 | Text only: Markdown, `design/`, `guides/`, issue forms | The wording check. No game tests, no preview, no publishing. The suites are listed as passed within seconds, without running. |
-| Anything else | The main game’s suites, `climb-1` to `climb-8` and `words`, and the preview |
+| Anything else | The main game’s suites, `climb-1` to `climb-10`, `words-beggar`, `words-own` and `paths`, and the preview |
 | Started by hand from the Actions tab | The same, and the older game’s suites |
 
-The climb checks are dealt out over eight machines. A page takes seconds to open there, so a check that opens many of them holds everyone up: split it, and give a slow one its time in `SECONDS` in `tests/browser/climb.mjs`.
+The climb checks are dealt out over ten machines. A page takes seconds to open there, so a check that opens many of them holds everyone up: split it, and give a slow one its time in `SECONDS` in `tests/browser/climb.mjs`.
 
 The older game’s suites stopped running on their own on 26 December 2026 (#95). The page people play is frozen, so no change can break it. Its source can stop working without anyone noticing, so run them by hand before rebuilding something from it. If they fail, the source as of that date passed them all.
 

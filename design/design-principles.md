@@ -54,7 +54,7 @@ Ask these before building. A "no" to any is a reason to rethink.
 
 ## What to enforce mechanically
 
-A hook or check could reject changes that add on-screen meters, point counters, "quest" language or pop-up text about suspicion. That belongs to the process work and is not set up here. Suggested starting list for a check: `score`, `points`, `xp`, `quest`, `errand`, `+1 suspicion` and `meter` in player-facing strings. These are guards, not a substitute for judgement.
+`npm run check:principles` rejects added lines that use words such as `score`, `points`, `xp`, `quest`, `errand`, `unlock` or `meter`, or that announce a change in suspicion. CI runs it, and so does a hook before each commit. The list is in `scripts/check-principles.mjs`. It is a guard, not a substitute for judgement.
 
 ## Domain glossary
 

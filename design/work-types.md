@@ -4,16 +4,17 @@
 
 Name the type of work before starting. If a request fits two types, split it. If you cannot tell, ask Petros one question.
 
-## The four types
+## The five types
 
 | Type | Example | Steps | Done when |
 | --- | --- | --- | --- |
 | **Fix** | Argos does not appear after a reload | Reproduce, fix, add or run a scripted check | The check passes and the cause is stated. No log entry unless a rule changed. |
 | **Polish** | Improve how the character walks | Change the build, capture before and after, publish to a Pages folder | Petros plays old and new side by side and prefers the new one. Keep the previous build playable. |
-| **Episode** | A new stretch of the story, such as the beggar at the hall | 1. Read the [backbone](homeric-backbone.md) for those books and label each beat *Homer*, *inference* or *invented*. 2. Write it in Ink and play it through. 3. Check it against the [principles](design-principles.md). 4. Port it to the 3D game in the v0.13 look. 5. Publish to a new Pages folder. 6. Send Petros a phone note. | Petros has played it and chose keep, revise or discard. |
+| **Episode** | A new stretch of the story, such as the beggar at the hall | 1. Read the [backbone](homeric-backbone.md) for those books and label each beat *Homer*, *inference* or *invented*. 2. Write it in Ink and play it through. 3. Check it against the [principles](design-principles.md). 4. Port it to the 3D game in the look of the main game. 5. Publish to a new Pages folder. 6. Send Petros a phone note. | Petros has played it and chose keep, revise or discard. |
 | **Rule change** | How gifts, suspicion or consequences work | Write it as a hypothesis in an [experiment file](working-method.md), play it in Ink, run the principle tests, port, publish | Same as an episode, and the experiment file records the decision and its reason. |
+| **Tooling** | Tests, build, pipeline or process | State what must not change in the game, make the change, run the checks it touches | The checks pass and the game plays as before. |
 
-Ink is for judging the story and its consequences. The 3D game decides how it feels, so Petros plays the 3D build before anything ships. The beach, the farm and Telemachus (Books 13 to 16) are written once, in `narrative/homecoming.ink`, and both the 3D game and the standalone story read it. The later episodes still live in `src/story/` with a separate copy in `narrative/Ithaca.ink`, kept in step by `npm run test:agree`, so say in the PR which side changed.
+Ink is for judging the story and its consequences. The 3D game decides how it feels, so Petros plays the 3D build before anything ships. The main game’s words are written once, in `narrative/climb.ink`. `narrative/homecoming.ink` and `narrative/Ithaca.ink` belong to the older game, so new story work doesn’t go there.
 
 ## What the checks can and cannot do
 
