@@ -24,7 +24,8 @@ Polish and fixes need no experiment file and no principles reading beyond the he
 
 - Treat each feature as a hypothesis: write it in Ink, play it through, port it to the 3D game in the look of the main game, publish to a new Pages folder, and hand Petros a phone note. See [design/working-method.md](design/working-method.md).
 - Work in a branch and open a PR. CI publishes a preview at `h/<branch>/`. Never overwrite an earlier build.
-- When a design decision or build changes, update [design/design-log.md](design/design-log.md) in the same change. Keep idea IDs.
+- When a design decision or build changes, add it at the top of [design/design-log.md](design/design-log.md) in the same change. Keep idea IDs.
+- When the game gains a stretch of story, update the README in the same change. When a build is merged, write the date and Petros’s verdict, if he gave one, in its experiment note.
 - Keep player details private. No tracking, backend, accounts or live AI dialogue without a separate decision from Petros.
 
 ## Tracking work
@@ -36,6 +37,7 @@ Polish and fixes need no experiment file and no principles reading beyond the he
 ## Checks
 
 - `npm run check:principles` rejects banned wording in lines you add. CI runs it, and a Claude Code hook runs it before `git commit`. It catches wording only. Judge the design yourself with the tests in the principles file. Use `principles-ok: reason` on a line for a genuine false hit.
+- `npm run check:docs` fails if a doc points to a page, file or command that isn’t there. CI runs it. Write a fact that changes in one place and link to it.
 - `npm test` and the `test:*` scripts are the scripted checks. Run only what failed while fixing.
 - `npm run paths` prints whole journeys to read. The `read-paths` skill has a model read them for lines that don’t fit what the player did. Run it when Petros asks, or once when new scenes are ready for him, not on every change. Add new scenes to `scripts/paths.mjs`.
 - `npm run same-game` is for work that moves code and must change nothing (#127). It plays the same journeys in the game as it was and as it is, and says where they first differ. Add new scenes to `scripts/same-game/routes.mjs`. What it can’t tell is written at the top of `record.mjs`.
@@ -74,13 +76,19 @@ Older text already uses "errand" (`src/story/village.ts`, `src/story/morning.ts`
 
 ## Where things are
 
-The root `index.html` is the main game, the hilly island: `src/climb/`, with its words in `narrative/climb.ink`. It runs from the beach (Book 13) to the evening with Penelope and the nurse (Book 19). What a save holds, and how older saves are mended, is in `src/climb/save.ts`, checked by `npm run test:save`. The camera is in `src/climb/camera.ts`: a scene that wants something seen adds a shot to `shots()` in `src/climb/main.ts`, and the camera itself never asks what is going on in the story. The story of the court and the hall is in `src/climb/scenes/court.ts`: what happens there and in what order, who has something to say and what must be seen. The house and its people are in `src/climb/court.ts`. The evening with Penelope and the nurse is in `src/climb/scenes/penelope.ts`, and the fire and the three women in `src/climb/fireside.ts`. The goal and limits of this splitting are in #127. The older game, on the small island, is frozen (#61): `old/frozen.html` is published at `old/` and never rebuilt. Don’t change it. Its source, described next, stays as the guide for rebuilding the town, the palace and the bow on the hill.
+| What | Where |
+| --- | --- |
+| Main game, the hilly island | Root `index.html`, `src/climb/` |
+| All its words: scenes, people, places, prompts | `narrative/climb.ink`, and nowhere else |
+| Scenes in order: the court and hall, the evening | `src/climb/scenes/` |
+| Saves · camera | `src/climb/save.ts` · `src/climb/camera.ts` |
+| Story map. Add each new scene or answer by hand | `src/ui/storyWalk.ts` |
+| Pieces shared with the older game | `src/world/`, `src/people/`, `src/story/`, `src/ui/` |
+| Tests · tools | `tests/logic/`, `tests/browser/` · `scripts/` |
+| Brief, principles, backbone, log, experiments | `design/` |
+| How far the game goes | [README.md](README.md), and nowhere else |
 
-Each person has one entry in `narrative/climb.ink` (`who_eumaeus` and so on, listed in `person()`): name, role, and what they make of Odysseus now. The name over their head, the words beside it when they speak, the journal’s Who’s who and the story map all read it, so write what is said of someone there and nowhere else. Place names, the prompts over people and things, and the moments to go back to are in the same file (`place()`, `prompt()`, `moment()`), and the code asks for them with `written()`.
-
-The story map at `story/` beside the game shows every scene of `narrative/climb.ink` and what each choice changes later. Its words follow the Ink by themselves: a choice shows the game’s own button, and scene titles, choices without a button and the reasons a choice isn’t possible are at the end of the Ink file (`scene_title()`, `deed()`, `did()`, `unless()`). A new scene or answer must be added to `src/ui/storyWalk.ts` by hand, which says where it stands on the map, and `npm run test:map` fails until it is there and has its words.
-
-`src/` also holds the older game, in four folders that the main game borrows from: `world/` (island, scenery, props), `people/` (characters and routines), `story/` (chapters, scenes, the Ink adapters) and `ui/` (story desk, frame rate), plus `main.ts` and the renderer at the top. Tests are in `tests/` (`logic/` without a browser, `browser/` with Playwright) and tools in `scripts/`. Ink sources are in `narrative/`. `narrative/homecoming.ink` is the one source of the older game’s words for Books 13 to 16 (the beach, the farm and Telemachus, Books 13 to 16). That game reads it through `src/story/script.ts` and `narrative/Ithaca.ink` includes it, so the standalone story and the game share it. Later episodes still live in `src/story/` and in `Ithaca.ink`, kept in step by `npm run test:agree`. Tests compare the Ink against frozen v0.13.3 code in `tests/logic/oracle/`; change a line on purpose and say so in the PR. Both Ink scripts are compiled to JSON by `npm run ink`, which npm runs on install and before each build and check. The JSON is not in the repository, so never commit it. `design/` holds the brief, principles, backbone, log and experiments.
+Before you change code, read the matching part of [Where the code is](guides/development.md#where-the-code-is). The older game is frozen: never change `old/frozen.html`. Its source and tests are in [its guide](guides/older-game.md).
 
 ## Blind playtests and reviews
 

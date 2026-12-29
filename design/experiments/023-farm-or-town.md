@@ -50,5 +50,8 @@ Both are in the pause menu’s list, and neither touches the real journey.
 
 ## Open
 
-- Petros has not played it yet: keep, revise or discard.
 - When Telemachus comes home, if his father never waited for him.
+
+## Decision
+
+Merged 26 December (PR 106). Petros hasn’t given a verdict yet.

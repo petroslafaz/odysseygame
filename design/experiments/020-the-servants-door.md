@@ -68,4 +68,4 @@ The five questions on the issue, and then: *If you played again, what would you 
 
 ## Decision
 
-Petros to play it. A few people play the game without it first, so that there is something to compare.
+Merged 26 December (PR 88). Petros hasn’t given a verdict yet. A few people play the game without it first, so that there is something to compare.

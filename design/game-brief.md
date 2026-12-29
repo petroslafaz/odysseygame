@@ -8,7 +8,7 @@ Come home after twenty years away. Walk up the steps, recognise an old friend an
 
 An hour in Ithaca should make you want to keep playing and leave you able to retell the homecoming. Who helped Odysseus? What did he risk? Where did your story diverge from Homer’s? On a second visit you should be able to predict a different outcome and make it happen.
 
-We’re building for curious adults on phones and students around twelve on school devices. One interrupted visit should still be worthwhile. The hour is an ambition. The [main game](https://petroslafaz.github.io/odysseygame/) currently reaches the evening with Penelope and the nurse. The [older game](https://petroslafaz.github.io/odysseygame/old/) reaches the bow contest.
+We’re building for curious adults on phones and students around twelve on school devices. One interrupted visit should still be worthwhile. The hour is an ambition. The [README](../README.md) says how far the game goes today.
 
 ## Five things to protect
 

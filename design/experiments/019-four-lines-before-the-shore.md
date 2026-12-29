@@ -60,4 +60,4 @@ After the beach, before anything is explained: *Who are you, and what is wrong a
 
 ## Decision
 
-Petros merged the lines on 26 December. The sound is for him to hear.
+Petros merged the lines on 26 December. He merged the sound the same day (PR 87).

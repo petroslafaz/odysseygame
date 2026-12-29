@@ -45,4 +45,4 @@ Petros, 26 December: the treasure should be gold, but not coins. He asked why he
 
 ## Decision
 
-Petros to play it.
+Merged 26 December (PR 107). Petros hasn’t given a verdict yet.

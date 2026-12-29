@@ -34,4 +34,4 @@ Where people stand close together, as in the court, words over one could cover t
 
 ## Decision
 
-Petros to play it, from `?from=shore`, `?from=beach`, `?from=fork`, `?from=farm`, `?from=courtyard` and `?from=dusk`.
+Merged 28 December (PR 142). Petros liked it on the beach, the road and at the farm. Play it from `?from=shore`, `?from=beach`, `?from=fork`, `?from=farm`, `?from=courtyard` and `?from=dusk`.

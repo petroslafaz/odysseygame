@@ -53,6 +53,8 @@ jobs:
         run: |
           git fetch --no-tags origin main:refs/remotes/origin/main || true
           npm run check:principles
+      - name: Links and names in the docs
+        run: npm run check:docs
 
   # Branch previews publish right after the build so a phone can open them
   # while the tests are still running.

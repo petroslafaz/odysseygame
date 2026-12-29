@@ -31,3 +31,7 @@ The court, the people, the two ways in and the stool. Anyone can still see the m
 ## How to judge it
 
 Start at `?from=courtyard`, `?from=trusted` or `?from=straight`. Ask a new player in the court: *What are you trying to do right now, and why?*
+
+## Decision
+
+Merged 27 December (PR 108), after Petros played the first version and speaking to the maids came out.

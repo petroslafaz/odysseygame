@@ -48,4 +48,4 @@ Nobody has played it yet.
 
 ## Decision
 
-Petros to play it. The story goes on in [016, Telemachus comes home](016-telemachus-comes-home.md).
+Merged 24 December (PR 55). Petros hasn’t given a verdict yet. The story goes on in [016, Telemachus comes home](016-telemachus-comes-home.md).

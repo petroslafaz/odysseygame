@@ -43,3 +43,7 @@ If Penelope sits an arm’s length from him and asks who he is, with a maid who 
 ## How to judge it
 
 Start at `?from=dusk`, or at `?from=hall` to come to it from the stool. Ask a new player: *What would have happened if you had told her the other thing?*
+
+## Decision
+
+Merged 28 December (PR 137). Petros played it and enjoyed it.

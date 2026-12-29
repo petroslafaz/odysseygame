@@ -15,28 +15,21 @@ Use Node.js 22.12 or newer and a browser with WebGL 2. Run `npm ci` once, then `
 
 ## Two games
 
-The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. The older game is published from `old/frozen.html`, a finished page that is never built again, so no change to shared code reaches it. Its source stays (`old/index.html`, `src/main.ts`, `src/story/`) because what is still missing on the hill, such as the bow, will be rebuilt from it. Its tests run on that source, by hand only ([What CI runs](#what-ci-runs)). A shared change need not mend the older game’s source.
+The root `index.html` is the main game: `src/climb/` and `narrative/climb.ink`. The older game is published from `old/frozen.html`, a finished page that is never built again, so no change to shared code reaches it. Its source, its tests and how to play it are in [its guide](older-game.md). A shared change need not mend the older game’s source.
+
+## Where the code is
+
+Read the part you are about to change.
+
+**Scenes, saves and the camera.** The root `index.html` is the main game, the hilly island: `src/climb/`, with its words in `narrative/climb.ink`. What a save holds, and how older saves are mended, is in `src/climb/save.ts`, checked by `npm run test:save`. The camera is in `src/climb/camera.ts`: a scene that wants something seen adds a shot to `shots()` in `src/climb/main.ts`, and the camera itself never asks what is going on in the story. The story of the court and the hall is in `src/climb/scenes/court.ts`: what happens there and in what order, who has something to say and what must be seen. The house and its people are in `src/climb/court.ts`. The evening with Penelope and the nurse is in `src/climb/scenes/penelope.ts`, and the fire and the three women in `src/climb/fireside.ts`. The goal and limits of this splitting are in #127.
+
+**Words.** Each person has one entry in `narrative/climb.ink` (`who_eumaeus` and so on, listed in `person()`): name, role, and what they make of Odysseus now. The name over their head, the words beside it when they speak, the journal’s Who’s who and the story map all read it, so write what is said of someone there and nowhere else. Place names, the prompts over people and things, and the moments to go back to are in the same file (`place()`, `prompt()`, `moment()`), and the code asks for them with `written()`. Both Ink scripts are compiled to JSON by `npm run ink`, which npm runs on install and before each build and check. The JSON is not in the repository, so never commit it.
+
+**The story map.** The story map at `story/` beside the game shows every scene of `narrative/climb.ink` and what each choice changes later. Its words follow the Ink by themselves: a choice shows the game’s own button, and scene titles, choices without a button and the reasons a choice isn’t possible are at the end of the Ink file (`scene_title()`, `deed()`, `did()`, `unless()`). A new scene or answer must be added to `src/ui/storyWalk.ts` by hand, which says where it stands on the map, and `npm run test:map` fails until it is there and has its words.
 
 ## Tests
 
-`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`, or run a tenth of them with `npm test -- 1/10`, as CI does. `npm run test:words` plays every route through the hill’s words. Everything below is for the older game. Run `npm run build:old` first. Set `OLD_GAME=old/frozen.html` to check the frozen page instead.
-
-Run `npm run test:story` to check story transitions. The browser tests use Playwright with an installed Chromium executable. Set `CHROMIUM` if yours is outside `/usr/bin/chromium`.
-
-Set variables before the command, such as `GAME_URL`.
-
-| Command | Coverage | Optional settings |
-| --- | --- | --- |
-| `OFFLINE=1 npm run test:old` | Single-file game with the browser offline | |
-| `npm run test:controls` | Encounter, lighting, orientation and pinch gestures | `GAME_URL` for a deployed build |
-| `npm run test:farm` | Living farm, The Stranger, The Face of a King and Story desk routes, with save isolation | CI runs it by hand only, as the `farm` suites |
-| `npm run test:village` | Kitchen and main gate in landscape and portrait |  |
-| `npm run test:palace` | Hall and service passage, replay and reload in both orientations |  |
-| `npm run test:night` | Interview, reload, portrait replay and frame rate toggle |  |
-| `npm run test:morning` | Both lanes, gate reload and portrait replay | `POEM=1` for the Book 20 route |
-| `npm run test:contest` | Mobile layouts, backing out, three endings, reload and the early road to town | |
-
-For tests specific to an experiment, follow the build notes in [The Living Farm](../design/experiments/011-living-farm.md), [The Stranger](../design/experiments/012-the-stranger.md) or [The Face of a King](../design/experiments/013-the-face-of-a-king.md).
+`npm test` checks the main game. Run `npm run standalone` first, then serve it with `npx vite preview --outDir site --port 3033`. Name a check to run it alone, such as `npm test -- links`, or run a share of them, such as the first tenth, with `npm test -- 1/10`, as CI does. The browser tests use an installed Chromium: set `CHROMIUM` if yours is outside `/usr/bin/chromium`. `npm run test:words` plays every route through the hill’s words. `npm run test:save` checks saves and `npm run test:map` the story map. The older game’s tests are in [its guide](older-game.md#its-tests).
 
 ## Rendering and sound
 
@@ -57,12 +50,10 @@ Verify the main game in a fresh browser with `CLIMB_URL="https://petroslafaz.git
 | Change | What runs |
 | --- | --- |
 | Text only: Markdown, `design/`, `guides/`, issue forms | The wording check. No game tests, no preview, no publishing. The suites are listed as passed within seconds, without running. |
-| Anything else | The main game’s suites, `climb-1` to `climb-10`, `words-beggar`, `words-own` and `paths`, and the preview |
+| Anything else | The main game’s suites, listed in `.github/workflows/ci.yml`, and the preview |
 | Started by hand from the Actions tab | The same, and the older game’s suites |
 
-The climb checks are dealt out over ten machines. A page takes seconds to open there, so a check that opens many of them holds everyone up: split it, and give a slow one its time in `SECONDS` in `tests/browser/climb.mjs`.
-
-The older game’s suites stopped running on their own on 26 December 2026 (#95). The page people play is frozen, so no change can break it. Its source can stop working without anyone noticing, so run them by hand before rebuilding something from it. If they fail, the source as of that date passed them all.
+The climb checks are dealt out over several machines. A page takes seconds to open there, so a check that opens many of them holds everyone up: split it, and give a slow one its time in `SECONDS` in `tests/browser/climb.mjs`.
 
 `tests-passed` is the one check that merging requires. `npm run test:checks` tests the rules.
 
