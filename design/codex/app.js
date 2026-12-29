@@ -38,9 +38,9 @@ const icons = {
   ),
 };
 const data = {
-  eumaeus: ["Eumaeus", "Your swineherd", "farmer", "People"],
-  athena: ["Athena", "Daughter of Zeus", "goddess", "People"],
-  penelope: ["Penelope", "Your wife", "queen", "People"],
+  eumaeus: ["Eumaeus", "Your swineherd", "farmer", "People", "farm"],
+  athena: ["Athena", "Daughter of Zeus", "goddess", "People", "shore"],
+  penelope: ["Penelope", "Your wife", "queen", "People", "hall"],
   palace: ["The palace", "My home on Ithaca", "court", "Places"],
   farm: ["Eumaeus’s hut", "The farm above the bay", "farm", "Places"],
   bread: ["The loaf", "At the farm gate", "bread", "Objects"],
@@ -92,38 +92,42 @@ const landscape = `<svg class="backdrop" preserveAspectRatio="none" viewBox="0 0
 <path fill="#e0a45f" d="M0 222l101-23 27 5 81 1 75 4 106-11v62H0Z"/>
 <g fill="none" stroke="#424751" stroke-width="1.5" stroke-linecap="round"><path d="M59 43q5-2 8 3 0-4 6-7M83 29q4-1 6 3 1-4 5-5M245 51q4-2 7 3 1-4 5-4"/></g>
 <g fill="#9d7646"><path d="M79 211l7-3 12 4-11 1zm186-21 13-2 8 3-11 1zm25 14 13-3 15 4-23 1zM52 165l12-1 7 2-11 1zM96 148l5-3 10 2-7 2z"/></g></svg>`;
+// A place owns the scenery. Portraits only select a place and a model.
+const bushes = img("bush", "bush") + img("bush", "bush r");
+const hillside = landscape + img("cypress", "cypress") + img("cypress", "cypress second");
+const backgrounds = {
+  shore: landscape + img("skiff", "skiff") + bushes,
+  farm: hillside + img("farm", "house") + img("tree", "tree") + bushes + img("pig0", "pig"),
+  hall: img("court", "hall"),
+};
 function scene(id) {
-  if (id === "palace" || id === "penelope")
+  const [name, , model, kind, place] = data[id];
+  if (kind === "People") {
     return (
-      '<div class="scene interior">' +
-      img("court", "hall") +
-      (id === "penelope" ? img("queen", "focus") : "") +
-      "</div>"
+      '<div class="scene turn ' +
+      place +
+      '">' +
+      backgrounds[place] +
+      '<div class="shadow"></div>' +
+      img(model, "figure") +
+      '<button aria-label="Turn ' +
+      name +
+      '" class="rotate">' +
+      rotate +
+      "Drag to turn</button></div>"
     );
-  const turning = id === "eumaeus";
-  const fg = { farm: "farm", athena: "goddess", bread: "bread", homer: "seat" }[id];
+  }
+  if (id === "palace") return '<div class="scene hall">' + backgrounds.hall + "</div>";
+  const foreground = { farm: "farm", bread: "bread", homer: "seat" }[id];
   return (
-    '<div class="scene ' +
-    (turning ? "turn" : id) +
-    '">' +
-    landscape +
-    (id === "athena" ? img("skiff", "skiff") : "") +
-    img("cypress", "cypress") +
-    img("cypress", "cypress second") +
+    '<div class="scene">' +
+    hillside +
     (id === "farm" ? "" : img("farm", "house")) +
     img("tree", "tree") +
-    img("bush", "bush") +
-    img("bush", "bush r") +
-    (turning
-      ? img("pig0", "pig") +
-        '<div class="shadow"></div>' +
-        img("farmer", "figure") +
-        '<button aria-label="Turn Eumaeus" class="rotate">' +
-        rotate +
-        "Drag to turn</button>"
-      : fg
-        ? img(fg, "focus " + fg)
-        : img("farmer", "host") + img(facts.disguised ? "beggar" : "king", "guest")) +
+    bushes +
+    (foreground
+      ? img(foreground, "focus " + foreground)
+      : img("farmer", "host") + img(facts.disguised ? "beggar" : "king", "guest")) +
     "</div>"
   );
 }
@@ -235,8 +239,7 @@ function journal() {
     '</button><p class="hint">This sample leaves your game save untouched.</p></div>'
   );
 }
-let path = sample ? ["index", "eumaeus"] : ["index"],
-  angle = 0;
+let path = sample ? ["index", "eumaeus"] : ["index"];
 function switcher() {
   const controls = [];
   if (sample) controls.push('<a href="?moment=' + (known ? "gate" : "scar") + '">Try the other moment</a>');
@@ -297,14 +300,16 @@ function draw() {
       else path = [sample ? "journal" : "index"];
       draw();
     };
-  if (id === "eumaeus") {
+  if (data[id]?.[3] === "People") {
+    const frames = art[data[id][2]];
+    let angle = 0;
     let el = book.querySelector(".turn"),
       fig = el.querySelector(".figure"),
       drag;
     const turn = (a) => {
-      const n = art.farmer.length;
+      const n = frames.length;
       angle = ((a % n) + n) % n;
-      fig.src = art.farmer[angle];
+      fig.src = frames[angle];
     };
     turn(angle);
     el.onpointerdown = (e) => {

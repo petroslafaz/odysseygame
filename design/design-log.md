@@ -4,7 +4,7 @@
 
 **Illustrated Codex** (#151, part of #150) · [My journey](https://petroslafaz.github.io/odysseygame/codex/) · [Sample at the gate](https://petroslafaz.github.io/odysseygame/codex/?moment=gate) · [Sample after the scar](https://petroslafaz.github.io/odysseygame/codex/?moment=scar)
 
-Can the player recognise Eumaeus and recall what he knows? The standalone page reads the current game’s saved facts without changing them. Checkpoint replays stay separate. With no readable save, the page shows a labelled example. The main game and its journal are unchanged.
+Can the player recognise Eumaeus and recall what he knows? The standalone page reads the current game’s saved facts without changing them. Checkpoint replays stay separate. With no readable save, the page shows a labelled example. The main game and its journal are unchanged. All three portraits turn on drag and share scenery by location.
 
 **16 December 2026** · [Play v0.10](https://petroslafaz.github.io/odysseygame/old/) · [Try v0.11 at the farm](https://petroslafaz.github.io/odysseygame/living-farm/?v=0.11) · [Mood board](Ithaca-mood-board.pdf)
 

@@ -1,4 +1,4 @@
-import { checkJourney } from "./check.mjs";
+import { checkJourney, checkTurn } from "./check.mjs";
 import fs from "node:fs";
 import { chromium } from "playwright-core";
 import { rolldown } from "rolldown";
@@ -32,11 +32,12 @@ try {
   const data = await p.evaluate(async () => {
     art.prepare();
     let plates = {};
-    for (let [id, n, w, h, ang, el] of [
-      ["queen", 1, 430, 530, 0.45, 0.18],
+    // Same size, camera and number of views for every portrait.
+    const portraits = ["farmer", "goddess", "queen"].map((id) => [id, 32, 308, 400, 0.45, 0.17]);
+    for (const [id, n, w, h, ang, el] of [
+      ...portraits,
       ["court", 1, 720, 510, 0.28, 0.92],
       ["king", 1, 260, 350, -0.44, 0.15],
-      ["farmer", 32, 460, 600, 0.46, 0.17],
       ["farm", 1, 710, 480, -0.5, 0.2],
       ["tree", 1, 600, 490, 0.48, 0.27],
       ["cypress", 1, 190, 420, 0.15, 0.23],
@@ -45,13 +46,14 @@ try {
       ["bread", 1, 400, 270, -0.5, 0.58],
       ["seat", 1, 350, 240, -0.46, 0.42],
       ["beggar", 1, 260, 350, -0.44, 0.15],
-      ["goddess", 1, 300, 390, 0.44, 0.17],
       ["skiff", 1, 500, 280, -0.6, 0.33],
     ]) {
       plates[id] = [];
       for (let i = 0; i < n; i++)
         plates[id].push(
-          art.render(id, w, h, ang + (i * Math.PI * 2) / n, el, 1.08).toDataURL("image/webp", 0.94),
+          art
+            .render(id, w, h, ang + (i * Math.PI * 2) / n, el, 1.08)
+            .toDataURL("image/webp", n === 1 ? 0.94 : 0.83),
         );
     }
     return plates;
@@ -100,9 +102,7 @@ try {
   if (errors.length) throw errors[0];
   await p.getByText("He drove the dogs away", { exact: false }).waitFor();
   const portrait = p.locator(".figure");
-  const first = await portrait.getAttribute("src");
-  await p.locator(".rotate").tap();
-  if (first === (await portrait.getAttribute("src"))) throw Error("Portrait did not turn");
+  await checkTurn(p, "Eumaeus");
   for (const id of ["farm", "bread", "xenia", "homer"]) {
     await p.locator("[data-to=" + id + "]").tap();
     await p.locator("[data-back]").tap();
@@ -114,6 +114,7 @@ try {
   await p.locator("[data-to=index]").tap();
   await p.locator("[data-to=athena]").tap();
   await p.getByRole("heading", { name: "Athena" }).waitFor();
+  await checkTurn(p, "Athena");
   await checkJourney(p);
   if (errors.length) throw errors[0];
   fs.mkdirSync("dist/codex", { recursive: true });

@@ -220,20 +220,11 @@ main {
   height: 76%;
   bottom: 9%;
 }
-.scene .focus.goddess {
-  height: 98%;
-  bottom: 4%;
-}
-.scene.athena .tree,
-.scene.athena .house,
-.scene.athena .cypress {
-  display: none;
-}
-.scene.athena .backdrop {
+.scene.shore .backdrop {
   transform: scale(1.7);
   transform-origin: 20% 28%;
 }
-.scene.athena .skiff {
+.scene.shore .skiff {
   width: 37%;
   bottom: 27%;
   left: 0;
@@ -505,7 +496,7 @@ nav button[data-back] svg {
   max-width: 36%;
   text-align: right;
 }
-.scene.interior {
+.scene.hall {
   background: radial-gradient(#ce9861, #7a4832);
 }
 .scene .hall {
@@ -513,7 +504,7 @@ nav button[data-back] svg {
   height: 100%;
   object-fit: contain;
 }
-.scene .hall:has(+ img) {
+.scene.turn .hall {
   filter: blur(2px);
   opacity: 0.63;
   transform: scale(1.6);

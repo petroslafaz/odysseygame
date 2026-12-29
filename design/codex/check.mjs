@@ -23,6 +23,9 @@ export async function checkJourney(p) {
   await p.locator("[data-to=eumaeus]").tap();
   await p.getByText("I told him my name", { exact: false }).waitFor();
   await p.goto(url(main));
+  await p.locator("[data-to=penelope]").tap();
+  await checkTurn(p, "Penelope");
+  await p.locator("[data-back]").tap();
   assert((await rows()).includes("palace") && (await rows()).includes("penelope"));
   await p.locator("[data-to=eumaeus]").tap();
   await p.getByText("I showed him the scar", { exact: false }).waitFor();
@@ -51,4 +54,13 @@ export async function checkJourney(p) {
   await p.reload();
   await p.getByText("Sample · At the gate", { exact: true }).waitFor();
   assert.equal(await p.evaluate((k) => localStorage.getItem(k), key(branch)), "{bad data");
+}
+
+export async function checkTurn(p, name) {
+  const figure = p.locator(".figure");
+  const first = await figure.getAttribute("src");
+  await p.getByRole("button", { name: "Turn " + name }).tap();
+  const turned = await figure.getAttribute("src");
+  assert(turned && first !== turned, name + " did not turn");
+  await figure.evaluate((img) => img.decode());
 }
