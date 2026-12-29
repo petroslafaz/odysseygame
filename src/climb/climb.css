@@ -539,6 +539,12 @@ dialog:has(#notes:not([hidden])) {
 #names strong {
   font-size: 16px;
 }
+#names small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  opacity: 0.75;
+}
 #names canvas {
   flex: none;
   width: 64px;

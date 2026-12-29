@@ -2950,6 +2950,10 @@ async function pages() {
   // He hasn't seen either of them yet, so there is no face and nothing to open.
   assert.equal(await p.locator("#names .unseen").count(), 2);
   assert.equal(await p.locator("#names button").count(), 0);
+  assert.deepEqual(await p.locator("#names small").allTextContents(), [
+    "Not seen since you left",
+    "Not met yet",
+  ]);
   await p.tap("#close");
   // Time stands still while he reads.
   await p.keyboard.press("Escape");

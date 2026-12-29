@@ -2784,6 +2784,16 @@ The road bends away to the right. A goat path goes straight up.
 }
 ~ return true
 
+// What the journal says under someone who has no face yet.
+=== function not_seen(who)
+{ seen(who):
+    ~ return ""
+}
+{ who == "penelope" or who == "eumaeus":
+    ~ return "Not seen since you left"
+}
+~ return "Not met yet"
+
 // Whether the journal draws them in the hall, or out on the island.
 === function indoors(who)
 { who:

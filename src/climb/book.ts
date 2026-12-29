@@ -77,18 +77,24 @@ function everyone() {
   if (el("names").childElementCount) return;
   el("names").replaceChildren(
     ...known.map((who) => {
-      const row = make(who.seen ? "button" : "div"),
+      const row = make(who.unseen ? "div" : "button"),
         face = document.createElement("canvas");
       face.width = face.height = 168;
       face.ariaHidden = "true";
-      const drawn = who.seen && portrait(who.id, face, "face");
+      const drawn = !who.unseen && portrait(who.id, face, "face");
       face.classList.toggle("unseen", !drawn);
       row.append(
         face,
-        make("span", "", make("strong", who.name), who.knows || who.about),
+        make(
+          "span",
+          "",
+          make("strong", who.name),
+          who.knows || who.about,
+          ...(who.unseen ? [make("small", who.unseen)] : []),
+        ),
       );
       row.id = "meet-" + who.id;
-      if (who.seen) row.onclick = () => meet(who);
+      if (!who.unseen) row.onclick = () => meet(who);
       return row;
     }),
   );

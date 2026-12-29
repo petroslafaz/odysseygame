@@ -284,8 +284,8 @@ export type Someone = {
   about: string;
   /** What he makes of Odysseus now, or nothing. */
   knows: string;
-  /** Whether he has set eyes on them. Until then there is no face to show. */
-  seen: boolean;
+  /** Why there is no face to show yet. Empty once he has set eyes on them. */
+  unseen: string;
   /** Whether he knows them from inside the house. */
   indoors: boolean;
 };
@@ -301,7 +301,7 @@ export function peopleHeKnows(facts: Facts): Someone[] {
         name,
         about,
         knows,
-        seen: ask("seen", id) === "true",
+        unseen: ask("not_seen", id),
         indoors: ask("indoors", id) === "true",
       });
   }
