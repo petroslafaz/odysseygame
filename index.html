@@ -5159,13 +5159,207 @@ void main() {
 `,`ev`,{"VAR?":`early`},`/ev`,[{"->":`.^.b`,c:!0},{b:[`
 `,`ev`,`str`,`^A missed reunion / You took the road to town alone. Your son came to the farm and found only a story about you.`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.6`},null]}],`nop`,`
 `,`ev`,`str`,`^A missed reunion / Telemachus has gone to town without knowing his father. You’ll have to find another way to speak to him.`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.9`},null]}],`pop`,`nop`,`
-`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],opening:[`ev`,0,{"f()":`intro`},`out`,`/ev`,`
+`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],scene_title:[{"temp=":`box`},`ev`,{"VAR?":`box`},`/ev`,[`du`,`ev`,`str`,`^wake`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Wake on the shore`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^mist`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Lost in the mist`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^shepherd`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The shepherd is Athena`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^gifts`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The Phaeacians’ gifts`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^cave`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The Nymphs’ cave`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^athena`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Athena’s advice`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^climb`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Leave the beach`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^goat_boy`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^goat_boy`,`/str`,`str`,`^title`,`/str`,{"f()":`person`},`/ev`,`~ret`,`
+`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^well`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^woman`,`/str`,`str`,`^title`,`/str`,{"f()":`person`},`/ev`,`~ret`,`
+`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^headland`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The headland`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^spring`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Your face in the spring`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^ledge`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Ledge over the farm`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^herdsman`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^herdsman`,`/str`,`str`,`^title`,`/str`,{"f()":`person`},`/ev`,`~ret`,`
+`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^fork`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Farm or town?`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^dogs`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The dogs`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^gate`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Eumaeus at the gate`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^prayer`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Eumaeus prays`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^farmer`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^“Who are you?”`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^farmhand`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^farmhand`,`/str`,`str`,`^title`,`/str`,{"f()":`person`},`/ev`,`~ret`,`
+`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^fire`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^By the fire`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^again`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Back to Eumaeus`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^evening`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Evening`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^night`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Night at the farm`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^voyage`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Telemachus lands`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^passing`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Your son on the road`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^footsteps`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Telemachus arrives`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^message`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Alone with your son`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^visit`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Athena comes back`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^leaves`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He leaves for town`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^reveal`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Father and son`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^homeward`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Eumaeus returns`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^ended`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^How the farm ends`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^setout`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Down with Eumaeus`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^alone`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Down alone`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^melanthius`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Melanthius at the spring`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^edge`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The town gate`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^weaver`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^weaver`,`/str`,`str`,`^title`,`/str`,{"f()":`person`},`/ev`,`~ret`,`
+`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^baker`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^baker`,`/str`,`str`,`^title`,`/str`,{"f()":`person`},`/ev`,`~ret`,`
+`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^lad`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^lad`,`/str`,`str`,`^title`,`/str`,{"f()":`person`},`/ev`,`~ret`,`
+`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^upper`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Your own walls`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^argos`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Argos`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^court`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Your own court`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^yard`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Look round the court`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^jug`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The jug of wine`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^medon`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Medon the herald`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^jars`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Melanthius again`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^passage`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Which door?`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^hall`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Into the hall`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^prince`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Telemachus in the hall`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^bread`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Bread at the tables`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^pourer`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Maid with the wine`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^footstool`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Antinous’s stool`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^chair`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^A chair from Antinous`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^word`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Word from Penelope`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^dusk`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Penelope comes down`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^queen`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^“Tell me who you are”`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^nurse`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The nurse finds the scar`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],[`du`,`ev`,`str`,`^end`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^What comes next`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.63`},null]}],`pop`,`nop`,`
+`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],deed:[{"temp=":`choice`},{"temp=":`box`},`ev`,{"VAR?":`box`},`str`,`^ `,`/str`,`+`,{"VAR?":`choice`},`+`,`/ev`,{"temp=":`what`},`ev`,{"VAR?":`what`},`/ev`,[`du`,`ev`,`str`,`^mist stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Look for a way up first`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^mist pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go straight to the shepherd`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^gifts hide`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Carry them to the cave`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^gifts leave`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Leave them on the beach`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^cave stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Look round the cave`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^athena none`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Leave without talking to her`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^climb goat`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Take the goat path`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^climb road`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Take the road`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^goat_boy stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Pass close to him`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^goat_boy pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Keep away from him`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^well stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Stop at the well`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^headland stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Walk out and look at the sea`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^spring stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Look into the water`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^ledge stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Stop and watch Eumaeus`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^herdsman stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^herdsman`,`/str`,{"f()":`prompt`},`/ev`,`~ret`,`
+`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^fork farm`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go up to Eumaeus’s farm`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^fork town`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go straight to town, alone`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^prayer stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Stand near while he prays`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^farmhand hear`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^farmhand`,`/str`,{"f()":`prompt`},`/ev`,`~ret`,`
+`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^fire sit`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Sit, and ask nothing`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^again pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Don’t talk to him again`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^evening go`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Take the road to town alone`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^passing stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Walk out and pass him`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^passing pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Wait at the farm`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^footsteps sit`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^join`,`/str`,{"f()":`prompt`},`/ev`,`~ret`,`
+`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^footsteps go`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Take the road to town alone`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^weaver stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go by her door`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^baker stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go by her door`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^lad stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go near him`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^yard stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Look at everything`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^yard pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go straight on`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^jug pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Leave it`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^jug stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^jug`,`/str`,{"f()":`prompt`},`/ev`,`~ret`,`
+`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^passage front`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go in by the front`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^passage door`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go in by the servants’ door`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^prince stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Go near him`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^prince pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Keep away from him`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],[`du`,`ev`,`str`,`^pourer stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Watch her`,`/str`,`/ev`,`~ret`,{"->":`deed.54`},null]}],`pop`,`nop`,`
+`,`ev`,{"VAR?":`choice`},`str`,`^pass`,`/str`,`==`,`/ev`,[{"->":`.^.b`,c:!0},{b:[`
+`,`ev`,`str`,`^Walk past`,`/str`,`/ev`,`~ret`,{"->":`deed.64`},null]}],`nop`,`
+`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],manner:[{"temp=":`choice`},{"temp=":`box`},`ev`,{"VAR?":`box`},`str`,`^ `,`/str`,`+`,{"VAR?":`choice`},`+`,`/ev`,{"temp=":`what`},`ev`,{"VAR?":`what`},`/ev`,[`du`,`ev`,`str`,`^farmer lad`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^, while the farmhand can hear`,`/str`,`/ev`,`~ret`,{"->":`manner.19`},null]}],[`du`,`ev`,`str`,`^farmer alone`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^, away from the farmhand`,`/str`,`/ev`,`~ret`,{"->":`manner.19`},null]}],[`du`,`ev`,`str`,`^farmer scar`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^, away from the farmhand`,`/str`,`/ev`,`~ret`,{"->":`manner.19`},null]}],`pop`,`nop`,`
+`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],did:[{"temp=":`choice`},{"temp=":`box`},`ev`,{"VAR?":`box`},`str`,`^ `,`/str`,`+`,{"VAR?":`choice`},`+`,`/ev`,{"temp=":`what`},`ev`,{"VAR?":`what`},`/ev`,[`du`,`ev`,`str`,`^gifts hide`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Hidden in the cave`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^gifts leave`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Left on the beach`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^athena beggar`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^An old beggar’s face`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^athena own`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Your own face`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^athena none`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You don’t ask her`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^climb goat`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^By the goat path`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^climb road`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^By the road`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^fork farm`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^On to the farm`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^fork town`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Straight to town`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^dogs crouch`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You crouch`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^dogs call`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You call for help`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^farmer silent`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You say nothing`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^farmer crete`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^“I’m from Crete”`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^farmer lad`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Your name, overheard`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^farmer alone`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Your name, alone`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^farmer scar`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You show the scar`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^farmhand let`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You let him go`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^farmhand pay`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You pay for silence`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^farmhand hear`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He tells you the news`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^fire queen`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^About Penelope`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^fire loyal`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Who is loyal?`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^fire both`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Penelope, then loyalty`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^fire sorry`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You ask, then apologise`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^fire sit`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You just sit`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^again pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You don’t go back`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^again scar`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You show the scar`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^evening stay`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You stay the night`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^evening go`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You leave alone`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^footsteps sit`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You sit with them`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^footsteps go`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You leave alone`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^message tell`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You tell what you know`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^message hush`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You say nothing`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^visit tell`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You’ll tell him`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^visit let`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You let him go`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^melanthius quiet`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You take it`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^melanthius answer`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You answer him`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^jug pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Not carried`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^jug stop`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You carry it`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^jars vouch`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You name who brought you`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^jars quiet`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You keep walking`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^passage front`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^By the front`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^passage door`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^By the servants’ door`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^footstool quiet`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You say nothing`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^footstool answer`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You answer him`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^chair cretan`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^“I’m a Cretan”`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^chair refuse`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You refuse your name`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^queen clasp`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^A Cretan, and the clasp`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^queen cretan`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^A Cretan who forgets`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^queen name`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Your name`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^queen both`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Your name, and the clasp`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^nurse hold`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^A hand over her mouth`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^nurse whisper`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^A whisper`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^nurse speak`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^She tells Penelope`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^nurse caught`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^A whisper, in the light`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],[`du`,`ev`,`str`,`^nurse shown`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^She tells her, in the light`,`/str`,`/ev`,`~ret`,{"->":`did.71`},null]}],`pop`,`nop`,`
+`,[`ev`,{"VAR?":`choice`},`str`,`^pass`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`
+`,`ev`,`str`,`^Not visited`,`/str`,`/ev`,`~ret`,{"->":`did.75`},null]}],[`ev`,{"VAR?":`choice`},`str`,`^none`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`
+`,`ev`,`str`,`^Nothing to answer`,`/str`,`/ev`,`~ret`,{"->":`did.75`},null]}],`nop`,`
+`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],silent:[{"temp=":`box`},`ev`,{"VAR?":`box`},`/ev`,[`du`,`ev`,`str`,`^gifts`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Nothing is said. You leave the gifts where they lie.`,`/str`,`/ev`,`~ret`,{"->":`silent.7`},null]}],[`du`,`ev`,`str`,`^athena`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Nothing is said. You never hear her advice, and keep your own face.`,`/str`,`/ev`,`~ret`,{"->":`silent.7`},null]}],`pop`,`nop`,`
+`,`ev`,`str`,`^Nothing is said. You walk past.`,`/str`,`/ev`,`~ret`,null],unless:[{"temp=":`choice`},{"temp=":`box`},`ev`,{"VAR?":`box`},`str`,`^ `,`/str`,`+`,{"VAR?":`choice`},`+`,`/ev`,{"temp=":`what`},`ev`,{"VAR?":`what`},`/ev`,[`du`,`ev`,`str`,`^farmer alone`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^In your own face, or once you have heard him pray, you show the scar instead.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^farmer scar`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He isn’t ready yet. First hear him pray, or go in your own face.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^farmhand let`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He only runs to town if he has overheard your name.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^farmhand pay`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He only needs paying if he has overheard your name.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^farmhand hear`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He has overheard your name, and he is off to town with it.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^fire loyal`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Once he knows you, there is no need to ask.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^fire both`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Once he knows you, there is no need to ask.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^fire sorry`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Once he knows you, there is no need to ask.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^again scar`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Not now. Either he knows already, or he isn’t ready to look.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^message tell`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^You have learned nothing he needs. The farmhand and the fire have news.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^visit tell`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He won’t stay. You gave them too many reasons to doubt you.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^melanthius quiet`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He doesn’t kick a man who looks like a lord.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^melanthius answer`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He doesn’t kick a man who looks like a lord.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^jars vouch`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He doesn’t stop you this time.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^jars quiet`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^He doesn’t stop you this time.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],[`du`,`ev`,`str`,`^passage door`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Only if Eumaeus and Telemachus both know you, and trust you.`,`/str`,`/ev`,`~ret`,{"->":`unless.32`},null]}],`pop`,`nop`,`
+`,`ev`,`str`,`^Not possible here.`,`/str`,`/ev`,`~ret`,null],opening:[`ev`,0,{"f()":`intro`},`out`,`/ev`,`
 `,`ev`,1,{"f()":`intro`},`out`,`/ev`,`
 `,`ev`,2,{"f()":`intro`},`out`,`/ev`,`
 `,{"->":`the_shore`},null],the_shore:[[`^You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mist on every side. A shepherd stands near the water.`,`
 `,`ev`,`str`,`^Go to the shepherd`,`/str`,`/ev`,{"*":`.^.c-0`,flg:4},`ev`,`str`,`^Look for a way up`,`/str`,`/ev`,{"*":`.^.c-1`,flg:4},{"c-0":[`
 `,{"->t->":`shepherd`},{"->":`beach`},null],"c-1":[`
-`,{"->t->":`lost_in_mist`},{"->":`.^.^.^`},null]}],null],beach:[[`ev`,`str`,`^Carry the gifts to the cave`,`/str`,{"VAR?":`gifts_hidden`},`!`,`/ev`,{"*":`.^.c-0`,flg:5},`ev`,`str`,`^Look round the cave`,`/str`,{"VAR?":`saw_cave`},`!`,`/ev`,{"*":`.^.c-1`,flg:5},`ev`,`str`,`^Go to Athena`,`/str`,{"VAR?":`advised`},`!`,`/ev`,{"*":`.^.c-2`,flg:5},`ev`,`str`,`^Climb`,`/str`,`/ev`,{"*":`.^.c-3`,flg:4},{"c-0":[`
+`,{"->t->":`lost_in_mist`},{"->":`.^.^.^`},null]}],null],beach:[[`ev`,`str`,`^Carry the gifts to the cave`,`/str`,{"VAR?":`gifts_hidden`},`!`,`/ev`,{"*":`.^.c-0`,flg:5},`ev`,`str`,`ev`,`str`,`^cave`,`/str`,`str`,`^stop`,`/str`,{"f()":`deed`},`out`,`/ev`,`/str`,{"VAR?":`saw_cave`},`!`,`/ev`,{"*":`.^.c-1`,flg:5},`ev`,`str`,`^Go to Athena`,`/str`,{"VAR?":`advised`},`!`,`/ev`,{"*":`.^.c-2`,flg:5},`ev`,`str`,`^Climb`,`/str`,`/ev`,{"*":`.^.c-3`,flg:4},{"c-0":[`
 `,{"->t->":`gifts`},{"->":`beach`},null],"c-1":[`
 `,{"->t->":`cave`},{"->":`beach`},null],"c-2":[`
 `,{"->t->":`athena`},{"->":`beach`},null],"c-3":[`
@@ -5174,9 +5368,9 @@ void main() {
 `,`ev`,{"VAR?":`advised`},{"VAR?":`gifts_hidden`},`!`,`&&`,`/ev`,[{"->":`.^.b`,c:!0},{b:[`
 `,{"->t->":`gold_left`},{"->":`.^.^.^.15`},null]}],`nop`,`
 `,{"->t->":`leave_beach`},{"->":`hill`},null]}],null],hill:[[`^The road bends away to the right. A goat path goes straight up.`,`
-`,`ev`,`str`,`^Take the road`,`/str`,`/ev`,{"*":`.^.c-0`,flg:4},`ev`,`str`,`^Take the goat path`,`/str`,`/ev`,{"*":`.^.c-1`,flg:4},{"c-0":[`
+`,`ev`,`str`,`ev`,`str`,`^climb`,`/str`,`str`,`^road`,`/str`,{"f()":`deed`},`out`,`/ev`,`/str`,`/ev`,{"*":`.^.c-0`,flg:4},`ev`,`str`,`ev`,`str`,`^climb`,`/str`,`str`,`^goat`,`/str`,{"f()":`deed`},`out`,`/ev`,`/str`,`/ev`,{"*":`.^.c-1`,flg:4},{"c-0":[`
 `,`ev`,`str`,`^road`,`/str`,`/ev`,{"VAR=":`way`,re:!0},{"->":`road`},null],"c-1":[`
-`,`ev`,`str`,`^goat`,`/str`,`/ev`,{"VAR=":`way`,re:!0},{"->":`goat_path`},null]}],null],road:[[`ev`,`str`,`^Turn off to the spring`,`/str`,{"VAR?":`saw_face`},`!`,`/ev`,{"*":`.^.c-0`,flg:5},`ev`,`str`,`^Stop at the well`,`/str`,{"VAR?":`met_woman`},`!`,`/ev`,{"*":`.^.c-1`,flg:5},`ev`,`str`,`^Speak to the man driving a boar`,`/str`,{"VAR?":`met_herdsman`},`!`,`/ev`,{"*":`.^.c-2`,flg:5},`ev`,`str`,`^Look along the road to town`,`/str`,{"VAR?":`saw_town`},`!`,`/ev`,{"*":`.^.c-3`,flg:5},`ev`,`str`,`^Go straight to town`,`/str`,`/ev`,{"*":`.^.c-4`,flg:4},`ev`,`str`,`^Go on to the farm`,`/str`,`/ev`,{"*":`.^.c-5`,flg:4},{"c-0":[`
+`,`ev`,`str`,`^goat`,`/str`,`/ev`,{"VAR=":`way`,re:!0},{"->":`goat_path`},null]}],null],road:[[`ev`,`str`,`^Turn off to the spring`,`/str`,{"VAR?":`saw_face`},`!`,`/ev`,{"*":`.^.c-0`,flg:5},`ev`,`str`,`ev`,`str`,`^well`,`/str`,`str`,`^stop`,`/str`,{"f()":`deed`},`out`,`/ev`,`/str`,{"VAR?":`met_woman`},`!`,`/ev`,{"*":`.^.c-1`,flg:5},`ev`,`str`,`^Speak to the man driving a boar`,`/str`,{"VAR?":`met_herdsman`},`!`,`/ev`,{"*":`.^.c-2`,flg:5},`ev`,`str`,`^Look along the road to town`,`/str`,{"VAR?":`saw_town`},`!`,`/ev`,{"*":`.^.c-3`,flg:5},`ev`,`str`,`^Go straight to town`,`/str`,`/ev`,{"*":`.^.c-4`,flg:4},`ev`,`str`,`^Go on to the farm`,`/str`,`/ev`,{"*":`.^.c-5`,flg:4},{"c-0":[`
 `,{"->t->":`spring`},{"->":`road`},null],"c-1":[`
 `,{"->t->":`well`},{"->":`road`},null],"c-2":[`
 `,{"->t->":`herdsman`},{"->":`road`},null],"c-3":[`
@@ -5237,22 +5431,26 @@ void main() {
 `,`ev`,`str`,`^Penelope can’t send for you, and your son takes you for a suitor. You’ll need another way to reach her.`,`/str`,`/ev`,`~ret`,null],at_dusk:[`ev`,{"VAR?":`away`},`/ev`,[{"->":`.^.b`,c:!0},{b:[`
 `,`ev`,`str`,`^Penelope will see the beggar at dusk. Your son isn’t home, and the suitors’ ship is still out there. The night and the bow come next.`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.4`},null]}],`nop`,`
 `,`ev`,`str`,`^Penelope will see the beggar at dusk. The night and the bow come next.`,`/str`,`/ev`,`~ret`,null],place:[{"temp=":`id`},`ev`,{"VAR?":`id`},`/ev`,[`du`,`ev`,`str`,`^unknown`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^An unknown shore`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^sea`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^At sea`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^bay`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Phorcys Bay`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^cave`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The cave of the Nymphs`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^hill`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The hill`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^headland`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The headland`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^pool`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Arethusa’s spring`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^farm`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Eumaeus’s farm`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^road`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The road to town`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^road_spring`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The spring on the road`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^town_wall`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The wall of the town`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^town`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The town`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^below_palace`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^Below the palace walls`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^stable_doors`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The stable doors`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^court`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The court`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],[`du`,`ev`,`str`,`^hall`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
-`,`ev`,`str`,`^The hall`,`/str`,`/ev`,`~ret`,{"->":`place.21`},null]}],`pop`,`nop`,`
+`,`ev`,`str`,`^An unknown shore`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^sea`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^At sea`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^bay`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Phorcys Bay`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^cave`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The cave of the Nymphs`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^hill`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The hill`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^headland`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The headland`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^pool`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Arethusa’s spring`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^farm`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Eumaeus’s farm`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^farm_dawn`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^farm`,`/str`,{"f()":`place`},`str`,`^ at dawn`,`/str`,`+`,`/ev`,`~ret`,`
+`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^road`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The road to town`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^road_spring`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The spring on the road`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^town_wall`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The wall of the town`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^town`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The town`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^below_palace`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Below the palace walls`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^stable_doors`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The stable doors`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^court`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The court`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^hall`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^The hall`,`/str`,`/ev`,`~ret`,{"->":`place.23`},null]}],[`du`,`ev`,`str`,`^hall_dusk`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^hall`,`/str`,{"f()":`place`},`str`,`^ at dusk`,`/str`,`+`,`/ev`,`~ret`,`
+`,{"->":`place.23`},null]}],`pop`,`nop`,`
 `,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],prompt:[{"temp=":`id`},`ev`,{"VAR?":`id`},`/ev`,[`du`,`ev`,`str`,`^shepherd`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^Speak to the shepherd`,`/str`,`/ev`,`~ret`,{"->":`prompt.18`},null]}],[`du`,`ev`,`str`,`^athena`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^Speak to `,`/str`,`str`,`^athena`,`/str`,`str`,`^name`,`/str`,{"f()":`person`},`+`,`/ev`,`~ret`,`
