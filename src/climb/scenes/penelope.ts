@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { darkness, fireAt, herSeat, hisSeat, type fireside } from "../fireside";
-import type { Facts, SceneName } from "../journey";
+import { written, type Facts, type SceneName } from "../journey";
 import { ground, type Spot } from "../land";
 import type { Speaker } from "../marks";
 import type { Person } from "../names";
@@ -112,7 +112,7 @@ export function penelopeStory(stage: Stage) {
       {
         at: new Vector3(hisSeat.x, ground(hisSeat.x, hisSeat.z), hisSeat.z),
         reach: 1.2,
-        label: "Sit with Penelope",
+        label: written("prompt", "penelope"),
         // On her, where the diamond was, and not on the empty seat.
         on: { at: house.queen, head: house.queenHead },
         over: 0.65,

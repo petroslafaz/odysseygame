@@ -210,6 +210,71 @@ export function recall(facts: Facts) {
     return String(asked.EvaluateFunction(name, about) ?? "");
   };
 }
+/** What climb.ink has a name for. A name that is missing there stops the game at
+ * once, and test:words asks for every one. */
+export const WRITTEN = {
+  place: [
+    "unknown",
+    "sea",
+    "bay",
+    "cave",
+    "hill",
+    "headland",
+    "pool",
+    "farm",
+    "road",
+    "road_spring",
+    "town_wall",
+    "town",
+    "below_palace",
+    "stable_doors",
+    "court",
+    "hall",
+  ],
+  prompt: [
+    "shepherd",
+    "athena",
+    "gifts",
+    "herdsman",
+    "eumaeus",
+    "farmhand",
+    "stop_farmhand",
+    "fire",
+    "join",
+    "telemachus",
+    "hound",
+    "jug",
+    "penelope",
+  ],
+  moment: [
+    "mist",
+    "hill",
+    "gate",
+    "evening",
+    "morning",
+    "alone",
+    "road",
+    "dusk",
+  ],
+} as const;
+type Written = typeof WRITTEN;
+export type Place = Written["place"][number];
+export type Moment = Written["moment"][number];
+const read = new Map<string, string>();
+/** Words that depend on no fact, so each is read once however often it is shown. */
+export function written<K extends keyof Written>(
+  kind: K,
+  id: Written[K][number],
+): string {
+  const key = `${kind} ${id}`;
+  let words = read.get(key);
+  if (words === undefined) {
+    words = recall(FACTS)(kind, id);
+    if (!words) throw Error(`climb.ink has no ${key}`);
+    read.set(key, words);
+  }
+  return words;
+}
 export type Someone = {
   id: string;
   name: string;

@@ -8,21 +8,22 @@ import {
   peopleHeKnows,
   perform,
   recall,
+  written,
   type Facts,
   type SceneName,
 } from "../climb/journey.ts";
 
-// ── Places: name, colour, colour of its heading
+// ── Places: name, from climb.ink, colour, colour of its heading
 export const ZONES: [name: string, ground: string, ink: string][] = [
-  ["The beach", "#1f7188", "#fff7df"],
-  ["The hill", "#d9b670", "#2c2431"],
-  ["Eumaeus’s farm", "#8b9a55", "#1d2413"],
-  ["The farm at dawn", "#e59f78", "#2c2431"],
-  ["The road to town", "#cfa765", "#2c2431"],
-  ["The town", "#efe0bd", "#2c2431"],
-  ["The palace court", "#b9634a", "#fff7df"],
-  ["The hall", "#80506b", "#fff7df"],
-  ["The hall at dusk", "#33406b", "#fff7df"],
+  [written("place", "bay"), "#1f7188", "#fff7df"],
+  [written("place", "hill"), "#d9b670", "#2c2431"],
+  [written("place", "farm"), "#8b9a55", "#1d2413"],
+  [written("place", "farm") + " at dawn", "#e59f78", "#2c2431"],
+  [written("place", "road"), "#cfa765", "#2c2431"],
+  [written("place", "town"), "#efe0bd", "#2c2431"],
+  [written("place", "court"), "#b9634a", "#fff7df"],
+  [written("place", "hall"), "#80506b", "#fff7df"],
+  [written("place", "hall") + " at dusk", "#33406b", "#fff7df"],
 ];
 const L = 26,
   R = 70,
@@ -40,6 +41,8 @@ const stop = (label: string, past = "Walk past"): Options => ({
   stop: ["", label],
   pass: ["Not visited", past],
 });
+/** What the journal calls someone. */
+const whoIs = (id: string) => recall(FACTS)("person", id, "title");
 export const SCENES: Record<string, Scene> = {
   wake: [0, 0, M, "Wake on the shore"],
   mist: [
@@ -54,10 +57,10 @@ export const SCENES: Record<string, Scene> = {
     0,
     2,
     L,
-    "The gold",
+    "The Phaeacians’ gifts",
     {
-      hide: ["Hidden in the cave", "Carry it to the cave"],
-      leave: ["Left on the beach", "Leave it on the beach"],
+      hide: ["Hidden in the cave", "Carry them to the cave"],
+      leave: ["Left on the beach", "Leave them on the beach"],
     },
   ],
   cave: [0, 2, R, "The Nymphs’ cave", stop("Look round the cave")],
@@ -86,14 +89,14 @@ export const SCENES: Record<string, Scene> = {
     1,
     0,
     L,
-    "Boy with goats",
+    whoIs("goat_boy"),
     stop("Pass close to him", "Keep away from him"),
   ],
-  well: [1, 0, R, "Woman at the well", stop("Stop at the well")],
+  well: [1, 0, R, whoIs("woman"), stop("Stop at the well")],
   headland: [1, 1, L, "The headland", stop("Walk out and look at the sea")],
   spring: [1, 1, R, "Your face in the spring", stop("Look into the water")],
   ledge: [1, 2, L, "Ledge over the farm", stop("Stop and watch Eumaeus")],
-  herdsman: [1, 2, R, "Man driving a boar", stop("Speak to him")],
+  herdsman: [1, 2, R, whoIs("herdsman"), stop("Speak to him")],
   fork: [
     1,
     3,
@@ -144,7 +147,7 @@ export const SCENES: Record<string, Scene> = {
     2,
     3,
     L,
-    "The farmhand",
+    whoIs("farmhand"),
     {
       let: [
         "",
@@ -271,7 +274,7 @@ export const SCENES: Record<string, Scene> = {
     4,
     1,
     M,
-    "Melanthius’s kick",
+    "Melanthius at the spring",
     {
       quiet: [
         "You take it",
@@ -286,9 +289,9 @@ export const SCENES: Record<string, Scene> = {
     },
   ],
   edge: [5, 0, M, "The town gate"],
-  weaver: [5, 1, L, "The weaver", stop("Go by her door")],
-  baker: [5, 1, R, "The baker", stop("Go by her door")],
-  lad: [5, 2, L, "Boy with two goats", stop("Go near him")],
+  weaver: [5, 1, L, whoIs("weaver"), stop("Go by her door")],
+  baker: [5, 1, R, whoIs("baker"), stop("Go by her door")],
+  lad: [5, 2, L, whoIs("lad"), stop("Go near him")],
   upper: [5, 2, R, "Your own walls"],
   argos: [5, 3, M, "Argos"],
   court: [6, 0, M, "Your own court"],
@@ -350,7 +353,7 @@ export const SCENES: Record<string, Scene> = {
     "Telemachus in the hall",
     stop("Go near him", "Keep away from him"),
   ],
-  bread: [7, 1, R, "Begging for bread"],
+  bread: [7, 1, R, "Bread at the tables"],
   pourer: [7, 2, L, "Maid with the wine", stop("Watch her")],
   footstool: [
     7,
@@ -376,7 +379,7 @@ export const SCENES: Record<string, Scene> = {
     7,
     3,
     R,
-    "Word to Penelope",
+    "Word from Penelope",
     {
       maid: ["The maid by the stair", "Ask the maid by the stair"],
       wine: ["The wrong maid first", "Ask the maid with the wine first"],

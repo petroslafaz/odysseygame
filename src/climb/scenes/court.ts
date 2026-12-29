@@ -12,7 +12,7 @@ import {
   trusted,
   type court,
 } from "../court";
-import { looksOld, type Facts, type SceneName } from "../journey";
+import { looksOld, written, type Facts, type Place, type SceneName } from "../journey";
 import { home, type Spot } from "../land";
 import type { Speaker } from "../marks";
 import type { Person } from "../names";
@@ -230,7 +230,7 @@ export function courtStory(
       {
         at: house.servant,
         reach: 1.9,
-        label: "Take the jug",
+        label: written("prompt", "jug"),
         over: 2.55,
         open: () =>
           facts.in_court && !facts.dusk && facts.jug === "" && !facts.met_jars && !talking(),
@@ -261,13 +261,13 @@ export function courtStory(
       inChair() && did !== "chair"
         ? [{ at: { x: house.stair.x }, share: 0.45 }]
         : [],
-    place: () =>
+    place: (): Place | undefined =>
       !facts.in_court
         ? undefined
         : inHall(him)
-          ? "The hall"
+          ? "hall"
           : inCourt(him)
-            ? "The court"
+            ? "court"
             : undefined,
 
     /** Who is here to be named. */
@@ -276,14 +276,14 @@ export function courtStory(
         id: "medon",
         at: house.medon,
         here: near,
-        place: "The court",
+        place: "court",
         matters: true,
       },
       {
         id: "melanthius",
         at: house.melanthius,
         here: near,
-        place: "The court",
+        place: "court",
         matters: true,
       },
       {
@@ -291,14 +291,14 @@ export function courtStory(
         at: house.prince,
         head: house.princeHead,
         here: () => near() && !facts.away,
-        place: "The hall",
+        place: "hall",
         matters: true,
       },
       {
         id: "phemius",
         at: house.singer,
         here: near,
-        place: "The hall",
+        place: "hall",
         matters: true,
       },
       {
@@ -306,7 +306,7 @@ export function courtStory(
         at: house.chief,
         head: house.chiefHead,
         here: near,
-        place: "The hall",
+        place: "hall",
         matters: true,
       },
       {

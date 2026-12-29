@@ -11,7 +11,9 @@ import {
   type Beat,
   looksOld,
   recall,
+  written,
   type Facts,
+  type Place,
   type SceneName,
 } from "./journey";
 import {
@@ -384,7 +386,7 @@ const goals: Goal[] = [
   {
     at: shepherd.root.position,
     reach: 1.75,
-    label: "Speak to the shepherd",
+    label: written("prompt", "shepherd"),
     over: 2.55,
     open: () => !facts.revealed,
     begin: () => begin("shepherd", shepherd.root.position),
@@ -392,7 +394,7 @@ const goals: Goal[] = [
   {
     at: goddess.root.position,
     reach: 1.75,
-    label: "Speak to Athena",
+    label: written("prompt", "athena"),
     over: 2.55,
     open: () => facts.revealed && !facts.advised && !facts.climbed,
     begin: () => asking.athena(),
@@ -400,7 +402,7 @@ const goals: Goal[] = [
   {
     at: chest,
     reach: 1.5,
-    label: "Take up the gifts",
+    label: written("prompt", "gifts"),
     over: 1.15,
     open: () =>
       facts.revealed &&
@@ -428,7 +430,7 @@ function lookAtArgos() {
 const argosGoal: Goal = {
   at: argosSpot,
   reach: 2.4,
-  label: "Look at the old hound",
+  label: written("prompt", "hound"),
   over: 1.15,
   open: () => facts.at_town && !facts.at_palace && !talking(),
   begin: lookAtArgos,
@@ -436,7 +438,7 @@ const argosGoal: Goal = {
 const herdsmanGoal: Goal = {
   at: herdsman.root.position,
   reach: 2,
-  label: "Speak to the herdsman",
+  label: written("prompt", "herdsman"),
   over: 2.55,
   open: () => facts.climbed && !facts.met_herdsman && herdsman.root.visible,
   begin: () => begin("herdsman", herdsman.root.position),
@@ -451,7 +453,7 @@ const awhile = () => facts.welcomed && !facts.slept && !seated;
 const eumaeusGoal: Goal = {
     at: swineherd.root.position,
     reach: 1.9,
-    label: "Speak to Eumaeus",
+    label: written("prompt", "eumaeus"),
     over: 2.55,
     open: () =>
       awhile() &&
@@ -467,9 +469,10 @@ const eumaeusGoal: Goal = {
     reach: 1.9,
     over: 2.55,
     get label() {
-      return facts.word === "overheard"
-        ? "Stop the farmhand"
-        : "Speak to the farmhand";
+      return written(
+        "prompt",
+        facts.word === "overheard" ? "stop_farmhand" : "farmhand",
+      );
     },
     open: () =>
       awhile() &&
@@ -480,7 +483,7 @@ const eumaeusGoal: Goal = {
 goals.push(herdsmanGoal, eumaeusGoal, farmhandGoal, {
   at: new T.Vector3(seat.x, farm.y, seat.z),
   reach: 1.1,
-  label: "Sit by the fire",
+  label: written("prompt", "fire"),
   over: 1.15,
   open: awhile,
   begin: () => asking.fire(),
@@ -599,7 +602,7 @@ const sonLeaves = () => begin("leaves", undefined, () => (endAt = t + 3));
 const joinGoal: Goal = {
     at: new T.Vector3(seat.x, farm.y, seat.z),
     reach: 1.1,
-    label: "Sit down with them",
+    label: written("prompt", "join"),
     over: 1.15,
     open: () => facts.son === "greeted" && !seated,
     begin: () => asking.message(),
@@ -607,7 +610,7 @@ const joinGoal: Goal = {
   athenaGoal: Goal = {
     at: goddess.root.position,
     reach: 1.75,
-    label: "Speak to Athena",
+    label: written("prompt", "athena"),
     over: 2.55,
     open: () => visiting && facts.son === "alone" && playingName !== "visit",
     begin: () => asking.visit(),
@@ -615,7 +618,7 @@ const joinGoal: Goal = {
   princeGoal: Goal = {
     at: prince.at,
     reach: 1.9,
-    label: "Speak to Telemachus",
+    label: written("prompt", "telemachus"),
     over: 2.55,
     open: () => facts.son === "chosen" && !hugging && playingName !== "reveal",
     begin: () =>
@@ -941,9 +944,10 @@ function theEnd() {
     );
   el("ending").textContent = title;
   el("comes").textContent = words;
-  el("continued").innerHTML = town
-    ? `<b>To be continued.</b> ${facts.met_nurse ? "The morning and the bow aren’t" : "A way to Penelope past the guards isn’t"} built on the hill yet. An older game, on a smaller island, goes on to the bow.`
-    : "<b>Morning.</b> The road to town is open.";
+  const [head, next] = recall(facts)("what_next").split(" / "),
+    strong = document.createElement("b");
+  strong.textContent = head;
+  el("continued").replaceChildren(strong, " " + next);
   el("setout").hidden = town;
   el("onward").hidden = !town;
   (el("onward") as HTMLAnchorElement).href = "old/?after=" + facts.ended;
@@ -1625,27 +1629,28 @@ if (facts.gifts_hidden) set.nymphs.seal(1);
 
 // ───────── What the page shows
 
-function placeName() {
-  if (leg === 0 && t > sailedAt + 3) return "At sea";
-  if (leg === 1) return "Phorcys Bay";
-  if (!facts.revealed) return "An unknown shore";
-  if (inCave()) return "The cave of the Nymphs";
-  if (inYard(pos.x, pos.z)) return "Eumaeus’s farm";
+/** Where he stands. climb.ink has its name. */
+function placeNow(): Place {
+  if (leg === 0 && t > sailedAt + 3) return "sea";
+  if (leg === 1) return "bay";
+  if (!facts.revealed) return "unknown";
+  if (inCave()) return "cave";
+  if (inYard(pos.x, pos.z)) return "farm";
   const inside = palace.place();
   if (inside) return inside;
-  if (facts.set_out && far(pos, argosAt) < 6) return "The stable doors";
-  if (facts.set_out && far(pos, townGate) < 9) return "The wall of the town";
+  if (facts.set_out && far(pos, argosAt) < 6) return "stable_doors";
+  if (facts.set_out && far(pos, townGate) < 9) return "town_wall";
   if (facts.set_out && pos.z < -66 && pos.x > 24 && pos.x < 44)
-    return "The town";
+    return "town";
   if (facts.set_out && pos.z < -66 && pos.x <= 24 && pos.x > -6)
-    return "Below the palace walls";
+    return "below_palace";
   if (facts.set_out && far(pos, townSpring) < 6)
-    return "The spring on the road";
-  if (facts.set_out && pos.x > 47) return "The road to town";
-  if (far(pos, townward) < 5) return "The road to town";
-  if (far(pos, pool) < 7) return "Arethusa’s spring";
-  if (far(pos, headland) < 3) return "The headland";
-  return pos.y > 0.9 ? "The hill" : "Phorcys Bay";
+    return "road_spring";
+  if (facts.set_out && pos.x > 47) return "road";
+  if (far(pos, townward) < 5) return "road";
+  if (far(pos, pool) < 7) return "pool";
+  if (far(pos, headland) < 3) return "headland";
+  return pos.y > 0.9 ? "hill" : "bay";
 }
 // Whoever has a name to show. Where someone is in the story, he is in one of
 // these places and not the other.
@@ -1782,7 +1787,7 @@ function nameThem() {
   names.update({
     dt,
     him: pos,
-    place: el("place").textContent ?? "",
+    place: placed ?? "",
     line: beat?.words ?? "",
     speaker: beat && beat.kind !== "sight" ? beat.who : "",
     quiet: talking() || night.close(),
@@ -1811,9 +1816,14 @@ function nameThem() {
   });
 }
 let taught = facts.revealed;
+/** The place that the page names now. */
+let placed: Place | undefined;
 function labels() {
-  const name = placeName();
-  if (el("place").textContent !== name) el("place").textContent = name;
+  const now = placeNow();
+  if (now !== placed) {
+    placed = now;
+    el("place").textContent = written("place", now);
+  }
   // The button shows what he hears, not what was asked for.
   const on = String(sound.sounding());
   if (el("audio").ariaPressed !== on) el("audio").ariaPressed = on;
@@ -2081,7 +2091,7 @@ const drops = dropRecorder(
   usual + ":drops",
   () => ({
     // The camera's own moves are listed apart from the place they start from.
-    place: placeName() + (camera.gliding() || leg >= 0 ? ", camera moving" : ""),
+    place: written("place", placeNow()) + (camera.gliding() || leg >= 0 ? ", camera moving" : ""),
     doing: [
       `(${pos.x.toFixed(0)}, ${pos.z.toFixed(0)})`,
       leg >= 0

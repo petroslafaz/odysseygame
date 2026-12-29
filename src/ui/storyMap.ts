@@ -218,7 +218,7 @@ function show(id: string, keep = false) {
       cur = new Set(here.lines.map((l) => l.text));
     html +=
       here.lines.map((l) => says(l, !!before && !old.has(l.text))).join("") ||
-      `<p class="note">Nothing is said. You ${id === "gifts" ? "leave the gold where it lies" : id === "athena" ? "never hear her advice, and keep your own face" : "walk past"}.</p>`;
+      `<p class="note">Nothing is said. You ${id === "gifts" ? "leave the gifts where they lie" : id === "athena" ? "never hear her advice, and keep your own face" : "walk past"}.</p>`;
     if (before) {
       const gone = before.filter((l) => !cur.has(l.text));
       if (gone.length)

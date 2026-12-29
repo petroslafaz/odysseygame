@@ -24,6 +24,9 @@ for (const [id, scene] of choices)
 for (const id of [...LINES.flat(), ...LANE])
   assert.ok(SCENES[id], `a line on the map leads to ${id}, which isn't there`);
 
+for (const [id, scene] of Object.entries(SCENES))
+  assert.ok(scene[3], `${id} has no title`);
+
 // Each ready-made journey, and each again with one choice changed.
 const seen = new Set(),
   did = new Set();
