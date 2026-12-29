@@ -210,6 +210,24 @@ export function recall(facts: Facts) {
     return String(asked.EvaluateFunction(name, about) ?? "");
   };
 }
+export type Someone = {
+  id: string;
+  name: string;
+  /** Who that is. */
+  about: string;
+  /** What he makes of Odysseus now, or nothing. */
+  knows: string;
+};
+/** Everyone he has met or heard of so far, from the entries in climb.ink. */
+export function peopleHeKnows(facts: Facts): Someone[] {
+  const ask = recall(facts),
+    met: Someone[] = [];
+  for (let i = 0, id; (id = ask("people", i)); i++) {
+    const [name, about, knows] = ask("journal_person", id).split(" / ");
+    if (name) met.push({ id, name, about, knows });
+  }
+  return met;
+}
 /** Journeys kept before the journal existed have only their facts. */
 export const livedThrough = (f: Facts) =>
   (

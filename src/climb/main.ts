@@ -2,7 +2,6 @@ import * as T from "three";
 import { createView } from "../render";
 import { bake, ball, box, clamp, group, scene, sin, time } from "../world/art";
 import { human } from "../people/actors";
-import { role } from "../people/people";
 import { athena } from "../people/athena";
 import * as sound from "../sound";
 import {
@@ -335,12 +334,7 @@ function paint() {
   }
   if (!talking()) return;
   el("speaker").textContent = beat.who;
-  el("role").textContent =
-    beat.who === "Odysseus"
-      ? looksOld(facts)
-        ? "A beggar on the road"
-        : role("Odysseus")
-      : role(beat.who);
+  el("role").textContent = recall(facts)("role_of", beat.who);
   speech.classList.toggle("mine", beat.who === "Odysseus");
   const asking = beat.answers.length > 0;
   el("next").hidden = asking;

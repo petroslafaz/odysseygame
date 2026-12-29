@@ -5,6 +5,7 @@
 import {
   FACTS,
   looksOld,
+  peopleHeKnows,
   perform,
   recall,
   type Facts,
@@ -493,10 +494,11 @@ export type Line = {
   pick?: boolean;
   big?: boolean;
 };
-/** The scenes he comes to: what is said, and what he really did there. */
+/** The scenes he comes to, in order: what is said, what he really did there, and
+ * the facts once it is over. */
 export type Journey = Record<
   string,
-  { lines: Line[]; did: string; name?: string }
+  { lines: Line[]; did: string; name?: string; facts: Facts }
 >;
 type Changes = { words: string[]; gained: string[]; lost: string[] };
 type Act = { lines: Line[]; picks: boolean[]; now: Facts };
@@ -566,11 +568,12 @@ export function walk(ch: Choices): Journey {
   const f = { ...FACTS },
     at: Journey = {};
   const put = (id: string, did = ch[id], lines: Line[] = []) =>
-    (at[id] = { lines, did });
+    (at[id] = { lines, did, facts: { ...f } });
   const run = (id: string, scene: string, ...answers: RegExp[]) => {
     const { lines, picks } = act(scene, f, answers);
     if (!at[id]) put(id);
     at[id].lines = at[id].lines.concat(lines);
+    at[id].facts = { ...f };
     return picks;
   };
   const maybe = (id: string, ...scenes: string[]) => {
@@ -754,6 +757,18 @@ export function walk(ch: Choices): Journey {
   } else run("chair", "chair", ch.chair === "refuse" ? /Refuse/ : /Cretan/);
   put("end", undefined, card("town_card", f));
   return at;
+}
+/** What people make of Odysseus by the end of this scene, and whether that is
+ * since the scene before it. */
+export function known(journey: Journey, id: string) {
+  const order = Object.keys(journey),
+    before = journey[order[order.indexOf(id) - 1]],
+    then = new Map(
+      before && peopleHeKnows(before.facts).map((p) => [p.id, p.knows]),
+    );
+  return peopleHeKnows(journey[id].facts)
+    .filter((p) => p.knows)
+    .map((p) => ({ ...p, fresh: then.get(p.id) !== p.knows }));
 }
 const card = (name: string, f: Facts): Line[] =>
   ask(f, name)

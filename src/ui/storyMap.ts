@@ -8,6 +8,7 @@ import {
   compare,
   HOMER,
   JOURNEYS,
+  known,
   LANE,
   LINES,
   same,
@@ -248,6 +249,18 @@ function show(id: string, keep = false) {
           html += `<p class="note">Nothing else in the story changes.</p>`;
       }
     }
+    // What the journal's Who's who would say of them at this point.
+    const people = known(now, id);
+    if (people.length)
+      html +=
+        `<h4>What people know about you by now</h4><ul class="people">` +
+        people
+          .map(
+            (p) =>
+              `<li${p.fresh ? ` class="fresh"` : ""}><b>${esc(p.name)}</b> ${esc(p.knows)}${p.fresh ? ` <i>new here</i>` : ""}</li>`,
+          )
+          .join("") +
+        `</ul>`;
     html += `<div id="why"></div>`;
   }
   const path = Object.keys(SCENES).filter((i) => now[i]),
