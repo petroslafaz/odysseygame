@@ -1,5 +1,5 @@
 {
-  "main": "7259b279b81eabb384adafd03b7bab3b9c3d49d2",
+  "main": "084519547c8e3621d56715151a37de66fb07278f",
   "demo": "f7fa8760029b5c8b6721699754d83cfab8c879fe",
   "files": 78,
   "graph": 62,
@@ -140,7 +140,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          132
+          134
         ]
       ]
     },
@@ -160,7 +160,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          655
+          658
         ]
       ]
     },
@@ -282,7 +282,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          114
+          116
         ]
       ]
     },
@@ -415,7 +415,7 @@
       "name": "(module)",
       "file": "src/climb/main.ts",
       "start": 1,
-      "end": 2331,
+      "end": 2341,
       "ops": {
         "group": 2,
         "ball": 2,
@@ -428,8 +428,8 @@
     {
       "name": "offered",
       "file": "src/climb/main.ts",
-      "start": 1737,
-      "end": 1761,
+      "start": 1742,
+      "end": 1766,
       "ops": {
         "faces": 1
       },
@@ -437,7 +437,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          1861
+          1871
         ]
       ]
     },
@@ -456,7 +456,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          113
+          115
         ]
       ]
     },
@@ -473,7 +473,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          101
+          103
         ]
       ]
     },
@@ -1080,11 +1080,7 @@
         ],
         [
           "src/climb/main.ts",
-          103
-        ],
-        [
-          "src/climb/main.ts",
-          104
+          105
         ],
         [
           "src/climb/main.ts",
@@ -1092,11 +1088,11 @@
         ],
         [
           "src/climb/main.ts",
-          106
+          108
         ],
         [
           "src/climb/main.ts",
-          107
+          108
         ],
         [
           "src/climb/main.ts",
@@ -1104,11 +1100,15 @@
         ],
         [
           "src/climb/main.ts",
-          110
+          111
         ],
         [
           "src/climb/main.ts",
           112
+        ],
+        [
+          "src/climb/main.ts",
+          114
         ],
         [
           "src/climb/neighbours.ts",
@@ -1479,11 +1479,11 @@
       "uses": [
         [
           "src/climb/main.ts",
-          108
+          110
         ],
         [
           "src/climb/main.ts",
-          398
+          400
         ],
         [
           "src/main.ts",
@@ -2676,11 +2676,11 @@
         ],
         [
           "src/climb/main.ts",
-          138
+          140
         ],
         [
           "src/climb/main.ts",
-          148
+          150
         ],
         [
           "src/climb/neighbours.ts",
@@ -4821,6 +4821,7 @@
     ],
     "src/climb/scenes/penelope.ts": [
       "src/climb/fireside.ts",
+      "src/climb/journey.ts",
       "src/climb/land.ts"
     ],
     "src/climb/seen.ts": [],
@@ -6420,19 +6421,19 @@
     "#8f4a2c": [
       [
         "src/climb/main.ts",
-        136
+        138
       ]
     ],
     "#b5673a": [
       [
         "src/climb/main.ts",
-        137
+        139
       ]
     ],
     "#fff1ce": [
       [
         "src/climb/main.ts",
-        147
+        149
       ],
       [
         "src/world/scenery.ts",
@@ -8994,17 +8995,13 @@
     "#1f7188": [
       [
         "src/ui/storyWalk.ts",
-        17
+        18
       ]
     ],
     "#fff7df": [
       [
         "src/ui/storyWalk.ts",
-        17
-      ],
-      [
-        "src/ui/storyWalk.ts",
-        23
+        18
       ],
       [
         "src/ui/storyWalk.ts",
@@ -9013,6 +9010,10 @@
       [
         "src/ui/storyWalk.ts",
         25
+      ],
+      [
+        "src/ui/storyWalk.ts",
+        26
       ],
       [
         "src/world/square.ts",
@@ -9022,17 +9023,13 @@
     "#d9b670": [
       [
         "src/ui/storyWalk.ts",
-        18
+        19
       ]
     ],
     "#2c2431": [
       [
         "src/ui/storyWalk.ts",
-        18
-      ],
-      [
-        "src/ui/storyWalk.ts",
-        20
+        19
       ],
       [
         "src/ui/storyWalk.ts",
@@ -9041,54 +9038,58 @@
       [
         "src/ui/storyWalk.ts",
         22
-      ]
-    ],
-    "#8b9a55": [
-      [
-        "src/ui/storyWalk.ts",
-        19
-      ]
-    ],
-    "#1d2413": [
-      [
-        "src/ui/storyWalk.ts",
-        19
-      ]
-    ],
-    "#e59f78": [
-      [
-        "src/ui/storyWalk.ts",
-        20
-      ]
-    ],
-    "#cfa765": [
-      [
-        "src/ui/storyWalk.ts",
-        21
-      ]
-    ],
-    "#efe0bd": [
-      [
-        "src/ui/storyWalk.ts",
-        22
-      ]
-    ],
-    "#b9634a": [
+      ],
       [
         "src/ui/storyWalk.ts",
         23
       ]
     ],
-    "#80506b": [
+    "#8b9a55": [
+      [
+        "src/ui/storyWalk.ts",
+        20
+      ]
+    ],
+    "#1d2413": [
+      [
+        "src/ui/storyWalk.ts",
+        20
+      ]
+    ],
+    "#e59f78": [
+      [
+        "src/ui/storyWalk.ts",
+        21
+      ]
+    ],
+    "#cfa765": [
+      [
+        "src/ui/storyWalk.ts",
+        22
+      ]
+    ],
+    "#efe0bd": [
+      [
+        "src/ui/storyWalk.ts",
+        23
+      ]
+    ],
+    "#b9634a": [
       [
         "src/ui/storyWalk.ts",
         24
       ]
     ],
-    "#33406b": [
+    "#80506b": [
       [
         "src/ui/storyWalk.ts",
         25
+      ]
+    ],
+    "#33406b": [
+      [
+        "src/ui/storyWalk.ts",
+        26
       ]
     ],
     "#ffda99": [
