@@ -1,5 +1,12 @@
 import { playFrom, starts, backToJourney, onCheckpoint } from "./from";
-import { peopleHeKnows, recall, type Facts, type SceneName } from "./journey";
+import {
+  peopleHeKnows,
+  recall,
+  written,
+  type Facts,
+  type Moment,
+  type SceneName,
+} from "./journey";
 
 // The journal and the pause menu. The journal holds what has happened and
 // whom he has met. Neither says what to do next.
@@ -18,16 +25,6 @@ export type Mark = {
   z: number;
   driven: number;
   lived: SceneName[];
-};
-const when: Record<Mark["name"], string> = {
-  mist: "When the mist lifted",
-  hill: "At the foot of the hill",
-  gate: "Outside Eumaeus’s gate",
-  evening: "Before nightfall at the farm",
-  morning: "The morning your son came home",
-  alone: "Alone with your son",
-  road: "Setting out for town",
-  dusk: "Waiting for Penelope",
 };
 const el = (id: string) => document.getElementById(id)!;
 const panel = el("panel") as HTMLDialogElement;
@@ -97,10 +94,10 @@ export function book(
         .marks.slice()
         .reverse()
         .map((mark) => {
-          const b = make("button", when[mark.name]);
+          const b = make("button", written("moment", mark.name));
           b.onclick = () =>
             sure(
-              `Go back to this moment: “${when[mark.name]}”? Whatever you did after it will be forgotten.`,
+              `Go back to this moment: “${written("moment", mark.name)}”? Whatever you did after it will be forgotten.`,
               "Go back",
               () => go.back(mark),
             );

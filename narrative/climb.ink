@@ -1794,23 +1794,95 @@ The road bends away to the right. A goat path goes straight up.
 }
 ~ return "Penelope will see the beggar at dusk. The night and the bow come next."
 
+// ───────────── Places, prompts and moments (issue #155)
+// Each is written once, here. They depend on no fact, so the game asks for each
+// only once. Another place, prompt or moment is another line here and in the
+// lists in src/climb/journey.ts.
+
+// The top of the page, the journal and the story map all name places by this.
+=== function place(id)
+{ id:
+- "unknown": ~ return "An unknown shore"
+- "sea": ~ return "At sea"
+- "bay": ~ return "Phorcys Bay"
+- "cave": ~ return "The cave of the Nymphs"
+- "hill": ~ return "The hill"
+- "headland": ~ return "The headland"
+- "pool": ~ return "Arethusa’s spring"
+- "farm": ~ return "Eumaeus’s farm"
+- "road": ~ return "The road to town"
+- "road_spring": ~ return "The spring on the road"
+- "town_wall": ~ return "The wall of the town"
+- "town": ~ return "The town"
+- "below_palace": ~ return "Below the palace walls"
+- "stable_doors": ~ return "The stable doors"
+- "court": ~ return "The court"
+- "hall": ~ return "The hall"
+}
+~ return ""
+
+// The words over what he stands beside. Whoever has a name has it from his entry.
+=== function prompt(id)
+{ id:
+- "shepherd": ~ return "Speak to the shepherd"
+- "athena": ~ return "Speak to " + person("athena", "name")
+- "gifts": ~ return "Take up the gifts"
+- "herdsman": ~ return "Speak to the herdsman"
+- "eumaeus": ~ return "Speak to " + person("eumaeus", "name")
+- "farmhand": ~ return "Speak to the farmhand"
+- "stop_farmhand": ~ return "Stop the farmhand"
+- "fire": ~ return "Sit by the fire"
+- "join": ~ return "Sit down with them"
+- "telemachus": ~ return "Speak to " + person("telemachus", "title")
+- "hound": ~ return "Look at the old hound"
+- "jug": ~ return "Take the jug"
+- "penelope": ~ return "Sit with " + person("penelope", "name")
+}
+~ return ""
+
+// The moments he can go back to, in the pause menu.
+=== function moment(id)
+{ id:
+- "mist": ~ return "When the mist lifted"
+- "hill": ~ return "At the foot of the hill"
+- "gate": ~ return "Outside Eumaeus’s gate"
+- "evening": ~ return "Before nightfall at the farm"
+- "morning": ~ return "The morning your son came home"
+- "alone": ~ return "Alone with your son"
+- "road": ~ return "Setting out for town"
+- "dusk": ~ return "Waiting for Penelope"
+}
+~ return ""
+
+// Under the last card: "Heading / words".
+=== function what_next()
+{
+- not at_palace: ~ return "Morning. / The road to town is open."
+- met_nurse: ~ return "To be continued. / The morning and the bow aren’t built on the hill yet. " + older_game()
+}
+~ return "To be continued. / A way to Penelope past the guards isn’t built on the hill yet. " + older_game()
+
+=== function older_game()
+~ return "An older game, on a smaller island, goes on to the bow."
+
 // ───────────── The journal
 // It keeps what has happened and whom he has met. It never says what to do.
 // The game asks for one line at a time. An empty line means there is nothing yet.
 
+// Where he has got to in the story. The top of the page says where he stands.
 === function journal_place()
 {
-- set_out and in_hall: ~ return "The hall"
-- set_out and in_court: ~ return "The court"
-- set_out and at_palace: ~ return "The stable doors"
-- set_out and saw_hall: ~ return "The way up to the palace"
-- set_out and at_town: ~ return "The town"
-- set_out: ~ return "The road to town"
-- welcomed: ~ return "At Eumaeus’s farm"
-- climbed: ~ return "On the hill"
-- revealed: ~ return "Phorcys Bay"
+- set_out and in_hall: ~ return place("hall")
+- set_out and in_court: ~ return place("court")
+- set_out and at_palace: ~ return place("stable_doors")
+- set_out and saw_hall: ~ return place("below_palace")
+- set_out and at_town: ~ return place("town")
+- set_out: ~ return place("road")
+- welcomed: ~ return place("farm")
+- climbed: ~ return place("hill")
+- revealed: ~ return place("bay")
 }
-~ return "An unknown shore"
+~ return place("unknown")
 
 === function journal_face()
 {

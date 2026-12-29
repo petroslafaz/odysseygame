@@ -2,6 +2,7 @@ import { Vector3, type Object3D } from "three";
 import { clamp } from "../world/art";
 import type { Spot } from "./land";
 import type { Box } from "./marks";
+import type { Place } from "./journey";
 
 // Names over the people who matter (issue #89), on the older game's plates. He
 // knows most of them and the player doesn't, so the page says who they are
@@ -20,14 +21,14 @@ export type Person = {
   /** Named as soon as he comes into view, not only from near by. */
   matters?: boolean;
   /** The one place where he is named on sight, if there is more than one near. */
-  place?: string;
+  place?: Place;
   /** Whose words these are in climb.ink, where that is not the name. */
   says?: string;
 };
 export type Now = {
   dt: number;
   him: Spot;
-  place: string;
+  place: Place | "";
   /** What is being said: changes whenever it does. */
   line: string;
   speaker: string;
@@ -112,7 +113,7 @@ export function nameplates(
     };
   });
   type Plate = (typeof plates)[number];
-  let place = "",
+  let place: Place | "" = "",
     line: string | undefined;
   const write = (p: Plate) => {
     const [name = "", role = ""] = ask(p.person.id).split(" / "),

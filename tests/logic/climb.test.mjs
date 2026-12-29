@@ -9,6 +9,8 @@ import {
   peopleHeKnows,
   perform,
   recall,
+  WRITTEN,
+  written,
 } from "../../src/climb/journey.ts";
 
 const taps = { most: 0, total: 0, routes: 0 };
@@ -229,6 +231,30 @@ console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
         ? "A beggar on the road"
         : "You · King of Ithaca",
     );
+}
+
+// Places, prompts and moments are written once, in climb.ink (issue #155).
+{
+  for (const [kind, ids] of Object.entries(WRITTEN)) {
+    const all = ids.map((id) => written(kind, id));
+    assert.equal(
+      new Set(all).size,
+      ids.length,
+      `each ${kind} has its own words`,
+    );
+  }
+  assert.equal(written("prompt", "athena"), "Speak to Athena");
+  assert.equal(written("prompt", "telemachus"), "Speak to Telemachus");
+  const next = (facts) => recall({ ...FACTS, ...facts })("what_next");
+  assert.match(next({}), /^Morning\. \/ The road to town is open\.$/);
+  assert.match(
+    next({ at_palace: true }),
+    /^To be continued\. \/ A way to Penelope/,
+  );
+  assert.match(
+    next({ at_palace: true, met_nurse: true }),
+    /^To be continued\. \/ The morning and the bow/,
+  );
 }
 
 // Eumaeus asks once. Keeping the secret and coming back is not the same talk.
@@ -764,9 +790,9 @@ if (!share) {
     );
     // Back to the farm, and it goes on as if he had never left.
     const back = { ...facts, early: false, set_out: false, turned_back: true };
-    assert.equal(recall(back)("journal_place"), "On the hill");
+    assert.equal(recall(back)("journal_place"), "The hill");
     play("dogs gate", back);
-    assert.equal(recall(back)("journal_place"), "At Eumaeus’s farm");
+    assert.equal(recall(back)("journal_place"), "Eumaeus’s farm");
     assert.equal(play("go_alone", back).length, 0, "it is said once");
     // Or on, to the end of what is built.
     const town = play(

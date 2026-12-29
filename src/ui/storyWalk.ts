@@ -8,21 +8,22 @@ import {
   peopleHeKnows,
   perform,
   recall,
+  written,
   type Facts,
   type SceneName,
 } from "../climb/journey.ts";
 
-// ── Places: name, colour, colour of its heading
+// ── Places: name, from climb.ink, colour, colour of its heading
 export const ZONES: [name: string, ground: string, ink: string][] = [
-  ["The beach", "#1f7188", "#fff7df"],
-  ["The hill", "#d9b670", "#2c2431"],
-  ["Eumaeus’s farm", "#8b9a55", "#1d2413"],
-  ["The farm at dawn", "#e59f78", "#2c2431"],
-  ["The road to town", "#cfa765", "#2c2431"],
-  ["The town", "#efe0bd", "#2c2431"],
-  ["The palace court", "#b9634a", "#fff7df"],
-  ["The hall", "#80506b", "#fff7df"],
-  ["The hall at dusk", "#33406b", "#fff7df"],
+  [written("place", "bay"), "#1f7188", "#fff7df"],
+  [written("place", "hill"), "#d9b670", "#2c2431"],
+  [written("place", "farm"), "#8b9a55", "#1d2413"],
+  [written("place", "farm") + " at dawn", "#e59f78", "#2c2431"],
+  [written("place", "road"), "#cfa765", "#2c2431"],
+  [written("place", "town"), "#efe0bd", "#2c2431"],
+  [written("place", "court"), "#b9634a", "#fff7df"],
+  [written("place", "hall"), "#80506b", "#fff7df"],
+  [written("place", "hall") + " at dusk", "#33406b", "#fff7df"],
 ];
 const L = 26,
   R = 70,
