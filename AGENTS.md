@@ -15,14 +15,14 @@ Petros decides what is fun, what is faithful and what ships. A new Odysseus game
    - **Why:** the intended player experience, and any lenses that apply ([design lenses](design/working-method.md#design-lenses)).
    - **How:** the work type below.
    - **Preserve:** what must not change (choices, consequences, timing, who knows what). If the change would alter these, say it is a rule change.
-3. Name the [type of work](design/work-types.md): fix, polish, episode or rule change. Follow its steps.
-4. Use the glossary words as defined in [design-principles.md](design-principles.md#domain-glossary) and [design/work-types.md](design/work-types.md).
+3. Name the [type of work](design/work-types.md): fix, polish, episode, rule change or tooling. Follow its steps.
+4. Use the glossary words as defined in [design/design-principles.md](design/design-principles.md#domain-glossary) and [design/work-types.md](design/work-types.md).
 
 Polish and fixes need no experiment file and no principles reading beyond the headline rules.
 
 ## How work is run
 
-- Treat each feature as a hypothesis: write it in Ink, play it through, port it to the 3D game in the v0.13 look, publish to a new Pages folder, and hand Petros a phone note. See [design/working-method.md](design/working-method.md).
+- Treat each feature as a hypothesis: write it in Ink, play it through, port it to the 3D game in the look of the main game, publish to a new Pages folder, and hand Petros a phone note. See [design/working-method.md](design/working-method.md).
 - Work in a branch and open a PR. CI publishes a preview at `h/<branch>/`. Never overwrite an earlier build.
 - When a design decision or build changes, update [design/design-log.md](design/design-log.md) in the same change. Keep idea IDs.
 - Keep player details private. No tracking, backend, accounts or live AI dialogue without a separate decision from Petros.
@@ -74,7 +74,7 @@ Older text already uses "errand" (`src/story/village.ts`, `src/story/morning.ts`
 
 ## Where things are
 
-The root `index.html` is the main game, the hilly island: `src/climb/`, with its words in `narrative/climb.ink`. It covers Books 13 to 16. What a save holds, and how older saves are mended, is in `src/climb/save.ts`, checked by `npm run test:save`. The camera is in `src/climb/camera.ts`: a scene that wants something seen adds a shot to `shots()` in `src/climb/main.ts`, and the camera itself never asks what is going on in the story. The story of the court and the hall is in `src/climb/scenes/court.ts`: what happens there and in what order, who has something to say and what must be seen. The house and its people are in `src/climb/court.ts`. The evening with Penelope and the nurse is in `src/climb/scenes/penelope.ts`, and the fire and the three women in `src/climb/fireside.ts`. The goal and limits of this splitting are in #127. The older game, on the small island, is frozen (#61): `old/frozen.html` is published at `old/` and never rebuilt. Don’t change it. Its source, described next, stays as the guide for rebuilding the town, the palace and the bow on the hill.
+The root `index.html` is the main game, the hilly island: `src/climb/`, with its words in `narrative/climb.ink`. It runs from the beach (Book 13) to the evening with Penelope and the nurse (Book 19). What a save holds, and how older saves are mended, is in `src/climb/save.ts`, checked by `npm run test:save`. The camera is in `src/climb/camera.ts`: a scene that wants something seen adds a shot to `shots()` in `src/climb/main.ts`, and the camera itself never asks what is going on in the story. The story of the court and the hall is in `src/climb/scenes/court.ts`: what happens there and in what order, who has something to say and what must be seen. The house and its people are in `src/climb/court.ts`. The evening with Penelope and the nurse is in `src/climb/scenes/penelope.ts`, and the fire and the three women in `src/climb/fireside.ts`. The goal and limits of this splitting are in #127. The older game, on the small island, is frozen (#61): `old/frozen.html` is published at `old/` and never rebuilt. Don’t change it. Its source, described next, stays as the guide for rebuilding the town, the palace and the bow on the hill.
 
 Each person has one entry in `narrative/climb.ink` (`who_eumaeus` and so on, listed in `person()`): name, role, and what they make of Odysseus now. The name over their head, the words beside it when they speak, the journal’s Who’s who and the story map all read it, so write what is said of someone there and nowhere else. Place names, the prompts over people and things, and the moments to go back to are in the same file (`place()`, `prompt()`, `moment()`), and the code asks for them with `written()`.
 

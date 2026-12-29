@@ -6,7 +6,7 @@
 
 Hold your thumb where you want to go, or tap a spot. Pinch to look closer. On a keyboard, walk with the arrow keys, press **E** to speak, **J** for the journal, **F** for the frame rate and **Escape** to pause.
 
-The game keeps your journey by itself in the same browser. The pause menu goes back to earlier moments or starts again, and asks first. The story ends for now when Telemachus comes home. From there you can carry on in the older game, on the road to town, with the ending you reached.
+The game keeps your journey by itself in the same browser. The pause menu goes back to earlier moments or starts again, and asks first. The story ends for now in the palace. If Penelope sends for you, it ends after your evening with her and the old nurse. The last card links to the older game, which goes on to the bow contest.
 
 # The older game
 

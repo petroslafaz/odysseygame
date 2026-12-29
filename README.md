@@ -4,7 +4,7 @@
 
 After twenty years away, Odysseus wakes on a shore he barely recognises. Who can you trust with your name?
 
-Climb a hilly 3D island on your phone or computer. The adventure follows Homer’s *Odyssey* from Phorcys Bay to the swineherd’s farm and the reunion with Telemachus. The town and the palace will be built next.
+Climb a hilly 3D island on your phone or computer. The adventure follows Homer’s *Odyssey* from Phorcys Bay to the swineherd’s farm, the reunion with Telemachus, the town and the palace, as far as the evening with Penelope and the old nurse. The morning after and the bow contest aren’t built yet.
 
 **[The older game](https://petroslafaz.github.io/odysseygame/old/)**, on a smaller island, is complete through to the bow contest. It is kept as it was, for comparison.
 

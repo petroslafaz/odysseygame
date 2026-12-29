@@ -28,7 +28,7 @@ An AI playtest asks one question a script cannot: does someone who has never see
 > `node scripts/playtest/visit.mjs start <name> <URL> --limit 60`, then `look <name>`, `tap <name> x y`, `hold <name> x y [ms]`, `drag <name> x1 y1 x2 y2`, `log <name>`, `stop <name>`.
 > The screen is 390 wide and 844 tall; x and y are measured from the top left. Every tap, hold or drag is one turn. You have 60 turns, and `look` is free.
 >
-> Controls you may need: tap the world to walk there; tap a highlighted marker or button to act; tap "Continue" to read on; the buttons at the top right are sound, journal and pause.
+> Controls you may need: tap the world to walk there; tap the words over a person or thing, or a button, to act; tap "Continue" to read on; the buttons at the top right are sound, journal and pause.
 >
 > Before every action, write one line: what you see, what you will do, why. You may stop early, leave a scene, or miss it. That is part of the visit.
 > At the end, report: where you went first, what made you pause, what you expected, what actually changed, and what else you considered.
