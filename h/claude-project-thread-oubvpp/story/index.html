@@ -1159,6 +1159,11 @@
 `,`ev`,`str`,`^ You said you had forgotten what he wore.`,`/str`,`/ev`,`~ret`,null],farmhand_silence:[`ev`,{"VAR?":`word`},`/ev`,[`du`,`ev`,`str`,`^stopped`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^ You gave him your silver, and he kept your name to himself.`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.6`},null]}],[`du`,`ev`,`str`,`^spread`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^ By morning the town had your name.`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.6`},null]}],`pop`,`nop`,`
+`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],who_odysseus:[{"temp=":`part`},`ev`,{"VAR?":`part`},`/ev`,[`du`,`ev`,`str`,`^name`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^Odysseus`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.7`},null]}],[`du`,`ev`,`str`,`^role`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,{"VAR?":`aged`},{"VAR?":`son`},`str`,`^chosen`,`/str`,`!=`,`&&`,{"VAR?":`aged`},`!`,{"VAR?":`disguised`},`&&`,{"VAR?":`shown`},`!`,`&&`,`||`,`/ev`,[{"->":`.^.b`,c:!0},{b:[`
+`,`ev`,`str`,`^A beggar on the road`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.20`},null]}],`nop`,`
+`,`ev`,`str`,`^You · King of Ithaca`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.7`},null]}],`pop`,`nop`,`
 `,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],who_penelope:[{"temp=":`part`},`ev`,{"VAR?":`part`},`/ev`,[`du`,`ev`,`str`,`^name`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^Penelope`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.10`},null]}],[`du`,`ev`,`str`,`^role`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^Your wife`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.10`},null]}],[`du`,`ev`,`str`,`^met`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
@@ -1328,59 +1333,61 @@
 `,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],named_only:[{"temp=":`role`},{"temp=":`name`},{"temp=":`part`},`ev`,{"VAR?":`part`},`/ev`,[`du`,`ev`,`str`,`^name`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`name`},`/ev`,`~ret`,{"->":`.^.^.^.9`},null]}],[`du`,`ev`,`str`,`^role`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`role`},`/ev`,`~ret`,{"->":`.^.^.^.9`},null]}],`pop`,`nop`,`
-`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],person:[{"temp=":`part`},{"temp=":`who`},`ev`,{"VAR?":`who`},`/ev`,[`du`,`ev`,`str`,`^penelope`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],person:[{"temp=":`part`},{"temp=":`who`},`ev`,{"VAR?":`who`},`/ev`,[`du`,`ev`,`str`,`^odysseus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,{"VAR?":`part`},{"f()":`who_odysseus`},`/ev`,`~ret`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^penelope`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_penelope`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^telemachus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^telemachus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_telemachus`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^athena`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^athena`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_athena`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^eumaeus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^eumaeus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_eumaeus`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^suitors`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^suitors`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_suitors`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^melanthius`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^melanthius`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_melanthius`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^medon`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^medon`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_medon`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^antinous`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^antinous`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_antinous`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^pourer`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^pourer`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_melantho`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^melantho`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^melantho`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_melantho`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^nurse`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^nurse`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_nurse`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^argos`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^argos`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_argos`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^farmhand`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^farmhand`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_farmhand`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^herdsman`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^herdsman`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_herdsman`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^woman`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^woman`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_woman`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^goat_boy`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^goat_boy`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_goat_boy`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^weaver`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^weaver`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_weaver`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^baker`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^baker`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_baker`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^lad`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^lad`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_lad`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^maid`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^maid`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},{"f()":`who_maid`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^shepherd`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^shepherd`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},`str`,`^A shepherd`,`/str`,`str`,`^`,`/str`,{"f()":`named_only`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^servant`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^servant`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},`str`,`^A servant`,`/str`,`str`,`^`,`/str`,{"f()":`named_only`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^cook`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^cook`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},`str`,`^A kitchen servant`,`/str`,`str`,`^`,`/str`,{"f()":`named_only`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^phemius`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^phemius`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},`str`,`^Phemius`,`/str`,`str`,`^Palace bard`,`/str`,{"f()":`named_only`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^eurymachus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^eurymachus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},`str`,`^Eurymachus`,`/str`,`str`,`^Suitor`,`/str`,{"f()":`named_only`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],[`du`,`ev`,`str`,`^amphinomus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,{"->":`person.33`},null]}],[`du`,`ev`,`str`,`^amphinomus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,{"VAR?":`part`},`str`,`^Amphinomus`,`/str`,`str`,`^Suitor`,`/str`,{"f()":`named_only`},`/ev`,`~ret`,`
-`,{"->":`person.32`},null]}],`pop`,`nop`,`
+`,{"->":`person.33`},null]}],`pop`,`nop`,`
 `,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],people:[{"temp=":`i`},`ev`,{"VAR?":`i`},`/ev`,[`du`,`ev`,0,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^penelope`,`/str`,`/ev`,`~ret`,{"->":`people.23`},null]}],[`du`,`ev`,1,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
 `,`ev`,`str`,`^telemachus`,`/str`,`/ev`,`~ret`,{"->":`people.23`},null]}],[`du`,`ev`,2,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
@@ -1405,6 +1412,19 @@
 `,`ev`,{"VAR?":`who`},`str`,`^name`,`/str`,{"f()":`person`},`str`,`^ / `,`/str`,`+`,{"VAR?":`role`},`+`,`/ev`,`~ret`,`
 `,{"->":`.^.^.^.18`},null]}],`nop`,`
 `,`ev`,{"VAR?":`who`},`str`,`^name`,`/str`,{"f()":`person`},`/ev`,`~ret`,`
+`,null],speaking:[{"temp=":`speaker`},`ev`,{"VAR?":`speaker`},`/ev`,[`du`,`ev`,`str`,`^Odysseus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^odysseus`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Shepherd`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^shepherd`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Athena`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^athena`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Eumaeus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^eumaeus`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Farmhand`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^farmhand`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Herdsman`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^herdsman`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Telemachus`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^telemachus`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Melanthius`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^melanthius`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Antinous`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^antinous`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Penelope`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^penelope`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],[`du`,`ev`,`str`,`^Eurycleia`,`/str`,`==`,`/ev`,{"->":`.^.b`,c:!0},{b:[`pop`,`
+`,`ev`,`str`,`^nurse`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.16`},null]}],`pop`,`nop`,`
+`,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,null],role_of:[{"temp=":`speaker`},`ev`,{"VAR?":`speaker`},{"f()":`speaking`},`str`,`^role`,`/str`,{"f()":`person`},`/ev`,`~ret`,`
 `,null],journal_person:[{"temp=":`who`},`ev`,{"VAR?":`who`},`str`,`^met`,`/str`,{"f()":`person`},`!`,`/ev`,[{"->":`.^.b`,c:!0},{b:[`
 `,`ev`,`str`,`^`,`/str`,`/ev`,`~ret`,{"->":`.^.^.^.10`},null]}],`nop`,`
 `,`ev`,{"VAR?":`who`},`str`,`^title`,`/str`,{"f()":`person`},`/ev`,{"temp=":`name`},`
