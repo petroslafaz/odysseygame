@@ -284,6 +284,10 @@ export type Someone = {
   about: string;
   /** What he makes of Odysseus now, or nothing. */
   knows: string;
+  /** Whether he has set eyes on them. Until then there is no face to show. */
+  seen: boolean;
+  /** Whether he knows them from inside the house. */
+  indoors: boolean;
 };
 /** Everyone he has met or heard of so far, from the entries in climb.ink. */
 export function peopleHeKnows(facts: Facts): Someone[] {
@@ -291,7 +295,15 @@ export function peopleHeKnows(facts: Facts): Someone[] {
     met: Someone[] = [];
   for (let i = 0, id; (id = ask("people", i)); i++) {
     const [name, about, knows] = ask("journal_person", id).split(" / ");
-    if (name) met.push({ id, name, about, knows });
+    if (name)
+      met.push({
+        id,
+        name,
+        about,
+        knows,
+        seen: ask("seen", id) === "true",
+        indoors: ask("indoors", id) === "true",
+      });
   }
   return met;
 }
