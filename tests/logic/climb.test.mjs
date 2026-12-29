@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import {
   FACTS,
   livedThrough,
+  looksOld,
   peopleHeKnows,
   perform,
   recall,
@@ -197,6 +198,37 @@ console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
   assert.equal(named("athena"), "Athena / Goddess, your friend");
   assert.equal(named("pourer", { told: true }), "Melantho / Pours the wine");
   assert.equal(named("pourer"), "A maid");
+  // So do the words beside his name when he speaks, whoever speaks.
+  const role = (who, facts) => recall({ ...FACTS, ...facts })("role_of", who);
+  const ink = readFileSync("narrative/climb.ink", "utf8").split(
+    "-> opening",
+  )[1];
+  const speakers = new Set(
+    [...ink.matchAll(/# speaker:([^#\n]+)/g)].map(([, who]) => who.trim()),
+  );
+  assert.ok(speakers.size > 8);
+  for (const who of speakers)
+    assert.ok(
+      who === "The farm" || recall({ ...FACTS })("speaking", who),
+      `${who} speaks and has no entry in speaking()`,
+    );
+  assert.equal(role("Eumaeus"), "Your swineherd");
+  assert.equal(role("Eurycleia"), "Your childhood nurse");
+  assert.equal(role("Farmhand"), "");
+  for (const facts of [
+    {},
+    { disguised: true },
+    { disguised: true, shown: true },
+    { aged: true },
+    { aged: true, son: "chosen" },
+    { disguised: true, shown: true, aged: true, son: "known" },
+  ])
+    assert.equal(
+      role("Odysseus", facts),
+      looksOld({ ...FACTS, ...facts })
+        ? "A beggar on the road"
+        : "You · King of Ithaca",
+    );
 }
 
 // Eumaeus asks once. Keeping the secret and coming back is not the same talk.

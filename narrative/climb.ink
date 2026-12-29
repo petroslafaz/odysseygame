@@ -2083,7 +2083,7 @@ The road bends away to the right. A goat path goes straight up.
 // One entry for each person. The name over someone's head, the journal's Who's who
 // and the story map all read it, so what is said of anyone is said once, here.
 //   name   over his head. A stranger is "A shepherd" until he has a name.
-//   role   the few words under it, shown the first time
+//   role   the few words under it, shown the first time, and beside his name when he speaks
 //   title  in the journal, if that is not the name
 //   met    whether he is in the journal yet
 //   about  who that is
@@ -2092,6 +2092,18 @@ The road bends away to the right. A goat path goes straight up.
 // side anyone is on, and never what the game knows and he doesn't.
 // To add someone: an entry, a line in person(), and one in people() if the
 // journal should have him.
+
+=== function who_odysseus(part)
+{ part:
+- "name": ~ return "Odysseus"
+- "role":
+    // His son sees him without the beggar's face.
+    { (aged and son != "chosen") or (not aged and disguised and not shown):
+        ~ return "A beggar on the road"
+    }
+    ~ return "You · King of Ithaca"
+}
+~ return ""
 
 === function who_penelope(part)
 { part:
@@ -2378,6 +2390,7 @@ The road bends away to the right. A goat path goes straight up.
 
 === function person(who, part)
 { who:
+- "odysseus": ~ return who_odysseus(part)
 - "penelope": ~ return who_penelope(part)
 - "telemachus": ~ return who_telemachus(part)
 - "athena": ~ return who_athena(part)
@@ -2441,6 +2454,27 @@ The road bends away to the right. A goat path goes straight up.
     ~ return person(who, "name") + " / " + role
 }
 ~ return person(who, "name")
+
+// Whose entry goes with the name on a line of talk. The farm has none.
+=== function speaking(speaker)
+{ speaker:
+- "Odysseus": ~ return "odysseus"
+- "Shepherd": ~ return "shepherd"
+- "Athena": ~ return "athena"
+- "Eumaeus": ~ return "eumaeus"
+- "Farmhand": ~ return "farmhand"
+- "Herdsman": ~ return "herdsman"
+- "Telemachus": ~ return "telemachus"
+- "Melanthius": ~ return "melanthius"
+- "Antinous": ~ return "antinous"
+- "Penelope": ~ return "penelope"
+- "Eurycleia": ~ return "nurse"
+}
+~ return ""
+
+// The few words beside a speaker's name in the box.
+=== function role_of(speaker)
+~ return person(speaking(speaker), "role")
 
 // Someone in the journal: "Name / who that is / what he makes of Odysseus now".
 === function journal_person(who)
