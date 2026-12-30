@@ -246,7 +246,15 @@ const left = (m: Moment): Moment => ({
   facts: { ...m.facts, gifts_hidden: false },
   lived: m.lived.filter((name) => name !== "gifts"),
 });
+// On the ledge over the farm on trial (issue #171). He hasn't been down there.
+const newfarm: Moment = {
+  facts: { ...hill.facts, trial: true, way: "goat", met_boy: true, saw_ship: true },
+  lived: [...hill.lived, "goat_boy", "headland"],
+  x: 9.2,
+  z: -51.6,
+};
 const moments: Record<string, Moment> = {
+  newfarm,
   beach,
   hill,
   fork,
@@ -276,6 +284,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "hill", label: "The shore, after the gifts" },
   { key: "fork", label: "The fork: farm or town" },
   { key: "farm", label: "The farm gate" },
+  { key: "newfarm", label: "The new farm, on trial" },
   { key: "ship", label: "Telemachus’s ship" },
   { key: "reunion", label: "The reunion" },
   { key: "road", label: "The road to town" },

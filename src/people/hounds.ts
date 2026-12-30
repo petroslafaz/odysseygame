@@ -56,7 +56,7 @@ export function dog(i: number) {
   const shadow = shade(0, 0, 0, 0.54, 0.73, 0.51);
   const spot = root.position;
   root.scale.setScalar(0.68 + i * 0.035);
-  const [homeX, homeZ] = kennels[i];
+  let [homeX, homeZ] = kennels[i];
   function reset() {
     spot.set(homeX, top, homeZ);
   }
@@ -131,6 +131,11 @@ export function dog(i: number) {
   return {
     reset,
     update,
+    /** Another place to lie, in the yard it was made for. */
+    lives(x: number, z: number) {
+      [homeX, homeZ] = [x, z];
+      reset();
+    },
     /** For a hound that is not one of the four: Argos lies down in his own way. */
     parts: { root, trunk, head, tail, ears, legs, shadow },
   };

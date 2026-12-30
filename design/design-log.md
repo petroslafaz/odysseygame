@@ -16,6 +16,10 @@ Separate producer observations, scripted checks, AI reviews, blind AI visits and
 
 ## 30 December 2026
 
+### The farm around one rule, on trial (#171, rule change)
+
+Petros said the place charms and the mechanics don’t engage yet, and asked for the rule to be worked out rather than waiting for testers. The rule on trial: every friend who knows him makes him stronger, and makes the secret harder to keep. Its first part runs from `?from=newfarm`, from the ledge to the night. The dogs and the stool are decided by stopping and sitting, the farmhand’s hands show what he thinks, and once Eumaeus knows his king his joy gives him away. The farm that is live is unchanged. The beats, their labels and how it will be judged are in [032](experiments/032-the-farm-around-one-rule.md). Open: whether covering for Eumaeus is play or a chore, and whether anyone wants to go back.
+
 ### The island behind the clock, from the Home Screen (#167, polish)
 
 On an iPhone a solid navy band sat behind the clock. Opened from a Home Screen icon, the game now fills the whole screen, using Apple’s own tag for it in `index.html`. The place name, buttons, names and speech bubbles stay below the clock. In a browser there is no such setting. A first version worked around that by keeping a taller page scrolled up behind the clock, and it was dropped: Petros, Dec 30, “it doesn’t work in rh browser anyway , so only from home screen icon”. Open until Petros has looked: how it sits on a real iPhone.

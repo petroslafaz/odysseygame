@@ -1360,6 +1360,46 @@ async function nameInTheYard() {
   assert.deepEqual([f.claim, f.suspicion], ["known", 0]);
   assert.deepEqual(v.errors, []);
 }
+/** The farm on trial (issue #171): the dogs, the stool, the scar, and Eumaeus
+ * giving him away until the farmhand sets off, is caught, and the night comes. */
+async function theNewFarm() {
+  const v = await visit("newfarm"),
+    is = () => v.p.evaluate(() => climb.trial());
+  await v.until("the ledge", "climb.facts().watched", 5);
+  await v.shown("newfarm-1-ledge");
+  await v.pass(14);
+  await v.p.evaluate(() => climb.go(13, -50));
+  await v.until("Eumaeus’s bread", "climb.facts().welcomed", 30);
+  assert.ok(!(await v.facts()).called, "he stood still, so he sat down");
+  await v.pass(4);
+  await v.seek("Sit on the stool", 12);
+  assert.equal((await is()).seat, "stool");
+  assert.equal((await v.facts()).noticed, 1);
+  // He gets up as soon as he is sent somewhere else.
+  await v.p.evaluate(() => climb.go(19, -47.5));
+  assert.equal((await is()).seat, undefined);
+  await v.pass(3);
+  await v.seek("Speak to Eumaeus", 6);
+  await v.say("Show him my scar");
+  assert.equal((await v.facts()).claim, "known");
+  await v.until("the wine", "climb.trial().slip === 'cup' && climb.trial().said && !climb.beat()", 40);
+  await v.shown("newfarm-2-wine");
+  await v.seek("Drink the wine");
+  await v.until("the farmhand’s question", "climb.beat()?.answers.length", 40);
+  await v.say("Say nothing");
+  await v.until("him to set off", "climb.facts().word === 'overheard'", 10);
+  await v.pass(9);
+  await v.seek("Stop the farmhand", 14);
+  await v.say("“He sees his king in every beggar. Leave him that”");
+  assert.equal((await v.facts()).word, "stopped");
+  await v.until("evening", "climb.facts().late", 40);
+  await v.seek("Sit on the goatskin", 14);
+  await v.seek("Stay the night", 16);
+  assert.ok(await v.p.locator("#end").isVisible());
+  assert.match(await v.p.textContent("#ending"), /Poor old Eumaeus/);
+  assert.ok(!(await v.p.locator("#setout").isVisible()));
+  assert.deepEqual(v.errors, []);
+}
 /** A king asks for a quiet word, and the lad who heard nothing says nothing. */
 async function wordUnderTheTree() {
   const v = await visit({ facts: fed, x: 19, z: -44 });
@@ -3104,6 +3144,7 @@ const SECONDS = {
   linksOnward: 28,
   frameDrops: 11,
   wordUnderTheTree: 21,
+  theNewFarm: 24,
   fatherAndSon: 20,
   theIntroByLink: 20,
   theIntroAloud: 20,
@@ -3149,6 +3190,7 @@ try {
     byGoatPath,
     nameInTheYard,
     wordUnderTheTree,
+    theNewFarm,
     fatherAndSon,
     strangerToHisSon,
     roadToTown,

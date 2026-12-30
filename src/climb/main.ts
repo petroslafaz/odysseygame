@@ -31,6 +31,7 @@ import { steadyClock } from "../ui/steady";
 import { frameCounter } from "../ui/framerate";
 import { book, reading } from "./book";
 import { courtStory } from "./scenes/court";
+import { newFarm } from "./scenes/newfarm";
 import { follower } from "./camera";
 import { keepJourney, openJourney } from "./save";
 import {
@@ -73,7 +74,7 @@ import { boar } from "./herd";
 import { ambience, levels, pour, SURF, type Heard } from "./ambience";
 import { neighbours } from "./neighbours";
 import { flock } from "./wayside";
-import { saveSlot } from "./from";
+import { playFrom, saveSlot } from "./from";
 import { introduce, introduced, told } from "./intro";
 import { nameplates } from "./names";
 import { diamonds, wordsOver, type Speaker } from "./marks";
@@ -451,7 +452,8 @@ const herdsmanGoal: Goal = {
 let seated = false,
   asleepAt = 0,
   morning = !!facts.son;
-const awhile = () => facts.welcomed && !facts.slept && !seated;
+const awhile = () =>
+  facts.welcomed && !facts.slept && !seated && !facts.trial;
 const eumaeusGoal: Goal = {
     at: swineherd.root.position,
     reach: 1.9,
@@ -499,7 +501,9 @@ function sleeps() {
 }
 /** 0 by day, 1 in the middle of the night. */
 const hour = () =>
-  facts.dusk
+  trial
+    ? trial.hour()
+    : facts.dusk
     ? 0.8
     : evening
     ? 0.45
@@ -667,6 +671,25 @@ const hearthside = fireside(),
     end: (after) => (endAt = t + after),
     ending: () => !!endAt,
   });
+// ───────── The farm on trial: what happens there is in scenes/newfarm.ts
+const trial = facts.trial
+  ? newFarm({
+      facts,
+      him: pos,
+      eumaeus: swineherd,
+      farmhand: work.farmhandHimself,
+      time: () => t,
+      begin,
+      playing: () => playingName,
+      talking,
+      stop,
+      bark: sound.bark,
+      end: (after) => (endAt = t + after),
+      ending: () => !!endAt,
+    })
+  : undefined;
+// He would lie in front of the stool, which has to be seen.
+if (trial) set.dogs[1].lives(9.4, -3.6);
 // Everyone is made by now: the people he and the others go round. The boar is
 // as good as a man.
 // The cook is on the chart already, and fills her doorway.
@@ -677,8 +700,9 @@ gather([
 joins(goddess.root.position, 0.45, () => goddess.root.visible);
 joins(fatted.mesh.position, 0.45, () => fatted.mesh.visible);
 /** Where he sits in the house, if he is sitting. */
-const seatInside = () => palace.seat() ?? night.seat();
-goals.push(...palace.goals, ...night.goals);
+const seatInside = () =>
+  palace.seat() ?? night.seat() ?? (facts.set_out ? undefined : trial?.seat());
+goals.push(...palace.goals, ...night.goals, ...(trial?.goals ?? []));
 /** The men have gone home, and he waits where the fire is. */
 function nightFalls() {
   stop();
@@ -692,7 +716,7 @@ function nightFalls() {
   turned = day(9, pos.y, hour(), morning) || turned;
 }
 // He closed the page somewhere in between.
-if (facts.slept && !facts.son) {
+if (facts.slept && !facts.son && !trial) {
   asleepAt = 0.01;
   seated = true;
 }
@@ -749,6 +773,10 @@ const asking: Record<Asks, () => void> = {
     begin("melanthius", outskirts.herder, () => outskirts.leads()),
   ...palace.asking,
   ...night.asking,
+  yard_news: () => trial?.asking.yard_news(),
+  yard_hope: () => trial?.asking.yard_hope(),
+  yard_name: () => trial?.asking.yard_name(),
+  yard_catch: () => trial?.asking.yard_catch(),
 };
 /** What was about to follow when the page was closed: the last card, Eumaeus at
  * the gate, the night, his son leaving, his first
@@ -761,7 +789,7 @@ function goesOn() {
   // What he had just decided holds, whether or not he would go back to them.
   const scene = ASKS.find((name) => name === journey.cutOff());
   if (scene) return asking[scene]();
-  if (facts.met_dogs && !facts.welcomed)
+  if (facts.met_dogs && !facts.welcomed && !trial)
     begin("gate", swineherd.root.position);
   if (facts.staying) sleeps();
   if (facts.son === "alone" && lived.includes("visit")) sonLeaves();
@@ -874,6 +902,7 @@ function tap(x: number, y: number) {
   else if (touched) goToHear(touched);
   else {
     heading = undefined;
+    getsUp();
     const to = camera.under(x, y);
     // Tapping the water brings him to the side he can see himself from.
     path = way(
@@ -899,6 +928,7 @@ function approach(goal: Bound) {
     goal.begin();
     return;
   }
+  getsUp();
   heading = goal;
   path = way(goal.at);
 }
@@ -950,16 +980,17 @@ let turn = 0,
 /** What has come of it all, on the last card. */
 function theEnd() {
   const town = facts.at_palace,
-    [title, words] = recall(facts)(town ? "town_card" : "ending_card").split(
-      " / ",
-    );
+    [title, words] = recall(facts)(
+      town ? "town_card" : trial ? "trial_card" : "ending_card",
+    ).split(" / ");
   el("ending").textContent = title;
   el("comes").textContent = words;
   const [head, next] = recall(facts)("what_next").split(" / "),
     strong = document.createElement("b");
   strong.textContent = head;
   el("continued").replaceChildren(strong, " " + next);
-  el("setout").hidden = town;
+  el("setout").hidden = town || !!trial;
+  el("stay").hidden = !!trial && !town;
   el("onward").hidden = !town;
   (el("onward") as HTMLAnchorElement).href = "old/?after=" + facts.ended;
   el("end").hidden = !finished;
@@ -1018,6 +1049,11 @@ function stride(x: number, z: number, size: number, charted = false) {
 }
 let lost = false;
 const outOfBay = (p: Spot) => ground(p.x, p.z) > 0.5 || p.z < -5.2;
+/** At the farm on trial he gets up as soon as he wants to be somewhere else. */
+function getsUp() {
+  if (trial?.seat() && !talking() && !facts.slept && playingName !== "yard_night")
+    trial.rise();
+}
 function walk(dt: number) {
   // A thumb still on the glass must not fight the walk to his place by the hound.
   if (playingName === "argos") {
@@ -1025,6 +1061,7 @@ function walk(dt: number) {
     heading = undefined;
     return 0;
   }
+  if (keys.size || steering()) getsUp();
   if (talking() || seated || seatInside() || hugging || leg >= 0) return 0;
   let x = 0,
     z = 0;
@@ -1162,7 +1199,7 @@ const ASIDE = 9;
 // How far he was from the foot of the steps, and how long he is given to turn back.
 let wasGone = 0,
   thinksUntil = 0;
-function notice() {
+function notice(dt: number) {
   gifts();
   if (!inYard(pos.x, pos.z)) Object.assign(outside, { x: pos.x, z: pos.z });
   // At the foot of the steps he can still turn round, so what he would be leaving
@@ -1201,7 +1238,7 @@ function notice() {
   }
   if (far(pos, above) < 3) facts.way = "goat";
   if (far(pos, bend) < 3) facts.way = "road";
-  if (!facts.met_dogs && !dogsAt && scented()) {
+  if (!trial && !facts.met_dogs && !dogsAt && scented()) {
     stop();
     dogsAt = t + 0.95;
     sound.bark();
@@ -1236,6 +1273,7 @@ function notice() {
   }
   if (vanishes && t > vanishes) visiting = false;
   goesAlone();
+  if (trial && !facts.set_out) trial.happens(dt);
   palace.crosses();
   // Words in the air don't hold him up in the town. The next person speaks over them.
   const wordsDone = !playing || (!talking() && t - saidAt > 1.2);
@@ -1298,7 +1336,7 @@ function notice() {
   else if (!facts.saw_ship && looking(headland, 2.2)) begin("headland");
   else if (!facts.saw_town && !facts.welcomed && far(pos, townward) < ASIDE)
     begin("town_road");
-  else if (!facts.watched && !facts.met_dogs && looking(ledge, 1.8))
+  else if (!trial && !facts.watched && !facts.met_dogs && looking(ledge, 1.8))
     begin("ledge");
 }
 
@@ -1422,13 +1460,15 @@ function others(dt: number) {
     asleep: !!asleepAt,
     sent: prince.eumaeus(coming),
   });
-  work.farmhand(moment(farmhandGoal));
+  if (trial) trial.update(t, dt, speaker);
+  else work.farmhand(moment(farmhandGoal));
   // He is back with his pigs by nightfall, as in Homer.
   if (facts.dusk) swineherd.root.visible = false;
   else if (facts.set_out && !facts.early) escort(dt, speaker === "Eumaeus");
-  else if (facts.welcomed && playingName !== "gate")
+  // On trial, he has already moved with the farmhand.
+  else if (!trial && facts.welcomed && playingName !== "gate")
     prince.left = work.eumaeus(moment(eumaeusGoal)) || prince.left;
-  else comesOut(dt, speaker === "Eumaeus");
+  else if (!trial) comesOut(dt, speaker === "Eumaeus");
   outskirts.update(t, dt, pos, speaker, facts.bore, talking());
   set.upper.update(
     t,
@@ -1451,7 +1491,9 @@ function others(dt: number) {
   hearthside.update(t, dt, pos, night.evening(speaker));
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = new T.Vector3(pos.x - yard.x, top, pos.z - yard.z);
-  const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
+  const rush = trial
+    ? trial.rush()
+    : !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
   const theirs = (p: Spot) => new T.Vector3(p.x - yard.x, top, p.z - yard.z),
     // They know the boy, and they know a god when they see one.
     mood =
@@ -1475,7 +1517,8 @@ function others(dt: number) {
 // The day's boar goes down to the suitors, whether or not anyone is looking.
 const wayDown = droving.getLength(),
   spot = new T.Vector3();
-let driven = opened.driven,
+// On trial the boar has gone by, so that the farmhand is the only man in a hat.
+let driven = trial ? wayDown : opened.driven,
   stared = 0;
 function drive(dt: number) {
   const man = herdsman.root,
@@ -1532,8 +1575,12 @@ function odysseus(dt: number, gone: number) {
   own.root.rotation.y +=
     Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 14));
   const speaks = beat?.kind === "speech" && beat.who === "Odysseus",
-    lying = asleepAt ? true : playingName === "night" && beat?.kind === "sight",
-    crouch = (playingName === "gate" && !facts.called) || (seated && !lying) || !!seatInside();
+    lying = asleepAt
+      ? true
+      : playingName === "night"
+        ? beat?.kind === "sight"
+        : !!trial && facts.slept,
+    crouch = !!trial?.down() || (playingName === "gate" && !facts.called) || (seated && !lying) || !!seatInside();
   cover.visible = lying;
   if (lying) {
     const a = own.root.rotation.y;
@@ -1555,7 +1602,7 @@ function odysseus(dt: number, gone: number) {
     body.root.rotation.y = own.root.rotation.y;
     body.pose(t, gone, dt, speaks, false, crouch, hugging);
     lay(body, lying);
-    if (seatInside()) body.root.position.y += 0.34;
+    if (seatInside()) body.root.position.y += trial?.seat()?.up ?? 0.34;
     body.root.rotation.order = "YXZ";
     body.root.rotation.z = 0.22 * lurch;
     body.root.rotation.x += 0.1 * lurch;
@@ -1597,7 +1644,7 @@ function resize() {
 addEventListener("resize", resize);
 /** What is to be seen in what he is living through now. */
 function shots() {
-  const list = [...palace.shots(), ...night.shots()];
+  const list = [...palace.shots(), ...night.shots(), ...(trial?.shots() ?? [])];
   // Two men asleep, one of them outside.
   if (asleepAt || playingName === "night")
     list.push({
@@ -1891,6 +1938,7 @@ function labels() {
         "Woman at the well": locals.woman,
         "Goat boy": locals.boy,
         Farmhand: work.lad,
+        Odysseus: pos,
         Melanthius: outskirts.herder,
         Telemachus: leg < 0 || ashoreAt ? prince.at : prince.sea.bow,
       }[beat.who] ?? swineherd.root.position;
@@ -1901,8 +1949,16 @@ function labels() {
     // Never over Odysseus himself. Then it goes below the speaker instead.
     const his = screen(pos, 2.4).y,
       feet = screen(pos).y;
-    if (top > his && top - bubble.tall < feet)
-      top = Math.max(feet, screen(who).y) + bubble.tall + 14;
+    if (top > his && top - bubble.tall < feet) {
+      // On trial the farmhand has to be seen while others speak, so the words go
+      // to the foot of the page, unless they are clear of Odysseus where they are.
+      if (!trial || facts.set_out)
+        top = Math.max(feet, screen(who).y) + bubble.tall + 14;
+      else if (Math.abs(left - screen(pos).x) < half + 14) {
+        left = innerWidth / 2;
+        top = innerHeight - 60;
+      }
+    }
     // At the stable doors the words sit low, like a thought, and leave the hound clear.
     if (playingName === "argos") {
       left = innerWidth / 2;
@@ -1994,7 +2050,7 @@ const pages = book(() => ({ facts, lived, marks: journey.marks() }), {
     save();
   },
 });
-el("again").onclick = pages.restart;
+el("again").onclick = trial ? () => playFrom("newfarm") : pages.restart;
 el("stay").onclick = () => (el("end").hidden = true);
 /** Morning. He leaves the farm for town, and the road past it is open. */
 el("setout").onclick = () => {
@@ -2090,14 +2146,14 @@ function live(passed: number) {
     if (beat?.kind === "sight" && !beat.warns && gone && t - saidAt > 1.4) fadesAt = t;
     if (t >= fadesAt && !atSea()) forward();
   }
-  notice();
+  notice(dt);
   others(dt);
   drive(dt);
   odysseus(dt, gone);
   followHim(pos);
   set.gifts.update(t, dt, facts.gifts_hidden);
   set.nymphs.update(t, dt, inCave());
-  set.update(t, dt, pos, facts.watched || facts.welcomed);
+  set.update(t, dt, pos, !!trial || facts.watched || facts.welcomed);
   sound.pigsNearby(
     Math.min(
       far(pos, herdAt) - 3,
@@ -2267,7 +2323,10 @@ if (checking)
       facts: () => ({ ...facts }),
       at: () => ({ x: pos.x, y: pos.y, z: pos.z }),
       beat: () => beat && { ...beat },
-      go: (x: number, z: number) => (path = way({ x, z })).length,
+      go(x: number, z: number) {
+        getsUp();
+        return (path = way({ x, z })).length;
+      },
       herdsman: () => ({
         x: herdsman.root.position.x,
         z: herdsman.root.position.z,
@@ -2371,6 +2430,7 @@ if (checking)
         son: { x: prince.at.x, z: prince.at.z },
         athena: visiting,
       }),
+      trial: () => trial?.state(),
       /** Begins a scene that asks him something, wherever he is. */
       ask: (scene: Asks) => asking[scene](),
       seek: (label: string) => {

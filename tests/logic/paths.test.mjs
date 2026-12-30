@@ -3,7 +3,7 @@
 // This walks them all (scripts/paths.mjs) and reads each line against the facts.
 import assert from "node:assert/strict";
 import { journeys } from "../../scripts/paths.mjs";
-import { ASKS } from "../../src/climb/journey.ts";
+import { ASKS, FACTS, perform, recall } from "../../src/climb/journey.ts";
 
 const kicked = (l) => ["endured", "answered"].includes(l.facts.bore);
 // Words that are only true of some journeys, and when they are true.
@@ -114,6 +114,77 @@ const asks = new Set(
     lines.filter((l) => l.offered).map((l) => l.scene),
   ),
 );
+// The farm on trial (issue #171) is on none of those journeys. Every way through
+// it, scene by scene, as src/climb/scenes/newfarm.ts puts them in order.
+{
+  const cards = new Set();
+  let visits = 0;
+  const ways = (scene, before, then) => {
+    const from = (picks) => {
+      const facts = { ...before },
+        told = perform(scene, facts),
+        left = [...picks];
+      for (let beat; (beat = told.next()); ) {
+        if (!beat.answers.length) continue;
+        asks.add(scene);
+        if (!left.length) {
+          beat.answers.forEach((_, i) => from([...picks, i]));
+          return;
+        }
+        told.answer(left.shift());
+      }
+      then(facts);
+    };
+    from([]);
+  };
+  const night = (facts) =>
+    ways("yard_night", facts, (f) => {
+      visits++;
+      const card = recall(f)("trial_card");
+      assert.match(card, /^[^/]+ \/ \S.+\.$/);
+      if (f.claim !== "known") assert.doesNotMatch(card, /treated like a king|can’t act/);
+      cards.add(card.split(" / ")[0]);
+    });
+  const goes = (f) => {
+    assert.equal(f.lad_at, "yard");
+    ways("yard_leaves", f, (g) => {
+      night(g);
+      ways("yard_catch", g, night);
+    });
+  };
+  const slips = (f) => {
+    if (f.noticed >= 3) return goes({ ...f, lad_at: "yard" });
+    const list = ["stool", "cup", "name"].slice(f.sat_on === "stool" ? 1 : 0),
+      slip = list[f.slips];
+    if (!slip) return night(f);
+    const now = { ...f, slip };
+    if (slip === "name") return ways("yard_name", now, slips);
+    for (const does of ["yard_covers", "yard_gives", "yard_away"])
+      ways(does, now, (g) => {
+        assert.equal(g.slips, f.slips + 1, does);
+        assert.equal(g.noticed, f.noticed + (does === "yard_gives"), does);
+        slips(g);
+      });
+  };
+  for (const dogs of ["yard_down", "yard_through"])
+    for (const sat_on of ["ground", "stool"])
+      for (const talks of [true, false])
+        ways(dogs, { ...FACTS, trial: true, disguised: true }, (a) =>
+          ways("yard_sits", { ...a, sat_on }, (b) => {
+            const eumaeus = (c) =>
+              c.noticed >= 3
+                ? goes(c)
+                : ways("yard_hope", c, (d) =>
+                    d.claim === "known" ? slips(d) : night(d),
+                  );
+            if (talks) ways("yard_news", b, eumaeus);
+            else eumaeus(b);
+          }),
+        );
+  // However it goes, there is a reason to go back and do something else.
+  assert.ok(cards.size >= 6, [...cards].join());
+  console.log(`the farm on trial: ${visits} visits, ${cards.size} ways it can end`);
+}
 assert.deepEqual([...asks].sort(), [...ASKS].sort(), "ASKS in journey.ts");
 // All three faces reach the hall, by every way of leaving the farm.
 for (const words of [

@@ -118,6 +118,20 @@ VAR lit = ""              // dark or light: whether he turned from the fire befo
 VAR nurse = ""            // held, hushed or spoke: what he did when she knew him
 VAR met_nurse = false     // she has gone for more water
 
+// The farm on trial (issue #171, experiment 032). Only its own start link sets
+// "trial", so nobody else meets any of it.
+VAR trial = false
+VAR noticed = 0           // what the farmhand makes of him: 0 nothing, 3 a story worth taking to town
+VAR sat_on = ""           // ground, stool or given: where he sat first. Given: Eumaeus led him to the stool
+VAR story = ""            // cretan, alive or silent: what the farmhand has to tell in town
+VAR lad_at = "yard"       // yard, town, back or leaving: where the farmhand is
+VAR wants_news = false    // the farmhand has asked for a story
+VAR asked = false         // Eumaeus has asked him about his master
+VAR hoped = false         // he told Eumaeus that his king is coming home
+VAR slip = ""             // stool, cup or name: how Eumaeus is giving him away now
+VAR slips = 0             // how many times he has
+VAR late = false          // Eumaeus has asked him to stay the night
+
 -> opening
 
 === play ===
@@ -186,6 +200,26 @@ VAR met_nurse = false     // she has gone for more water
 - "store": -> store_seen ->
 - "passage": -> passage_seen ->
 - "pourer": -> pourer_seen ->
+- "yard_ledge": -> yard_ledge ->
+- "yard_dogs": -> yard_dogs ->
+- "yard_down": -> yard_down ->
+- "yard_through": -> yard_through ->
+- "yard_welcome": -> yard_welcome ->
+- "yard_sits": -> yard_sits ->
+- "yard_call": -> yard_call ->
+- "yard_news": -> yard_news ->
+- "yard_back": -> yard_back ->
+- "yard_hope": -> yard_hope ->
+- "yard_slip": -> yard_slip ->
+- "yard_covers": -> yard_covers ->
+- "yard_gives": -> yard_gives ->
+- "yard_away": -> yard_away ->
+- "yard_joins": -> yard_joins ->
+- "yard_name": -> yard_name ->
+- "yard_leaves": -> yard_leaves ->
+- "yard_catch": -> yard_catch ->
+- "yard_late": -> yard_late ->
+- "yard_night": -> yard_night ->
 }
 -> DONE
 
@@ -589,6 +623,324 @@ He’s gone out to sleep beside the pigs, in the wind. No one told him to. # sig
 ~ staying = false
 ~ slept = true
 ->->
+
+// ───────────── Book 14 · the farm on trial (issue #171, experiment 032)
+// One rule: every friend who knows him makes him stronger, and makes the secret
+// harder to keep. The farmhand's hands show how it is going: he weaves while he
+// has no interest, stops when he listens, and puts the basket down when he is
+// curious. No line says so. For a man with the beggar's face only.
+//
+// Homer (Od. 14): he sits down for the dogs and lets his staff fall, the skin of
+// a wild goat to sit on, the wine in Eumaeus's own cup, that Eumaeus asks for
+// news and believes none of it. Homer elsewhere: the scar (Od. 19 and 21), that
+// Eumaeus was stolen from home as a child (Od. 15), and that Athena doesn't trust
+// him to keep the secret (Od. 16). Invented: the farmhand, the stool, telling
+// Eumaeus this early, and all that his joy gives away.
+
+=== yard_ledge ===
+~ watched = true
+Eat, my beauties. Better you grow fat than those men in his hall. # aside:Eumaeus
+Are you weaving, boy, or listening? # aside:Eumaeus
+Weaving! # aside:Farmhand
+There. Your place, master, same as every day. # aside:Eumaeus
+->->
+
+=== yard_dogs ===
+Four of them. Dogs go for a man on his feet. # sight
+->->
+
+=== yard_down ===
+~ met_dogs = true
+Down! Get back! You knew what to do, old man. # aside:Eumaeus
+->->
+
+=== yard_through ===
+~ met_dogs = true
+~ called = true
+~ noticed += 1
+Back! Away with you! They could have torn you to pieces, old man! # aside:Eumaeus
+Ha! He walked right into them! Did you see? # aside:Farmhand
+->->
+
+=== yard_welcome ===
+~ welcomed = true
+Come and eat. There’s bread, and a goatskin by the fire. # aside:Eumaeus
+->->
+
+=== yard_sits ===
+{ sat_on:
+- "stool":
+    ~ noticed += 1
+    Nobody sits there. # aside:Eumaeus
+    No. Stay. Eat your bread. You sat down as if you’d done it before. # aside:Eumaeus
+- else:
+    That skin is off my own bed. My master would have given you a better one. # aside:Eumaeus
+    That’s his stool. Twenty years, and I still put it out. # aside:Eumaeus
+}
+->->
+
+=== yard_call ===
+~ wants_news = true
+Any news, grandfather? I’m off to town soon, and I never go with nothing to tell. # aside:Farmhand
+->->
+
+=== yard_news ===
+~ met_farmhand = true
+So who are you? They’ll ask me in town. # speaker:Farmhand
++ [“A Cretan, on my way home”]
+    ~ story = "cretan"
+    ~ noticed = MAX(0, noticed - 1)
+    A Cretan! They’ll like that. Every Cretan has a good lie to tell. # speaker:Farmhand
++ [“I’ve heard your king is alive”]
+    ~ story = "alive"
+    ~ noticed += 1
+    Alive? Odysseus? Wait till they hear that! # speaker:Farmhand
++ [Say nothing]
+    ~ story = "silent"
+    ~ noticed += 1
+    Keep it, then. I’ll think of something myself. # speaker:Farmhand
+-
+{ noticed < 3 and lad_at == "yard":
+    ~ lad_at = "town"
+}
+->->
+
+=== yard_back ===
+~ lad_at = "back"
+{ story:
+- "cretan":
+    They liked your Cretan, grandfather. The baker’s keeping a loaf for you. # aside:Farmhand
+- "alive":
+    I told the whole square he’s alive! The baker cried. And one of the suitors’ men asked me who said so. # aside:Farmhand
+- else:
+    I told them you jumped off a pirate ship. They’re locking their doors! # aside:Farmhand
+}
+->->
+
+=== yard_hope ===
+{
+- asked:
+    I’m still listening, old man. # speaker:Eumaeus
+- sat_on == "stool":
+    You sat on that stool as if you knew it. Who are you, old man? # speaker:Eumaeus
+- else:
+    You’ve been on the roads, old man. Have you heard anything of my master? Is there any hope? # speaker:Eumaeus
+}
+~ asked = true
++ [Show him my scar]
+    -> yard_scar ->
++ {not hoped} [Tell him his king is coming home]
+    ~ hoped = true
+    He’s coming, friend. Before this moon is out. # speaker:Odysseus
+    They all tell me that, and I give them all a cloak. He’s dead, old man. Eat. # speaker:Eumaeus
+    He’s gone to see to the pigs, so that I won’t see his face. # sight
++ [Say nothing]
+    { hoped:
+        Rest, then. # speaker:Eumaeus
+    - else:
+        No. I didn’t think so. # speaker:Eumaeus
+    }
+-
+->->
+
+=== yard_scar ===
+~ claim = "known"
+Look at my leg. A boar gave me that when I was a boy. # speaker:Odysseus
+{ sat_on:
+- "stool":
+    I knew it! I knew it when you sat down! # speaker:Eumaeus
+- "ground":
+    My king! And I sat you on the ground! # speaker:Eumaeus
+- else:
+    My king! And my dogs nearly had you! # speaker:Eumaeus
+}
+{ earshot:
+    ~ noticed += 1
+    What? What did he say? # aside:Farmhand
+}
+I won’t tell a soul. # speaker:Eumaeus
+He can’t stop smiling. He never could keep a secret. # sight
+->->
+
+// He means every word of his promise. This is what his joy does with it.
+=== yard_slip ===
+{ slip:
+- "stool":
+    Sit, my… old man. Not there. Here, take the stool. # aside:Eumaeus
+- "cup":
+    Here. It’s the good wine. I’ve been keeping it for… for guests. # aside:Eumaeus
+- "name":
+    My king! Come and see the piglets! # aside:Eumaeus
+}
+->->
+
+// Odysseus plays the beggar.
+=== yard_covers ===
+{ slip:
+- "stool":
+    I’m fine on the ground. A stool like that isn’t for beggars. # aside:Odysseus
+    See? Even he knows. You never let me sit there. # aside:Farmhand
+- "cup":
+    For me? From the master’s cup? Is it a feast day? # aside:Farmhand
+    Yes! Yes, it’s a feast day! # aside:Eumaeus
+}
+-> slip_over ->
+->->
+
+// Odysseus takes what is offered.
+=== yard_gives ===
+{ slip:
+- "stool":
+    It still fits you. # aside:Eumaeus
+    You said nobody sits there! # aside:Farmhand
+- "cup":
+    From your own vines. Twenty years I’ve kept it. # aside:Eumaeus
+    He gives me water. # aside:Farmhand
+}
+~ noticed += 1
+-> slip_over ->
+->->
+
+// He gets up and goes, and there is nobody left to make a fuss of.
+=== yard_away ===
+Yes. Go and stretch your legs, old man. I’ll… feed the pigs. # aside:Eumaeus
+-> slip_over ->
+->->
+
+// He goes over to the farmhand, who looks at him instead.
+=== yard_joins ===
+{ slip:
+- "stool":
+    What are you making there? # speaker:Odysseus
+    A basket, grandfather. Haven’t you ever seen a basket? # speaker:Farmhand
+- "cup":
+    Your master’s generous today. # speaker:Odysseus
+    He’s gone soft. It’s old age. You’d know about that. # speaker:Farmhand
+}
+-> slip_over ->
+->->
+
+=== slip_over ===
+~ slip = ""
+~ slips += 1
+->->
+
+=== yard_name ===
+He called you “my king”. I heard him. # speaker:Farmhand
++ [“My kin, he said. We’re both far from home”]
+    { story == "alive":
+        ~ noticed += 1
+        You tell me the king’s alive, and then he calls you that? That’s not kin. # speaker:Farmhand
+    - else:
+        Oh. They stole him when he was little. He never had any kin. That’s nice for him. # speaker:Farmhand
+    }
++ [Bow to Eumaeus]
+    { noticed >= 2:
+        ~ noticed += 1
+        You’re laughing, grandfather. He isn’t. # speaker:Farmhand
+    - else:
+        The king of the pigs! Do me next, Eumaeus! # speaker:Farmhand
+        He bows to the boy as well, very low. It’s the best lie he’s told all day. # sight
+    }
++ [Say nothing]
+    ~ noticed += 1
+    You’re not even laughing. Why aren’t you laughing? # speaker:Farmhand
+-
+-> slip_over ->
+->->
+
+=== yard_leaves ===
+~ lad_at = "leaving"
+~ word = "overheard"
+~ slip = ""
+{ claim == "known":
+    A beggar, and Eumaeus can’t do enough for him! Wait till they hear this! # aside:Farmhand
+    What have I done? I only wanted you to be comfortable. # aside:Eumaeus
+- else:
+    That’s the oddest beggar I’ve ever seen. Wait till they hear this! # aside:Farmhand
+    There he goes. By supper you’ll be a lord in disguise. # aside:Eumaeus
+}
+->->
+
+=== yard_catch ===
+{ claim == "known":
+    What? I’m only telling them what I saw. He treats you like somebody. # speaker:Farmhand
+- else:
+    What? I’m only telling them what I saw. You’re not like other beggars. # speaker:Farmhand
+}
++ {claim != "known"} [“I’m old and I’m tired. That’s all there is”]
+    ~ word = "stopped"
+    ~ lad_at = "back"
+    ~ noticed = 1
+    That’s no story at all. I may as well finish my basket. # speaker:Farmhand
++ {claim == "known"} [“He sees his king in every beggar. Leave him that”]
+    ~ word = "stopped"
+    ~ lad_at = "back"
+    ~ noticed = 1
+    Poor old Eumaeus. Don’t worry. I’ll only tell them he’s gone a bit strange. # speaker:Farmhand
+    Now they’ll laugh at him in town. He’d say it was worth it. # sight
++ [“Then tell them the king is home”]
+    ~ word = "spread"
+    ~ story = "home"
+    You? You’re… Yes. Yes, my lord! # speaker:Farmhand
+    Let them lie awake tonight, for once. # sight
++ [Let him go]
+    ~ word = "spread"
+    I’ll be there before dark! # speaker:Farmhand
+-
+->->
+
+=== yard_late ===
+~ late = true
+The light’s going. Stay the night, old man. There’s room by my fire. # aside:Eumaeus
+->->
+
+=== yard_night ===
+{ story == "":
+    ~ story = "silent"
+}
+{ word == "overheard":
+    ~ word = "spread"
+}
+{ claim == "known":
+    Take my thick cloak. It’s no bed for a k… for a guest. # aside:Eumaeus
+    He’s gone out to sleep beside the pigs. I can hear him singing. # sight
+- else:
+    Take my cloak, old man. He’d have wanted me to. # aside:Eumaeus
+    He’s gone out to sleep beside the pigs. He said good night to the stool. # sight
+}
+~ slept = true
+->->
+
+// The last card of the trial: "Title / what comes of it".
+=== function trial_card()
+{
+- word == "spread" and story == "home":
+    ~ return "The king is home / You said it yourself, and by morning everyone will have heard it. " + trial_friend()
+- word == "spread" and claim == "known":
+    ~ return "A friend who can’t pretend / By morning the town will be talking about a beggar who is treated like a king. " + trial_friend()
+- word == "spread":
+    ~ return "A strange kind of beggar / By morning the town will be wondering who you are. " + trial_friend()
+- word == "stopped" and claim == "known":
+    ~ return "Poor old Eumaeus / The town will be laughing at him, and nobody will be looking at you. " + trial_friend()
+- claim == "known":
+    ~ return "One man knows / " + trial_town() + trial_friend()
+}
+~ return "Nobody knows / " + trial_town() + trial_friend()
+
+=== function trial_town()
+{ story:
+- "cretan": ~ return "The town is expecting a harmless old Cretan, and the baker has a loaf for him. "
+- "alive": ~ return "The town is saying that the king is alive, and the suitors’ men want to know who started it. "
+}
+~ return "The town has heard about a pirate, and it’s locking its doors. "
+
+=== function trial_friend()
+{
+- claim == "known": ~ return "Eumaeus would die for you. He just can’t act."
+- hoped: ~ return "You told Eumaeus the truth, and he didn’t believe a word of it."
+}
+~ return "Eumaeus gave you his cloak, and he still thinks his king is dead."
 
 // ───────────── Books 15 and 16 · Telemachus
 // Homer: the ship that slips past the ambush, landing away from the town, the
@@ -2062,6 +2414,13 @@ The road bends away to the right. A goat path goes straight up.
 - "hound": ~ return "Look at the old hound"
 - "jug": ~ return "Take the jug"
 - "penelope": ~ return "Sit with " + person("penelope", "name")
+- "goatskin": ~ return "Sit on the goatskin"
+- "stool": ~ return "Sit on the stool"
+- "stay_down": ~ return "Stay on the ground"
+- "take_cup": ~ return "Drink the wine"
+- "give_cup": ~ return "Pass him the wine"
+- "answer_lad": ~ return "Answer the farmhand"
+- "lie_down": ~ return "Stay the night"
 }
 ~ return ""
 
@@ -2082,6 +2441,7 @@ The road bends away to the right. A goat path goes straight up.
 // Under the last card: "Heading / words".
 === function what_next()
 {
+- trial and not at_palace: ~ return "This is as far as the new farm goes. / Play it again and do something else."
 - not at_palace: ~ return "Morning. / The road to town is open."
 - met_nurse: ~ return "To be continued. / The morning and the bow aren’t built on the hill yet. " + older_game()
 }
@@ -2222,6 +2582,30 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "The farmhand told you the suitors have a ship waiting for your son." + farmhand_silence()
     }
     ~ return "The farmhand heard your name and ran for the town." + farmhand_silence()
+- "yard_ledge": ~ return journal_line("ledge")
+- "yard_through": ~ return "Four dogs rushed you at the farm. You walked straight on, and Eumaeus had to drag them off."
+- "yard_down": ~ return "Four dogs rushed you at the farm. You sat down, and they held off."
+- "yard_sits":
+    { sat_on == "stool":
+        ~ return "You sat on the stool that Eumaeus keeps for his master."
+    }
+    ~ return "You sat on the goatskin from Eumaeus’s own bed."
+- "yard_news":
+    { story:
+    - "cretan": ~ return "You told the farmhand you were a Cretan."
+    - "alive": ~ return "You told the farmhand that the king was alive."
+    - "home": ~ return "You told the farmhand that the king was home."
+    }
+    ~ return "The farmhand asked who you were, and you didn’t say."
+- "yard_hope":
+    { claim == "known":
+        ~ return journal_line("farmer")
+    }
+    { hoped:
+        ~ return "You told Eumaeus his king was coming home. He didn’t believe you."
+    }
+    ~ return "Eumaeus asked if there was any hope for his master. You didn’t answer."
+- "yard_leaves": ~ return "The farmhand set off for town with a story about you."
 - "night":
     { claim == "known":
         ~ return "You slept by the fire in Eumaeus’s cloak. He slept outside with the pigs."
@@ -2603,9 +2987,12 @@ The road bends away to the right. A goat path goes straight up.
 { part:
 - "name": ~ return "A farmhand"
 - "title": ~ return "The farmhand"
-- "met": ~ return met_farmhand or word != "quiet"
+- "met": ~ return met_farmhand or word != "quiet" or wants_news
 - "about": ~ return "He helps Eumaeus, and tells the town everything he hears."
 - "knows":
+    { trial:
+        ~ return ""
+    }
     { word:
     - "overheard": ~ return "He heard you say your name."
     - "stopped": ~ return "He heard you say your name. You paid him to keep quiet."
