@@ -1188,6 +1188,57 @@ async function diamondsInTheHouse() {
   assert.deepEqual(v.errors, []);
 }
 
+/** Nobody walks through anybody (issue #169): he goes round people, they go
+ * round him, and whoever walks into him as he stands moves him aside. */
+async function roundEachOther() {
+  const v = await visit("courtyard");
+  const { through, stood, thumb } = await v.p.evaluate(() => {
+    const him = () => climb.at(),
+      gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    climb.pass(0.5);
+    const { jug, ...house } = climb.court();
+    // Straight at Melanthius by the jars, and out on the other side.
+    const man = house.melanthius,
+      goal = { x: man.x + 2, z: man.z };
+    climb.put(man.x - 2, man.z);
+    climb.go(goal.x, goal.z);
+    let nearest = 9;
+    for (let s = 0; climb.walking() && s < 6; s += 0.033) {
+      climb.pass(0.033);
+      nearest = Math.min(nearest, gap(him(), climb.court().melanthius));
+    }
+    const through = { nearest, left: gap(him(), goal) };
+    // The same with a thumb, which never plans a way.
+    climb.put(man.x - 2, man.z);
+    nearest = 9;
+    for (let i = 0; i < 90 && gap(him(), goal) > 0.3; i++) {
+      climb.steer(goal.x, goal.z);
+      climb.pass(0.033);
+      nearest = Math.min(nearest, gap(him(), climb.court().melanthius));
+    }
+    const thumb = { nearest, left: gap(him(), goal) };
+    // He stands on the way that Melanthius takes to the table.
+    climb.set({ jug: "given" });
+    climb.pass(1);
+    const a = climb.court().melanthius;
+    climb.pass(0.5);
+    const b = climb.court().melanthius;
+    climb.put(a.x + (b.x - a.x) * 2.5, a.z + (b.z - a.z) * 2.5);
+    nearest = 9;
+    for (let s = 0; s < 4; s += 0.033) {
+      climb.pass(0.033);
+      nearest = Math.min(nearest, gap(him(), climb.court().melanthius));
+    }
+    return { through, thumb, stood: nearest };
+  });
+  for (const walk of [through, thumb]) {
+    assert.ok(walk.nearest > 0.75, `he walks through a man: ${walk.nearest}`);
+    assert.ok(walk.left < 0.6, `he is held up by a man: ${walk.left}`);
+  }
+  assert.ok(stood > 0.6, `a man walks through him: ${stood}`);
+  assert.deepEqual(v.errors, []);
+}
+
 async function strictPhone() {
   const context = await phone({
     viewport: { width: 390, height: 780 },
@@ -3135,6 +3186,7 @@ try {
     readAtTheFork,
     sureFooted,
     evenly,
+    roundEachOther,
     strictPhone,
     soundAfterLeaving,
     whoIsInTheHall,
