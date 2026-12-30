@@ -17,10 +17,10 @@ It came from a talk with Petros on 29 December about giving the way from the sho
 | The intro | The 108 men and Penelope stay. That they want his son dead goes, and he hears it on the island. His son was a baby when he left. | *Homer* (Od. 11 for what he has been told, and Od. 16 for the count) |
 | The mist lifts | Athena says “Look again”, and then nobody speaks. She speaks again once the herdsman has gone by, or after a quarter of a minute. | The silence is *invented* |
 | The gold | She warns him when he goes near it. The chest stands open and nearer the steps, so all of it is on a phone’s screen, and the metal catches the sun. | The gifts are *Homer* (Od. 13) |
-| The boar | Eumaeus’s man goes by above the beach on his way to town. “My lord! I took you for one of the suitors.” | The daily boar is *Homer* (Od. 14). That he sees it from the beach is *invented* |
+| The boar | Eumaeus’s man goes by above the beach on his way to town. “You there! Another suitor, are you?” He sees a stranger, not his king | The daily boar is *Homer* (Od. 14). That he sees it from the beach is *invented* |
 | Athena’s offer | Who is still his: Penelope, Eumaeus and his son. Then: “Someone will know you sooner or later. Shall I hide you?” | Penelope and the son’s search are *Homer* (Od. 13). Asking him is *invented* |
 | She goes | “He has sailed away to look for news of you. I’ll bring him home.” With the gold hidden and the offer answered she leaves at once. | *Homer* (Od. 13), without the word Sparta, which meant nothing to a player |
-| The road | If he took the disguise, the man who called him “my lord” sees an old beggar. | *Invented* |
+| The road | If he took the disguise, the man who took him for a suitor sees an old beggar. | *Invented* |
 
 **Who knows what.** The herdsman has seen a man who looks like a lord and doesn’t know who he is. If they ask him, he met no one. Odysseus doesn’t know about the ship lying in wait until the farmhand tells him, or Antinous boasts of it.
 

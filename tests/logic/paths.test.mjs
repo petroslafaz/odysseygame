@@ -21,7 +21,6 @@ const FITS = [
     what: "a word for a lord",
     words:
       /\bmy lord\b|\bfine traveller\b|\ba fine one\b|\bforeign lord\b|my own face, and/i,
-    unless: /^He called me “my lord”/,
     fits: (l) => !l.old,
   },
   {

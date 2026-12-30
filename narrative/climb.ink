@@ -232,13 +232,14 @@ That gold isn’t from Ithaca. Whoever finds it will know someone landed. The Ny
 // Eumaeus’s man passes above the beach with the day’s boar, before Athena offers
 // to hide him, so he has seen what his own face does (issue #165). Homer: a boar
 // goes to the suitors every day (Od. 14). Invented: that he sees it go by.
+// He sees a stranger, never his king: “my lord” sounded as if he knew him.
 === hail ===
 { disguised:
     ~ hailed = "beggar"
     Mind the boar when you come up, old man! He’s for the suitors. # aside:Herdsman
 - else:
     ~ hailed = "lord"
-    My lord! I took you for one of the suitors. This boar’s for them. # aside:Herdsman
+    You there! Another suitor, are you? This boar’s for your table. # aside:Herdsman
 }
 ->->
 
@@ -341,16 +342,16 @@ That way is my house, and a hundred men. Back up the hill, Eumaeus has bread and
     You’ve strong legs, old man. This one’s our fattest, so he’s for the suitors. They want another every day. # speaker:Herdsman
     Go on up to Eumaeus. He’s never turned a hungry man away. # speaker:Herdsman
 - hailed == "lord" and not disguised:
-    You again, my lord. This boar’s our fattest. They want another like him every day. # speaker:Herdsman
+    You again. This boar’s our fattest. They want another like him every day. # speaker:Herdsman
     You’re not one of them, are you? Then go up to Eumaeus. If they ask me, I met no one. # speaker:Herdsman
 - disguised:
     Mind the boar, old man. He’s our fattest, so he’s for the suitors. They want another every day. # speaker:Herdsman
     Go on up to Eumaeus. He’s never turned a hungry man away. # speaker:Herdsman
     { hailed == "lord":
-        He called me “my lord” from the top of the steps. Now he sees an old beggar. # sight
+        He took me for a suitor from the top of the steps. Now he sees an old beggar. # sight
     }
 - else:
-    My lord! I took you for one of the suitors. This boar’s for them. They want our fattest, every day. # speaker:Herdsman
+    You there! Are you one of the suitors? This boar’s for them. They want our fattest, every day. # speaker:Herdsman
     You’re not one of them, are you? Then go up to Eumaeus. If they ask me, I met no one. # speaker:Herdsman
 }
 ->->

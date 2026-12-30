@@ -956,7 +956,7 @@ async function beachInTurn() {
     v.p.evaluate(() => climb.offers().map((one) => one.label));
   assert.ok(!(await open()).includes("Speak to Athena"));
   await v.until("the herdsman", "climb.beat()?.who === 'Herdsman'", 20);
-  assert.match((await v.beat()).words, /^My lord/);
+  assert.match((await v.beat()).words, /^You there! Another suitor/);
   await v.pass(1);
   await v.shown("beach-2-boar");
   await v.until("the end of his words", "!climb.beat()", 12);
@@ -987,7 +987,7 @@ async function beachInTurn() {
   await v.seek("Speak to the herdsman", 6);
   assert.match((await v.beat()).words, /^Mind the boar, old man/);
   await v.talk();
-  assert.match((await v.beat()).words, /called me “my lord”/);
+  assert.match((await v.beat()).words, /took me for a suitor/);
   await v.shown("beach-6-again");
   assert.deepEqual(v.errors, []);
 }

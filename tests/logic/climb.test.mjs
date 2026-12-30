@@ -1009,9 +1009,9 @@ if (!share) {
     const again = play("herdsman", facts).map((beat) => beat.words);
     assert.match(
       again[0],
-      pick ? /^You again, my lord/ : /^Mind the boar, old man/,
+      pick ? /^You again\./ : /^Mind the boar, old man/,
     );
-    assert.equal(/He called me “my lord”/.test(again.join(" ")), !pick);
+    assert.equal(/He took me for a suitor/.test(again.join(" ")), !pick);
   }
   const facts = { ...FACTS },
     lifted = play("shepherd", facts);
