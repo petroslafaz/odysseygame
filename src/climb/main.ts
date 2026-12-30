@@ -83,6 +83,7 @@ import { followHim } from "./seen";
 import { doorway, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
 import { trusted } from "./court";
+import { closeEnough, gather, givesWay, goingRound, joins, past, touching } from "./crowd";
 import { fireside, waitsAt } from "./fireside";
 import { penelopeStory } from "./scenes/penelope";
 import { build, giftsMoved, yard } from "./scenery";
@@ -157,6 +158,7 @@ const opened = openJourney(usual, slot),
   { facts, lived, named } = opened,
   { x: fromX, z: fromZ } = opened.at ?? start,
   pos = new T.Vector3(fromX, 0, fromZ);
+joins(pos);
 let finished = opened.finished;
 // The gold: in his arms, then on the floor of the cave until he comes out.
 let triedAlone = false,
@@ -665,6 +667,15 @@ const hearthside = fireside(),
     end: (after) => (endAt = t + after),
     ending: () => !!endAt,
   });
+// Everyone is made by now: the people he and the others go round. The boar is
+// as good as a man.
+// The cook is on the chart already, and fills her doorway.
+gather([
+  ...[own, beggar, ...images].map((who) => who.root.position),
+  set.court.cook,
+]);
+joins(goddess.root.position, 0.45, () => goddess.root.visible);
+joins(fatted.mesh.position, 0.45, () => fatted.mesh.visible);
 /** Where he sits in the house, if he is sitting. */
 const seatInside = () => palace.seat() ?? night.seat();
 goals.push(...palace.goals, ...night.goals);
@@ -953,9 +964,31 @@ function theEnd() {
   (el("onward") as HTMLAnchorElement).href = "old/?after=" + facts.ended;
   el("end").hidden = !finished;
 }
+// He goes round people. If he is ever hemmed in between them he may squeeze by,
+// so that nobody can shut him in.
+let hemmedIn = 0,
+  held = false,
+  strayed = false;
+const roomFor = (p: Spot) =>
+  pass(pos, p) && (!!facts.revealed || !outOfBay(p));
 /** One stride. He slides along whatever he can't climb. */
 function stride(x: number, z: number, size: number, charted = false) {
   const angle = Math.atan2(x, z);
+  if (hemmedIn < 0.6) {
+    const to = {
+        x: pos.x + Math.sin(angle) * size,
+        z: pos.z + Math.cos(angle) * size,
+      },
+      next = past(pos, to, undefined, roomFor);
+    held = !next;
+    if (!next) return 0;
+    if (goingRound(pos)) {
+      turn = Math.atan2(next.x - pos.x, next.z - pos.z);
+      pos.x = next.x;
+      pos.z = next.z;
+      return size;
+    }
+  }
   // He keeps going round the same side, so that he doesn't dither.
   for (const by of [
     0, 0.25, 0.5, 0.8, 1.1, 1.4, -0.25, -0.5, -0.8, -1.1, -1.4,
@@ -1040,14 +1073,24 @@ function along(size: number) {
       path.shift();
       continue;
     }
+    // Going round someone took him off the way that was looked over.
+    if (goingRound(pos)) strayed = true;
+    else if (strayed) {
+      strayed = false;
+      path = way(path[path.length - 1]);
+      continue;
+    }
     const step = stride(
       to.x - pos.x,
       to.z - pos.z,
       Math.min(left, size - gone),
       true,
     );
-    if (step < 0.0001) {
-      path = [];
+    // Whoever he has come up against is standing where he was going.
+    if (closeEnough(pos, to)) path.shift();
+    else if (step < 0.0001) {
+      // Someone may be about to move. A wall won't.
+      if (!goingRound(pos)) path = [];
       break;
     }
     gone += step;
@@ -1324,6 +1367,7 @@ function escort(dt: number, speaks: boolean) {
         far(p, pos) > 5 ? 4.4 : 2.9,
       );
   if (!gone) {
+    if (!post) givesWay(p, dt);
     const a = Math.atan2(pos.x - p.x, pos.z - p.z) - swineherd.root.rotation.y;
     swineherd.root.rotation.y +=
       Math.atan2(sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 6));
@@ -2008,6 +2052,12 @@ function live(passed: number) {
       morning || leg >= 0 || (!!asleepAt && t > asleepAt + 1),
     ) || turned;
   const gone = walk(dt);
+  if (held) hemmedIn += dt;
+  else if (hemmedIn < 0.6 || !touching(pos)) hemmedIn = 0;
+  held = false;
+  // Nobody walks through him while he stands about, either.
+  if (hemmedIn < 0.6 && !seated && !seatInside() && !hugging && !asleepAt && leg < 0 && playingName !== "argos")
+    givesWay(pos, dt, roomFor);
   strides += gone;
   still = gone ? 0 : still + dt;
   const y = footing(pos.x, pos.z);
