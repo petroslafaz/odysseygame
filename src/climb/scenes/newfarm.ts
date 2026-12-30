@@ -315,12 +315,11 @@ export function newFarm(stage: Stage) {
     } else if (now === "yard_hope" && talking()) gone = step(eumaeus, e, dt, him);
     else if (now === "yard_welcome" || now === "yard_sits") walk(bySkin, him);
     else if (facts.slip) {
-      const near = far(e, him) < 1.75;
       if (said) gone = step(eumaeus, e, dt, him);
       else if (facts.slip === "stool") walk(byStool, seat ? him : stoolAt, 3.4);
       else if (facts.slip === "name") walk(bySow, him, 3.4);
-      else if (near) gone = step(eumaeus, e, dt, him);
-      else walk({ x: him.x + 1.1, z: him.z + 0.7 }, him, 3.6);
+      // On the farmhand’s side, where both the cup and the farmhand are seen.
+      else walk({ x: him.x - 1.2, z: him.z + 0.6 }, him, 3.6);
       if (!gone && !said && !now) arrived ||= t;
     } else if (facts.claim === "known") {
       // He sits when his king sits, and gets up when he gets up.
@@ -437,7 +436,7 @@ export function newFarm(stage: Stage) {
       if (!facts.welcomed || !inYardNow() || !atWork()) return [];
       const at = { x: l.x, z: l.z };
       const gap = far(him, l);
-      return gap > 11 ? [] : [{ at, share: 0.4, closer: gap < 6.5 ? 1.22 : 1 }];
+      return gap > 11 ? [] : [{ at, share: 0.33, closer: gap < 6.5 ? 1.22 : 1 }];
     },
     state: () => ({
       seat,
