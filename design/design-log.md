@@ -14,6 +14,12 @@ For each design discussion or build, add an entry at the top, under a heading fo
 
 Separate producer observations, scripted checks, AI reviews, blind AI visits and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
 
+## 30 December 2026
+
+### The island behind the clock (#167, polish)
+
+On an iPhone a solid navy band sat behind the clock. It was most likely the loading screen’s colour, which Safari keeps after the screen has faded. Petros, Dec 30: “Can the top heading also be transparent ?” The page is now a little taller than the glass and stays scrolled by that much, so the island, the mist and the dark between places go on to the top edge. The place name and buttons stay below the clock, and only an iPhone held upright is affected. How it works is written in `src/climb/strip.ts`. Scripted checks cover the page and the taps. What Safari paints can only be seen on a phone, so that is open until Petros has looked.
+
 ## 29 December 2026
 
 ### The docs say what the game is now (#161 and #162, tooling)

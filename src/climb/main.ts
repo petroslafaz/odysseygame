@@ -80,6 +80,7 @@ import { diamonds, wordsOver, type Speaker } from "./marks";
 import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
+import { fitStrip, strip } from "./strip";
 import { doorway, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
 import { trusted } from "./court";
@@ -1542,9 +1543,10 @@ const MURK = 6.5,
   g.fillRect(0, 0, fog.width, fog.height);
 }
 function resize() {
+  fitStrip(document.querySelector("header")!);
   camera.resize();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight + strip());
 }
 addEventListener("resize", resize);
 /** What is to be seen in what he is living through now. */
@@ -2196,6 +2198,8 @@ function begun() {
     save();
   }
   el("boot").classList.add("done");
+  // Faded out it would still colour the strip behind an iPhone's clock.
+  setTimeout(() => (el("boot").hidden = true), 1100);
   if (checking) renderer.setAnimationLoop(null);
 }
 resize();

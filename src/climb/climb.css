@@ -68,6 +68,24 @@ p {
     radial-gradient(ellipse at 49% 44%, transparent 54%, #24172e20 100%),
     linear-gradient(#12213059, transparent 19%, transparent 80%, #10243540);
 }
+/* On an iPhone the island goes on behind the clock: see strip.ts. */
+.strip,
+.strip body {
+  overscroll-behavior: none;
+}
+.strip body {
+  position: relative;
+  overflow: visible;
+}
+.strip :is(#mist, #veil, #vignette, #plates) {
+  position: absolute;
+}
+.strip #mist canvas {
+  top: calc(var(--strip) - 500px);
+}
+.strip #plates {
+  top: var(--strip);
+}
 header {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));

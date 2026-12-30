@@ -12,6 +12,7 @@ import {
   townSquare,
   type Spot,
 } from "./land";
+import { strip } from "./strip";
 import { smooth } from "./telemachus";
 
 // The camera: the game's angle, a little wider for looking about. It follows him
@@ -83,7 +84,7 @@ export function follower(cam: T.OrthographicCamera) {
     spare.project(cam);
     return {
       x: ((spare.x + 1) / 2) * innerWidth,
-      y: ((1 - spare.y) / 2) * innerHeight,
+      y: ((1 - spare.y) / 2) * (innerHeight + strip()) - strip(),
     };
   }
   return {
@@ -95,7 +96,8 @@ export function follower(cam: T.OrthographicCamera) {
       screen(p.clone().sub(goal).add(look), up),
     /** The spot of ground under a point on the glass. */
     under(x: number, y: number) {
-      pointer.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
+      const down = (y + strip()) / (innerHeight + strip());
+      pointer.set((x / innerWidth) * 2 - 1, 1 - down * 2);
       ray.setFromCamera(pointer, cam);
       const p = ray.ray.origin.clone(),
         d = ray.ray.direction.clone().multiplyScalar(0.25);
@@ -122,6 +124,15 @@ export function follower(cam: T.OrthographicCamera) {
       cam.bottom = -cam.top;
       cam.right = cam.top * aspect;
       cam.left = -cam.right;
+      // The strip behind the clock is more of the same view, above the glass.
+      cam.setViewOffset(
+        innerWidth,
+        innerHeight,
+        0,
+        -strip(),
+        innerWidth,
+        innerHeight + strip(),
+      );
       cam.updateProjectionMatrix();
     },
     follow(dt: number, now: Now, snap = false) {
