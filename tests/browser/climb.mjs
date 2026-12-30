@@ -1382,10 +1382,19 @@ async function theNewFarm() {
   await v.seek("Speak to Eumaeus", 6);
   await v.say("Show him my scar");
   assert.equal((await v.facts()).claim, "known");
-  await v.until("the wine", "climb.trial().slip === 'cup' && climb.trial().said && !climb.beat()", 40);
+  // He sits down again, and Eumaeus can't help himself.
+  await v.pass(3);
+  await v.seek("Sit on the goatskin", 14);
+  await v.until("the wine", "climb.trial().slip === 'cup' && climb.trial().said && !climb.beat()", 20);
   await v.shown("newfarm-2-wine");
   await v.seek("Drink the wine");
+  await v.pass(7);
+  // By now Ossa is on her feet and after him, wherever he goes.
+  assert.equal((await v.facts()).noticed, 2);
+  await v.p.evaluate(() => climb.go(21, -45.5));
   await v.until("Ossa’s question", "climb.beat()?.answers.length", 40);
+  const { ossa } = await is();
+  assert.ok(Math.hypot(ossa.x - 16.4, ossa.z + 46.6) > 1.5, "she has left her bench");
   await v.say("Say nothing");
   await v.until("her to set off", "climb.facts().word === 'overheard'", 10);
   await v.pass(9);
@@ -1394,22 +1403,10 @@ async function theNewFarm() {
   assert.equal((await v.facts()).word, "stopped");
   await v.until("evening", "climb.facts().late", 40);
   await v.seek("Sit on the goatskin", 14);
-  await v.seek("Stay the night", 16);
-  // The next morning, on the road, with the town laughing at Eumaeus.
-  assert.ok((await v.facts()).set_out);
-  assert.equal((await is()).has, "mocked");
-  await v.p.evaluate(() => climb.go(42, -64.8));
-  await v.pass(12);
-  assert.ok((await v.facts()).at_town);
-  await v.shown("newfarm-3-gate");
-  await v.p.evaluate(() => climb.go(30, -73.6));
-  await v.pass(20);
-  assert.ok((await v.facts()).met_baker);
-  await v.p.evaluate(() => climb.go(23.4, -73));
-  await v.pass(16);
-  assert.ok(await v.p.locator("#end").isVisible());
-  assert.match(await v.p.textContent("#ending"), /His majesty the beggar/);
-  assert.ok(!(await v.p.locator("#setout").isVisible()));
+  await v.seek("Stay the night", 4);
+  // The night, and the ship that comes with it.
+  await v.until("the morning", "climb.facts().son === 'greeted'", 110);
+  assert.equal((await v.facts()).story, "silent");
   assert.deepEqual(v.errors, []);
 }
 /** Ossa brings back word of the ship he made up, asks him about it, and is told. */
@@ -1432,13 +1429,84 @@ async function ossaAndTheShip() {
   await v.until("her question again", "climb.beat()?.answers.length", 20);
   await v.say("“Nobody. I made it up”");
   assert.ok((await v.facts()).deal);
-  // The morning after: nobody holds the gate, and nobody walks behind him.
+  assert.deepEqual(v.errors, []);
+}
+/** He shows the scar at the last moment. Eumaeus still has a cup for him. */
+async function noWayPastTheCup() {
+  const v = await visit("newfarm"),
+    kept = await v.p.evaluate(() => climb.facts()),
+    w = await visit({
+      facts: { ...kept, watched: true, met_dogs: true, welcomed: true, sat_on: "ground", story: "cretan", ossa_at: "back", met_farmhand: true, asked: true, late: true },
+      lived: ["yard_ledge"],
+      x: 19,
+      z: -48,
+    });
+  await w.pass(2);
+  await w.seek("Speak to Eumaeus", 3);
+  await w.say("Show him my scar");
+  await w.pass(3);
+  await w.seek("Sit on the goatskin", 9);
+  await w.seek("Stay on the ground", 5);
+  await w.until("bedtime", "climb.offers().some((o) => o.label === 'Stay the night')", 15);
+  assert.equal((await w.facts()).slipped, "stool ");
+  await w.seek("Stay the night", 3);
+  assert.equal((await w.facts()).slip, "cup");
+  assert.ok(!(await w.facts()).slept);
+  assert.deepEqual([...v.errors, ...w.errors], []);
+}
+/** The ship, his son by the fire, and Eumaeus, who says it when he gets up. */
+async function hisSonOnTrial() {
+  const v = await visit("newson");
+  await v.pass(5);
+  await v.shown("newson-1-torches");
+  await v.until("his son", "climb.beat()?.kind === 'speech'", 110);
+  await v.say("“I’ve heard it too”");
+  assert.ok((await v.facts()).north);
+  await v.until("Eumaeus to begin", "climb.beat()?.words.startsWith('If I get up')", 12);
+  await v.shown("newson-2-blurts");
+  await v.p.evaluate(() => climb.go(17, -48));
+  await v.until("him to say it", "climb.facts().son === 'chosen'", 10);
+  await v.until("the town", "climb.facts().set_out", 5).catch(() => {});
+  for (let i = 0; i < 14 && !(await v.facts()).set_out; i++) {
+    if ((await v.beat())?.kind === "speech") await v.say();
+    await v.pass(1.5);
+  }
+  const f = await v.facts();
+  assert.ok(f.set_out && f.son === "known" && !f.north && !f.shown);
+  // The page can be closed on the way down, and he is still on the road.
+  await v.p.evaluate(() => climb.draw());
+  assert.deepEqual(v.errors, []);
+}
+/** The man at the gate keeps him out, or his son can't bear it. */
+async function theGateOfTheTown() {
   const w = await visit("newtown");
   await w.pass(1);
   const { has, men } = await w.p.evaluate(() => climb.trial());
   assert.equal(has, "landed");
   assert.ok(men.every((man) => !man.visible));
-  assert.deepEqual([...v.errors, ...w.errors], []);
+  const known = await w.facts();
+  for (const [facts, answer, let_in] of [
+    [{ son: "gone", north: false }, "Stand up straight", "shut"],
+    [{ son: "known", aged: true, north: false }, "Say nothing", "son"],
+  ]) {
+    const v = await visit({
+      facts: { ...known, story: "silent", word: "spread", at_town: false, ...facts },
+      lived: ["yard_road"],
+      x: 48.8,
+      z: -57.5,
+    });
+    await v.pass(1);
+    await v.p.evaluate(() => climb.go(42, -64.8));
+    await v.until("the question", "climb.beat()?.answers.length", 12);
+    assert.equal((await v.facts()).let_in, "");
+    await v.shown(`newtown-${let_in}`);
+    await v.say(answer);
+    assert.equal((await v.facts()).let_in, let_in);
+    await v.pass(9);
+    assert.equal(await v.p.locator("#end").isVisible(), let_in === "shut");
+    assert.deepEqual(v.errors, []);
+  }
+  assert.deepEqual(w.errors, []);
 }
 /** A king asks for a quiet word, and the lad who heard nothing says nothing. */
 async function wordUnderTheTree() {
@@ -3185,7 +3253,10 @@ const SECONDS = {
   frameDrops: 11,
   wordUnderTheTree: 21,
   theNewFarm: 26,
-  ossaAndTheShip: 26,
+  ossaAndTheShip: 22,
+  noWayPastTheCup: 20,
+  hisSonOnTrial: 26,
+  theGateOfTheTown: 26,
   fatherAndSon: 20,
   theIntroByLink: 20,
   theIntroAloud: 20,
@@ -3233,6 +3304,9 @@ try {
     wordUnderTheTree,
     theNewFarm,
     ossaAndTheShip,
+    noWayPastTheCup,
+    hisSonOnTrial,
+    theGateOfTheTown,
     fatherAndSon,
     strangerToHisSon,
     roadToTown,

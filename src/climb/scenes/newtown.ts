@@ -4,6 +4,7 @@ import { bake, ball, cyl, group, scene, stick } from "../../world/art";
 import { dressed, step, walker } from "../farmday";
 import { recall, type Facts, type SceneName } from "../journey";
 import { free, ground, townGate, townRoad, townSquare, type Spot } from "../land";
+import type { Shot } from "../camera";
 import { bakerAt } from "../upper";
 import type { Ossa } from "./ossa";
 
@@ -15,6 +16,11 @@ type Stage = {
   facts: Facts;
   him: Vector3;
   ossa: Ossa;
+  /** Telemachus, if he knows whom he is waiting for. */
+  son: ReturnType<typeof human>;
+  stop: () => void;
+  lived: (name: SceneName) => boolean;
+  playing: () => SceneName | undefined;
   begin: (name: SceneName, who?: Vector3, then?: () => void) => void;
   end: (after: number) => void;
   ending: () => boolean;
@@ -63,17 +69,35 @@ export function newTown(stage: Stage) {
   });
   let has = "",
     placed = false;
-  /** What they make of him decides whether anyone walks behind him. */
-  const followed = () => ["home", "caught", "known", "odd"].includes(has);
+  /** What they make of him decides whether anyone walks behind him. The man who
+   * saw the prince lose his temper has gone up to say so. */
+  const followed = () =>
+    facts.let_in !== "son" &&
+    (facts.let_in === "friend" || ["home", "caught", "known", "odd"].includes(has));
+  const son = stage.son.root.position,
+    waits = free({ x: townGate.x + 3.8, z: townGate.z + 0.4 }),
+    asking = {
+      yard_gate() {
+        stage.stop();
+        begin("yard_gate", men[0].man.root.position);
+      },
+    };
+  let sonStands = false;
 
   return {
     here,
+    asking,
     spearman: men[0].man.root.position,
     happens() {
-      if (facts.saw_hall) {
+      if (facts.let_in === "shut") {
+        // Ten steps from his own town, and that is as far as he gets.
+        stage.stop();
+        if (!stage.ending()) stage.end(1.6);
+      } else if (facts.saw_hall) {
         if (!stage.ending()) stage.end(1.5);
       } else if (!facts.at_town) {
-        if (far(him, townGate) < 4.6) begin("yard_gate");
+        if (!stage.lived("yard_road")) begin("yard_road");
+        else if (far(him, townGate) < 4.6) asking.yard_gate();
       } else if (!facts.met_baker) {
         if (far(him, l) < 3.6 || far(him, bakerAt) < 3.6) begin("yard_square");
       }
@@ -90,6 +114,16 @@ export function newTown(stage: Stage) {
       const close = far(l, him) < 9;
       ossa.person.pose(t + 1.7, step(ossa.person, l, dt, close ? him : bakerAt), dt, speaker === "Ossa");
       ossa.person.root.rotation.z = 0;
+      stage.son.root.visible = facts.son === "known";
+      if (facts.son === "known") {
+        if (!sonStands) {
+          sonStands = true;
+          son.set(waits.x, ground(waits.x, waits.z), waits.z);
+        }
+        // He looks at his father only while he is standing up for him.
+        const shouts = speaker === "Telemachus" || facts.let_in === "son";
+        stage.son.pose(t, step(stage.son, son, dt, shouts ? him : { x: son.x + 5, z: son.z + 4 }), dt, speaker === "Telemachus");
+      }
       men.forEach(({ man, at, spear, goes }, i) => {
         const p = man.root.position,
           away = has === "landed",
@@ -116,6 +150,11 @@ export function newTown(stage: Stage) {
         spear.position.set(p.x + 0.5 * Math.cos(a) + 0.2 * Math.sin(a), p.y, p.z - 0.5 * Math.sin(a) + 0.2 * Math.cos(a));
         spear.rotation.set(0, 0, 0);
       });
+    },
+    /** His son by the wall, while they talk at the gate. */
+    shots(): Shot[] {
+      if (!here() || facts.son !== "known" || stage.playing() !== "yard_gate") return [];
+      return [{ at: { x: son.x, z: son.z }, share: 0.4 }];
     },
     state: () => ({ has, men: men.map(({ man: { root } }) => ({ x: root.position.x, z: root.position.z, visible: root.visible })) }),
   };

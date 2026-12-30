@@ -3,6 +3,7 @@ import { bake, ball, box, cos, cyl, group, scene, sin, tau } from "../../world/a
 import { step, walker, type farmday, type Person } from "../farmday";
 import { written, type Asks, type Facts, type SceneName } from "../journey";
 import { free, gate, ground, inYard, ledge, type Spot } from "../land";
+import { besideFire } from "../farmday";
 import type { Shot } from "../camera";
 import type { Ossa } from "./ossa";
 
@@ -10,7 +11,13 @@ import type { Ossa } from "./ossa";
 // makes him stronger, and makes the secret harder to keep. It runs only from its
 // own start link, in place of what farmday.ts does with the same two men.
 // climb.ink has the words. What the player reads is Ossa, who sells baskets and
-// carries news: she weaves, stops to listen, puts the basket down, and gets up.
+// carries news. All of her says what she makes of him, also while he answers her:
+// she weaves and hardly looks up, or she stops and turns to him, or she leaves the
+// basket where it is and comes after him, or she sets off for town.
+//
+// Eumaeus gives him away because of what he does: he sits down, he walks off, he
+// goes to bed. The next morning his son is there, and what Ossa took with her has
+// reached him too.
 
 type Stage = {
   facts: Facts;
@@ -22,11 +29,23 @@ type Stage = {
   time: () => number;
   begin: (name: SceneName, who?: Vector3, then?: () => void) => void;
   playing: () => SceneName | undefined;
+  lived: (name: SceneName) => boolean;
   talking: () => boolean;
   stop: () => void;
   bark: () => void;
-  /** The night is over, and the next morning is in the town. */
-  morning: (after: number) => void;
+  /** He is asleep, and his son is on his way over the sea. */
+  morning: () => void;
+  son: {
+    at: Vector3;
+    /** He has reached the yard. */
+    here: () => boolean;
+    /** Eumaeus is out of sight, on his way to Penelope. */
+    left: boolean;
+  };
+  /** Father and son are alone. */
+  alone: () => void;
+  /** Eumaeus has said it for him. */
+  toldFor: () => void;
 };
 type Seat = "ground" | "stool";
 
@@ -41,7 +60,9 @@ const bench = { x: 16.4, z: -46.6 },
   bySkin = { x: 19.4, z: -51 },
   bySow = { x: 23.3, z: -49.6 },
   pens = { x: 22.5, z: -51.1 },
-  across = { x: 21, z: -51.2 };
+  across = { x: 21, z: -51.2 },
+  /** The bend of the road, out of sight of the yard. */
+  bendAt = { x: 12.4, z: -28 };
 /** Where Eumaeus goes about his work. By the near pens Ossa hears him. */
 const round = [
   { at: across, face: hearth, stay: 13 },
@@ -76,11 +97,19 @@ export function newFarm(stage: Stage) {
   skin.visible = cup.visible = false;
   basket.scale.setScalar(1.35);
 
-  let seat: Seat | undefined,
+  let seat: Seat | undefined =
+      facts.slept && !facts.set_out && far(him, skinAt) < 1.3 ? "ground" : undefined,
     // The dogs: when they saw him, and how far he has walked since.
     rushed = 0,
     walked = 0,
     last = { x: him.x, z: him.z },
+    // Since the last time Eumaeus gave him away: where he was, and whether he has
+    // sat down.
+    since = { x: him.x, z: him.z },
+    sat = false,
+    // When Eumaeus began to tell his son, and how long he has been by the fire.
+    begun = 0,
+    greeted = 0,
     // How long nothing has been said.
     quiet = 0,
     before = 0,
@@ -88,6 +117,7 @@ export function newFarm(stage: Stage) {
     arrived = 0,
     said = false,
     comes = false,
+    following = false,
     sentAt = 0,
     placed = false;
 
@@ -96,7 +126,21 @@ export function newFarm(stage: Stage) {
       (facts.ossa_at === "yard" || facts.ossa_at === "back") &&
       girl.root.visible,
     slipping = () => ["stool", "cup", "name"].slice(facts.sat_on === "stool" ? 1 : 0),
-    done = () => facts.slips >= slipping().length;
+    left = () => slipping().filter((slip) => !facts.slipped.includes(slip)),
+    /** She is here to see it, and hasn't made up her mind. */
+    seen = () => facts.claim === "known" && facts.word === "quiet" && atWork();
+  /** What Eumaeus does because of what he has just done. */
+  const next = () => {
+    const could = left();
+    if (seat === "ground" && could.includes("stool")) return "stool";
+    if (!seat && could.includes("name") && far(him, since) > 3.5) return "name";
+    if (!facts.late && (sat || quiet > 9) && could.includes("cup")) return "cup";
+  };
+  function slips(slip: string) {
+    facts.slip = slip;
+    said = false;
+    arrived = 0;
+  }
 
   const rise = () => {
     // The stool is on the chart as something to walk round.
@@ -107,6 +151,8 @@ export function newFarm(stage: Stage) {
     stage.stop();
     const stayed = seat === where;
     seat = where;
+    sat = !stayed;
+    if (facts.son) return;
     if (facts.slip === "stool" && said) {
       // A stool he was led to is not one that he chose.
       facts.sat_on ||= where === "stool" ? "given" : where;
@@ -114,26 +160,32 @@ export function newFarm(stage: Stage) {
     } else if (!facts.sat_on) {
       facts.sat_on = where;
       begin("yard_sits", e);
-    } else if (facts.late && where === "ground" && stayed)
-      begin("yard_night", e, () => stage.morning(1.6));
+    } else if (facts.late && where === "ground" && stayed) {
+      // A last cup first. There is no way to bed past a friend who knows him.
+      if (seen() && left().includes("cup")) slips("cup");
+      else begin("yard_night", e, stage.morning);
+    }
   }
   /** A slip is over, however it went. */
   function settle() {
     said = false;
     arrived = 0;
+    since = { x: him.x, z: him.z };
+    sat = false;
   }
-  const asking: Record<Extract<Asks, `yard_${string}`>, () => void> = {
+  const asking: Record<Exclude<Extract<Asks, `yard_${string}`>, "yard_gate">, () => void> = {
     yard_news: () => begin("yard_news", l, () => (sentAt = stage.time())),
     yard_hope() {
       facts.earshot = atWork() && far(l, e) < HEARS;
       begin("yard_hope", e, () => {
         if (facts.claim !== "known" && facts.hoped) stopAt = 1;
-        arrived = 0;
+        settle();
       });
     },
     yard_proof: () => begin("yard_proof", l),
     yard_name: () => begin("yard_name", l, settle),
     yard_catch: () => begin("yard_catch", l),
+    yard_meets: meets,
   };
   const open_ = () => !!facts.trial && facts.welcomed && !facts.slept;
 
@@ -143,13 +195,15 @@ export function newFarm(stage: Stage) {
       reach: 1,
       over: 1.15,
       get label() {
+        if (facts.son) return written("prompt", "join");
         if (seat !== "ground") return written("prompt", "goatskin");
         return written("prompt", facts.slip ? "stay_down" : "lie_down");
       },
       open: () =>
+        facts.son === "greeted" ? !!facts.trial && !facts.set_out && !seat :
         open_() &&
         playing() !== "yard_night" &&
-        (seat !== "ground" || (facts.slip === "stool" && said) || (facts.late && !facts.slip && !facts.doubts)),
+        (seat !== "ground" || (facts.slip === "stool" && said) || (facts.late && !facts.slip && !facts.doubts && !playing())),
       begin: () => sit("ground"),
     },
     {
@@ -250,7 +304,8 @@ export function newFarm(stage: Stage) {
       return;
     }
     if (facts.slept) {
-      stage.morning(1.6);
+      if (facts.son) withHisSon(t);
+      else stage.morning();
       return;
     }
     // He has seen enough to make a story of.
@@ -283,20 +338,36 @@ export function newFarm(stage: Stage) {
     }
     if (!facts.wants_news && !facts.story && atWork() && (facts.sat_on || facts.asked) && quiet > 3)
       begin("yard_call");
-    else if (facts.claim === "known" && !done() && facts.word === "quiet" && atWork()) {
-      if (quiet > 5) {
-        facts.slip = slipping()[facts.slips];
-        said = false;
-        arrived = 0;
-      }
-    } else if (!facts.late && quiet > 5 && evening()) begin("yard_late");
+    else {
+      const slip = seen() && next();
+      if (slip) slips(slip);
+      else if (!facts.late && quiet > 5 && evening()) begin("yard_late");
+    }
+  }
+  /** The morning. He sits with the two of them, and Eumaeus can't bear it. */
+  function withHisSon(t: number) {
+    if (facts.son !== "greeted") return;
+    greeted ||= t;
+    if (!stage.lived("yard_meets")) {
+      if (seat && t - greeted > 1.2) meets();
+    } else if (facts.claim === "known" && !stage.lived("yard_swallows")) {
+      if (!begun)
+        begin("yard_blurts", undefined, () => (begun = stage.time()));
+      // He gets up, and it is said for him. Or he sits there until it has passed.
+      else if (!seat) begin("yard_rises", stage.son.at, stage.toldFor);
+      else if (t - begun > 5) begin("yard_swallows");
+    } else begin("yard_sends", stage.son.at, stage.alone);
+  }
+  function meets() {
+    stage.stop();
+    begin("yard_meets", stage.son.at);
   }
   /** There is nothing left to come but the night. */
   const evening = () =>
     facts.word !== "quiet"
       ? facts.word !== "overheard" || stage.time() - sentAt > 14
       : facts.claim === "known"
-        ? done()
+        ? facts.slips > 0
         : facts.asked && (facts.ossa_at === "back" || (facts.wants_news && quiet > 14));
   /** Eumaeus is giving him away, and it waits on what he does. */
   function gives() {
@@ -304,7 +375,7 @@ export function newFarm(stage: Stage) {
       if (arrived && inYardNow()) {
         said = true;
         begin("yard_slip", e);
-      } else if (!inYardNow() && facts.slip !== "stool") said = true;
+      } else if (!inYardNow() && facts.slip === "cup") said = true;
       return;
     }
     if (!inYardNow() || (facts.slip !== "name" && far(him, e) > 7 && far(him, l) > 3))
@@ -318,9 +389,22 @@ export function newFarm(stage: Stage) {
   function moveEumaeus(t: number, dt: number, speaker: string) {
     const now = playing();
     let gone = 0,
-      sits = false;
-    const walk = (at: Spot, face: Spot, pace = 2.9) => (gone = goes(at, dt, face, pace));
-    if (now === "yard_down" || now === "yard_through")
+      sits = false,
+      hugs = false;
+    const son = stage.son,
+      walk = (at: Spot, face: Spot, pace = 2.9) => (gone = goes(at, dt, face, pace));
+    eumaeus.root.visible = !(facts.son && son.left);
+    if (facts.son === "ashore") {
+      hugs = now === "footsteps" && son.here();
+      if (hugs) walk({ x: son.at.x + 0.3, z: son.at.z - 0.85 }, son.at, 5.5);
+      else walk(across, now === "morning" ? him : son.at);
+      hugs &&= !gone;
+    } else if (facts.son === "greeted" || (facts.son && facts.son !== "alone" && facts.son !== "gone" && !facts.shown))
+      walk(besideFire, speaker === "Odysseus" ? him : son.at);
+    else if (facts.son) {
+      if (!talking()) walk(bendAt, bendAt, 3.3);
+      son.left ||= far(e, bendAt) < 0.5;
+    } else if (now === "yard_down" || now === "yard_through")
       walk({ x: him.x + (him.x > 20 ? -1.6 : 1.6), z: him.z - 0.4 }, him, 6.4);
     else if (!facts.met_dogs)
       walk(now === "yard_ledge" ? { x: 20.9, z: -49.1 } : pens, now === "yard_ledge" ? stoolAt : { x: 25.5, z: -53.5 });
@@ -330,9 +414,9 @@ export function newFarm(stage: Stage) {
     } else if (now === "yard_hope" && talking()) gone = step(eumaeus, e, dt, him);
     else if (now === "yard_welcome" || now === "yard_sits") walk(bySkin, him);
     else if (facts.slip) {
-      if (said) gone = step(eumaeus, e, dt, him);
+      // He calls after him from where he is.
+      if (said || facts.slip === "name") gone = step(eumaeus, e, dt, him);
       else if (facts.slip === "stool") walk(byStool, seat ? him : stoolAt, 3.4);
-      else if (facts.slip === "name") walk(bySow, him, 3.4);
       // On Ossa’s side, where both the cup and she are seen.
       else walk({ x: him.x - 1.2, z: him.z + 0.6 }, him, 3.6);
       if (!gone && !said && !now) arrived ||= t;
@@ -354,7 +438,7 @@ export function newFarm(stage: Stage) {
         arrived = 0;
       }
     }
-    eumaeus.pose(t, gone, dt, speaker === "Eumaeus", false, sits);
+    eumaeus.pose(t, gone, dt, speaker === "Eumaeus", false, sits, hugs);
     cup.visible = facts.slip === "cup" && !facts.slept;
     if (cup.visible) {
       const a = eumaeus.root.rotation.y;
@@ -364,6 +448,11 @@ export function newFarm(stage: Stage) {
   }
 
   function moveOssa(t: number, dt: number, speaker: string) {
+    // She was off before it was light.
+    if (facts.son) {
+      girl.root.visible = basket.visible = false;
+      return;
+    }
     const now = playing(),
       leaving = facts.ossa_at === "leaving",
       told = leaving && facts.word === "spread";
@@ -386,36 +475,53 @@ export function newFarm(stage: Stage) {
       girl.root.visible = true;
       l.set(rest.x, ground(rest.x, rest.z), rest.z);
     }
-    const curious = facts.noticed >= CURIOUS || (!!facts.slip && facts.slip === "name" && said),
+    // 0: her baskets. 1: him. 2: she is up and after him. She never hides it.
+    const calls = facts.slip === "name" && said,
+      cares = facts.noticed >= CURIOUS || calls ? 2 : facts.noticed,
       listens = speaker === "Eumaeus" || (!!facts.slip && said),
-      face = met ? him : leaving ? him : listens ? e : curious ? him : { x: bench.x - 1.6, z: bench.z + 0.9 };
+      stalks = cares === 2 && atWork() && inYardNow() && !leaving && !facts.slept,
+      gap = far(l, him);
     let gone = 0;
-    if (met) gone = step(girl, l, dt, him);
-    else if (asks) gone = far(l, him) > 1.6 ? ossaGoes(him, dt, him, 2.6) : step(girl, l, dt, him);
-    else gone = ossaGoes(at, dt, face, facts.ossa_at === "town" || leaving ? 2.7 : 2.6);
-    const home = !gone && far(l, bench) < 0.4,
-      sits = (home || (leaving && !gone)) && !met && !(listens && curious);
-    girl.pose(t + 1.7, gone, dt, speaker === "Ossa", false, sits);
-    const weaves = home && sits && !listens && !curious && speaker !== "Ossa";
-    // Bent over it and rocking while he works, and bolt upright when he isn't.
+    if (asks || (stalks && !met)) {
+      // Close enough to see his hands, and no closer until she has a question.
+      const near = asks ? 1.6 : following ? 2.9 : 4.1;
+      following = !asks && gap > near;
+      gone = gap > near ? ossaGoes(him, dt, him, asks ? 2.6 : 2.2) : step(girl, l, dt, listens && !asks ? e : him);
+    } else if (met) gone = step(girl, l, dt, him);
+    else {
+      following = false;
+      const face = leaving || cares ? (listens ? e : him) : { x: bench.x - 1.6, z: bench.z + 0.9 };
+      gone = ossaGoes(at, dt, face, facts.ossa_at === "town" || leaving ? 2.7 : 2.6);
+    }
+    const home = far(l, bench) < 0.4,
+      sits = !gone && (leaving ? !met : home && cares < 2);
+    girl.pose(t + 1.7, gone, dt, speaker === "Ossa" && cares > 0, false, sits);
+    // On the bench or on her feet, she goes on with it while he is of no interest.
+    const holds = !leaving && cares < 2 && (home || asks || met),
+      weaves = holds && !gone && !cares,
+      a = girl.root.rotation.y;
     girl.root.rotation.z = weaves ? 0.07 * sin(t * 4.5) : 0;
     if (weaves) {
       girl.head.rotation.x += 0.42;
       girl.head.rotation.y = 0;
       girl.arm.rotation.x -= 0.75 + 0.38 * sin(t * 9);
       girl.right.rotation.x -= 0.75 - 0.38 * sin(t * 9);
-    } else if (home && sits && !curious) {
+    } else if (holds) {
       // Both hands stay where they were on the rim.
       girl.arm.rotation.x -= 0.6;
       girl.right.rotation.x -= 0.6;
+    } else if (stalks && !gone) {
+      // Leaning in, with her head on one side.
+      girl.root.rotation.x = 0.13;
+      girl.head.rotation.z = 0.2;
     }
-    // In his lap while he works, and on the ground once there is more to look at.
-    const held = home && sits && !curious,
-      a = girl.root.rotation.y;
-    if (held) basket.position.set(l.x + 0.62 * sin(a), l.y + 0.34, l.z + 0.62 * cos(a));
+    if (!stalks || gone) girl.root.rotation.x = girl.head.rotation.z = 0;
+    // In her hands while she cares for it more than for him, and then forgotten.
+    if (holds) basket.position.set(l.x + 0.62 * sin(a), l.y + (sits ? 0.34 : 0.82), l.z + 0.62 * cos(a));
     else basket.position.set(bench.x - 0.85, ground(bench.x, bench.z), bench.z + 0.5);
     // Her wares are on her back when she walks, and beside her when she doesn’t.
-    pack.position.set(home ? 0.95 : 0, home ? 0.24 : 0.92, home ? -0.35 : -0.62);
+    pack.visible = home || leaving || facts.ossa_at === "town" || !atWork();
+    pack.position.set(sits && home ? 0.95 : 0, sits && home ? 0.24 : 0.92, sits && home ? -0.35 : -0.62);
     basket.rotation.y = weaves ? basket.rotation.y + dt * 1.1 : basket.rotation.y % tau;
   }
 
@@ -430,7 +536,7 @@ export function newFarm(stage: Stage) {
     seat: () =>
       seat && {
         at: seat === "stool" ? stoolAt : skinAt,
-        face: (facts.slip === "name" && said) || facts.doubts ? l : seat === "stool" ? { x: 18.6, z: -47.4 } : e,
+        face: (facts.slip === "name" && said) || facts.doubts ? l : facts.son && facts.son !== "ashore" ? stage.son.at : seat === "stool" ? { x: 18.6, z: -47.4 } : e,
         up: seat === "stool" ? 0.34 : 0,
       },
     /** He wants to go somewhere, so he gets up. */
@@ -438,7 +544,7 @@ export function newFarm(stage: Stage) {
     asleep: () => facts.slept || (playing() === "yard_night" && !!facts.slept),
     /** The afternoon goes by as things happen, and never by itself. */
     hour: () =>
-      facts.set_out
+      facts.set_out || facts.son
         ? 0
         : facts.slept || playing() === "yard_night"
         ? 1

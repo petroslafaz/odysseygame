@@ -267,6 +267,8 @@ const newtown: Moment = {
     ossa_at: "back",
     late: true,
     slept: true,
+    son: "gone",
+    north: true,
     set_out: true,
     met_goatherd: true,
     bore: "endured",
@@ -275,8 +277,17 @@ const newtown: Moment = {
   x: 48.8,
   z: -57.5,
 };
+// The night between them. Eumaeus knows him, and the suitors' men are in the north,
+// so his son's ship comes in with nobody watching for it.
+const newson: Moment = {
+  facts: { ...newtown.facts, claim: "known", asked: true, slips: 2, slipped: "stool cup ", son: "", north: false, set_out: false, met_goatherd: false, bore: "" },
+  lived: newtown.lived,
+  x: 18.2,
+  z: -50.7,
+};
 const moments: Record<string, Moment> = {
   newfarm,
+  newson,
   newtown,
   beach,
   hill,
@@ -308,6 +319,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "fork", label: "The fork: farm or town" },
   { key: "farm", label: "The farm gate" },
   { key: "newfarm", label: "The new farm, on trial" },
+  { key: "newson", label: "The new farm: your son’s ship" },
   { key: "newtown", label: "The town the morning after, on trial" },
   { key: "ship", label: "Telemachus’s ship" },
   { key: "reunion", label: "The reunion" },

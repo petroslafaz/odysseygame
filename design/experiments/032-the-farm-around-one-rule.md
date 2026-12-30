@@ -22,13 +22,18 @@ For a man with the beggar’s face only.
 | The dogs | No menu. If he stays where he is, he sits down. If he walks on, Eumaeus has to drag them off and Ossa laughs. | Sitting down is *Homer* (Od. 14). Walking on is *invented* |
 | The stool | He sits on the goatskin, or on the stool Eumaeus keeps for his master. | The skin is *Homer* (Od. 14), the choice *invented* |
 | What Ossa carries | She wants news for the town. He can be a Cretan, say that the king has landed on the north shore, or say nothing, and then she makes something up. She comes back with what the town did. | *Invented*. The Cretan tale is *Homer* (Od. 14) |
-| Her question | If he made up the ship, she asks how he knew. While her basket is on the ground she sees through another lie. If he admits it, she likes it and keeps it going. | *Invented* |
+| Her question | If he made up the ship, she asks how he knew. If she has left her basket to come and ask, she sees through another lie. If he admits it, she likes it and keeps it going. | *Invented* |
 | Eumaeus | He asks if there is any hope. The scar, a promise he won’t believe, or silence. | His question and his disbelief are *Homer* (Od. 14). The scar this early is a *departure* |
-| What his joy gives away | The stool, the good wine, and “my king” across the yard. Odysseus takes it, plays the beggar, goes to Ossa, or walks off. | That Eumaeus couldn’t keep the secret is Athena’s reason in *Homer* (Od. 16). The three slips are *invented* |
+| What his joy gives away | The stool, the good wine, and “my king” across the yard. Each comes from what he does: he sits down, he walks off, he goes to bed. Odysseus takes it, plays the beggar, goes to Ossa, or walks off. There is always a last cup before bed. | That Eumaeus couldn’t keep the secret is Athena’s reason in *Homer* (Od. 16). The three slips are *invented* |
 | The road | If Ossa has seen enough, she sets off for town, and can be caught. | *Invented* |
-| The next morning in town | The suitors’ men are at the gate, gone north, bowing for a joke, or walking behind him, by what she brought there. | *Invented* |
+| The ship | Telemachus comes home before dawn while his father sleeps. If the men were sent north, their ship is gone from the headland and their torches are on the north shore. | The ship that slips past the ambush is *Homer* (Od. 15). The torches are *invented* |
+| His son by the fire | “Don’t get up, stranger.” He has met Ossa on the road, and asks about what she carries. Told of a landing, he means to go north and look for his father there. | The seat is *Homer* (Od. 16). The question is *invented* |
+| Eumaeus can’t bear it | If he knows, he starts to say it. Odysseus stays where he is and it passes, or he gets up and it is said for him. | *Invented* |
+| Tell him or let him go | Athena at the gate: his son can’t hide what he feels, and will have to stand by while they hit his father. | Athena and the dogs, and that he must bear it, are *Homer* (Od. 16). Letting him go is *invented* |
+| The gate of the town | The suitors’ men stop him, and what gets him by depends on what Ossa told them. After a wrong answer whoever knows him speaks up. Eumaeus does it badly, and the man remembers the face. Telemachus does it well, and Antinous hears of it. With nobody who knows him, he is kept out. | *Invented* |
+| In the town | The men are gone north, bowing for a joke, or walking behind him, by what she brought there. | *Invented* |
 
-What Ossa thinks is never written on the page. She weaves, sits up and turns, puts the basket on the ground, and gets up.
+What Ossa thinks is never written on the page. All of her shows it, also while she waits for his answer. She weaves and hardly looks up. She stops and turns to him. She leaves the basket where it is and comes after him. She sets off for town.
 
 ### Ossa
 
@@ -38,25 +43,27 @@ She took the farmhand’s place after Petros’s first visit. He called the farm
 
 - Change the farm that is live. It runs only from its own link.
 - Slip more than three times, or twice after he chose the stool himself.
-- Hurry him. A slip waits until he does something.
+- Hurry him. A slip waits until he does something about it.
+- Leave him waiting for Eumaeus, or let him go to bed to be safe from him.
 
 ## Playing it
 
-`?from=newfarm` starts on the ledge and ends in the town the next morning, below the palace. `?from=newtown` starts at the town gate that morning, with the suitors’ men sent north.
+`?from=newfarm` starts on the ledge and ends in the town the next morning, below the palace. `?from=newson` starts in the night before his son comes, with Eumaeus told and the men sent north. `?from=newtown` starts at the town gate that morning, with the suitors’ men sent north.
 
 ## Scripted evidence
 
-`theNewFarm` in `tests/browser/climb.mjs` plays one visit to the end, and `ossaAndTheShip` the made-up ship. `npm run test:paths` goes through every order of dogs, seat, story, question, scar and slips, and reads the next morning in town for each. They show that it works, not that it is fun.
+`theNewFarm` in `tests/browser/climb.mjs` plays one visit to the end, `ossaAndTheShip` the made-up ship, `noWayPastTheCup` the scar shown at bedtime, `hisSonOnTrial` the morning and `theGateOfTheTown` the two ways the gate goes wrong. `npm run test:paths` goes through every order of dogs, seat, story, question, scar and slips, and reads his son’s morning and the town for each. They show that it works, not that it is fun.
 
 ## Questions for the player
 
 - *When was Ossa listening? How did you know?*
 - *Did the town change because of what you gave her?*
 - *Was covering for Eumaeus play, or a chore?*
+- *Was telling your son a hard choice? What did you think it would cost?*
 - *Do you want to go back and do it differently?*
 
 If the last answer is no, there is one round of changes. After a second no, the rule is dropped.
 
 ## Decision
 
-Open. After the first visit, 30 December, Petros said: “I kinda like this … it feels more Dynamic”. He agreed to Ossa, and to choosing what she carries. He plays that next.
+Open. After the first visit, 30 December, Petros said: “I kinda like this … it feels more Dynamic”. He agreed to Ossa, and to choosing what she carries. A review by Codex, which Petros passed on, found that going to bed got round Eumaeus, that Ossa put her basket down for any talk, and that the gate let everyone in. All three are changed. Petros, 30 December, on fixing them and then building his son’s morning: “Ok let’s try it out”. He plays that next.

@@ -101,6 +101,9 @@ export const FACTS = {
   hoped: false,
   slip: "",
   slips: 0,
+  slipped: "",
+  north: false,
+  let_in: "",
   late: false,
 };
 export type Facts = typeof FACTS;
@@ -194,6 +197,12 @@ export type SceneName =
   | "yard_catch"
   | "yard_late"
   | "yard_night"
+  | "yard_meets"
+  | "yard_blurts"
+  | "yard_swallows"
+  | "yard_rises"
+  | "yard_sends"
+  | "yard_road"
   | "yard_gate"
   | "yard_square"
   | "yard_above";
@@ -218,6 +227,8 @@ export const ASKS = [
   "yard_hope",
   "yard_name",
   "yard_catch",
+  "yard_meets",
+  "yard_gate",
 ] as const satisfies readonly SceneName[];
 export type Asks = (typeof ASKS)[number];
 export type Beat = {

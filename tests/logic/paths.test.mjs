@@ -123,9 +123,13 @@ const asks = new Set(
     const from = (picks) => {
       const facts = { ...before },
         told = perform(scene, facts),
-        left = [...picks];
+        left = [...picks],
+        early = JSON.stringify([facts.let_in, facts.son]);
       for (let beat; (beat = told.next()); ) {
         if (!beat.answers.length) continue;
+        // Nothing that follows from his answer can have happened before it.
+        if (scene === "yard_gate" && !left.length)
+          assert.equal(JSON.stringify([facts.let_in, facts.son]), early, "the gate answers itself");
         asks.add(scene);
         if (!left.length) {
           beat.answers.forEach((_, i) => from([...picks, i]));
@@ -137,47 +141,120 @@ const asks = new Set(
     };
     from([]);
   };
-  const night = (facts) =>
-    ways("yard_night", facts, (f) => {
+  /** The scenes that ask nothing, straight through. Gives what was said. */
+  const plain = (scene, facts) => {
+    const told = perform(scene, facts),
+      lines = [];
+    for (let beat; (beat = told.next()); ) lines.push(beat.words);
+    assert.ok(lines.length, scene);
+    return lines.join();
+  };
+  // Down to the town, with or without his son, and what he finds there.
+  const down = new Map(),
+    ways_in = new Set();
+  const town = (f) => {
+    // Many ways through the farm come to the same morning. Each is walked once.
+    const key = ["story", "word", "claim", "deal", "hoped", "son", "north"].map((k) => f[k]).join();
+    if (down.has(key)) return;
+    down.set(key, true);
+    ways("yard_gate", { ...f, set_out: true }, (g) => {
       visits++;
-      const card = recall(f)("trial_card");
+      const has = recall(g)("town_has"),
+        friends = g.claim === "known" || g.son === "known";
+      assert.ok(["in", "friend", "son", "shut"].includes(g.let_in), has);
+      ways_in.add(`${has} ${g.let_in}`);
+      // Whoever knows him speaks up for him. Only with nobody is he kept out.
+      if (g.let_in === "shut") assert.ok(!friends, key);
+      if (g.let_in === "friend") assert.ok(g.claim === "known" && g.son !== "known", key);
+      if (g.let_in === "son") assert.equal(g.son, "known");
+      const card = recall(g)("trial_card");
       assert.match(card, /^[^/]+ \/ \S.+\.$/);
-      if (f.claim !== "known") assert.doesNotMatch(card, /loves you|can’t act/);
+      if (g.claim !== "known") assert.doesNotMatch(card, /loves you|can’t act/);
       cards.add(card.split(" / ")[0]);
-      // The next morning is in the town, and somebody there has something to say.
-      let g = { ...f, set_out: true };
-      for (const scene of ["yard_gate", "yard_square", "yard_above"]) {
-        const told = perform(scene, g),
-          lines = [];
-        for (let beat; (beat = told.next()); ) lines.push(beat.words);
-        assert.ok(lines.length, scene);
-        // Only the men who went north leave the gate open, and only if she kept the lie.
-        if (/no one holding them/.test(lines.join()))
-          assert.ok(g.story === "landed" && g.word !== "spread");
-        if (/cousin/.test(lines.join())) assert.equal(g.claim, "known");
-      }
+      if (g.let_in === "shut") return;
+      const square = plain("yard_square", g);
+      if (/cousin/.test(square)) assert.equal(g.claim, "known");
+      const above = plain("yard_above", g);
+      // Only the men who went north leave the road empty, and only if she kept the lie.
+      if (/There ought to be men/.test(above)) assert.ok(g.story === "landed" && g.word !== "spread");
+      // Nobody is looking for him in the north once he has been told.
+      if (/in the north/.test(above)) assert.equal(g.son, "gone");
     });
+  };
+  const morning = new Map();
+  const night = (facts) => {
+    const f = { ...facts };
+    plain("yard_night", f);
+    const key = ["story", "word", "claim", "deal", "hoped"].map((k) => f[k]).join();
+    if (morning.has(key)) return;
+    morning.set(key, true);
+    for (const scene of ["voyage", "morning", "footsteps"]) plain(scene, f);
+    assert.equal(f.son, "greeted");
+    const told = (g) => {
+      const words = plain("reveal", g) + plain("embrace", g);
+      assert.equal(g.son, "known");
+      assert.ok(!g.north && g.aged);
+      if (/This old man/.test(words)) assert.equal(g.claim, "known");
+      town(g);
+    };
+    ways("yard_meets", f, (g) => {
+      if (g.north) assert.ok(g.story === "landed" && g.word !== "spread");
+      if (g.claim === "known") {
+        const h = { ...g };
+        plain("yard_rises", h);
+        told(h);
+      }
+      const h = { ...g };
+      plain("yard_sends", h);
+      ways("visit", h, (i) => {
+        if (i.son === "chosen") return told(i);
+        plain("leaves", i);
+        assert.equal(i.son, "gone");
+        assert.ok(!i.ended, "the trial goes on to the town");
+        town(i);
+      });
+    });
+  };
   const goes = (f) => {
     ways("yard_leaves", f, (g) => {
       night(g);
+      // Eumaeus can still be told once she is on her way.
+      if (g.claim !== "known") ways("yard_hope", { ...g }, night);
       ways("yard_catch", g, (h) => 
         h.word === "quiet" && h.claim === "known" ? slips(h) : night(h),
       );
     });
   };
+  const slipped = new Set();
   const slips = (f) => {
+    const been = JSON.stringify(f);
+    if (slipped.has(been)) return;
+    slipped.add(been);
     if (f.noticed >= 3) return goes(f);
-    const list = ["stool", "cup", "name"].slice(f.sat_on === "stool" ? 1 : 0),
-      slip = list[f.slips];
-    if (!slip) return night(f);
-    const now = { ...f, slip };
-    if (slip === "name") return ways("yard_name", now, slips);
-    for (const does of ["yard_covers", "yard_gives", "yard_away"])
-      ways(does, now, (g) => {
-        assert.equal(g.slips, f.slips + 1, does);
-        assert.equal(g.noticed, f.noticed + (does === "yard_gives"), does);
-        slips(g);
-      });
+    const list = ["stool", "cup", "name"]
+      .slice(f.sat_on === "stool" ? 1 : 0)
+      .filter((slip) => !f.slipped.includes(slip));
+    // He can't get to bed past the last cup, whatever else he has done.
+    if (!list.includes("cup")) night(f);
+    // Which comes next depends on whether he sits down, walks off or stays put.
+    for (const slip of list) {
+      const now = { ...f, slip };
+      if (slip === "name") {
+        ways("yard_name", now, slips);
+        ways("yard_away", now, (g) => {
+          assert.equal(g.noticed, f.noticed + 1, "shouted after him");
+          slips(g);
+        });
+        continue;
+      }
+      for (const does of ["yard_covers", "yard_gives", "yard_away"])
+        ways(does, now, (g) => {
+          assert.equal(g.slips, f.slips + 1, does);
+          assert.ok(g.slipped.includes(slip), does);
+          assert.equal(g.noticed, f.noticed + (does === "yard_gives"), does);
+          slips(g);
+        });
+    }
   };
   for (const dogs of ["yard_down", "yard_through"])
     for (const sat_on of ["ground", "stool"])
@@ -201,8 +278,10 @@ const asks = new Set(
           }),
         );
   // However it goes, there is a reason to go back and do something else.
-  assert.ok(cards.size >= 6, [...cards].join());
-  console.log(`the farm on trial: ${visits} visits, ${cards.size} ways it can end`);
+  assert.ok(cards.size >= 9, [...cards].join());
+  for (const way of ["odd shut", "silent shut", "caught shut", "known friend", "caught friend", "home son", "odd son"])
+    assert.ok(ways_in.has(way), `${way}: ${[...ways_in].join(", ")}`);
+  console.log(`the farm on trial: ${morning.size} mornings, ${visits} ways into town, ${cards.size} ways it can end`);
 }
 assert.deepEqual([...asks].sort(), [...ASKS].sort(), "ASKS in journey.ts");
 // All three faces reach the hall, by every way of leaving the farm.

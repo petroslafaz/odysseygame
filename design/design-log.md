@@ -16,6 +16,10 @@ Separate producer observations, scripted checks, AI reviews, blind AI visits and
 
 ## 30 December 2026
 
+### His son’s morning, and a gate that can stay shut (#171, rule change)
+
+Codex played the trial and found three soft spots: showing Eumaeus the scar at bedtime cost nothing, Ossa put her basket down for any talk, and both outcomes let him into the town. Now Eumaeus’s slips come from what the player does and not from a clock, all of Ossa shows what she thinks, and the men at the gate can keep him out. Only a friend who knows him can change that, and each at a price. Then Petros asked where Telemachus was, and that his ship should not be missed. He comes now, on the ship, with torches on the north shore if the men were sent there. He asks about whatever Ossa told him, and may go north to look for his father among them. He is told, let go, or told by Eumaeus. Still on trial, from `?from=newfarm`, with his morning at `?from=newson`. The main game is unchanged. Beats and labels are in [032](experiments/032-the-farm-around-one-rule.md). Open: whether telling him is a hard choice. The lie about the ships now costs him something only if his son goes north, and that may still be too little.
+
 ### Ossa, and what she carries to town (#171, rule change)
 
 After his first visit to the new farm Petros said it “feels more Dynamic”, called the farmhand “the physical internet”, and asked whether he could be a feminine character, since there are other farmhands. He is now Ossa, a girl who sells baskets, named after Rumour in Homer. The player chooses what she carries: a harmless Cretan, a king landed on the north shore, or nothing. She can catch him in the lie or enjoy it, and the next morning the town has changed because of it. Still on trial, from `?from=newfarm`. The main game is unchanged. Beats and labels are in [032](experiments/032-the-farm-around-one-rule.md). Open: whether choosing what she carries feels like scheming.

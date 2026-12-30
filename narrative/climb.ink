@@ -132,6 +132,9 @@ VAR asked = false         // Eumaeus has asked him about his master
 VAR hoped = false         // he told Eumaeus that his king is coming home
 VAR slip = ""             // stool, cup or name: how Eumaeus is giving him away now
 VAR slips = 0             // how many times he has
+VAR slipped = ""          // which of them he has, each with a space after it
+VAR north = false         // his son is off to the north shore, to look for him there
+VAR let_in = ""           // in, friend, son or shut: how he got past the gate of the town
 VAR late = false          // Eumaeus has asked him to stay the night
 
 -> opening
@@ -223,6 +226,12 @@ VAR late = false          // Eumaeus has asked him to stay the night
 - "yard_catch": -> yard_catch ->
 - "yard_late": -> yard_late ->
 - "yard_night": -> yard_night ->
+- "yard_meets": -> yard_meets ->
+- "yard_blurts": -> yard_blurts ->
+- "yard_swallows": -> yard_swallows ->
+- "yard_rises": -> yard_rises ->
+- "yard_sends": -> yard_sends ->
+- "yard_road": -> yard_road ->
 - "yard_gate": -> yard_gate ->
 - "yard_square": -> yard_square ->
 - "yard_above": -> yard_above ->
@@ -632,9 +641,9 @@ He’s gone out to sleep beside the pigs, in the wind. No one told him to. # sig
 
 // ───────────── Book 14 · the farm on trial (issue #171, experiment 032)
 // One rule: every friend who knows him makes him stronger, and makes the secret
-// harder to keep. The farmhand's hands show how it is going: he weaves while he
-// has no interest, stops when he listens, and puts the basket down when he is
-// curious. No line says so. For a man with the beggar's face only.
+// harder to keep. All of Ossa shows how it is going: she weaves while she has no
+// interest, stops and turns to him, then leaves the basket and comes after him.
+// No line says so. For a man with the beggar's face only.
 //
 // Homer (Od. 14): he sits down for the dogs and lets his staff fall, the skin of
 // a wild goat to sit on, the wine in Eumaeus's own cup, that Eumaeus asks for
@@ -789,7 +798,7 @@ Look at my leg. A boar gave me that when I was a boy. # speaker:Odysseus
     What was that? What did he say? # aside:Ossa
 }
 I won’t tell a soul. # speaker:Eumaeus
-He can’t stop smiling. He never could keep a secret. # sight
+He can’t stop smiling. # sight
 ->->
 
 // He means every word of his promise. This is what his joy does with it.
@@ -800,7 +809,7 @@ He can’t stop smiling. He never could keep a secret. # sight
 - "cup":
     Here. It’s the good wine. I’ve been keeping it for… for guests. # aside:Eumaeus
 - "name":
-    My king! Come and see the piglets! # aside:Eumaeus
+    My king! Where are you going? Come and see the piglets! # aside:Eumaeus
 }
 ->->
 
@@ -833,7 +842,13 @@ He can’t stop smiling. He never could keep a secret. # sight
 
 // He gets up and goes, and there is nobody left to make a fuss of.
 === yard_away ===
-Yes. Go and stretch your legs, old man. I’ll… feed the pigs. # aside:Eumaeus
+{ slip:
+- "name":
+    ~ noticed += 1
+    Who’s he calling king? And why is the old man running? # aside:Ossa
+- else:
+    Yes. Go and stretch your legs, old man. I’ll… feed the pigs. # aside:Eumaeus
+}
 -> slip_over ->
 ->->
 
@@ -851,6 +866,7 @@ Yes. Go and stretch your legs, old man. I’ll… feed the pigs. # aside:Eumaeus
 ->->
 
 === slip_over ===
+~ slipped = slipped + slip + " "
 ~ slip = ""
 ~ slips += 1
 ->->
@@ -976,30 +992,122 @@ The light’s going. Stay the night, old man. There’s room by my fire. # aside
 }
 ~ return story
 
+// Eumaeus has been to the palace and back in the time that is skipped.
+=== yard_road ===
+{ claim == "known":
+    I told the queen her boy’s safe, my k… old man. I told nobody anything else. # aside:Eumaeus
+- else:
+    I told the queen her boy’s safe. Now let’s see who’ll give you some bread, old man. # aside:Eumaeus
+}
+->->
+
+// The man at the gate can keep him out. One answer gets him by, and it depends on
+// what Ossa has told them. After a wrong one, whoever knows him can't stand and
+// watch, and that has a price. With nobody who knows him, he stays outside.
 === yard_gate ===
 ~ at_town = true
 { town_has():
-- "home":
-    Another old man. Look at his face. Look at all their faces. # aside:Spearman
-    They stop everyone. In every house behind them, people are saying my name. # sight
-- "caught":
-    All night on the north shore, and not one ship! When I find that beggar… # aside:Spearman
-    There must be a dozen old beggars in this town. I try to walk like the other eleven. # sight
-- "known":
-    That’s him. See how the swineherd holds on to his arm? # aside:Spearman
-- "odd":
-    That’s the one from the farm. Go after him, and see where he goes. # aside:Spearman
 - "mocked":
+    ~ let_in = "in"
     Is that the swineherd’s king? Make way for his majesty! # aside:Spearman
     They bow to me, laughing so hard that they never look at my face. # sight
+    -> yard_let_in
 - "landed":
+    ~ let_in = "in"
     They’ve all gone north to look for a king. Walk in, old man. Nobody’s counting. # aside:Gatekeeper
     Two spears against the wall, and no one holding them. # sight
+    -> yard_let_in
 - "cretan":
+    ~ let_in = "in"
     It’s only the Cretan. Let him by. # aside:Spearman
+    -> yard_let_in
+- "home":
+    Stop. They say the king’s back, and dressed as a beggar. And here’s a beggar. # speaker:Spearman
+    + [“Then make way for me”]
+        ~ let_in = "in"
+        Ha! You’re the third today. In you go, your majesty. # speaker:Spearman
+        -> yard_let_in
+    + [“I’m only a beggar”]
+        That’s just what he’d say. # speaker:Spearman
+        -> yard_let_in
+    + [Say nothing]
+        Look at that. Won’t even give me his name. # speaker:Spearman
+        -> yard_let_in
+- "caught":
+    Stop. We walked all night to look for ships, because of some old beggar. Was it you? # speaker:Spearman
+    + [“What ships?”]
+        Everyone in Ithaca knows what ships. Only a liar has to ask. # speaker:Spearman
+        -> yard_let_in
+    + [“The basket girl told you that? She tells everyone something”]
+        ~ let_in = "in"
+        She does. She told my mother I was dead. Go on, get in. # speaker:Spearman
+        -> yard_let_in
+    + [Say nothing]
+        Not so clever this morning, are you? # speaker:Spearman
+        -> yard_let_in
+- "known":
+    Stop. The girl says the swineherd treats you like a king. Why would he do that? # speaker:Spearman
+    + [“He’s a lonely old fool. I let him talk”]
+        ~ let_in = "in"
+        Twenty years of pigs! I’d talk to you too. Go on. # speaker:Spearman
+        Eumaeus heard me. He doesn’t say a word. # sight
+        -> yard_let_in
+    + [“He’s kind to everyone”]
+        Not to me, he isn’t. # speaker:Spearman
+        -> yard_let_in
+    + [Say nothing]
+        I asked you something, old man. # speaker:Spearman
+        -> yard_let_in
+- "odd":
+    Stop. The girl says you’re no beggar. Let’s see you stand up straight. # speaker:Spearman
+    + [Stoop lower, and cough]
+        ~ let_in = "in"
+        Ugh. Not on me! She’s been at the wine, that girl. Get in. # speaker:Spearman
+        -> yard_let_in
+    + [Stand up straight]
+        Well, now. Nobody gets shoulders like that from begging. # speaker:Spearman
+        -> yard_let_in
+    + [Say nothing]
+        And proud, too. # speaker:Spearman
+        -> yard_let_in
 - else:
-    That’s the old pirate. Keep your hands where I can see them. # aside:Spearman
-    A woman pulls her child indoors. I’ve sacked cities, and never been looked at like that. # sight
+    Stop. You’re the one who jumped off the pirate ship. What do you want with us? # speaker:Spearman
+    + [“They robbed me too. I want bread”]
+        ~ let_in = "in"
+        Then you’re no worse off than the rest of us. Go in. Hands where I can see them. # speaker:Spearman
+        -> yard_let_in
+    + [“I’m no pirate”]
+        That’s what I’d say, if I was a pirate. # speaker:Spearman
+        -> yard_let_in
+    + [Say nothing]
+        Pirates never do say much. # speaker:Spearman
+        -> yard_let_in
+}
+
+=== yard_let_in ===
+{
+- let_in == "" and son == "known":
+    ~ let_in = "son"
+    He puts his hand flat on my chest, and pushes. # speaker:Odysseus
+    Take your hand off him! # speaker:Telemachus
+    For a beggar, prince? As you like. I’ll tell Antinous you said so. # speaker:Spearman
+- let_in == "" and claim == "known":
+    ~ let_in = "friend"
+    { town_has():
+    - "home": He’s not the king! The king’s… taller! # speaker:Eumaeus
+    - "caught": It wasn’t him! He was with me all night. He… he snores! # speaker:Eumaeus
+    - "known": He’s my… cousin! From Crete! # speaker:Eumaeus
+    - else: He’s no pirate! He’s sick in boats! He told me so. # speaker:Eumaeus
+    }
+    All right, swineherd, all right. In, both of you. I’ll remember that face. # speaker:Spearman
+- let_in == "":
+    ~ let_in = "shut"
+    Out. You can sit by the wall with the dogs. # speaker:Spearman
+    Eumaeus looks at his feet. Why would he speak up for me? He doesn’t know who I am. # sight
+- son == "known" and (town_has() == "landed" or town_has() == "cretan"):
+    My son is by the wall. He’s trying so hard not to look at me. # sight
+- son == "known":
+    My son is by the wall. He heard all of it, and his hands are shaking. # sight
 }
 ->->
 
@@ -1039,39 +1147,142 @@ The light’s going. Stay the night, old man. There’s room by my fire. # aside
 === yard_above ===
 ~ saw_hall = true
 My own walls, above the roofs. Bigger than I remembered, or I am smaller. # sight
-{ town_has():
-- "landed":
+{
+- let_in == "son":
+    The man from the gate has run on ahead, to tell Antinous whose hand the prince pushed away. # sight
+- let_in == "friend":
+    A man has walked behind me since the gate. He doesn’t know my name, but he knows who shouted for me. # sight
+- town_has() == "landed":
     There ought to be men on this road. There’s nobody, all the way up. # sight
-- "cretan":
+- town_has() == "cretan":
     Nobody follows me. Nobody even looks twice. # sight
-- "mocked":
+- town_has() == "mocked":
     Nobody follows me. They’re still laughing. # sight
-- "silent":
+- town_has() == "silent":
     Every shutter on the lane is closed. I can hear them breathing behind it. # sight
 - else:
     A man has walked behind me since the gate. When I stop, he stops. # sight
+}
+{
+- north:
+    And my son is up there in the north, among their spears, looking for me. # sight
+- son == "gone":
+    My son went by, and nodded to me, the way you’d nod to any old man. # sight
 }
 ->->
 
 // The last card of the trial: "Title / what comes of it".
 === function trial_card()
-{ town_has():
-- "home": ~ return "The king is home / Everyone has heard, and the suitors’ men are looking for him. " + trial_friend()
-- "caught": ~ return "The best liar on Ithaca / You sent the suitors’ men on a long walk, and Ossa told them who to thank. " + trial_friend()
-- "known": ~ return "A friend who can’t pretend / They don’t know who you are, but they know Eumaeus loves you. " + trial_friend()
-- "odd": ~ return "A strange kind of beggar / They’ll be watching you before you’ve said a word. " + trial_friend()
-- "mocked": ~ return "His majesty the beggar / They’ve all seen you, and nobody has looked. " + trial_friend()
-- "landed": ~ return "Twenty ships / The suitors’ men are on the north shore, looking for a king who has just walked past their gate. " + trial_friend()
-- "cretan": ~ return "Only a Cretan / Nobody is afraid of you, and nobody is out of your way. " + trial_friend()
+{ let_in == "shut":
+    ~ return "Shut out / Ten steps from your own town, and nobody there who knows you well enough to speak for you."
 }
-~ return "The old pirate / You gave Ossa nothing, so she gave them a pirate. " + trial_friend()
+{ town_has():
+- "home": ~ return "The king is home / Everyone has heard, and the suitors’ men are looking for him. " + trial_friend() + trial_son()
+- "caught": ~ return "The best liar on Ithaca / You sent the suitors’ men on a long walk, and Ossa told them who to thank. " + trial_friend() + trial_son()
+- "known": ~ return "A friend who can’t pretend / They don’t know who you are, but they know Eumaeus loves you. " + trial_friend() + trial_son()
+- "odd": ~ return "A strange kind of beggar / They’ll be watching you before you’ve said a word. " + trial_friend() + trial_son()
+- "mocked": ~ return "His majesty the beggar / They’ve all seen you, and nobody has looked. " + trial_friend() + trial_son()
+- "landed": ~ return "Twenty ships / The suitors’ men are on the north shore, looking for a king who has just walked past their gate. " + trial_friend() + trial_son()
+- "cretan": ~ return "Only a Cretan / Nobody is afraid of you, and nobody is out of your way. " + trial_friend() + trial_son()
+}
+~ return "The old pirate / You gave Ossa nothing, so she gave them a pirate. " + trial_friend() + trial_son()
 
 === function trial_friend()
 {
+- claim == "known" and let_in == "friend": ~ return "Eumaeus got you through the gate, and they won’t forget it."
 - claim == "known": ~ return "Eumaeus would die for you. He just can’t act."
 - hoped: ~ return "You told Eumaeus the truth, and he didn’t believe a word of it."
 }
 ~ return "Eumaeus gave you his cloak, and he still thinks his king is dead."
+
+=== function trial_son()
+{
+- let_in == "son": ~ return " Your son stood up for you, and Antinous will hear of it."
+- son == "known": ~ return " Your son knows you, and he has to stand there and do nothing."
+- north: ~ return " Your son has gone to look for you, where your lie sent their men."
+- son == "gone": ~ return " Your son sat across the fire from you, and never knew."
+}
+~ return ""
+
+// The morning after the night on trial. Homer (Od. 16): "Don't get up, stranger",
+// Eumaeus sent to Penelope, Athena whom only the father and the dogs can see, and
+// that Telemachus must bear it when they strike his father. Invented: that he has
+// met Ossa on the road, what he asks because of it, that Eumaeus nearly tells him,
+// or does, and that he goes to look for his father in the wrong place.
+=== yard_meets ===
+Don’t get up, stranger. I’ll find another seat. # speaker:Telemachus
+{ story == "landed" and word != "spread":
+    The basket girl says twenty ships have landed in the north, and my father with them. Have you heard that? # speaker:Telemachus
+    + [“I’ve heard it too”]
+        ~ north = true
+        Then I’ll go up there today. I’ve waited for him long enough. # speaker:Telemachus
+        ->->
+    + [“It isn’t true. I made it up”]
+        I believed it, all the way up the hill. # speaker:Telemachus
+        They all bring us a story about him. It’s worth a cloak and a meal. # speaker:Telemachus
+        ->->
+    + [Say nothing]
+        ~ north = true
+        Nobody ever wants to tell me. I’ll go up there and see for myself. # speaker:Telemachus
+        ->->
+- else:
+    { town_has():
+    - "home": The basket girl says my father’s back, and dressed as a beggar. And here’s a beggar. # speaker:Telemachus
+    - "caught": The basket girl says some old man lied to the whole town about my father. Was it you? # speaker:Telemachus
+    - "known": The basket girl says Eumaeus treats you like a king. He’s never done that for anyone. # speaker:Telemachus
+    - "odd": The basket girl says you’re a lord, dressed as a beggar. # speaker:Telemachus
+    - "mocked": The basket girl says Eumaeus sees my father in every beggar now. Is that who you are today? # speaker:Telemachus
+    - "cretan": The basket girl says you’re a Cretan. They mostly are, the ones who bring us news of my father. # speaker:Telemachus
+    - else: The basket girl says you jumped off a pirate ship. # speaker:Telemachus
+    }
+    + [“What would you do, if your father came home?”]
+        Stand next to him. I’ve never had anyone to stand next to. # speaker:Telemachus
+        They laugh at my mother, and I go outside and hit the wall. # speaker:Telemachus
+        ->->
+    + [“I’m nobody”]
+        { story == "caught":
+            Then nobody has kept a lot of men awake all night. # speaker:Telemachus
+        - else:
+            Then you’re the first who hasn’t wanted something from us. # speaker:Telemachus
+        }
+        ->->
+    + [Say nothing]
+        All right. Eat your bread. I won’t ask again. # speaker:Telemachus
+        ->->
+}
+
+// He sits there, and it passes. Or he gets up, and it doesn't.
+=== yard_blurts ===
+My boy, this man is… There’s something you should… This man… # aside:Eumaeus
+If I get up now, he’ll say it. # sight # warning
+->->
+
+=== yard_swallows ===
+This man hasn’t had any breakfast! That’s all. # aside:Eumaeus
+->->
+
+=== yard_rises ===
+~ son = "chosen"
+This man is your father! # speaker:Eumaeus
+->->
+
+=== yard_sends ===
+~ son = "alone"
+~ spoke_with_son = true
+Go down to my mother, Eumaeus. Tell her I’m safe, and tell no one else. # speaker:Telemachus
+{ claim == "known":
+    No one. You know me, my boy. # speaker:Eumaeus
+    He looks at me when he says it, and he’s smiling again. # sight
+- else:
+    No one, my boy. Look after the old man. He’s had a long road. # speaker:Eumaeus
+}
+->->
+
+=== yard_told ===
+This old man? Don’t, Eumaeus. Not you as well. # speaker:Telemachus
+Look at his leg, boy. I’ve known that scar longer than I’ve known you. # speaker:Eumaeus
+When I left, I could carry you on one arm. No other Odysseus is coming, Telemachus. I’m here. # speaker:Odysseus
+->->
 
 // ───────────── Books 15 and 16 · Telemachus
 // Homer: the ship that slips past the ambush, landing away from the town, the
@@ -1084,6 +1295,9 @@ My own walls, above the roofs. Bigger than I remembered, or I am smaller. # sigh
 
 // Has anyone reason to doubt this stranger?
 === function doubtful()
+{ trial:
+    ~ return false
+}
 ~ return suspicion > 0 or word == "spread"
 
 // He asked too much and told too much. The prince won't sit alone with him.
@@ -1104,7 +1318,12 @@ My own walls, above the roofs. Bigger than I remembered, or I am smaller. # sigh
 
 // Seen from the sea, while Odysseus sleeps.
 === voyage ===
-Before dawn, Telemachus’s ship slips past the suitors with no lamp lit. # sight
+{ trial and story == "landed" and word != "spread":
+    Before dawn, Telemachus’s ship comes home, and nobody is lying in wait for it. # sight
+    All those torches in the north! What are they looking for? # aside:Telemachus
+- else:
+    Before dawn, Telemachus’s ship slips past the suitors with no lamp lit. # sight
+}
 Put me ashore here. Then take the ship on to town. # aside:Telemachus
 I’ll go up to Eumaeus first. Don’t tell anyone where I am. # aside:Telemachus
 ~ son = "ashore"
@@ -1131,7 +1350,11 @@ My son. He was a baby when I left. # sight
 === footsteps ===
 Footsteps, and not one dog is barking. It must be a friend. # sight
 Telemachus! My dear boy, you’re alive! Let me look at you. # aside:Eumaeus
-I came to you first. Is my mother still holding out? # aside:Telemachus
+{ trial:
+    I came to you first. I met a girl with baskets on the road, and she never stopped talking. # aside:Telemachus
+- else:
+    I came to you first. Is my mother still holding out? # aside:Telemachus
+}
 ~ son = "greeted"
 ->->
 
@@ -1176,6 +1399,10 @@ Go down to my mother, Eumaeus. Tell her I’m safe, and tell no one else. # spea
 
 === visit ===
 Your son can’t see me. The dogs can. Look at them. # speaker:Athena
+{ trial:
+    -> yard_visit ->
+    ->->
+}
 { too_far():
     He won’t stay alone with you. You gave them too many reasons to doubt you. He’s leaving for town. # speaker:Athena
     ->->
@@ -1197,7 +1424,34 @@ Your son can’t see me. The dogs can. Look at them. # speaker:Athena
 -
 ->->
 
+// She says what it will cost, and he has seen the rest for himself.
+=== yard_visit ===
+{ north:
+    He’s going north to look for you. That’s where your lie has sent their men. # speaker:Athena
+}
+If he knows you, he’ll have to stand by while they hit you. He can’t hide what he feels. Will you tell him? # speaker:Athena
++ [Give me back my own face]
+    ~ son = "chosen"
+    ~ shown = true
+    ~ north = false
+    Then go to him. When you fight them, I’ll be there. # aside:Athena
++ [Let him go]
+    Then you’ll walk in there without him. # aside:Athena
+-
+->->
+
 === leaves ===
+{ trial:
+    ~ son = "gone"
+    { north:
+        I’m going north, stranger. If he’s there, I want to be the first to see him. # aside:Telemachus
+        He’s gone to look for me, and I was sitting by the fire. # sight
+    - else:
+        Tell Eumaeus I’ve gone on ahead. Eat all you like. # aside:Telemachus
+        I let him go, and he never knew me. He was kind to me anyway. # sight
+    }
+    ->->
+}
 ~ son = "gone"
 Tell Eumaeus I’ve gone on ahead. # aside:Telemachus
 { disguised:
@@ -1210,6 +1464,10 @@ Tell Eumaeus I’ve gone on ahead. # aside:Telemachus
 ->->
 
 === reveal ===
+{ trial and not shown:
+    -> yard_told ->
+    ->->
+}
 { disguised:
     { doubtful() and not confided:
         Eumaeus warned me about you. An old man one moment, and now this! What are you? # speaker:Telemachus
@@ -1230,6 +1488,15 @@ Tell Eumaeus I’ve gone on ahead. # aside:Telemachus
 === embrace ===
 Neither of us can speak. Twenty years, and here he is. # sight
 There are more than a hundred of them, Father. How can two of us fight so many? # speaker:Telemachus
+{ trial:
+    First we get in. I’ll come as a beggar. Whatever they do to me, don’t move. # speaker:Odysseus
+    Whatever they do? # speaker:Telemachus
+    I can read every word of it in his face. So will they. # sight
+    ~ son = "known"
+    ~ north = false
+    ~ aged = true
+    ->->
+}
 With Athena and Zeus beside us. Go home tomorrow. I’ll come after you, as a beggar. # speaker:Odysseus
 { ending():
 - "household":
@@ -2745,6 +3012,19 @@ The road bends away to the right. A goat path goes straight up.
     ~ return "Eumaeus asked if there was any hope for his master. You didn’t answer."
 - "yard_leaves": ~ return "Ossa set off for town with a story about you."
 - "yard_night": ~ return "Eumaeus lent you his cloak, and slept outside with the pigs."
+- "yard_meets":
+    { north:
+        ~ return "Your son asked you about the ships in the north, and made up his mind to go there."
+    }
+    ~ return "Your son gave you his seat by the fire, and asked you what Ossa had told him."
+- "yard_rises": ~ return "You got up, and Eumaeus told your son who you are."
+- "yard_gate":
+    { let_in:
+    - "friend": ~ return "They stopped you at the gate of the town, and Eumaeus spoke up for you."
+    - "son": ~ return "They stopped you at the gate of the town, and your son couldn’t bear it."
+    - "shut": ~ return "They kept you out of the town."
+    }
+    ~ return "You came in through the gate of the town."
 - "yard_square": ~ return "In the town, you saw what Ossa had made of you."
 - "night":
     { claim == "known":
@@ -3253,6 +3533,7 @@ The road bends away to the right. A goat path goes straight up.
 - "maid": ~ return who_maid(part)
 - "shepherd": ~ return named_only(part, "A shepherd", "")
 - "servant": ~ return named_only(part, "A servant", "")
+- "spearman": ~ return named_only(part, "A spearman", "Suitors’ man")
 - "cook": ~ return named_only(part, "A kitchen servant", "")
 - "phemius": ~ return named_only(part, "Phemius", "Palace bard")
 - "eurymachus": ~ return named_only(part, "Eurymachus", "Suitor")
@@ -3304,6 +3585,7 @@ The road bends away to the right. A goat path goes straight up.
 - "Eumaeus": ~ return "eumaeus"
 - "Farmhand": ~ return "farmhand"
 - "Ossa": ~ return "ossa"
+- "Spearman": ~ return "spearman"
 - "Herdsman": ~ return "herdsman"
 - "Telemachus": ~ return "telemachus"
 - "Melanthius": ~ return "melanthius"

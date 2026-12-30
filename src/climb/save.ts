@@ -48,7 +48,7 @@ export type Opened = Omit<Kept, "x" | "z"> &
 /** Saves made before a scene was kept whole can hold half of one. */
 function mend({ facts, lived }: Opened, old: Partial<Facts>) {
   // His son was leaving, and nothing came of it.
-  if (facts.son === "gone" && !facts.ended && !facts.early) {
+  if (facts.son === "gone" && !facts.ended && !facts.early && !facts.trial) {
     facts.ended = "missed";
     facts.aged ||= !facts.disguised;
   }
