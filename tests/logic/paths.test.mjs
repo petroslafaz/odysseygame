@@ -142,18 +142,31 @@ const asks = new Set(
       visits++;
       const card = recall(f)("trial_card");
       assert.match(card, /^[^/]+ \/ \S.+\.$/);
-      if (f.claim !== "known") assert.doesNotMatch(card, /treated like a king|can’t act/);
+      if (f.claim !== "known") assert.doesNotMatch(card, /loves you|can’t act/);
       cards.add(card.split(" / ")[0]);
+      // The next morning is in the town, and somebody there has something to say.
+      let g = { ...f, set_out: true };
+      for (const scene of ["yard_gate", "yard_square", "yard_above"]) {
+        const told = perform(scene, g),
+          lines = [];
+        for (let beat; (beat = told.next()); ) lines.push(beat.words);
+        assert.ok(lines.length, scene);
+        // Only the men who went north leave the gate open, and only if she kept the lie.
+        if (/no one holding them/.test(lines.join()))
+          assert.ok(g.story === "landed" && g.word !== "spread");
+        if (/cousin/.test(lines.join())) assert.equal(g.claim, "known");
+      }
     });
   const goes = (f) => {
-    assert.equal(f.lad_at, "yard");
     ways("yard_leaves", f, (g) => {
       night(g);
-      ways("yard_catch", g, night);
+      ways("yard_catch", g, (h) => 
+        h.word === "quiet" && h.claim === "known" ? slips(h) : night(h),
+      );
     });
   };
   const slips = (f) => {
-    if (f.noticed >= 3) return goes({ ...f, lad_at: "yard" });
+    if (f.noticed >= 3) return goes(f);
     const list = ["stool", "cup", "name"].slice(f.sat_on === "stool" ? 1 : 0),
       slip = list[f.slips];
     if (!slip) return night(f);
@@ -177,7 +190,13 @@ const asks = new Set(
                 : ways("yard_hope", c, (d) =>
                     d.claim === "known" ? slips(d) : night(d),
                   );
-            if (talks) ways("yard_news", b, eumaeus);
+            if (talks)
+              ways("yard_news", b, (c) => {
+                if (c.ossa_at !== "town") return eumaeus(c);
+                ways("yard_back", c, (d) =>
+                  d.doubts ? ways("yard_proof", d, eumaeus) : eumaeus(d),
+                );
+              });
             else eumaeus(b);
           }),
         );

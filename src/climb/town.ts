@@ -323,6 +323,7 @@ export function townside() {
 
   return {
     herder: me,
+    keeper: keeper.root.position,
     near: (him: Spot) => state === "waiting" && far(him, me) < 3.3,
     gone: () => state === "gone",
     /** The scene is over: he drives them on up the road. */

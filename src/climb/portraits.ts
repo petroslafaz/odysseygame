@@ -4,6 +4,7 @@ import { human } from "../people/actors";
 import { athena } from "../people/athena";
 import { oldHound } from "../people/oldHound";
 import { dressed } from "./farmday";
+import { HER_CLOTH } from "./scenes/ossa";
 
 // The faces in the journal (issue #150), drawn from the figures the game walks
 // about with, so there is no second set of pictures to keep. Each is built the
@@ -24,6 +25,7 @@ const FIGURES: Record<string, [Role, ...cloth: [was: string, now: string][]]> =
     antinous: ["antinous"],
     melantho: ["maid", ["#ba5727", "#97295e"]],
     nurse: ["nurse", ["#477d86", "#8fae4a"], ["#234658", "#4c6b2c"]],
+    ossa: ["maid", ...HER_CLOTH],
     farmhand: ["hand", ["#ffc363", "#7fa06a"]],
     herdsman: ["hand"],
     woman: ["maid"],

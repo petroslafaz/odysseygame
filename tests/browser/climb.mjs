@@ -1385,20 +1385,60 @@ async function theNewFarm() {
   await v.until("the wine", "climb.trial().slip === 'cup' && climb.trial().said && !climb.beat()", 40);
   await v.shown("newfarm-2-wine");
   await v.seek("Drink the wine");
-  await v.until("the farmhand’s question", "climb.beat()?.answers.length", 40);
+  await v.until("Ossa’s question", "climb.beat()?.answers.length", 40);
   await v.say("Say nothing");
-  await v.until("him to set off", "climb.facts().word === 'overheard'", 10);
+  await v.until("her to set off", "climb.facts().word === 'overheard'", 10);
   await v.pass(9);
-  await v.seek("Stop the farmhand", 14);
+  await v.seek("Stop Ossa", 14);
   await v.say("“He sees his king in every beggar. Leave him that”");
   assert.equal((await v.facts()).word, "stopped");
   await v.until("evening", "climb.facts().late", 40);
   await v.seek("Sit on the goatskin", 14);
   await v.seek("Stay the night", 16);
+  // The next morning, on the road, with the town laughing at Eumaeus.
+  assert.ok((await v.facts()).set_out);
+  assert.equal((await is()).has, "mocked");
+  await v.p.evaluate(() => climb.go(42, -64.8));
+  await v.pass(12);
+  assert.ok((await v.facts()).at_town);
+  await v.shown("newfarm-3-gate");
+  await v.p.evaluate(() => climb.go(30, -73.6));
+  await v.pass(20);
+  assert.ok((await v.facts()).met_baker);
+  await v.p.evaluate(() => climb.go(23.4, -73));
+  await v.pass(16);
   assert.ok(await v.p.locator("#end").isVisible());
-  assert.match(await v.p.textContent("#ending"), /Poor old Eumaeus/);
+  assert.match(await v.p.textContent("#ending"), /His majesty the beggar/);
   assert.ok(!(await v.p.locator("#setout").isVisible()));
   assert.deepEqual(v.errors, []);
+}
+/** Ossa brings back word of the ship he made up, asks him about it, and is told. */
+async function ossaAndTheShip() {
+  const v = await visit("newfarm"),
+    is = () => v.p.evaluate(() => climb.trial());
+  await v.until("the ledge", "climb.facts().watched", 5);
+  await v.pass(14);
+  await v.p.evaluate(() => climb.go(13, -50));
+  await v.until("Eumaeus’s bread", "climb.facts().welcomed", 30);
+  await v.pass(4);
+  await v.seek("Sit on the goatskin", 12);
+  await v.seek("Speak to Ossa", 6);
+  await v.say("“Your king has landed, on the north shore”");
+  assert.equal((await v.facts()).ossa_at, "town");
+  await v.until("her question", "climb.beat()?.answers.length", 80);
+  // The page can be closed while she waits for an answer.
+  await v.p.reload();
+  await v.p.waitForSelector("body.ready");
+  await v.until("her question again", "climb.beat()?.answers.length", 20);
+  await v.say("“Nobody. I made it up”");
+  assert.ok((await v.facts()).deal);
+  // The morning after: nobody holds the gate, and nobody walks behind him.
+  const w = await visit("newtown");
+  await w.pass(1);
+  const { has, men } = await w.p.evaluate(() => climb.trial());
+  assert.equal(has, "landed");
+  assert.ok(men.every((man) => !man.visible));
+  assert.deepEqual([...v.errors, ...w.errors], []);
 }
 /** A king asks for a quiet word, and the lad who heard nothing says nothing. */
 async function wordUnderTheTree() {
@@ -3144,7 +3184,8 @@ const SECONDS = {
   linksOnward: 28,
   frameDrops: 11,
   wordUnderTheTree: 21,
-  theNewFarm: 24,
+  theNewFarm: 26,
+  ossaAndTheShip: 26,
   fatherAndSon: 20,
   theIntroByLink: 20,
   theIntroAloud: 20,
@@ -3191,6 +3232,7 @@ try {
     nameInTheYard,
     wordUnderTheTree,
     theNewFarm,
+    ossaAndTheShip,
     fatherAndSon,
     strangerToHisSon,
     roadToTown,

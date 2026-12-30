@@ -83,6 +83,8 @@ import { lantern } from "./lantern";
 import { followHim } from "./seen";
 import { doorway, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
+import { ossa } from "./scenes/ossa";
+import { morningAt, newTown } from "./scenes/newtown";
 import { trusted } from "./court";
 import { closeEnough, gather, givesWay, goingRound, joins, past, touching } from "./crowd";
 import { fireside, waitsAt } from "./fireside";
@@ -672,22 +674,54 @@ const hearthside = fireside(),
     ending: () => !!endAt,
   });
 // ───────── The farm on trial: what happens there is in scenes/newfarm.ts
+const basketGirl = facts.trial ? ossa() : undefined;
+/** When the night on trial is over. */
+let dawnAt = 0;
 const trial = facts.trial
   ? newFarm({
       facts,
       him: pos,
       eumaeus: swineherd,
       farmhand: work.farmhandHimself,
+      ossa: basketGirl!,
       time: () => t,
       begin,
       playing: () => playingName,
       talking,
       stop,
       bark: sound.bark,
+      morning: (after) => (dawnAt ||= t + after),
+    })
+  : undefined;
+// And the morning after it, in scenes/newtown.ts.
+const morningAfter = basketGirl
+  ? newTown({
+      facts,
+      him: pos,
+      ossa: basketGirl,
+      begin,
       end: (after) => (endAt = t + after),
       ending: () => !!endAt,
     })
   : undefined;
+if (trial) work.lad.y = -50;
+/** He has slept at the farm on trial, and he is on the road with the gate in sight. */
+function toTheGate() {
+  Object.assign(facts, { set_out: true, met_goatherd: true });
+  // How the town's own people take him: a pirate frightens them.
+  facts.bore = facts.story === "silent" && facts.word !== "stopped" ? "answered" : "endured";
+  seated = false;
+  morning = true;
+  path = [];
+  trial?.rise();
+  const at = free(morningAt),
+    beside = free({ x: at.x + 1.3, z: at.z + 0.6 });
+  pos.set(at.x, ground(at.x, at.z), at.z);
+  swineherd.root.position.set(beside.x, ground(beside.x, beside.z), beside.z);
+  turn = Math.atan2(townGate.x - at.x, townGate.z - at.z);
+  journey.remember("road", pos);
+  save();
+}
 // He would lie in front of the stool, which has to be seen.
 if (trial) set.dogs[1].lives(9.4, -3.6);
 // Everyone is made by now: the people he and the others go round. The boar is
@@ -775,6 +809,7 @@ const asking: Record<Asks, () => void> = {
   ...night.asking,
   yard_news: () => trial?.asking.yard_news(),
   yard_hope: () => trial?.asking.yard_hope(),
+  yard_proof: () => trial?.asking.yard_proof(),
   yard_name: () => trial?.asking.yard_name(),
   yard_catch: () => trial?.asking.yard_catch(),
 };
@@ -1254,6 +1289,10 @@ function notice(dt: number) {
     save();
     theEnd();
   }
+  if (dawnAt && t > dawnAt && !cutTo) {
+    dawnAt = 0;
+    cut(toTheGate);
+  }
   if (duskAt && t > duskAt) {
     duskAt = 0;
     cut(nightFalls);
@@ -1273,12 +1312,13 @@ function notice(dt: number) {
   }
   if (vanishes && t > vanishes) visiting = false;
   goesAlone();
-  if (trial && !facts.set_out) trial.happens(dt);
+  if (trial && !facts.set_out && !cutTo) trial.happens(dt);
   palace.crosses();
   // Words in the air don't hold him up in the town. The next person speaks over them.
   const wordsDone = !playing || (!talking() && t - saidAt > 1.2);
   if (facts.set_out && wordsDone && !endAt) {
     if (facts.dusk) night.happens();
+    else if (morningAfter?.here()) morningAfter.happens();
     else if (!facts.met_goatherd && outskirts.near(pos)) {
       stop();
       asking.melanthius();
@@ -1460,12 +1500,16 @@ function others(dt: number) {
     asleep: !!asleepAt,
     sent: prince.eumaeus(coming),
   });
-  if (trial) trial.update(t, dt, speaker);
+  if (trial) {
+    trial.update(t, dt, speaker);
+    morningAfter?.update(t, dt, speaker);
+    work.farmhandHimself.person.root.visible = false;
+  }
   else work.farmhand(moment(farmhandGoal));
   // He is back with his pigs by nightfall, as in Homer.
   if (facts.dusk) swineherd.root.visible = false;
   else if (facts.set_out && !facts.early) escort(dt, speaker === "Eumaeus");
-  // On trial, he has already moved with the farmhand.
+  // On trial, he has already moved with Ossa.
   else if (!trial && facts.welcomed && playingName !== "gate")
     prince.left = work.eumaeus(moment(eumaeusGoal)) || prince.left;
   else if (!trial) comesOut(dt, speaker === "Eumaeus");
@@ -1517,7 +1561,7 @@ function others(dt: number) {
 // The day's boar goes down to the suitors, whether or not anyone is looking.
 const wayDown = droving.getLength(),
   spot = new T.Vector3();
-// On trial the boar has gone by, so that the farmhand is the only man in a hat.
+// On trial the boar has gone by, so that nobody else is in the picture.
 let driven = trial ? wayDown : opened.driven,
   stared = 0;
 function drive(dt: number) {
@@ -1579,7 +1623,7 @@ function odysseus(dt: number, gone: number) {
       ? true
       : playingName === "night"
         ? beat?.kind === "sight"
-        : !!trial && facts.slept,
+        : !!trial && facts.slept && !facts.set_out,
     crouch = !!trial?.down() || (playingName === "gate" && !facts.called) || (seated && !lying) || !!seatInside();
   cover.visible = lying;
   if (lying) {
@@ -1778,6 +1822,17 @@ const inTown = () => facts.set_out,
         matters: true,
         says: "Farmhand",
       },
+      ...(basketGirl
+        ? [
+            {
+              id: "ossa",
+              at: basketGirl.person.root.position,
+              here: () => basketGirl.person.root.visible,
+              matters: true,
+              says: "Ossa",
+            },
+          ]
+        : []),
       {
         id: "herdsman",
         at: herdsman.root.position,
@@ -1938,6 +1993,10 @@ function labels() {
         "Woman at the well": locals.woman,
         "Goat boy": locals.boy,
         Farmhand: work.lad,
+        Ossa: basketGirl?.person.root.position,
+        Spearman: morningAfter?.spearman,
+        Gatekeeper: outskirts.keeper,
+        ...(trial && { Baker: set.upper.baker }),
         Odysseus: pos,
         Melanthius: outskirts.herder,
         Telemachus: leg < 0 || ashoreAt ? prince.at : prince.sea.bow,
@@ -1950,7 +2009,7 @@ function labels() {
     const his = screen(pos, 2.4).y,
       feet = screen(pos).y;
     if (top > his && top - bubble.tall < feet) {
-      // On trial the farmhand has to be seen while others speak, so the words go
+      // On trial Ossa has to be seen while others speak, so the words go
       // to the foot of the page, unless they are clear of Odysseus where they are.
       if (!trial || facts.set_out)
         top = Math.max(feet, screen(who).y) + bubble.tall + 14;
@@ -2430,7 +2489,7 @@ if (checking)
         son: { x: prince.at.x, z: prince.at.z },
         athena: visiting,
       }),
-      trial: () => trial?.state(),
+      trial: () => ({ ...trial?.state(), ...morningAfter?.state() }),
       /** Begins a scene that asks him something, wherever he is. */
       ask: (scene: Asks) => asking[scene](),
       seek: (label: string) => {

@@ -93,8 +93,10 @@ export const FACTS = {
   noticed: 0,
   sat_on: "",
   story: "",
-  lad_at: "yard",
+  ossa_at: "yard",
   wants_news: false,
+  doubts: false,
+  deal: false,
   asked: false,
   hoped: false,
   slip: "",
@@ -180,6 +182,7 @@ export type SceneName =
   | "yard_call"
   | "yard_news"
   | "yard_back"
+  | "yard_proof"
   | "yard_hope"
   | "yard_slip"
   | "yard_covers"
@@ -190,7 +193,10 @@ export type SceneName =
   | "yard_leaves"
   | "yard_catch"
   | "yard_late"
-  | "yard_night";
+  | "yard_night"
+  | "yard_gate"
+  | "yard_square"
+  | "yard_above";
 /** The scenes that ask him something. main.ts must be able to go on with each of
  * them when the page opens, and test:paths fails if one is missing here. */
 export const ASKS = [
@@ -208,6 +214,7 @@ export const ASKS = [
   "queen",
   "nurse",
   "yard_news",
+  "yard_proof",
   "yard_hope",
   "yard_name",
   "yard_catch",
@@ -287,7 +294,9 @@ export const WRITTEN = {
     "stay_down",
     "take_cup",
     "give_cup",
-    "answer_lad",
+    "ossa",
+    "stop_ossa",
+    "answer_ossa",
     "lie_down",
   ],
   moment: [

@@ -16,6 +16,10 @@ Separate producer observations, scripted checks, AI reviews, blind AI visits and
 
 ## 30 December 2026
 
+### Ossa, and what she carries to town (#171, rule change)
+
+After his first visit to the new farm Petros said it “feels more Dynamic”, called the farmhand “the physical internet”, and asked whether he could be a feminine character, since there are other farmhands. He is now Ossa, a girl who sells baskets, named after Rumour in Homer. The player chooses what she carries: a harmless Cretan, a king landed on the north shore, or nothing. She can catch him in the lie or enjoy it, and the next morning the town has changed because of it. Still on trial, from `?from=newfarm`. The main game is unchanged. Beats and labels are in [032](experiments/032-the-farm-around-one-rule.md). Open: whether choosing what she carries feels like scheming.
+
 ### The farm around one rule, on trial (#171, rule change)
 
 Petros said the place charms and the mechanics don’t engage yet, and asked for the rule to be worked out rather than waiting for testers. The rule on trial: every friend who knows him makes him stronger, and makes the secret harder to keep. Its first part runs from `?from=newfarm`, from the ledge to the night. The dogs and the stool are decided by stopping and sitting, the farmhand’s hands show what he thinks, and once Eumaeus knows his king his joy gives him away. The farm that is live is unchanged. The beats, their labels and how it will be judged are in [032](experiments/032-the-farm-around-one-rule.md). Open: whether covering for Eumaeus is play or a chore, and whether anyone wants to go back.

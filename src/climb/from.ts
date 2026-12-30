@@ -253,8 +253,31 @@ const newfarm: Moment = {
   x: 9.2,
   z: -51.6,
 };
+// The morning after it, with the gate in sight. Ossa has sent the suitors' men north.
+const newtown: Moment = {
+  facts: {
+    ...newfarm.facts,
+    watched: true,
+    met_dogs: true,
+    welcomed: true,
+    sat_on: "ground",
+    met_farmhand: true,
+    story: "landed",
+    deal: true,
+    ossa_at: "back",
+    late: true,
+    slept: true,
+    set_out: true,
+    met_goatherd: true,
+    bore: "endured",
+  },
+  lived: [...newfarm.lived, "yard_ledge", "yard_down", "yard_sits", "yard_news", "yard_proof", "yard_night"],
+  x: 48.8,
+  z: -57.5,
+};
 const moments: Record<string, Moment> = {
   newfarm,
+  newtown,
   beach,
   hill,
   fork,
@@ -285,6 +308,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "fork", label: "The fork: farm or town" },
   { key: "farm", label: "The farm gate" },
   { key: "newfarm", label: "The new farm, on trial" },
+  { key: "newtown", label: "The town the morning after, on trial" },
   { key: "ship", label: "Telemachus’s ship" },
   { key: "reunion", label: "The reunion" },
   { key: "road", label: "The road to town" },
