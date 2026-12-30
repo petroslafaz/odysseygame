@@ -58,6 +58,8 @@ function mend({ facts, lived }: Opened, old: Partial<Facts>) {
   // The journal used to guess that he had met the farmhand.
   if (old.met_farmhand === undefined)
     facts.met_farmhand = lived.includes("farmhand");
+  // Athena used to speak of the gold as the mist lifted.
+  if (old.gold_told === undefined) facts.gold_told = facts.revealed;
 }
 
 /** His answers in the scene that was cut off, if they can be read. If not, only

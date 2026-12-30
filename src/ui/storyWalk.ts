@@ -36,8 +36,9 @@ export const SCENES: Record<string, Scene> = {
   shepherd: [0, 1, R],
   gifts: [0, 2, L, ["hide", "leave"]],
   cave: [0, 2, R, STOP],
-  athena: [0, 3, M, ["beggar", "own", "none"]],
-  climb: [0, 4, M, ["goat", "road"]],
+  hail: [0, 3, M],
+  athena: [0, 4, M, ["beggar", "own", "none"]],
+  climb: [0, 5, M, ["goat", "road"]],
   goat_boy: [1, 0, L, STOP],
   well: [1, 0, R, STOP],
   headland: [1, 1, L, STOP],
@@ -108,7 +109,7 @@ export const silent = (id: string) => mapped("silent", id);
 /** What he does there, where the game has no button for it. */
 export const deed = (id: string, choice: string) => mapped("deed", id, choice);
 export const LINES =
-  `wake-mist wake-shepherd mist-shepherd shepherd-gifts shepherd-cave gifts-athena cave-athena athena-climb climb-goat_boy climb-well
+  `wake-mist wake-shepherd mist-shepherd shepherd-gifts shepherd-cave gifts-hail cave-hail hail-athena athena-climb climb-goat_boy climb-well
 goat_boy-headland headland-ledge ledge-dogs well-spring spring-herdsman herdsman-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
 farmhand-again fire-evening again-evening evening-night night-voyage voyage-passing voyage-footsteps passing-footsteps footsteps-message message-visit visit-leaves visit-reveal
 reveal-homeward leaves-ended homeward-ended ended-setout setout-melanthius alone-melanthius melanthius-edge edge-weaver edge-baker weaver-lad baker-upper lad-argos upper-argos
@@ -264,11 +265,13 @@ export function walk(ch: Choices): Journey {
   maybe("mist", "lost_in_mist");
   run("shepherd", "shepherd");
   put("gifts");
+  run("gifts", "gold");
   if (ch.gifts === "hide") run("gifts", "gifts");
   maybe("cave", "cave");
+  run("hail", "hail");
   put("athena");
   if (ch.athena !== "none")
-    run("athena", "athena", ch.athena === "own" ? /as I am/ : /no one knows/);
+    run("athena", "athena", ch.athena === "own" ? /as I am/ : /old beggar/);
   // What he would leave undone comes to him at the foot of the steps.
   if (!f.advised) run("climb", "call_back");
   else if (!f.gifts_hidden) run("climb", "gold_left");

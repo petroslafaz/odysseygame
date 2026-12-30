@@ -8,7 +8,8 @@ import { limestone } from "./silver";
 export type Spot = { x: number; z: number };
 export const start = { x: 0.9, z: 2.7 },
   olivePlace = { x: -5.8, z: -2.3 },
-  chestAt = { x: -2.7, z: -0.5 },
+  /** All of it is on a phone’s screen when the mist lifts. */
+  chestAt = { x: -0.9, z: -0.7 },
   cave = { x: -2.4, z: -7.1 },
   /** Where he can set the gifts down, and the stone that shuts them in. */
   niche = { x: -2.4, z: -7.7 },
@@ -251,6 +252,30 @@ export const goatPath = curve([
   [11.6, 13.9, -49],
   [15.4, 13, -48.4],
 ]);
+/** Or he comes down the goat path, past the top of the steps, where the man on
+ * the beach sees him go by, and on to town (issue #165). */
+export const passingBy = curve([
+  [-0.8, 4.4, -14.4],
+  [1.8, 3.2, -11.6],
+  [2, 2.8, -8.6],
+  [3.1, 2.6, -6.3],
+  [6.3, 2.5, -5.3],
+  ...winding.slice(2, 5),
+  ...toTown,
+]);
+const along = (x: number, z: number) => {
+  let best = 0,
+    near = Infinity;
+  for (let i = 0; i <= 200; i++) {
+    const p = passingBy.getPointAt(i / 200),
+      d = Math.hypot(p.x - x, p.z - z);
+    if (d < near) [near, best] = [d, i / 200];
+  }
+  return best * passingBy.getLength();
+};
+/** How far along it he calls down to the beach, and where he rests after that. */
+export const callsAt = along(4, -5.9),
+  restsAt = along(18.6, -8);
 /** Side tracks, worn by pigs and by whoever keeps a lookout. */
 export const tracks = [
   curve([[24, 4, -11], ...toTown]),

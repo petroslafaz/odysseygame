@@ -284,9 +284,17 @@ async function byRoad() {
   assert.ok((await v.facts()).disguised);
   // Nothing on the way up may stop him.
   await v.go(1, 0.6);
-  const up = await v.follow("road", 2, 24);
+  const up = await v.follow("road", 2, 14);
   assert.ok(!up.talked && !up.stuck, JSON.stringify(up));
   assert.ok((await v.facts()).climbed);
+  // Eumaeus's man rests by the road with the boar, and says nothing unless asked.
+  await v.seek("Speak to the herdsman", 6);
+  assert.equal((await v.beat()).who, "Herdsman");
+  await v.capture("4b-herdsman");
+  assert.equal(await v.talk(), 2);
+  assert.ok((await v.facts()).met_herdsman);
+  const on = await v.follow("road", 16, 24);
+  assert.ok(!on.talked && !on.stuck, JSON.stringify(on));
   await v.capture("3-road");
   // The woman at the well sees an old man, and gives him water.
   await v.go(20.6, -2.2);
@@ -310,21 +318,9 @@ async function byRoad() {
   await v.pass(1.5);
   assert.match((await v.beat()).words, /^An old man/);
   await v.capture("4-spring");
-  // Eumaeus's man comes down with the boar, and says nothing unless asked.
   const turnoff = await v.p.evaluate(() => climb.way("road")[24]);
   const walk = await v.go(turnoff.x, turnoff.z);
   assert.notEqual(walk.stopped, "speech");
-  await v.p.evaluate(() => {
-    for (let i = 0; i < 60 && !climb.beat(); i++) {
-      climb.goal(3);
-      climb.pass(0.5);
-    }
-  });
-  assert.equal((await v.beat()).who, "Herdsman");
-  await v.capture("4b-herdsman");
-  assert.equal(await v.talk(), 2);
-  assert.ok((await v.facts()).met_herdsman);
-  await v.go(turnoff.x, turnoff.z);
   const rest = await v.follow("road", 24, 61);
   assert.ok(!rest.stuck, JSON.stringify(rest));
   await v.pass(1.5);
@@ -349,7 +345,7 @@ async function byRoad() {
   await v.p.tap("#journal");
   assert.equal(
     await v.p.locator("#past p").count(),
-    (await v.facts()).observed ? 13 : 12,
+    (await v.facts()).observed ? 14 : 13,
   );
   assert.equal(await v.p.locator("#books details").count(), 2);
   await v.p.tap("#tab-homer");
@@ -393,6 +389,7 @@ async function byGoatPath() {
   const v = await visit();
   await v.meet(0);
   let boxes = await v.talk();
+  await v.until("the herdsman", "climb.facts().hailed && !climb.beat()", 20);
   await v.meet(1);
   boxes += await v.talk(1);
   await v.pass(5);
@@ -448,6 +445,7 @@ async function straightUp() {
   const v = await visit();
   await v.meet(0);
   await v.talk();
+  // At the fork he thinks of what lies each way.
   // At the fork he thinks of what lies each way.
   const first = await v.go(44.4, -8.2);
   await v.pass(1);
@@ -515,6 +513,7 @@ async function warned() {
   await v.seek("Take up the gifts");
   // Straight up the steps while she is still speaking (a playtest of PR 114).
   await v.open("beach");
+  await v.until("the herdsman", "climb.facts().hailed && !climb.beat()", 20);
   await v.seek("Speak to Athena");
   await v.talk(0);
   assert.match((await v.beat()).words, /your own son/);
@@ -929,6 +928,10 @@ async function diamondOnTheShore() {
   await v.talk();
   // She has more to say, now as herself.
   // Beside her that is in words, and a few steps away it is the diamond again.
+  // First she lets him look, until the herdsman has gone by (issue #165).
+  assert.deepEqual(await settle(1), []);
+  assert.ok(await v.p.evaluate(() => document.getElementById("action").hidden));
+  await v.until("the herdsman", "climb.facts().hailed && !climb.beat()", 20);
   assert.deepEqual(await settle(1), []);
   assert.equal(await v.p.textContent("#action"), "Speak to Athena");
   await v.p.evaluate(() => {
@@ -940,6 +943,64 @@ async function diamondOnTheShore() {
   await settle(6);
   await v.talk(0);
   assert.deepEqual(await settle(8), [], "she has been heard");
+  assert.deepEqual(v.errors, []);
+}
+/** The beach, one thing at a time (issue #165): the mist, the gold, the man who
+ * takes him for a suitor, and then Athena's offer. */
+async function beachInTurn() {
+  const v = await visit("beach"),
+    chest = await v.p.evaluate(() => climb.beach().chest);
+  await v.shown("beach-1-silence");
+  assert.equal(await v.beat(), undefined, "nobody speaks at first");
+  const open = () =>
+    v.p.evaluate(() => climb.offers().map((one) => one.label));
+  assert.ok(!(await open()).includes("Speak to Athena"));
+  await v.until("the herdsman", "climb.beat()?.who === 'Herdsman'", 20);
+  assert.match((await v.beat()).words, /^My lord/);
+  await v.pass(1);
+  await v.shown("beach-2-boar");
+  await v.until("the end of his words", "!climb.beat()", 12);
+  await v.go(chest.x + 1.2, chest.z + 1.4);
+  await v.pass(0.5);
+  assert.match((await v.beat()).words, /^That gold/);
+  await v.pass(3);
+  await v.shown("beach-3-gold");
+  await v.seek("Take up the gifts", 2);
+  await v.shown("beach-3b-carried");
+  await v.go(-2.4, -7.3);
+  await v.go(-2.4, -2.4);
+  await v.pass(2);
+  assert.ok((await v.facts()).gifts_hidden);
+  await v.seek("Speak to Athena");
+  await v.shown("beach-4-athena");
+  await v.say("Yes, make me an old beggar");
+  await v.until("her last words", "/sailed away/.test(climb.beat()?.words)", 12);
+  await v.until("the end of them", "!climb.beat()", 12);
+  await v.pass(2);
+  // She has said it all, and his son is waiting.
+  assert.ok(!(await v.p.evaluate(() => climb.beach().here)), "she is gone");
+  await v.shown("beach-5-alone");
+  // The same man, on the road. He sees an old beggar now.
+  await v.go(1, 0.6);
+  const up = await v.follow("road", 2, 16);
+  assert.ok(!up.stuck && !up.talked, JSON.stringify(up));
+  await v.seek("Speak to the herdsman", 6);
+  assert.match((await v.beat()).words, /^Mind the boar, old man/);
+  await v.talk();
+  assert.match((await v.beat()).words, /called me “my lord”/);
+  await v.shown("beach-6-again");
+  assert.deepEqual(v.errors, []);
+}
+/** Whoever climbs at once isn't held up, and meets the man coming down later. */
+async function straightOffTheBeach() {
+  const v = await visit("beach");
+  await v.go(1, 0.6);
+  const up = await v.follow("road", 2, 24);
+  assert.ok(!up.stuck && !up.talked, JSON.stringify(up));
+  const f = await v.facts();
+  assert.deepEqual([f.climbed, f.advised, f.hailed], [true, false, ""]);
+  const { z } = await v.p.evaluate(() => climb.herdsman());
+  assert.ok(z < -20, "he is still on his way down from the farm");
   assert.deepEqual(v.errors, []);
 }
 /** The words over whatever he is beside (issue #141). */
@@ -1051,6 +1112,7 @@ async function wordsOnTheBeach() {
   await settle(0.5);
   assert.equal(await words(), undefined);
   await v.talk();
+  await v.until("the herdsman", "climb.facts().hailed && !climb.beat()", 20);
   const { chest, athena } = await v.p.evaluate(() => climb.beach());
   await around("Speak to Athena", athena, 2);
   await around("Take up the gifts", chest, 1.6);
@@ -2776,6 +2838,7 @@ async function answeredThenClosed(v, scene, facts, [x, z], answer, becomes) {
 /** Athena, as a player would come to her, and then everyone at the farm. */
 async function decisionsHoldAtTheFarm() {
   const v = await visit("beach");
+  await v.until("the herdsman", "climb.facts().hailed && !climb.beat()", 20);
   await v.seek("Speak to Athena", 5);
   await v.until(
     "her question",
@@ -3141,6 +3204,8 @@ try {
     whoIsOnTheShore,
     diamondOnTheShore,
     diamondsInTheHouse,
+    beachInTurn,
+    straightOffTheBeach,
     wordsOnTheBeach,
     wordsOnTheRoad,
     wordsAtTheFarm,

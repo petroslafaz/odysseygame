@@ -102,7 +102,9 @@ const checks = {
   "a fact the game no longer has is dropped, and a new one is as at the start"() {
     const { facts } = open({ facts: { revealed: true, old_fact: 1 } });
     assert.equal("old_fact" in facts, false);
-    assert.deepEqual({ ...facts, revealed: false }, FACTS);
+    // Athena spoke of the gold as the mist lifted, in those days.
+    assert.ok(facts.gold_told);
+    assert.deepEqual({ ...facts, revealed: false, gold_told: false }, FACTS);
   },
   "a save from before the journal still knows where he has been"() {
     const j = open({

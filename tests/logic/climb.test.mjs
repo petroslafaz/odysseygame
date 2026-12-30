@@ -793,8 +793,8 @@ if (!share) {
       !has(beach, /Go first|Tell no one|loves you/),
       "she gives orders",
     );
-    assert.ok(has(beach, /Eumaeus/) && has(beach, /your house/), "both ways");
     const out = play("town_road go_alone", facts);
+    assert.ok(has(beach, /Eumaeus/) && has(out, /That way is my house/));
     assert.ok(facts.early && facts.set_out && !facts.ended);
     assert.ok(
       out.every((beat) => beat.kind === "sight"),
@@ -981,4 +981,45 @@ if (!share) {
     .filter((words) => words.length > 116);
   assert.deepEqual(long, [], "too long for a box on a phone");
   console.log("no box of talk is longer than three lines on a phone");
+}
+
+// The beach, one thing at a time (issue #165).
+{
+  const play = (name, facts, pick = 0) => {
+    const scene = perform(name, facts),
+      said = [];
+    for (let beat; (beat = scene.next());) {
+      said.push(beat);
+      if (beat.answers.length) scene.answer(pick);
+    }
+    return said;
+  };
+  // Nobody tells him that his son is in danger before he is on the hill.
+  for (const pick of [0, 1]) {
+    const facts = { ...FACTS },
+      early = [0, 1, 2].map((i) => recall(facts)("intro", i));
+    for (const name of ["shepherd", "gold", "hail", "athena", "leave_beach"])
+      early.push(...play(name, facts, pick).map((beat) => beat.words));
+    assert.doesNotMatch(
+      early.join(" "),
+      /dead\.? his son|son .*(dead|kill)|Sparta/,
+    );
+    assert.equal(facts.hailed, "lord");
+    // The same man again, and what her disguise has done.
+    const again = play("herdsman", facts).map((beat) => beat.words);
+    assert.match(
+      again[0],
+      pick ? /^You again, my lord/ : /^Mind the boar, old man/,
+    );
+    assert.equal(/He called me “my lord”/.test(again.join(" ")), !pick);
+  }
+  const facts = { ...FACTS },
+    lifted = play("shepherd", facts);
+  assert.match(lifted.at(-1).words, /Look again\.$/);
+  const [gold] = play("gold", facts);
+  assert.ok(gold.warns && gold.kind === "aside" && facts.gold_told);
+  play("athena", facts, 0);
+  assert.match(play("hail", facts)[0].words, /old man/);
+  assert.equal(facts.hailed, "beggar");
+  assert.match(play("herdsman", facts)[0].words, /strong legs/);
 }

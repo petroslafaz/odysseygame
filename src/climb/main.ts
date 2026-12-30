@@ -35,7 +35,10 @@ import { follower } from "./camera";
 import { keepJourney, openJourney } from "./save";
 import {
   cave,
+  callsAt,
   chestAt,
+  passingBy,
+  restsAt,
   clear,
   cork,
   droving,
@@ -271,6 +274,7 @@ function forward() {
     sound.thought();
   }
   if (beat.reveals) {
+    liftedAt = t;
     set.gifts.flash(t, local(shepherd.root.position));
     sound.divine();
   } else if (beat.warns) {
@@ -381,6 +385,17 @@ type Goal = {
 };
 /** Where he is going, and what happens once he is there. */
 type Bound = { at: Spot } & Pick<Goal, "reach" | "begin">;
+// Once the mist has lifted she lets him look. She speaks again when the herdsman
+// has gone by, or after a while if he hasn't been seen (issue #165). Whoever she
+// has called back from the steps doesn't have to wait for that.
+let liftedAt = facts.revealed ? 0 : Infinity;
+const hasMore = () =>
+  facts.revealed &&
+  !facts.advised &&
+  !facts.climbed &&
+  (lived.includes("call_back") ||
+    (!!facts.hailed && playingName !== "hail") ||
+    t > liftedAt + 16);
 const chest = new T.Vector3(chestAt.x, 0.1, chestAt.z);
 const goals: Goal[] = [
   {
@@ -396,7 +411,7 @@ const goals: Goal[] = [
     reach: 1.75,
     label: written("prompt", "athena"),
     over: 2.55,
-    open: () => facts.revealed && !facts.advised && !facts.climbed,
+    open: () => hasMore(),
     begin: () => asking.athena(),
   },
   {
@@ -1072,6 +1087,8 @@ const above = goatPath.getPointAt(0.74),
 // A long time ago, if he had already run when the page was closed.
 let shouted = -1000;
 let vanishing = 0,
+  // When Athena left the beach, if he hadn't yet.
+  leftAt = facts.advised && facts.gifts_hidden ? 0.01 : 0,
   dogsAt = 0,
   endAt = 0,
   duskAt = 0,
@@ -1119,8 +1136,27 @@ const ASIDE = 9;
 // How far he was from the foot of the steps, and how long he is given to turn back.
 let wasGone = 0,
   thinksUntil = 0;
+/** The gold, the herdsman going by, and Athena leaving once she has said it all. */
+function onTheBeach() {
+  if (!facts.revealed || facts.climbed) return;
+  const quiet = !playing || (!talking() && !beat?.warns && t - saidAt > 2.4);
+  if (!facts.gold_told && quiet && far(pos, chest) < 2.2) begin("gold");
+  else if (!facts.hailed && !playing && !carried && driven >= callsAt && inSight())
+    begin("hail");
+  if (facts.advised && facts.gifts_hidden && !playing && !leftAt) {
+    leftAt = t + 0.5;
+    set.gifts.flash(t, local(goddess.root.position));
+    sound.divine();
+  }
+}
+/** Whether he can see the man on the path from where he stands. */
+function inSight() {
+  const { x, y } = screen(herdsman.root.position, 1);
+  return pos.y < 0.4 && x > 20 && x < innerWidth - 20 && y > 90 && y < innerHeight;
+}
 function notice() {
   gifts();
+  onTheBeach();
   if (!inYard(pos.x, pos.z)) Object.assign(outside, { x: pos.x, z: pos.z });
   // At the foot of the steps he can still turn round, so what he would be leaving
   // undone comes to him there. If someone is still speaking, it waits until that
@@ -1153,6 +1189,8 @@ function notice() {
     (met || (further && t > thinksUntil))
   ) {
     journey.remember("hill", { x: 1, z: 0.6 });
+    // He never saw the man go by, so the boar is still at the farm.
+    if (!facts.hailed) driven = 0;
     begin("leave_beach");
     vanishing = t + (facts.advised ? 0.6 : 4.6);
   }
@@ -1351,7 +1389,10 @@ function others(dt: number) {
     t,
     pos,
     speaker === "Athena",
-    !visiting && (!facts.revealed || (facts.climbed && t > vanishing)),
+    !visiting &&
+      (!facts.revealed ||
+        (!!leftAt && t > leftAt) ||
+        (facts.climbed && t > vanishing)),
   );
   const coming: Coming = {
     t,
@@ -1429,24 +1470,39 @@ function others(dt: number) {
     );
 }
 // The day's boar goes down to the suitors, whether or not anyone is looking.
+// He goes by above the beach as the mist lifts, and rests further on. Whoever has
+// climbed before that meets him coming down from the farm.
+const goesBy = () => !!facts.hailed || !facts.climbed;
 const wayDown = droving.getLength(),
+  wayPast = passingBy.getLength(),
   spot = new T.Vector3();
 let driven = opened.driven,
   stared = 0;
 function drive(dt: number) {
   const man = herdsman.root,
-    seen = facts.climbed && driven < wayDown;
+    past = goesBy(),
+    way = past ? passingBy : droving,
+    long = past ? wayPast : wayDown,
+    calls = playingName === "hail",
+    seen = facts.revealed && driven < long;
   man.visible = fatted.mesh.visible = fatted.shadow.visible = seen;
   const beside = far(pos, man.position),
     talks = partner === man.position && !!playing;
   let gone = 0;
   if (seen) {
     // A beggar is nothing to stop for. A lord on this road is.
-    const stares = !facts.disguised && beside < 5 && stared < 3.4;
+    const stares =
+        facts.climbed && !facts.disguised && beside < 5 && stared < 3.4,
+      waits =
+        past &&
+        (calls ||
+          (!facts.hailed && driven >= callsAt) ||
+          (driven >= restsAt && driven < restsAt + 1 && beside > 4.5));
     if (stares) stared += dt;
-    if (!talks && !stares && heading !== herdsmanGoal) gone = dt * 1.5;
+    if (!talks && !stares && !waits && heading !== herdsmanGoal)
+      gone = dt * 1.5;
     driven += gone;
-    const along = (s: number) => droving.getPointAt(clamp(s / wayDown), spot);
+    const along = (s: number) => way.getPointAt(clamp(s / long), spot);
     const lead = along(driven + 1.9),
       hog = fatted.mesh;
     hog.rotation.y = Math.atan2(
@@ -1459,7 +1515,7 @@ function drive(dt: number) {
     fatted.shadow.position.set(lead.x, hog.position.y + 0.05, lead.z);
     const p = along(driven),
       ahead = Math.atan2(hog.position.x - p.x, hog.position.z - p.z),
-      wants = stares || talks ? Math.atan2(pos.x - p.x, pos.z - p.z) : ahead,
+      wants = stares || talks || calls ? Math.atan2(pos.x - p.x, pos.z - p.z) : ahead,
       a = wants - man.rotation.y;
     man.position.set(p.x, ground(p.x, p.z), p.z);
     man.rotation.y +=
@@ -1728,7 +1784,7 @@ const unheard: Speaker[] = [
     {
       id: "athena",
       at: goddess.root.position,
-      news: () => facts.revealed && !facts.advised && !facts.climbed,
+      news: () => hasMore(),
     },
     ...palace.unheard,
     ...night.unheard,
@@ -2284,6 +2340,7 @@ if (checking)
         shepherd: { x: shepherd.root.position.x, z: shepherd.root.position.z },
         athena: { x: goddess.root.position.x, z: goddess.root.position.z },
         chest: { ...chestAt },
+        here: goddess.root.visible,
       }),
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),

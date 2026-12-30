@@ -14,6 +14,12 @@ For each design discussion or build, add an entry at the top, under a heading fo
 
 Separate producer observations, scripted checks, AI reviews, blind AI visits and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
 
+## 30 December 2026
+
+### The beach, one thing at a time (#165, rule change)
+
+[Experiment 031](experiments/031-the-beach-one-thing-at-a-time.md). Petros, Dec 29: give the way from the shore to the palace “more space / time to allow the player to understand better”. The first stretch is the beach. The intro no longer says that the suitors want his son dead. After the mist lifts nobody speaks. The gold has its own moment and a chest that can be seen, the herdsman goes by above and takes him for a suitor, and then Athena offers to hide him and leaves for his son. No choice or consequence changes. A preview for Petros to judge. Open: the hill, the farm and meeting Telemachus in the same way. `?from=shore`, `?from=beach`.
+
 ## 29 December 2026
 
 ### The docs say what the game is now (#161 and #162, tooling)

@@ -6,9 +6,11 @@ import script from "../../narrative/climb.json" with { type: "json" };
 // place inside a script.
 export const FACTS = {
   revealed: false,
+  gold_told: false,
   gifts_hidden: false,
   saw_cave: false,
   advised: false,
+  hailed: "",
   disguised: false,
   climbed: false,
   way: "",
@@ -99,6 +101,8 @@ export type SceneName =
   | "shepherd"
   | "gifts"
   | "cave"
+  | "gold"
+  | "hail"
   | "athena"
   | "call_back"
   | "gold_left"
@@ -314,6 +318,7 @@ export const livedThrough = (f: Facts) =>
       ["shepherd", f.revealed],
       ["cave", f.saw_cave],
       ["gifts", f.gifts_hidden],
+      ["hail", !!f.hailed],
       ["athena", f.advised],
       ["leave_beach", f.climbed],
       ["well", f.met_woman],
