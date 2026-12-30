@@ -1105,9 +1105,9 @@ The light’s going. Stay the night, old man. There’s room by my fire. # aside
     Out. You can sit by the wall with the dogs. # speaker:Spearman
     Eumaeus looks at his feet. Why would he speak up for me? He doesn’t know who I am. # sight
 - son == "known" and (town_has() == "landed" or town_has() == "cretan"):
-    My son is by the wall. He’s trying so hard not to look at me. # sight
+    My son is standing by the road. He’s trying so hard not to look at me. # sight
 - son == "known":
-    My son is by the wall. He heard all of it, and his hands are shaking. # sight
+    My son is standing by the road. He heard all of it, and his hands are shaking. # sight
 }
 ->->
 
