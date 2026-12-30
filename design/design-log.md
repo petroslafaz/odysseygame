@@ -16,9 +16,9 @@ Separate producer observations, scripted checks, AI reviews, blind AI visits and
 
 ## 30 December 2026
 
-### The island behind the clock (#167, polish)
+### The island behind the clock, from the Home Screen (#167, polish)
 
-On an iPhone a solid navy band sat behind the clock. It was most likely the loading screen’s colour, which Safari keeps after the screen has faded. Petros, Dec 30: “Can the top heading also be transparent ?” The page is now a little taller than the glass and stays scrolled by that much, so the island, the mist and the dark between places go on to the top edge. The place name and buttons stay below the clock, and only an iPhone held upright is affected. How it works is written in `src/climb/strip.ts`. Scripted checks cover the page and the taps. What Safari paints can only be seen on a phone, so that is open until Petros has looked.
+On an iPhone a solid navy band sat behind the clock. Opened from a Home Screen icon, the game now fills the whole screen, using Apple’s own tag for it in `index.html`. The place name, buttons, names and speech bubbles stay below the clock. In a browser there is no such setting. A first version worked around that by keeping a taller page scrolled up behind the clock, and it was dropped: Petros, Dec 30, “it doesn’t work in rh browser anyway , so only from home screen icon”. Open until Petros has looked: how it sits on a real iPhone.
 
 ## 29 December 2026
 

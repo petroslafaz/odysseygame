@@ -603,64 +603,6 @@ async function sureFooted() {
   assert.deepEqual(v.errors, []);
 }
 
-/** On an iPhone the island goes on behind the clock, and nothing else moves. */
-async function behindTheClock() {
-  const seen = [];
-  for (const iPhone of [false, true]) {
-    const context = await phone({
-      viewport: { width: 390, height: 720 },
-      hasTouch: true,
-      isMobile: true,
-      ...(iPhone && {
-        userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)",
-      }),
-    });
-    const p = await context.newPage();
-    await p.goto(`${url}&from=hill`);
-    await p.waitForSelector("body.ready");
-    await p.waitForSelector("#boot", { state: "hidden" });
-    await p.evaluate(() => climb.draw());
-    const page = () =>
-      p.evaluate(() => {
-        const canvas = document.querySelector("canvas").getBoundingClientRect();
-        // What Safari would take the strip's colour from.
-        const pinned = [...document.querySelectorAll("body *")].filter((e) => {
-          const { position, backgroundColor } = getComputedStyle(e),
-            { top, width } = e.getBoundingClientRect();
-          return (
-            position === "fixed" &&
-            top < 8 &&
-            width > innerWidth * 0.7 &&
-            backgroundColor !== "rgba(0, 0, 0, 0)"
-          );
-        });
-        return {
-          top: canvas.top,
-          bottom: canvas.bottom - innerHeight,
-          pinned: pinned.map((e) => e.id),
-          buttons: document.querySelector("#pause").getBoundingClientRect().top,
-        };
-      });
-    if (iPhone) {
-      const strip = { top: -64, bottom: 0, pinned: [], buttons: 12 };
-      assert.deepEqual(await page(), strip);
-      // A tap on the clock scrolls a page to its top.
-      await p.evaluate(() => scrollTo(0, 0));
-      await p.waitForFunction(() => scrollY === 64);
-      assert.deepEqual(await page(), strip);
-    }
-    const { feet } = await p.evaluate(() => climb.him());
-    await p.touchscreen.tap(feet.x + 60, feet.y - 50);
-    await p.evaluate(() => climb.pass(4));
-    seen.push({ feet, at: await p.evaluate(() => climb.at()) });
-  }
-  const [plain, strip] = seen;
-  for (const k of ["x", "y"])
-    assert.ok(Math.abs(plain.feet[k] - strip.feet[k]) < 1, "he stands there");
-  for (const k of ["x", "z"])
-    assert.ok(Math.abs(plain.at[k] - strip.at[k]) < 0.1, "a tap leads there");
-}
-
 // ───────── Sound on a phone that refuses it after a drag, as an iPhone does
 // Nothing jumps from one frame to the next: not his steps, not the camera, and
 // not the shadows, which only move under a cloud.
@@ -3193,7 +3135,6 @@ try {
     readAtTheFork,
     sureFooted,
     evenly,
-    behindTheClock,
     strictPhone,
     soundAfterLeaving,
     whoIsInTheHall,

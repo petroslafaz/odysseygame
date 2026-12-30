@@ -53,10 +53,14 @@ p {
   inset: 0;
   pointer-events: none;
   opacity: 0;
+  visibility: hidden;
   background: #0b1420;
-  transition: opacity 0.5s;
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
 }
 #veil.on {
+  visibility: visible;
   opacity: 1;
 }
 /* The same soft dark frame as the game. */
@@ -67,24 +71,6 @@ p {
   background:
     radial-gradient(ellipse at 49% 44%, transparent 54%, #24172e20 100%),
     linear-gradient(#12213059, transparent 19%, transparent 80%, #10243540);
-}
-/* On an iPhone the island goes on behind the clock: see strip.ts. */
-.strip,
-.strip body {
-  overscroll-behavior: none;
-}
-.strip body {
-  position: relative;
-  overflow: visible;
-}
-.strip :is(#mist, #veil, #vignette, #plates) {
-  position: absolute;
-}
-.strip #mist canvas {
-  top: calc(var(--strip) - 500px);
-}
-.strip #plates {
-  top: var(--strip);
 }
 header {
   position: fixed;

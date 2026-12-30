@@ -80,7 +80,6 @@ import { diamonds, wordsOver, type Speaker } from "./marks";
 import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
-import { fitStrip, strip } from "./strip";
 import { doorway, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
 import { trusted } from "./court";
@@ -1542,11 +1541,14 @@ const MURK = 6.5,
   g.fillStyle = far;
   g.fillRect(0, 0, fog.width, fog.height);
 }
+/** Where the row at the top of the page ends, lower where it clears a clock. */
+let ceiling = 56;
 function resize() {
-  fitStrip(document.querySelector("header")!);
+  ceiling =
+    document.querySelector("header")!.getBoundingClientRect().top + 44;
   camera.resize();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-  renderer.setSize(innerWidth, innerHeight + strip());
+  renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener("resize", resize);
 /** What is to be seen in what he is living through now. */
@@ -1803,6 +1805,7 @@ function nameThem() {
       top: head.y,
       bottom: feet.y,
     },
+    ceiling,
     floor,
     marks: offer ? [...news.boxes(), offer] : news.boxes(),
     offered: offer?.at,
@@ -1811,6 +1814,7 @@ function nameThem() {
     dt,
     him: pos,
     calm: !hushed && !talking() && !palace.heardOut() && !night.heardOut(),
+    ceiling,
     floor,
     bubble,
     named: names.top,
@@ -1849,7 +1853,7 @@ function labels() {
     const s = screen(who, who === prince.sea.bow ? 0 : 2.7),
       half = bubble.wide / 2 + 10;
     let left = clamp(s.x, half, innerWidth - half);
-    let top = clamp(s.y, 84 + bubble.tall, innerHeight - 90);
+    let top = clamp(s.y, ceiling + 28 + bubble.tall, innerHeight - 90);
     // Never over Odysseus himself. Then it goes below the speaker instead.
     const his = screen(pos, 2.4).y,
       feet = screen(pos).y;
@@ -2198,8 +2202,6 @@ function begun() {
     save();
   }
   el("boot").classList.add("done");
-  // Faded out it would still colour the strip behind an iPhone's clock.
-  setTimeout(() => (el("boot").hidden = true), 1100);
   if (checking) renderer.setAnimationLoop(null);
 }
 resize();
