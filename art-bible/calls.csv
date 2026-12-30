@@ -121,7 +121,7 @@
 "src/climb/main.ts","150","Main graph","(module)","src/world/art.ts","bake","bake(footprint, new T.MeshBasicMaterial({ vertexColors: true }), false)"
 "src/climb/main.ts","400","Main graph","begin","src/people/athena.ts","athena","asking.athena()"
 "src/climb/main.ts","658","Main graph","(module)","src/climb/fireside.ts","fireside","fireside()"
-"src/climb/main.ts","1871","Main graph","labels","src/climb/main.ts","offered","offered(close)"
+"src/climb/main.ts","1877","Main graph","labels","src/climb/main.ts","offered","offered(close)"
 "src/climb/neighbours.ts","19","Main graph","neighbours","src/people/actors.ts","human","human(""maid"")"
 "src/climb/neighbours.ts","26","Main graph","neighbours","src/world/art.ts","bake","bake(bowl, undefined, false)"
 "src/climb/neighbours.ts","31","Main graph","neighbours","src/people/actors.ts","human","human(""hand"")"

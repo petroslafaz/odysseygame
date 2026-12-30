@@ -1,5 +1,5 @@
 {
-  "main": "d16ac1451b84ff1e3d3b0c3a74caa866e4412b12",
+  "main": "b55c057ae7982df76bf22f541bef101c7c8b774f",
   "demo": "f7fa8760029b5c8b6721699754d83cfab8c879fe",
   "files": 79,
   "graph": 63,
@@ -415,7 +415,7 @@
       "name": "(module)",
       "file": "src/climb/main.ts",
       "start": 1,
-      "end": 2341,
+      "end": 2347,
       "ops": {
         "group": 2,
         "ball": 2,
@@ -428,8 +428,8 @@
     {
       "name": "offered",
       "file": "src/climb/main.ts",
-      "start": 1742,
-      "end": 1766,
+      "start": 1746,
+      "end": 1770,
       "ops": {
         "faces": 1
       },
@@ -437,7 +437,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          1871
+          1877
         ]
       ]
     },
