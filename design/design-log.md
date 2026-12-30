@@ -14,6 +14,12 @@ For each design discussion or build, add an entry at the top, under a heading fo
 
 Separate producer observations, scripted checks, AI reviews, blind AI visits and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
 
+## 30 December 2026
+
+### The island behind the clock, from the Home Screen (#167, polish)
+
+On an iPhone a solid navy band sat behind the clock. Opened from a Home Screen icon, the game now fills the whole screen, using Apple’s own tag for it in `index.html`. The place name, buttons, names and speech bubbles stay below the clock. In a browser there is no such setting. A first version worked around that by keeping a taller page scrolled up behind the clock, and it was dropped: Petros, Dec 30, “it doesn’t work in rh browser anyway , so only from home screen icon”. Open until Petros has looked: how it sits on a real iPhone.
+
 ## 29 December 2026
 
 ### The docs say what the game is now (#161 and #162, tooling)

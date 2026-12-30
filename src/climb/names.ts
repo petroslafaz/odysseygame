@@ -40,6 +40,7 @@ export type Now = {
   /** Where he stands himself. No name goes over him. */
   his: Box;
   /** The lowest a name may stand. */
+  ceiling: number;
   floor: number;
   /** The diamonds, and whose they are. */
   marks: { at: Vector3; box: Box }[];
@@ -176,7 +177,10 @@ export function nameplates(
         p.x = x;
         const edge = p.on ? GOING : EDGE,
           inView =
-            x > edge && x < innerWidth - edge && y > 96 && y < now.floor;
+            x > edge &&
+            x < innerWidth - edge &&
+            y > now.ceiling + 40 &&
+            y < now.floor;
         if (!inView) {
           show(p, false);
           continue;
