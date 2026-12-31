@@ -93,6 +93,22 @@ export const FACTS = {
   lit: "",
   nurse: "",
   met_nurse: false,
+  trial: false,
+  noticed: 0,
+  sat_on: "",
+  story: "",
+  ossa_at: "yard",
+  wants_news: false,
+  doubts: false,
+  deal: false,
+  asked: false,
+  hoped: false,
+  slip: "",
+  slips: 0,
+  slipped: "",
+  north: false,
+  let_in: "",
+  late: false,
 };
 export type Facts = typeof FACTS;
 /** Whether he wears the beggar's face now. A man who kept his own can be given
@@ -166,7 +182,37 @@ export type SceneName =
   | "word"
   | "dusk"
   | "queen"
-  | "nurse";
+  | "nurse"
+  | "yard_ledge"
+  | "yard_dogs"
+  | "yard_down"
+  | "yard_through"
+  | "yard_welcome"
+  | "yard_sits"
+  | "yard_call"
+  | "yard_news"
+  | "yard_back"
+  | "yard_proof"
+  | "yard_hope"
+  | "yard_slip"
+  | "yard_covers"
+  | "yard_gives"
+  | "yard_away"
+  | "yard_joins"
+  | "yard_name"
+  | "yard_leaves"
+  | "yard_catch"
+  | "yard_late"
+  | "yard_night"
+  | "yard_meets"
+  | "yard_blurts"
+  | "yard_swallows"
+  | "yard_rises"
+  | "yard_sends"
+  | "yard_road"
+  | "yard_gate"
+  | "yard_square"
+  | "yard_above";
 /** The scenes that ask him something. main.ts must be able to go on with each of
  * them when the page opens, and test:paths fails if one is missing here. */
 export const ASKS = [
@@ -182,6 +228,13 @@ export const ASKS = [
   "footstool",
   "queen",
   "nurse",
+  "yard_news",
+  "yard_proof",
+  "yard_hope",
+  "yard_name",
+  "yard_catch",
+  "yard_meets",
+  "yard_gate",
 ] as const satisfies readonly SceneName[];
 export type Asks = (typeof ASKS)[number];
 export type Beat = {
@@ -253,6 +306,15 @@ export const WRITTEN = {
     "hound",
     "jug",
     "penelope",
+    "goatskin",
+    "stool",
+    "stay_down",
+    "take_cup",
+    "give_cup",
+    "ossa",
+    "stop_ossa",
+    "answer_ossa",
+    "lie_down",
   ],
   moment: [
     "mist",

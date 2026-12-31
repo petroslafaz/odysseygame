@@ -59,6 +59,8 @@ function crossing() {
     /** 0 out at sea, 1 at the sand. */
     close = () => smooth((13 - left()) / 11);
   return {
+    /** The men lying in wait are somewhere else tonight (issue #171). */
+    unwatched: false,
     /** Far enough in for the bay to be the place. */
     inBay: () => left() < 17,
     /** Near enough to wave to the beach. */
@@ -79,7 +81,7 @@ function crossing() {
     },
     update(t: number, dt: number, sailing: boolean, ashore: boolean) {
       ship.visible = shadow.visible = sailing;
-      lamp.intensity = sailing
+      lamp.intensity = sailing && !this.unwatched
         ? (9 + 1.5 * sin(9 * t)) * smooth((left() - 17) / 8)
         : 0;
       if (!sailing) return;

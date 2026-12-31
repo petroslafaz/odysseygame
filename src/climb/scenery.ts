@@ -168,6 +168,7 @@ export function build() {
     town,
     upper,
     court,
+    lurking: crew,
     /** Put the chest somewhere: in his arms, or down again. */
     place(p: T.Vector3, angle: number, held: boolean) {
       chest.position.copy(p).sub(giftsMoved);
@@ -188,7 +189,7 @@ export function build() {
         welcomeAs: placeLaid ? "masked" : "",
         rope: true,
       } as unknown as Chapter);
-      crew(t);
+      crew.update(t);
       along(t, dt, him);
       above(t);
       wild(t);
@@ -286,9 +287,17 @@ function lurkingShip() {
     [-5.6, 0.8, 1.2, 1.1],
   ])
     ball(land, choose(limestone), shipAt.x + x, 0.2, shipAt.z + z, w, h, w, x);
-  return (t: number) => {
+  const update = (t: number) => {
     ship.position.y = 0.05 * sin(t * 1.4);
     men.forEach((man, i) => man.pose(t + i * 2, 0, 0.016));
+  };
+  return {
+    update,
+    /** Whether she is there. Only on trial is she ever anywhere else (#171). */
+    waits(here: boolean) {
+      ship.visible = shadow.visible = here;
+      for (const man of men) man.root.visible = here;
+    },
   };
 }
 

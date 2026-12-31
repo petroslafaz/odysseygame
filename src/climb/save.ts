@@ -106,7 +106,7 @@ const TOWNWARD: SceneName[] =
 /** Saves made before a scene was kept whole can hold half of one. */
 function mend({ facts, lived }: Opened, old: Partial<Facts>) {
   // His son was leaving, and nothing came of it.
-  if (facts.son === "gone" && !facts.ended && !facts.early) {
+  if (facts.son === "gone" && !facts.ended && !facts.early && !facts.trial) {
     facts.ended = "missed";
     facts.aged ||= !facts.disguised;
   }
@@ -169,7 +169,8 @@ export function openJourney(usual: string, slot: string): Opened {
     }
     const kept = JSON.parse(localStorage.getItem(slot) ?? "null");
     if (!kept) return journey;
-    journey.fresh = false;
+    // The shore with the farm on trial is new, but it isn't empty (issue #171).
+    journey.fresh = !!kept.fresh;
     // A fact the game no longer keeps is dropped, or the story would refuse it.
     const facts = (journey.facts = {
       ...FACTS,
@@ -185,7 +186,7 @@ export function openJourney(usual: string, slot: string): Opened {
     if (facts.at_town && !facts.met_nurse)
       journey.finished = false;
     journey.driven = kept.driven ?? 0;
-    journey.at = { x: kept.x, z: kept.z };
+    if (!journey.fresh) journey.at = { x: kept.x, z: kept.z };
     journey.marks = kept.marks ?? [];
     journey.named = kept.named ?? [];
     journey.lived = (kept.lived ?? livedThrough(facts)).filter(
