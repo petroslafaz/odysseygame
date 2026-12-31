@@ -14,6 +14,12 @@ For each design discussion or build, add an entry at the top, under a heading fo
 
 Separate producer observations, scripted checks, AI reviews, blind AI visits and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
 
+## 31 December 2026
+
+### The whole poem in the repository (#174, tooling)
+
+All 24 books of the *Odyssey* are in [design/homer/](homer/README.md) as plain text with line numbers, so a scene can be checked in context and quoted exactly. Petros asked for it while reading the poem and chose A. T. Murray’s translation of 1919, which is out of copyright. He reads Rieu’s, which isn’t, so it stays out. Nothing changes in the game.
+
 ## 30 December 2026
 
 ### The island behind the clock, from the Home Screen (#167, polish)

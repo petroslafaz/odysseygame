@@ -2,7 +2,7 @@
 
 [Game brief](game-brief.md) · [Design principles](design-principles.md) · [Design log](design-log.md)
 
-Consult this file before writing or changing any scene, character reaction or ending. It records what Homer's poem does, who is where, and what plausibly follows when the player does something else. It is a paraphrase in our own words, with book references, and is not a translation. Verify details against a public-domain text such as [Butler](https://www.gutenberg.org/cache/epub/1727/pg1727-images.html) before shipping them to players. Book 24 (Laertes, the suitors' families, the settlement) is outside this backbone, but Book 23's ending leaves it open and the game should too.
+Consult this file before writing or changing any scene, character reaction or ending. It records what Homer's poem does, who is where, and what plausibly follows when the player does something else. It is a paraphrase in our own words, with book references, and is not a translation. Verify details against [the whole poem](homer/README.md), in Murray’s translation, before shipping them to players. Book 24 (Laertes, the suitors' families, the settlement) is outside this backbone, but Book 23's ending leaves it open and the game should too.
 
 **How to read the labels.** *Homer* means the poem says it. *Inference* means Homer's logic implies it but the poem does not show it. *Invented* means we are adding it. Keep these separate in scene notes. The game may invent, but it should know when it does.
 
