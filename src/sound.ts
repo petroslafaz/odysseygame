@@ -156,7 +156,11 @@ function unpack() {
   fetch(barks)
     .then((file) => file.arrayBuffer())
     .then((bytes) => ctx.decodeAudioData(bytes))
-    .then((sound) => (pack = sound))
+    .then((sound) => {
+      pack = sound;
+      // Now, and not as they reach him, where the work would hold up a frame.
+      growl = throats();
+    })
     .catch(() => {});
 }
 function one(dog: number, wait: number, level: number) {
@@ -216,7 +220,7 @@ export function dogsHold(on: boolean) {
     growling = undefined;
     return;
   }
-  if (!enabled || !pack) return;
+  if (!enabled || !growl) return;
   const now = ctx.currentTime;
   if (!growling) {
     heldAt = now;
@@ -225,7 +229,7 @@ export function dogsHold(on: boolean) {
     growling = ctx.createGain();
     growling.gain.value = 0;
     growling.gain.setTargetAtTime(0.42, now + 0.5, 0.4);
-    voice.buffer = growl ??= throats();
+    voice.buffer = growl!;
     voice.loop = true;
     voice.connect(growling);
     growling.connect(vol);
