@@ -53,4 +53,4 @@ It came from a talk with Petros on 29 December about giving the way from the sho
 
 ## Decision
 
-Waiting for Petros.
+Merged 31 December (PR 166). Petros hasn’t given a verdict yet on the beach as it is now.

@@ -57,4 +57,4 @@ If he turns back after the spring, the men come down the road after him.
 
 ## Decision
 
-Waiting for Petros.
+Merged 31 December (PR 184). Petros played it: “This is so good they even run after him if he tries to return to farm”.
