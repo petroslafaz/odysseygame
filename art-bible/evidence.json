@@ -1,5 +1,5 @@
 {
-  "main": "dbda59e34acfe809c458ed92444157dde1d6ea66",
+  "main": "152f7b3637b47d67e0608c94b77d3945fbf3b583",
   "demo": "f7fa8760029b5c8b6721699754d83cfab8c879fe",
   "files": 80,
   "graph": 64,
@@ -415,7 +415,7 @@
       "name": "(module)",
       "file": "src/climb/main.ts",
       "start": 1,
-      "end": 2397,
+      "end": 2399,
       "ops": {
         "group": 2,
         "ball": 2,
@@ -428,8 +428,8 @@
     {
       "name": "offered",
       "file": "src/climb/main.ts",
-      "start": 1790,
-      "end": 1814,
+      "start": 1792,
+      "end": 1816,
       "ops": {
         "faces": 1
       },
@@ -437,7 +437,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          1921
+          1923
         ]
       ]
     },
@@ -1502,11 +1502,11 @@
     {
       "name": "dog",
       "file": "src/people/hounds.ts",
-      "start": 12,
-      "end": 137,
+      "start": 13,
+      "end": 161,
       "ops": {
         "group": 8,
-        "ball": 14,
+        "ball": 13,
         "stick": 6,
         "bake": 3,
         "shade": 1
@@ -1515,7 +1515,7 @@
       "uses": [
         [
           "src/people/hounds.ts",
-          138
+          162
         ]
       ]
     },
@@ -2264,27 +2264,27 @@
         ],
         [
           "src/people/hounds.ts",
-          27
+          31
         ],
         [
           "src/people/hounds.ts",
-          45
+          42
         ],
         [
           "src/people/hounds.ts",
-          46
+          47
         ],
         [
           "src/people/hounds.ts",
-          52
+          55
         ],
         [
           "src/people/hounds.ts",
-          53
+          61
         ],
         [
           "src/people/hounds.ts",
-          54
+          62
         ],
         [
           "src/people/oldHound.ts",
@@ -2804,15 +2804,15 @@
         ],
         [
           "src/people/hounds.ts",
-          41
+          43
         ],
         [
           "src/people/hounds.ts",
-          48
+          57
         ],
         [
           "src/people/hounds.ts",
-          55
+          63
         ],
         [
           "src/people/oldHound.ts",
@@ -3184,7 +3184,7 @@
         ],
         [
           "src/people/hounds.ts",
-          56
+          64
         ],
         [
           "src/people/oldHound.ts",
@@ -4974,7 +4974,9 @@
       "src/lighting.ts",
       "src/world/art.ts"
     ],
-    "src/sound.ts": [],
+    "src/sound.ts": [
+      "src/audio/dogs.mp3?inline.ts"
+    ],
     "src/story/assembly.ts": [
       "src/people/actors.ts",
       "src/world/art.ts",
@@ -7987,92 +7989,92 @@
         117
       ]
     ],
-    "#fff0c6": [
+    "#6b4030": [
       [
         "src/people/hounds.ts",
-        21
+        24
+      ]
+    ],
+    "#3a2f36": [
+      [
+        "src/people/hounds.ts",
+        24
+      ]
+    ],
+    "#8a5233": [
+      [
+        "src/people/hounds.ts",
+        24
+      ]
+    ],
+    "#655a5e": [
+      [
+        "src/people/hounds.ts",
+        24
+      ]
+    ],
+    "#42282a": [
+      [
+        "src/people/hounds.ts",
+        25
+      ]
+    ],
+    "#231d26": [
+      [
+        "src/people/hounds.ts",
+        25
+      ]
+    ],
+    "#593228": [
+      [
+        "src/people/hounds.ts",
+        25
+      ]
+    ],
+    "#40383f": [
+      [
+        "src/people/hounds.ts",
+        25
+      ]
+    ],
+    "#c98a55": [
+      [
+        "src/people/hounds.ts",
+        26
+      ]
+    ],
+    "#b9764a": [
+      [
+        "src/people/hounds.ts",
+        26
+      ]
+    ],
+    "#d9a063": [
+      [
+        "src/people/hounds.ts",
+        26
+      ]
+    ],
+    "#b5a392": [
+      [
+        "src/people/hounds.ts",
+        26
+      ]
+    ],
+    "#17121a": [
+      [
+        "src/people/hounds.ts",
+        37
       ],
       [
-        "src/world/scenery.ts",
-        510
+        "src/people/hounds.ts",
+        39
       ]
     ],
-    "#ce7735": [
+    "#ffc552": [
       [
         "src/people/hounds.ts",
-        22
-      ]
-    ],
-    "#543637": [
-      [
-        "src/people/hounds.ts",
-        22
-      ]
-    ],
-    "#af5c2a": [
-      [
-        "src/people/hounds.ts",
-        22
-      ]
-    ],
-    "#d59962": [
-      [
-        "src/people/hounds.ts",
-        22
-      ]
-    ],
-    "#823f20": [
-      [
-        "src/people/hounds.ts",
-        23
-      ]
-    ],
-    "#322531": [
-      [
-        "src/people/hounds.ts",
-        23
-      ]
-    ],
-    "#54291f": [
-      [
-        "src/people/hounds.ts",
-        23
-      ]
-    ],
-    "#aa582c": [
-      [
-        "src/people/hounds.ts",
-        23
-      ]
-    ],
-    "#251c24": [
-      [
-        "src/people/hounds.ts",
-        31
-      ]
-    ],
-    "#451d24": [
-      [
-        "src/people/hounds.ts",
-        32
-      ]
-    ],
-    "#f77e70": [
-      [
-        "src/people/hounds.ts",
-        33
-      ]
-    ],
-    "#201921": [
-      [
-        "src/people/hounds.ts",
-        35
-      ]
-    ],
-    "#fffddd": [
-      [
-        "src/people/hounds.ts",
-        36
+        40
       ]
     ],
     "#b7743f": [
@@ -9897,6 +9899,12 @@
       [
         "src/world/scenery.ts",
         506
+      ]
+    ],
+    "#fff0c6": [
+      [
+        "src/world/scenery.ts",
+        510
       ]
     ],
     "#ad6937": [
