@@ -324,6 +324,7 @@ export function townside() {
 
   return {
     herder: me,
+    keeper: keeper.root.position,
     near: (him: Spot) => state === "waiting" && far(him, me) < 3.3,
     /** He has seen a face he knows, from as far off as anyone can. Nobody goes by
      * him unseen. */

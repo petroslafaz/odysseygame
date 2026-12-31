@@ -277,7 +277,57 @@ const left = (m: Moment): Moment => ({
   facts: { ...m.facts, gifts_hidden: false },
   lived: m.lived.filter((name) => name !== "gifts"),
 });
+// On the ledge over the farm on trial (issue #171). He hasn't been down there.
+const newfarm: Moment = {
+  facts: { ...hill.facts, trial: true, way: "goat", met_boy: true, saw_ship: true },
+  lived: [...hill.lived, "goat_boy", "headland"],
+  x: 9.2,
+  z: -51.6,
+};
+// The same, in his own face, and on the road below the gate.
+const newlord: Moment = {
+  facts: { ...ownFace.facts, trial: true, way: "road", hailed: "lord", saw_town: true },
+  lived: [...ownFace.lived, "hail", "town_road"],
+  x: dogs.x,
+  z: dogs.z,
+};
+// The morning after it, with the gate in sight. Ossa has sent the suitors' men north.
+const newtown: Moment = {
+  facts: {
+    ...newfarm.facts,
+    watched: true,
+    met_dogs: true,
+    welcomed: true,
+    sat_on: "ground",
+    met_farmhand: true,
+    story: "landed",
+    deal: true,
+    ossa_at: "back",
+    late: true,
+    slept: true,
+    son: "gone",
+    north: true,
+    set_out: true,
+    met_goatherd: true,
+    bore: "endured",
+  },
+  lived: [...newfarm.lived, "yard_ledge", "yard_down", "yard_sits", "yard_news", "yard_proof", "yard_night"],
+  x: 48.8,
+  z: -57.5,
+};
+// The night between them. Eumaeus knows him, and the suitors' men are in the north,
+// so his son's ship comes in with nobody watching for it.
+const newson: Moment = {
+  facts: { ...newtown.facts, claim: "known", asked: true, slips: 2, slipped: "stool cup ", son: "", north: false, set_out: false, met_goatherd: false, bore: "" },
+  lived: newtown.lived,
+  x: 18.2,
+  z: -50.7,
+};
 const moments: Record<string, Moment> = {
+  newfarm,
+  newlord,
+  newson,
+  newtown,
   beach,
   hill,
   well,
@@ -313,6 +363,11 @@ export const starts: { key: string; label: string }[] = [
   { key: "ownface", label: "The fork, in your own face" },
   { key: "dogs", label: "Below the farm gate" },
   { key: "farm", label: "The farm gate" },
+  { key: "newshore", label: "The new farm, from the shore" },
+  { key: "newfarm", label: "The new farm, on trial" },
+  { key: "newlord", label: "The new farm, in your own face" },
+  { key: "newson", label: "The new farm: your son’s ship" },
+  { key: "newtown", label: "The town the morning after, on trial" },
   { key: "ship", label: "Telemachus’s ship" },
   { key: "reunion", label: "The reunion" },
   { key: "road", label: "The road to town" },
@@ -330,7 +385,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "nurse", label: "The old nurse is called" },
   { key: "gold", label: "Inside the town wall, if you left the gold" },
   { key: "goldhall", label: "The foot of the hall, if you left the gold" },
-].filter((s) => s.key in moments);
+].filter((s) => s.key in moments || s.key === "newshore");
 
 /** Opens the page at one of those starts. It has its own save, so the real journey stays. */
 export function playFrom(key: string) {
@@ -344,13 +399,20 @@ export function playFrom(key: string) {
 export function saveSlot(usual: string) {
   const asked = new URLSearchParams(location.search),
     shore = asked.get("from") === "shore",
+    // The same beginning, with the farm on trial further up (issue #171).
+    newshore = asked.get("from") === "newshore",
     moment = moments[asked.get("from") ?? ""];
-  if (!moment && !shore && !asked.has("again")) return usual;
+  if (!moment && !shore && !newshore && !asked.has("again")) return usual;
   const slot = usual + ":again";
-  if (moment || shore)
+  if (moment || shore || newshore)
     try {
       // The shore is a new journey, with nothing kept.
       if (shore) localStorage.removeItem(slot);
+      else if (newshore)
+        localStorage.setItem(
+          slot,
+          JSON.stringify({ fresh: true, facts: { ...FACTS, trial: true } }),
+        );
       else
         localStorage.setItem(
           slot,

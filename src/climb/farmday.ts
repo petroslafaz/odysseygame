@@ -190,6 +190,8 @@ export function farmday(eumaeus: Person) {
 
   return {
     lad: lad.root.position,
+    /** For the farm on trial, which moves him itself. */
+    farmhandHimself: { person: lad, basket, rest, away },
     seen: () => lad.root.visible,
     earshot,
     /** He is by the fire, and has been for a breath or two. */
