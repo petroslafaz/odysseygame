@@ -1329,7 +1329,8 @@ function comesOut(dt: number, speaks: boolean) {
     laying = playingName === "ledge" && beat?.words.startsWith("There");
   const gone = step(
     swineherd,
-    near ? guest : laying ? atStool : atPen,
+    // Until he has crouched or called, the dogs have him to themselves.
+    playingName === "dogs" ? { x: pos.x + 1.9, z: pos.z - 5.4 } : near ? guest : laying ? atStool : atPen,
     dt,
     near || facts.met_dogs
       ? pos
@@ -1451,7 +1452,8 @@ function others(dt: number) {
   hearthside.update(t, dt, pos, night.evening(speaker));
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = new T.Vector3(pos.x - yard.x, top, pos.z - yard.z);
-  const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
+  const rush = !!dogsAt || playingName === "dogs";
+  sound.dogsHold(rush);
   const theirs = (p: Spot) => new T.Vector3(p.x - yard.x, top, p.z - yard.z),
     // They know the boy, and they know a god when they see one.
     mood =
