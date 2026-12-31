@@ -1,3 +1,5 @@
+import barks from "./audio/dogs.mp3?inline";
+
 // Filtered surf with a slow, overlapping swell and occasional bird calls.
 let ctx: AudioContext, vol: GainNode, sea: GainNode;
 let enabled = false;
@@ -10,7 +12,9 @@ let lost = false,
 function init() {
   ctx = new AudioContext();
   lost = false;
-  nextGrunt = nextNote = lastCue = 0;
+  nextGrunt = nextNote = lastCue = nextBark = 0;
+  growling = undefined;
+  if (!pack) unpack();
   const mine = ctx;
   // A phone call or Siri stops it too, and the page stays in view.
   ctx.onstatechange = () => {
@@ -134,23 +138,111 @@ export function distanceToSea(x: number) {
     );
 }
 
+// The farm dogs: real barks, two from each dog and one from the last, half a
+// second apart in one file (licenses/Dog-barks.txt). Played slower than they were
+// recorded, so that they come from bigger dogs.
+let pack: AudioBuffer | undefined,
+  growl: AudioBuffer | undefined,
+  growling: GainNode | undefined,
+  heldAt = 0,
+  nextBark = 0;
+const dogs = [
+  { barks: [0, 1], pitch: 0.8 },
+  { barks: [2, 3], pitch: 0.86 },
+  { barks: [4, 5], pitch: 0.92 },
+  { barks: [6], pitch: 0.76 },
+];
+function unpack() {
+  fetch(barks)
+    .then((file) => file.arrayBuffer())
+    .then((bytes) => ctx.decodeAudioData(bytes))
+    .then((sound) => {
+      pack = sound;
+      // Now, and not as they reach him, where the work would hold up a frame.
+      growl = throats();
+    })
+    .catch(() => {});
+}
+function one(dog: number, wait: number, level: number) {
+  const { barks, pitch } = dogs[dog % dogs.length],
+    voice = ctx.createBufferSource(),
+    gain = ctx.createGain(),
+    rate = pitch * (0.96 + Math.random() * 0.08);
+  voice.buffer = pack!;
+  voice.playbackRate.value = rate;
+  gain.gain.value = level;
+  voice.connect(gain);
+  gain.connect(vol);
+  const which = barks[Math.floor(Math.random() * barks.length)];
+  voice.start(ctx.currentTime + wait, which * 0.5 + 0.02, 0.44);
+}
+/** All four at once, one over another, as they come at him. */
 export function bark() {
-  if (!enabled) return;
-  for (let i = 0; i < 2; i++) {
-    const o = ctx.createOscillator(),
-      gain = ctx.createGain(),
-      t = ctx.currentTime + 0.24 * i;
-    o.type = "triangle";
-    o.frequency.setValueAtTime(i ? 340 : 260, t);
-    o.frequency.exponentialRampToValueAtTime(i ? 132 : 99, t + 0.16);
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.071, t + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-    o.connect(gain);
-    gain.connect(vol);
-    o.start(t);
-    o.stop(t + 0.26);
+  if (!enabled || !pack) return;
+  for (let dog = 0; dog < 4; dog++)
+    for (let i = 0; i < 3; i++)
+      one(dog, 0.13 * dog + i * (0.4 + 0.05 * dog), 0.32 + 0.05 * i);
+  nextBark = ctx.currentTime + 1.7;
+}
+/** Two of them growling: scraps of the rougher barks, half as fast, in a rattle
+ * that swells and sinks with each breath. */
+function throats() {
+  const rate = ctx.sampleRate,
+    sound = ctx.createBuffer(1, rate * 5.2, rate),
+    out = sound.getChannelData(0),
+    from = pack!.getChannelData(0),
+    slow = (0.5 * pack!.sampleRate) / rate;
+  for (const [pulses, breath, rough] of [
+    [34, 2.6, 6],
+    [46, 1.73, 2],
+  ])
+    for (let at = 0; at < 5.1; at += (0.75 + 0.5 * Math.random()) / pulses) {
+      const start = Math.floor(at * rate),
+        // The loud middle of the bark, never the same scrap twice running.
+        scrap = (rough * 0.5 + 0.09 + 0.09 * Math.random()) * pack!.sampleRate,
+        push =
+          (0.25 + 0.75 * Math.sin((Math.PI * at) / breath) ** 2) *
+          (0.7 + 0.3 * Math.random());
+      for (let i = 0; i < rate * 0.05 && start + i < out.length; i++)
+        out[start + i] +=
+          push *
+          Math.min(1, i / (rate * 0.002)) *
+          Math.exp(-i / (rate * 0.012)) *
+          (from[Math.floor(scrap + i * slow)] ?? 0);
+    }
+  return sound;
+}
+/** While they have him, they growl, and one or another barks. */
+export function dogsHold(on: boolean) {
+  // Also with the sound off, or he would hear them when he turned it on again.
+  if (!on) {
+    growling?.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    growling = undefined;
+    return;
   }
+  if (!enabled || !growl) return;
+  const now = ctx.currentTime;
+  if (!growling) {
+    heldAt = now;
+    nextBark = Math.max(nextBark, now + 0.5);
+    const voice = ctx.createBufferSource();
+    growling = ctx.createGain();
+    growling.gain.value = 0;
+    growling.gain.setTargetAtTime(0.42, now + 0.5, 0.4);
+    voice.buffer = growl!;
+    voice.loop = true;
+    voice.connect(growling);
+    growling.connect(vol);
+    voice.start();
+    // Nobody is held for long. If he puts the phone down, they go quiet.
+    voice.stop(now + 60);
+  }
+  if (now < nextBark || now > heldAt + 60) return;
+  const dog = Math.floor(Math.random() * 4);
+  one(dog, 0, 0.5);
+  if (Math.random() < 0.6) one(dog, 0.42, 0.44);
+  // Fewer as he stands there reading.
+  nextBark = now + 0.9 + Math.random() * 1.2 + Math.min(3, (now - heldAt) / 6);
 }
 
 // The pigs, heard before they are seen. Nearer means louder and more of them.

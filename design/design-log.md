@@ -14,6 +14,12 @@ For each design discussion or build, add an entry at the top, under a heading fo
 
 Separate producer observations, scripted checks, AI reviews, blind AI visits and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
 
+## 31 December 2026
+
+### Farm dogs to be afraid of (#173, polish)
+
+Petros, Dec 31: “they look like puppies really. And they have a bark that sounds like some kind of sine wave beep.” The four dogs are now big, heavy guard dogs with broad heads, short blunt muzzles and ears that stand up, each with its own colour and size. A first version was lean with a long muzzle, and Petros found it “a bit too ugly”. They come in faster, close in from both sides of him, hold their heads low and lunge in turn. The bark is cut from four recordings of real dogs, overlapping, with a growl for as long as he has not answered. Two things in the staging moved with it: Eumaeus stays a few steps off until he has crouched or called, and the dogs run back to the yard at Eumaeus’s “Back! Away with you!” instead of after the last line. The choice, the words and what follows are the same (*Homer*, Od. 14). They still greet Telemachus and shrink from Athena (*Homer*, Od. 16), and Argos is unchanged. To play it, start from “Below the farm gate” (`?from=dogs`). Open until Petros has played it with sound on: whether they frighten, and whether the growl sounds like a dog on a phone.
+
 ## 30 December 2026
 
 ### The island behind the clock, from the Home Screen (#167, polish)
