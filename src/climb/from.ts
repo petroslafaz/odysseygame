@@ -10,6 +10,7 @@ type Moment = {
 };
 const hill: Moment = {
     facts: {
+      counted: true,
       revealed: true,
       saw_cave: true,
       gifts_hidden: true,
@@ -17,14 +18,14 @@ const hill: Moment = {
       disguised: true,
       climbed: true,
     },
-    lived: ["shepherd", "cave", "gifts", "athena", "leave_beach"],
+    lived: ["treasure", "shepherd", "cave", "gifts", "athena", "leave_beach"],
     x: 1,
     z: -3,
   },
   // The mist has just lifted. The gold, Athena and the steps are all open to him.
   beach: Moment = {
-    facts: { revealed: true },
-    lived: ["shepherd"],
+    facts: { counted: true, revealed: true },
+    lived: ["treasure", "shepherd"],
     x: 1.6,
     z: 1.8,
   },
@@ -94,6 +95,13 @@ const alone: Moment = {
     set_out: true,
   },
   lived: [...ship.lived, "voyage", "east_road", "setout"],
+};
+// By the well, in his own face, a few steps before the man with the boar.
+const well: Moment = {
+  ...hill,
+  facts: { ...hill.facts, disguised: false },
+  x: 13.4,
+  z: -6.5,
 };
 // Below the bend where the road to town leaves the way to the farm. He has been
 // no further than this, and can go either way (issue #92).
@@ -256,6 +264,7 @@ const left = (m: Moment): Moment => ({
 const moments: Record<string, Moment> = {
   beach,
   hill,
+  well,
   fork,
   dogs,
   farm,
@@ -282,6 +291,7 @@ const moments: Record<string, Moment> = {
 export const starts: { key: string; label: string }[] = [
   { key: "beach", label: "The shore, when the mist has lifted" },
   { key: "hill", label: "The shore, after the gifts" },
+  { key: "well", label: "The well, in your own face" },
   { key: "fork", label: "The fork: farm or town" },
   { key: "dogs", label: "Below the farm gate" },
   { key: "farm", label: "The farm gate" },

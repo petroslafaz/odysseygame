@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { FACTS, looksOld, perform, recall } from "../src/climb/journey.ts";
 
 const FACES = {
-  disguised: /no one knows/,
+  disguised: /old beggar/,
   "own face": /as I am/,
   "never asked Athena": null,
 };
@@ -109,7 +109,9 @@ export function walk({
     Object.assign(facts, now.facts);
     lost ||= now.lost;
   };
+  play("treasure");
   play("shepherd");
+  play("gold");
   if (gold === "hidden") play("gifts");
   if (FACES[face]) play("athena", FACES[face]);
   // What he would leave undone comes to him at the foot of the steps.
@@ -117,6 +119,7 @@ export function walk({
   else if (!facts.gifts_hidden) play("gold_left");
   play("leave_beach");
   if (!farm) {
+    play("hail");
     play("herdsman");
     play("spring");
     play("town_road");

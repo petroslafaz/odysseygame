@@ -28,6 +28,8 @@ export const ROUTES = {
       go(1, -7),
       hears("in this mist"),
       quiet,
+      // He looks over the gold first, and then she comes.
+      wait(20),
       seek("Speak to the shepherd"),
       quiet,
       go(-2.4, -6.6),
@@ -39,7 +41,9 @@ export const ROUTES = {
       go(0, 0),
       has("gifts_hidden"),
       quiet,
-      say("no one knows"),
+      // She lets him look first.
+      wait(6),
+      say("old beggar"),
       seek("Speak to Athena"),
       hears("not even your own son"),
       reload,
@@ -65,12 +69,16 @@ export const ROUTES = {
   "the shore, in his own face, and up by the goat path": {
     from: "shore",
     steps: [
+      // He looks over the gold first, and then she comes.
+      wait(20),
       seek("Speak to the shepherd"),
       quiet,
       go(6.3, -7),
       hears("know that face"),
       quiet,
       go(1, 0),
+      // She lets him look first.
+      wait(6),
       say("as I am"),
       seek("Speak to Athena"),
       quiet,

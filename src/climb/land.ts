@@ -8,12 +8,15 @@ import { limestone } from "./silver";
 export type Spot = { x: number; z: number };
 export const start = { x: 0.9, z: 2.7 },
   olivePlace = { x: -5.8, z: -2.3 },
-  chestAt = { x: -2.7, z: -0.5 },
+  /** All of it is on a phone’s screen when the mist lifts. */
+  chestAt = { x: -0.9, z: -0.7 },
   cave = { x: -2.4, z: -7.1 },
   /** Where he can set the gifts down, and the stone that shuts them in. */
   niche = { x: -2.4, z: -7.7 },
   cork = { open: { x: 0.95, z: -4.75 }, shut: { x: -2.25, z: -4.75 } },
   shepherdAt = { x: 3.9, z: 2.6 },
+  /** She comes down the steps, out of the mist. */
+  shepherdFrom = { x: 5, z: -3.6 },
   /** The fisherman's hut, where the two ways part. */
   hutAt = { x: 5.4, z: -9.3 },
   pool = { x: 39, z: -23.4, y: 6.4, r: 2.3 },
@@ -234,8 +237,13 @@ export const lanewayHouses = (
   };
 });
 export const road = flighted(winding);
-/** Eumaeus's man takes the day's boar down it and off to town. */
-export const droving = curve([...winding.slice(4, 15).reverse(), ...toTown]);
+/** Eumaeus's man waits with the day's boar where the road parts, between the way
+ * to the farm and the way to town, and then he takes it on to town. */
+export const droving = curve([
+  [26.2, 4, -12.7],
+  [28.2, 4, -11.2],
+  ...toTown,
+]);
 /** Steeper and shorter. It comes out on a ledge over the yard. */
 export const goatPath = curve([
   [6.3, 2.5, -5.3],

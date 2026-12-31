@@ -58,6 +58,7 @@ import {
   route,
   survey,
   shepherdAt,
+  shepherdFrom,
   shipAt,
   start,
   townGate,
@@ -141,7 +142,7 @@ ball(cover, "#b5673a", 0, 0.05, -0.62, 0.5, 0.25, 0.34);
 bake(cover, undefined, false);
 cover.visible = false;
 // Shadows are drawn once, so whoever walks off must not leave one behind.
-for (const o of [own, beggar, swineherd, herdsman, watcher].map(
+for (const o of [own, beggar, shepherd, swineherd, herdsman, watcher].map(
   (who) => who.root,
 ))
   o.traverse((part) => (part.castShadow = false));
@@ -159,6 +160,16 @@ const opened = openJourney(usual, slot),
   { x: fromX, z: fromZ } = opened.at ?? start,
   pos = new T.Vector3(fromX, 0, fromZ);
 joins(pos);
+// He wakes alone. She comes once he has looked over the gold (issue #178).
+if (!facts.counted)
+  shepherd.root.position.set(
+    shepherdFrom.x,
+    ground(shepherdFrom.x, shepherdFrom.z),
+    shepherdFrom.z,
+  );
+const shepherdGoes = walker(shepherd),
+  shepherdHere = () =>
+    !facts.revealed && far(shepherd.root.position, shepherdAt) < 1.6;
 let finished = opened.finished;
 // The gold: in his arms, then on the floor of the cave until he comes out.
 let triedAlone = false,
@@ -273,6 +284,7 @@ function forward() {
     sound.thought();
   }
   if (beat.reveals) {
+    liftedAt = t;
     set.gifts.flash(t, local(shepherd.root.position));
     sound.divine();
   } else if (beat.warns) {
@@ -383,6 +395,15 @@ type Goal = {
 };
 /** Where he is going, and what happens once he is there. */
 type Bound = { at: Spot } & Pick<Goal, "reach" | "begin">;
+// Once the mist has lifted she lets him look for a moment before she has more to
+// say (issue #165). Whoever she has called back from the steps doesn't wait.
+let liftedAt = facts.revealed ? 0 : Infinity;
+const hasMore = () =>
+  facts.revealed &&
+  !facts.advised &&
+  !facts.climbed &&
+  (lived.includes("call_back") ||
+    t > liftedAt + 6);
 const chest = new T.Vector3(chestAt.x, 0.1, chestAt.z);
 const goals: Goal[] = [
   {
@@ -390,7 +411,7 @@ const goals: Goal[] = [
     reach: 1.75,
     label: written("prompt", "shepherd"),
     over: 2.55,
-    open: () => !facts.revealed,
+    open: shepherdHere,
     begin: () => begin("shepherd", shepherd.root.position),
   },
   {
@@ -398,7 +419,7 @@ const goals: Goal[] = [
     reach: 1.75,
     label: written("prompt", "athena"),
     over: 2.55,
-    open: () => facts.revealed && !facts.advised && !facts.climbed,
+    open: () => hasMore(),
     begin: () => asking.athena(),
   },
   {
@@ -442,7 +463,11 @@ const herdsmanGoal: Goal = {
   reach: 2,
   label: written("prompt", "herdsman"),
   over: 2.55,
-  open: () => facts.climbed && !facts.met_herdsman && herdsman.root.visible,
+  open: () =>
+    !!facts.hailed &&
+    playingName !== "hail" &&
+    !facts.met_herdsman &&
+    herdsman.root.visible,
   begin: () => begin("herdsman", herdsman.root.position),
 };
 // ───────── The day at the farm
@@ -1115,6 +1140,8 @@ const above = goatPath.getPointAt(0.74),
 // A long time ago, if he had already run when the page was closed.
 let shouted = -1000;
 let vanishing = 0,
+  // When Athena left the beach, if he hadn't yet.
+  leftAt = facts.advised && facts.gifts_hidden ? 0.01 : 0,
   dogsAt = 0,
   endAt = 0,
   duskAt = 0,
@@ -1162,8 +1189,25 @@ const ASIDE = 9;
 // How far he was from the foot of the steps, and how long he is given to turn back.
 let wasGone = 0,
   thinksUntil = 0;
+// When he woke, and how long he is left to walk over to the gold by himself.
+let wokeAt: number | undefined;
+/** The gold, and Athena leaving once she has said it all. */
+function onTheBeach() {
+  wokeAt ??= t;
+  if (!facts.counted && !facts.revealed && !playing)
+    if (far(pos, chest) < 2.4 || t > wokeAt + 7) begin("treasure");
+  if (!facts.revealed || facts.climbed) return;
+  const quiet = !playing || (!talking() && !beat?.warns && t - saidAt > 2.4);
+  if (!facts.gold_told && quiet && far(pos, chest) < 2.2) begin("gold");
+  if (facts.advised && facts.gifts_hidden && !playing && !leftAt) {
+    leftAt = t + 0.5;
+    set.gifts.flash(t, local(goddess.root.position));
+    sound.divine();
+  }
+}
 function notice() {
   gifts();
+  onTheBeach();
   if (!inYard(pos.x, pos.z)) Object.assign(outside, { x: pos.x, z: pos.z });
   // At the foot of the steps he can still turn round, so what he would be leaving
   // undone comes to him there. If someone is still speaking, it waits until that
@@ -1261,6 +1305,18 @@ function notice() {
       else if (facts.at_palace) palace.happens();
     }
   }
+  // The man at the fork calls out to whoever comes by, whichever way he then goes.
+  // Whoever spoke before him is heard first, unless it is only a line in passing
+  // that has been up for a while.
+  if (
+    !facts.hailed &&
+    facts.climbed &&
+    herdsman.root.visible &&
+    !dogsAt &&
+    (!playing || (!talking() && !beat?.warns && t - saidAt > 2.4)) &&
+    far(pos, herdsman.root.position) < 7
+  )
+    begin("hail");
   if (playing || dogsAt || !facts.climbed) return;
   if (facts.son === "ashore" && leg < 0) {
     if (inYard(pos.x, pos.z)) {
@@ -1386,17 +1442,24 @@ function others(dt: number) {
     speaker,
   );
   if (facts.son && facts.met_boy && !facts.disguised) locals.boyGone();
-  shepherd.root.visible = !facts.revealed;
-  shepherd.root.rotation.y = Math.atan2(
-    pos.x - shepherdAt.x,
-    pos.z - shepherdAt.z,
+  // He finishes his thought before she comes.
+  const comes = facts.counted && playingName !== "treasure";
+  shepherd.root.visible =
+    !facts.revealed && (comes || far(shepherd.root.position, shepherdFrom) > 0.4);
+  shepherd.pose(
+    t,
+    shepherd.root.visible && comes ? shepherdGoes(shepherdAt, dt, pos, 2.2) : 0,
+    dt,
+    speaker === "Shepherd",
   );
-  shepherd.pose(t, 0, dt, speaker === "Shepherd");
   goddess.update(
     t,
     pos,
     speaker === "Athena",
-    !visiting && (!facts.revealed || (facts.climbed && t > vanishing)),
+    !visiting &&
+      (!facts.revealed ||
+        (!!leftAt && t > leftAt) ||
+        (facts.climbed && t > vanishing)),
   );
   const coming: Coming = {
     t,
@@ -1474,23 +1537,25 @@ function others(dt: number) {
       theirs(doorway),
     );
 }
-// The day's boar goes down to the suitors, whether or not anyone is looking.
+// The day's boar rests at the fork on its way to the suitors, so that nobody who
+// takes the road can miss it. It goes on once he has walked on or asked about it.
 const wayDown = droving.getLength(),
   spot = new T.Vector3();
-let driven = opened.driven,
-  stared = 0;
+let driven = opened.driven;
+// He is there before the first frame, or he would call from the middle of the bay.
+droving.getPointAt(clamp(driven / wayDown), herdsman.root.position);
 function drive(dt: number) {
   const man = herdsman.root,
-    seen = facts.climbed && driven < wayDown;
+    seen = facts.climbed && !facts.welcomed && driven < wayDown;
   man.visible = fatted.mesh.visible = fatted.shadow.visible = seen;
   const beside = far(pos, man.position),
     talks = partner === man.position && !!playing;
   let gone = 0;
   if (seen) {
-    // A beggar is nothing to stop for. A lord on this road is.
-    const stares = !facts.disguised && beside < 5 && stared < 3.4;
-    if (stares) stared += dt;
-    if (!talks && !stares && heading !== herdsmanGoal) gone = dt * 1.5;
+    const calls = playingName === "hail",
+      waits =
+        !facts.hailed || calls || (!facts.met_herdsman && beside < 14);
+    if (!talks && !waits && heading !== herdsmanGoal) gone = dt * 1.5;
     driven += gone;
     const along = (s: number) => droving.getPointAt(clamp(s / wayDown), spot);
     const lead = along(driven + 1.9),
@@ -1505,7 +1570,8 @@ function drive(dt: number) {
     fatted.shadow.position.set(lead.x, hog.position.y + 0.05, lead.z);
     const p = along(driven),
       ahead = Math.atan2(hog.position.x - p.x, hog.position.z - p.z),
-      wants = stares || talks ? Math.atan2(pos.x - p.x, pos.z - p.z) : ahead,
+      wants =
+        talks || calls || (!gone && beside < 7) ? Math.atan2(pos.x - p.x, pos.z - p.z) : ahead,
       a = wants - man.rotation.y;
     man.position.set(p.x, ground(p.x, p.z), p.z);
     man.rotation.y +=
@@ -1774,11 +1840,11 @@ const inTown = () => facts.set_out,
 // Whoever has something he hasn't heard. Only on the beach, in the court and in
 // the hall so far (issue #120).
 const unheard: Speaker[] = [
-    { id: "shepherd", at: shepherd.root.position, news: () => !facts.revealed },
+    { id: "shepherd", at: shepherd.root.position, news: shepherdHere },
     {
       id: "athena",
       at: goddess.root.position,
-      news: () => facts.revealed && !facts.advised && !facts.climbed,
+      news: () => hasMore(),
     },
     ...palace.unheard,
     ...night.unheard,
@@ -1882,7 +1948,7 @@ function labels() {
   const close =
     talking() || heading || dogsAt || seated ? undefined : beside();
   taught ||= strides > 2.5;
-  el("hint").classList.toggle("on", !taught && !close && t > 0.8);
+  el("hint").classList.toggle("on", !taught && !close && !beat && t > 0.8);
   if (beat?.kind === "aside") {
     // In the house, over whoever is speaking, as his name is.
     const who =
@@ -2342,6 +2408,8 @@ if (checking)
         shepherd: { x: shepherd.root.position.x, z: shepherd.root.position.z },
         athena: { x: goddess.root.position.x, z: goddess.root.position.z },
         chest: { ...chestAt },
+        here: goddess.root.visible,
+        stranger: shepherd.root.visible,
       }),
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),

@@ -22,9 +22,12 @@
 
 VAR scene = ""            // the 3D test sets this before "play"
 VAR revealed = false      // Athena has named Ithaca and the mist is gone
+VAR counted = false       // he has looked over what the Phaeacians left him
+VAR gold_told = false     // Athena has said what the gold would give away
 VAR gifts_hidden = false
 VAR saw_cave = false
-VAR advised = false       // Athena has given her advice
+VAR advised = false       // Athena has offered to hide him
+VAR hailed = ""           // "lord" or "beggar": what the herdsman took him for, at the fork
 VAR disguised = false
 VAR climbed = false       // he has left the beach, so Athena is on her way to Sparta
 VAR way = ""              // "road" or "goat": how he reached the farm
@@ -122,9 +125,12 @@ VAR met_nurse = false     // she has gone for more water
 
 === play ===
 { scene:
+- "treasure": -> treasure ->
 - "shepherd": -> shepherd ->
 - "gifts": -> gifts ->
 - "cave": -> cave ->
+- "gold": -> gold ->
+- "hail": -> hail ->
 - "athena": -> athena ->
 - "call_back": -> call_back ->
 - "gold_left": -> gold_left ->
@@ -194,16 +200,27 @@ VAR met_nurse = false     // she has gone for more water
 // What a new journey opens with (issue #84), under the sun of the loading
 // screen. A storyteller speaks, so it stays "he" to the end: we know about the
 // suitors, and he doesn’t yet. It never says that the shore is Ithaca.
-// Homer: all of it (Od. 1 and 13, and the 108 are counted in Od. 16). Invented: telling it before he wakes.
+// Nor does it say that they want his son dead (issue #165): he learns that on the
+// island, so the ship under the headland is a question until someone answers it.
+// Homer: all of it (Od. 1, 11 and 13, and the 108 are counted in Od. 16). Invented: telling it before he wakes.
 === function intro(i)
 { i:
 - 0: ~ return "Twenty years away from home. Most think Odysseus is dead."
-- 1: ~ return "108 men feast in his palace. They court his wife, Penelope, and want his son Telemachus dead."
+- 1: ~ return "108 men feast in his palace and court his wife, Penelope. His son Telemachus was a baby when he left."
 - 2: ~ return "He wakes on a shore he doesn’t recognise."
 }
 ~ return ""
 
 // ───────────── Book 13 · the beach
+
+// He wakes alone, and the treasure is the first thing on his mind (issue #178).
+// Homer: he counts it, misses nothing, and doesn’t know where to put it, and only
+// then does Athena come (Od. 13).
+=== treasure ===
+~ counted = true
+Gold, bronze, cloaks. The sailors took nothing. # sight
+But where do I hide it all, in a land I don’t know? # sight
+->->
 
 === shepherd ===
 The Phaeacians left me sleeping on this shore. Friend, what land is this? # speaker:Odysseus
@@ -212,9 +229,15 @@ Ithaca! I heard of it in Crete, before I fled … # speaker:Odysseus
 // Before her line, not after it: the light, the sound and her true shape come together.
 ~ revealed = true
 A Cretan now? You can’t resist a good lie. I hid Ithaca in mist, so you wouldn’t know it. Look again. # speaker:Athena # reveal
-// She says what is so, and he decides (issue #28). Homer: he hides the gifts because
-// she tells him to (Od. 13). Invented: that she leaves it to him.
-That gold isn’t from Ithaca. Whoever finds it will know someone has landed. The cave of the Nymphs is close by. # speaker:Athena # warning
+// Then nobody speaks. He has his island back, and time to look at it (issue #165).
+->->
+
+// When he comes near the gold, now that he knows the land. Nobody tells him what to
+// do with it (issues #28 and #178). Homer: he knows the cave, and Athena tells him to
+// hide the gifts there (Od. 13). Invented: that he thinks of it himself.
+=== gold ===
+~ gold_told = true
+If anyone finds this gold, they’ll know someone landed. The Nymphs’ cave is close by. # sight # warning
 ->->
 
 === gifts ===
@@ -233,19 +256,25 @@ I burned offerings to the Nymphs in here, before Troy. The bees never left. # si
 ->->
 
 // Farm or town (issues #90 and #92). She says what is so, and leaves it to him.
-// Homer: three years of suitors, Penelope's tears, how many there are, Eumaeus
-// with the pigs, Sparta (Od. 13 and 16). In Homer she also tells him what to do:
-// go to Eumaeus first, and tell no one. Invented: that she doesn't.
+// Since issue #165 she says only what the intro hasn’t: who is still his. Homer:
+// Penelope holds out and weeps, Eumaeus is with the pigs, and his son has gone to
+// ask for news of him (Od. 13 and 15). In Homer she also tells him what to do: go
+// to Eumaeus first, and tell no one. Invented: that she doesn't, and that she
+// offers the disguise and he can refuse it.
 === athena ===
-For three years suitors have feasted in your hall and courted your wife. She still weeps for you. # speaker:Athena
+Penelope has refused every suitor. She still weeps for you. And Eumaeus still keeps your pigs, up the hill. # speaker:Athena
 ~ advised = true
-There are more than a hundred of them. Eumaeus keeps your pigs up the hill. The other road goes to your house. # speaker:Athena
-I’ll go to Sparta for your son. What face will you wear? # speaker:Athena
-+ [Give me a face no one knows]
+Someone will know you sooner or later. Shall I hide you? # speaker:Athena
++ [Yes, make me an old beggar]
     ~ disguised = true
     Then not even your own son will know you. # aside:Athena
-+ [I’ll go as I am]
+    // Homer: she keeps it from Eumaeus, so that the news can’t reach Penelope (Od. 16).
+    // Invented: that she says so here. It is a warning, and never an order.
+    Even those who love you could give you away. Joy is hard to hide. # aside:Athena # warning
+    Your son has sailed away to look for news of you. I’ll bring him home. # aside:Athena
++ [No, I’ll go as I am]
     Then be careful who sees you. # aside:Athena # warning
+    Your son has sailed away to look for news of you. I’ll bring him home. # aside:Athena
 -
 ->->
 
@@ -269,7 +298,7 @@ The gold is still in the open. Someone will find it. # sight # warning
 - advised:
     I could be at my own door by nightfall. Alone, and hungry. # sight # warning
 - else:
-    Then go. Eumaeus keeps your pigs, up there. I’m needed in Sparta. # aside:Athena
+    Then go. Eumaeus keeps your pigs, up there. I’ll fetch your son. # aside:Athena
 }
 ->->
 
@@ -304,14 +333,27 @@ There. Your place, master, same as every day. # aside:Eumaeus
 That way is my house, and a hundred men. Back up the hill, Eumaeus has bread and a bed. # sight # warning
 ->->
 
-// He is driving the day's boar down. He says nothing unless he is spoken to.
+// Eumaeus’s man waits at the fork with the day’s boar, so whoever takes the road
+// sees what his face does (issue #165). Homer: a boar goes down to the suitors
+// every day (Od. 14). That he meets it here is invented. He sees a stranger, never
+// his king: “my lord” sounded as if he knew him.
+=== hail ===
+{ disguised:
+    ~ hailed = "beggar"
+    Mind the boar, old man! He’s for the suitors. # aside:Herdsman
+- else:
+    ~ hailed = "lord"
+    You there! Another suitor, are you? This boar’s for your table. # aside:Herdsman
+}
+->->
+
+// He says more only if he is asked.
 === herdsman ===
 ~ met_herdsman = true
+He’s our fattest. They want another like him every day. # speaker:Herdsman
 { disguised:
-    Mind the boar, old man. He’s our fattest, so he’s for the suitors. They want another every day. # speaker:Herdsman
     Go on up to Eumaeus. He’s never turned a hungry man away. # speaker:Herdsman
 - else:
-    My lord! I took you for one of the suitors. This boar’s for them. They want our fattest, every day. # speaker:Herdsman
     You’re not one of them, are you? Then go up to Eumaeus. If they ask me, I met no one. # speaker:Herdsman
 }
 ->->
@@ -1630,7 +1672,8 @@ There are signs that only my husband and I know. A scar isn’t one of them. # s
 - "shepherd": ~ return "The shepherd is Athena"
 - "gifts": ~ return "The Phaeacians’ gifts"
 - "cave": ~ return "The Nymphs’ cave"
-- "athena": ~ return "Athena’s advice"
+- "hail": ~ return "The boar at the fork"
+- "athena": ~ return "Athena’s offer"
 - "climb": ~ return "Leave the beach"
 - "goat_boy": ~ return person("goat_boy", "title")
 - "well": ~ return person("woman", "title")
@@ -1851,13 +1894,20 @@ There are signs that only my husband and I know. A scar isn’t one of them. # s
 -> the_shore
 
 === the_shore ===
-You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mist on every side. A shepherd stands near the water.
+You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mist on every side.
+{ not counted:
+    -> treasure ->
+}
+A young shepherd comes out of the mist.
 + [Go to the shepherd]
     -> shepherd -> beach
 + [Look for a way up]
     -> lost_in_mist -> the_shore
 
 === beach ===
+{ not gold_told:
+    -> gold ->
+}
 + {not gifts_hidden} [Carry the gifts to the cave]
     -> gifts -> beach
 + {not saw_cave} [{deed("cave", "stop")}]
@@ -1883,11 +1933,14 @@ The road bends away to the right. A goat path goes straight up.
     -> goat_path
 
 === road ===
+{ hailed == "":
+    -> hail ->
+}
 + {not saw_face} [Turn off to the spring]
     -> spring -> road
 + {not met_woman} [{deed("well", "stop")}]
     -> well -> road
-+ {not met_herdsman} [Speak to the man driving a boar]
++ {not met_herdsman} [Speak to the man with the boar]
     -> herdsman -> road
 + {not saw_town} [Look along the road to town]
     -> town_road -> road
@@ -2152,7 +2205,8 @@ The road bends away to the right. A goat path goes straight up.
 // What the journal says about a scene he has lived through.
 === function journal_line(name)
 { name:
-- "shepherd": ~ return "You woke on a shore you didn’t know. A young shepherd told you it was Ithaca. You told him you were a Cretan, and he turned out to be Athena."
+- "treasure": ~ return "You woke alone on a shore you didn’t know, beside the Phaeacians’ gifts. Nothing was missing."
+- "shepherd": ~ return "A young shepherd told you that the shore was Ithaca. You told him you were a Cretan, and he turned out to be Athena."
 - "cave": ~ return "You stood in the cave where you once burned offerings to the Nymphs."
 - "gifts":
     { gifts_hidden:
@@ -2161,9 +2215,14 @@ The road bends away to the right. A goat path goes straight up.
     ~ return ""
 - "athena":
     { disguised:
-        ~ return "Athena told you about the suitors in your house. You asked her for a face no one knows, and she made you an old beggar. Then she went to Sparta for your son."
+        ~ return "Athena told you that Penelope has refused every suitor. You let her hide you, and she made you an old beggar. Then she went to bring your son home."
     }
-    ~ return "Athena told you about the suitors in your house. You chose to go in your own face. Then she went to Sparta for your son."
+    ~ return "Athena told you that Penelope has refused every suitor. She offered to hide you, and you kept your own face. Then she went to bring your son home."
+- "hail":
+    { hailed == "lord":
+        ~ return "One of Eumaeus’s men was driving a boar to the suitors, and took you for one of them."
+    }
+    ~ return "One of Eumaeus’s men was driving a boar to the suitors."
 - "leave_beach":
     { not gifts_hidden:
         ~ return "You left the bay with the gifts still lying on the sand."
@@ -2179,7 +2238,7 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "A boy with goats warned you about the brown one."
     }
     ~ return "A boy with goats took you for a suitor and ran."
-- "herdsman": ~ return "One of Eumaeus’s men was driving a boar to the suitors. They want the fattest every day."
+- "herdsman": ~ return "The herdsman told you that the suitors want the fattest boar every day."
 - "spring":
     { disguised:
         ~ return "You saw your new face in the spring."
@@ -2618,7 +2677,7 @@ The road bends away to the right. A goat path goes straight up.
 { part:
 - "name": ~ return "A herdsman"
 - "title": ~ return "The herdsman"
-- "met": ~ return met_herdsman
+- "met": ~ return hailed != ""
 - "about": ~ return "One of Eumaeus’s men."
 }
 ~ return ""
@@ -2823,7 +2882,7 @@ The road bends away to the right. A goat path goes straight up.
 { i:
 - 0:
     { climbed:
-        ~ return "13 · The mist lifts / Athena hides Ithaca in mist so that Odysseus does not know his own land. She comes to him as a young shepherd, and he tells her he is a Cretan. They hide his gifts in the cave of the Nymphs. Then she makes him an old beggar and leaves for Sparta. / The mist lifts sooner here. You can climb in your own face, or leave the gifts behind. In Homer Athena sends him to Eumaeus first and tells him to trust no one. Here she leaves that to you. The fisherman’s hut is invented. / " + book_thirteen()
+        ~ return "13 · The mist lifts / Athena hides Ithaca in mist so that Odysseus does not know his own land. He counts the treasure and worries where to hide it. She comes to him as a young shepherd, and he tells her he is a Cretan. They hide his gifts in the cave of the Nymphs. Then she makes him an old beggar and leaves for Sparta. / The mist lifts sooner here. You can climb in your own face, or leave the gifts behind. In Homer Athena sends him to Eumaeus first and tells him to trust no one. Here she leaves that to you. Here he thinks of the cave himself, and she hides it because he brings it there. The fisherman’s hut is invented. / " + book_thirteen()
     }
 - 1:
     { welcomed:
