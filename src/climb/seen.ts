@@ -15,7 +15,8 @@ type Leaves = {
   solid: T.Material;
   thin: T.Material;
 };
-const all: Leaves[] = [],
+export const leaves: Leaves[] = [];
+const all = leaves,
   sight = new T.Ray(him.value, toCamera.value);
 
 export function followHim(p: T.Vector3) {

@@ -80,6 +80,7 @@ import { diamonds, wordsOver, type Speaker } from "./marks";
 import { unfold } from "./words";
 import { lantern } from "./lantern";
 import { followHim } from "./seen";
+import { phoneTrial } from "./trial";
 import { doorway, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
 import { trusted } from "./court";
@@ -2186,13 +2187,15 @@ function rehearse() {
   // The first search for a way is the slowest by far. Let nobody wait for it.
   for (const { at } of goals) route(at, gate);
 }
-let intro: ReturnType<typeof introduce> | undefined;
+let intro: ReturnType<typeof introduce> | undefined,
+  trial: ReturnType<typeof phoneTrial> | undefined;
 function frame(now: number) {
   if (!frames) rehearse();
   const began = performance.now();
   const paused = reading() || !!intro;
   count(now, paused);
   drops.begins(now, paused);
+  if (!paused) trial?.begins(now);
   const dt = steady(clamp((now - last) / 1000, 0, 0.1));
   last = now;
   // The island is covered, so it isn't drawn.
@@ -2202,12 +2205,13 @@ function frame(now: number) {
     live(dt);
     follow(dt, !frames);
   }
-  labels();
+  if (trial?.words() ?? true) labels();
   shine(camera.look);
   renderer.shadowMap.needsUpdate = frames++ < 1 || turned;
   if (turned) oneOff.push("shadows redrawn");
   turned = false;
   renderer.render(scene, cam);
+  trial?.drew(performance.now() - began);
   firsts();
   drops.drew(() => ({
     triangles: renderer.info.render.triangles,
@@ -2252,6 +2256,16 @@ function begun() {
     save();
   }
   el("boot").classList.add("done");
+  if (new URLSearchParams(location.search).has("trial"))
+    trial = phoneTrial({
+      renderer,
+      walkTo: (to) => (path = way(to)),
+      walking: () => !!path.length,
+      phone: [
+        navigator.userAgent,
+        `Screen ${innerWidth} × ${innerHeight} at ${devicePixelRatio}x, drawn at ${canvas.width} × ${canvas.height}`,
+      ],
+    });
   if (checking) renderer.setAnimationLoop(null);
 }
 resize();
