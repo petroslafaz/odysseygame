@@ -104,7 +104,11 @@ const checks = {
     assert.equal("old_fact" in facts, false);
     // Athena spoke of the gold as the mist lifted, in those days.
     assert.ok(facts.gold_told);
-    assert.deepEqual({ ...facts, revealed: false, gold_told: false }, FACTS);
+    assert.ok(facts.counted);
+    assert.deepEqual(
+      { ...facts, revealed: false, counted: false, gold_told: false },
+      FACTS,
+    );
   },
   "a save from before the journal still knows where he has been"() {
     const j = open({

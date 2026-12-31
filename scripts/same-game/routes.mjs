@@ -28,6 +28,8 @@ export const ROUTES = {
       go(1, -7),
       hears("in this mist"),
       quiet,
+      // He looks over the gold first, and then she comes.
+      wait(20),
       seek("Speak to the shepherd"),
       quiet,
       go(-2.4, -6.6),
@@ -67,6 +69,8 @@ export const ROUTES = {
   "the shore, in his own face, and up by the goat path": {
     from: "shore",
     steps: [
+      // He looks over the gold first, and then she comes.
+      wait(20),
       seek("Speak to the shepherd"),
       quiet,
       go(6.3, -7),

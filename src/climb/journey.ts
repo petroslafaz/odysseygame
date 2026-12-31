@@ -6,6 +6,7 @@ import script from "../../narrative/climb.json" with { type: "json" };
 // place inside a script.
 export const FACTS = {
   revealed: false,
+  counted: false,
   gold_told: false,
   gifts_hidden: false,
   saw_cave: false,
@@ -99,6 +100,7 @@ export type Facts = typeof FACTS;
 export const looksOld = (f: Facts) =>
   f.aged ? f.son !== "chosen" : f.disguised && !f.shown;
 export type SceneName =
+  | "treasure"
   | "shepherd"
   | "gifts"
   | "cave"
@@ -316,6 +318,7 @@ export function peopleHeKnows(facts: Facts): Someone[] {
 export const livedThrough = (f: Facts) =>
   (
     [
+      ["treasure", f.counted],
       ["shepherd", f.revealed],
       ["cave", f.saw_cave],
       ["gifts", f.gifts_hidden],

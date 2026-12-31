@@ -14,6 +14,7 @@ type Moment = {
 };
 const hill: Moment = {
     facts: {
+      counted: true,
       revealed: true,
       saw_cave: true,
       gifts_hidden: true,
@@ -22,14 +23,14 @@ const hill: Moment = {
       climbed: true,
       athena_gone: true,
     },
-    lived: ["shepherd", "cave", "gifts", "athena", "leave_beach"],
+    lived: ["treasure", "shepherd", "cave", "gifts", "athena", "leave_beach"],
     x: 1,
     z: -3,
   },
   // The mist has just lifted. The gold, Athena and the steps are all open to him.
   beach: Moment = {
-    facts: { revealed: true },
-    lived: ["shepherd"],
+    facts: { counted: true, revealed: true },
+    lived: ["treasure", "shepherd"],
     x: 1.6,
     z: 1.8,
   },

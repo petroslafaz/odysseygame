@@ -1010,8 +1010,17 @@ if (!share) {
     // He sees a stranger. Nobody knows that the king is home.
     assert.doesNotMatch([called.words, ...asked].join(" "), /my lord|king/i);
   }
-  const facts = { ...FACTS };
+  // The gold is his own worry, before he knows the land and after (issue #178).
+  const facts = { ...FACTS },
+    woke = play("treasure", facts);
+  assert.ok(facts.counted && woke.every((beat) => beat.kind === "sight"));
   assert.match(play("shepherd", facts).at(-1).words, /Look again\.$/);
   const [gold] = play("gold", facts);
-  assert.ok(gold.warns && gold.kind === "aside" && facts.gold_told);
+  assert.ok(gold.warns && gold.kind === "sight" && facts.gold_told);
+  assert.doesNotMatch(
+    play("athena", facts)
+      .map((beat) => beat.words)
+      .join(" "),
+    /gold|cave|gifts/,
+  );
 }

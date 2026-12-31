@@ -15,6 +15,8 @@ export const start = { x: 0.9, z: 2.7 },
   niche = { x: -2.4, z: -7.7 },
   cork = { open: { x: 0.95, z: -4.75 }, shut: { x: -2.25, z: -4.75 } },
   shepherdAt = { x: 3.9, z: 2.6 },
+  /** She comes down the steps, out of the mist. */
+  shepherdFrom = { x: 5, z: -3.6 },
   /** The fisherman's hut, where the two ways part. */
   hutAt = { x: 5.4, z: -9.3 },
   pool = { x: 39, z: -23.4, y: 6.4, r: 2.3 },

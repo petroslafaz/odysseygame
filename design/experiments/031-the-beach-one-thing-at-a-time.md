@@ -1,6 +1,6 @@
 # 031 · The beach, one thing at a time
 
-30 December 2026 · Issue #165 · Rule change · Follows [030, Warnings he can hear](030-warnings-he-can-hear.md) and [022, Gold on the beach](022-gold-on-the-beach.md)
+30 December 2026 · Issues #165 and #178 · Rule change · Follows [030, Warnings he can hear](030-warnings-he-can-hear.md) and [022, Gold on the beach](022-gold-on-the-beach.md)
 
 ## Hypothesis
 
@@ -15,12 +15,17 @@ It came from a talk with Petros on 29 December about giving the way from the sho
 | Beat | What happens | Label |
 | --- | --- | --- |
 | The intro | The 108 men and Penelope stay. That they want his son dead goes, and he hears it on the island. His son was a baby when he left. | *Homer* (Od. 11 for what he has been told, and Od. 16 for the count) |
+| He wakes alone | Mist, the treasure and nobody else. Near the chest, or after a few seconds, he thinks: “Gold, bronze, cloaks. The sailors took nothing.” and “But where do I hide it all, in a land I don’t know?” (#178) | *Homer* (Od. 13): he counts it, misses nothing and doesn’t know where to put it. The short lines are ours |
+| The shepherd | Only then does Athena come down out of the mist, as a young shepherd. | *Homer* (Od. 13). Coming down the steps is *invented* |
 | The mist lifts | Athena says “Look again”, and then nobody speaks. She has more to say after a few seconds. | The silence is *invented* |
-| The gold | She warns him when he goes near it. The chest stands open and nearer the steps, so all of it is on a phone’s screen, and the metal catches the sun. | The gifts are *Homer* (Od. 13) |
+| The gold | When he goes near it, now that he knows the land, he thinks: “If anyone finds this gold, they’ll know someone landed. The Nymphs’ cave is close by.” Athena doesn’t raise it. The chest stands open and nearer the steps, so all of it is on a phone’s screen, and the metal catches the sun. | The gifts and the cave are *Homer* (Od. 13). That he thinks of the cave himself is *invented* |
 | Athena’s offer | Who is still his: Penelope, Eumaeus and his son. Then: “Someone will know you sooner or later. Shall I hide you?” | Penelope and the son’s search are *Homer* (Od. 13). Asking him is *invented* |
+| Her warning | If he takes the disguise: “Even those who love you could give you away. Joy is hard to hide.” It is no order. | From *Homer*: she keeps it from Eumaeus so that the news can’t reach Penelope (Od. 16). That she says so on the beach is *invented* |
 | She goes | “He has sailed away to look for news of you. I’ll bring him home.” With the gold hidden and the offer answered she leaves at once. | *Homer* (Od. 13), without the word Sparta, which meant nothing to a player |
 | The road | Eumaeus’s man waits with the boar where the road parts for the farm and the town, just past the woman at the well. He calls to whoever comes by: “You there! Another suitor, are you?” or, to a beggar, “Mind the boar, old man!” He says more if he is asked, and then goes on to town. | The daily boar is *Homer* (Od. 14). Meeting it here is *invented* |
 | The goat path | The goat boy, as before. | *Invented* |
+
+**Why he wakes alone.** Petros, 31 December, from reading Book 13: “rather than have both the treasure and Athena, maybe we introduce just the treasure. He says a few things, so Athena doesn’t have to say it.”
 
 **Why the fork.** In the first version the man called down to the beach. Petros, 31 December: “The new beach has the farmhand recognise you whilst talking to Athena I prefer if it’s in the fork where the lady with the fountain is so you don’t miss it if you choose to go to town.” So his face is seen after the offer and not before it. Going back to her after a warning is #179.
 
@@ -38,7 +43,7 @@ It came from a talk with Petros on 29 December about giving the way from the sho
 
 ## Scripted evidence
 
-`tests/logic/climb.test.mjs` checks what is said and that nobody speaks of the danger to his son on the beach. In `tests/browser/climb.mjs`, `beachInTurn` plays it in order, and `manAtTheFork` takes the road to the farm, to town and round by the spring, and hears the man each time.
+`tests/logic/climb.test.mjs` checks what is said and that nobody speaks of the danger to his son on the beach. In `tests/browser/climb.mjs`, `wakesAlone` checks that nobody is there until he has thought of the gold, `beachInTurn` plays the rest in order, and `manAtTheFork` takes the road to the farm, to town and round by the spring, and hears the man each time.
 
 ## Questions for the player
 
