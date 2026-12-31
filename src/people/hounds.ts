@@ -5,7 +5,8 @@ import type { Vector3 } from "three";
 import type { Stage } from "../story/story";
 const kennels = [
   [9.97, -5.5],
-  [6.42, -3.07],
+  // The black one, clear of the stool where Eumaeus lays his master's place.
+  [8.6, -1.8],
   [8.6, -6.16],
   [10.93, -4.72],
 ];
