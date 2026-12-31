@@ -2385,7 +2385,8 @@ async function backForTheDisguise() {
   assert.match((await v.beat()).words, /came back down/);
   await v.shown("back-1-athena");
   await v.say("Yes, make me an old beggar");
-  await v.pass(12);
+  await v.until("she leaves", "climb.facts().athena_gone", 25);
+  await v.pass(2);
   const facts = await v.facts();
   assert.ok(facts.disguised && facts.athena_gone && !facts.hailed);
   assert.ok(!(await v.p.evaluate(() => climb.beach())).here, "and now she goes");
