@@ -1,21 +1,39 @@
 {
-  "main": "ffc84dad484c9ee749cffa9e91dfd9e709732cf4",
+  "main": "01ff21feda15e6c65b22b8188e2b266a91519336",
   "demo": "f7fa8760029b5c8b6721699754d83cfab8c879fe",
-  "files": 80,
-  "graph": 64,
+  "files": 81,
+  "graph": 65,
   "builders": [
+    {
+      "name": "hisEnemies",
+      "file": "src/climb/caught.ts",
+      "start": 19,
+      "end": 123,
+      "ops": {
+        "group": 1,
+        "stick": 2,
+        "bake": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/climb/main.ts",
+          139
+        ]
+      ]
+    },
     {
       "name": "court",
       "file": "src/climb/court.ts",
-      "start": 132,
-      "end": 663,
+      "start": 124,
+      "end": 606,
       "ops": {
-        "group": 9,
-        "box": 16,
+        "group": 8,
+        "box": 12,
         "ball": 5,
         "cyl": 6,
         "stick": 3,
-        "bake": 7
+        "bake": 6
       },
       "scope": "Main graph",
       "uses": [
@@ -140,7 +158,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          136
+          137
         ]
       ]
     },
@@ -160,7 +178,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          685
+          694
         ]
       ]
     },
@@ -282,7 +300,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          118
+          119
         ]
       ]
     },
@@ -415,7 +433,7 @@
       "name": "(module)",
       "file": "src/climb/main.ts",
       "start": 1,
-      "end": 2467,
+      "end": 2562,
       "ops": {
         "group": 2,
         "ball": 2,
@@ -428,8 +446,8 @@
     {
       "name": "offered",
       "file": "src/climb/main.ts",
-      "start": 1858,
-      "end": 1882,
+      "start": 1940,
+      "end": 1964,
       "ops": {
         "faces": 1
       },
@@ -437,7 +455,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          1989
+          2072
         ]
       ]
     },
@@ -456,7 +474,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          117
+          118
         ]
       ]
     },
@@ -473,7 +491,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          105
+          106
         ]
       ]
     },
@@ -706,7 +724,7 @@
       "name": "townside",
       "file": "src/climb/town.ts",
       "start": 155,
-      "end": 461,
+      "end": 478,
       "ops": {
         "group": 2,
         "box": 8,
@@ -746,7 +764,7 @@
       "name": "upperTown",
       "file": "src/climb/upper.ts",
       "start": 70,
-      "end": 448,
+      "end": 444,
       "ops": {
         "group": 11,
         "box": 15,
@@ -1059,8 +1077,12 @@
       "scope": "Main graph",
       "uses": [
         [
+          "src/climb/caught.ts",
+          30
+        ],
+        [
           "src/climb/court.ts",
-          248
+          240
         ],
         [
           "src/climb/farmday.ts",
@@ -1080,19 +1102,11 @@
         ],
         [
           "src/climb/main.ts",
-          107
-        ],
-        [
-          "src/climb/main.ts",
           108
         ],
         [
           "src/climb/main.ts",
-          110
-        ],
-        [
-          "src/climb/main.ts",
-          110
+          109
         ],
         [
           "src/climb/main.ts",
@@ -1100,7 +1114,11 @@
         ],
         [
           "src/climb/main.ts",
-          113
+          111
+        ],
+        [
+          "src/climb/main.ts",
+          112
         ],
         [
           "src/climb/main.ts",
@@ -1108,7 +1126,11 @@
         ],
         [
           "src/climb/main.ts",
-          116
+          115
+        ],
+        [
+          "src/climb/main.ts",
+          117
         ],
         [
           "src/climb/neighbours.ts",
@@ -1483,11 +1505,11 @@
       "uses": [
         [
           "src/climb/main.ts",
-          112
+          113
         ],
         [
           "src/climb/main.ts",
-          423
+          433
         ],
         [
           "src/climb/portraits.ts",
@@ -1622,7 +1644,7 @@
       "uses": [
         [
           "src/climb/court.ts",
-          135
+          127
         ],
         [
           "src/story/court.ts",
@@ -1790,7 +1812,7 @@
       "uses": [
         [
           "src/climb/court.ts",
-          388
+          358
         ],
         [
           "src/story/gifts.ts",
@@ -2060,16 +2082,24 @@
       "scope": "Main graph",
       "uses": [
         [
-          "src/climb/court.ts",
-          307
+          "src/climb/caught.ts",
+          37
+        ],
+        [
+          "src/climb/caught.ts",
+          38
         ],
         [
           "src/climb/court.ts",
-          308
+          290
         ],
         [
           "src/climb/court.ts",
-          310
+          291
+        ],
+        [
+          "src/climb/court.ts",
+          293
         ],
         [
           "src/climb/cove.ts",
@@ -2672,32 +2702,32 @@
       "scope": "Main graph",
       "uses": [
         [
-          "src/climb/court.ts",
-          311
+          "src/climb/caught.ts",
+          39
         ],
         [
           "src/climb/court.ts",
-          326
+          294
         ],
         [
           "src/climb/court.ts",
-          363
+          309
         ],
         [
           "src/climb/court.ts",
-          367
+          345
         ],
         [
           "src/climb/court.ts",
-          372
+          349
         ],
         [
           "src/climb/court.ts",
-          381
+          354
         ],
         [
           "src/climb/court.ts",
-          389
+          359
         ],
         [
           "src/climb/farmday.ts",
@@ -2737,11 +2767,11 @@
         ],
         [
           "src/climb/main.ts",
-          142
+          144
         ],
         [
           "src/climb/main.ts",
-          152
+          154
         ],
         [
           "src/climb/neighbours.ts",
@@ -3652,11 +3682,11 @@
       "uses": [
         [
           "src/climb/court.ts",
-          362
+          344
         ],
         [
           "src/climb/court.ts",
-          366
+          348
         ],
         [
           "src/climb/cove.ts",
@@ -4012,7 +4042,7 @@
       "uses": [
         [
           "src/climb/court.ts",
-          331
+          314
         ],
         [
           "src/climb/town.ts",
@@ -4668,15 +4698,22 @@
   ],
   "edits": [
     [
+      "src/climb/caught.ts",
+      34,
+      "who",
+      "#97589c",
+      "#4286ae"
+    ],
+    [
       "src/climb/court.ts",
-      271,
+      263,
       "pourer",
       "#ba5727",
       "#97295e"
     ],
     [
       "src/climb/court.ts",
-      272,
+      264,
       "kinder",
       "#97589c",
       "#4286ae"
@@ -4736,6 +4773,12 @@
       "src/climb/land.ts",
       "src/climb/telemachus.ts"
     ],
+    "src/climb/caught.ts": [
+      "src/people/actors.ts",
+      "src/world/art.ts",
+      "src/climb/farmday.ts",
+      "src/climb/land.ts"
+    ],
     "src/climb/court.ts": [
       "src/people/actors.ts",
       "src/world/art.ts",
@@ -4785,6 +4828,7 @@
       "src/climb/land.ts"
     ],
     "src/climb/from.ts": [
+      "src/climb/save.ts",
       "src/climb/journey.ts"
     ],
     "src/climb/harbour.ts": [
@@ -4838,6 +4882,7 @@
       "src/ui/steady.ts",
       "src/ui/framerate.ts",
       "src/climb/book.ts",
+      "src/climb/caught.ts",
       "src/climb/scenes/court.ts",
       "src/climb/camera.ts",
       "src/climb/save.ts",
@@ -5202,14 +5247,86 @@
     ]
   },
   "colors": {
-    "#e3ac77": [
+    "#97589c": [
       [
-        "src/climb/court.ts",
-        99
+        "src/climb/caught.ts",
+        34
       ],
       [
         "src/climb/court.ts",
-        199
+        264
+      ],
+      [
+        "src/people/actors.ts",
+        66
+      ]
+    ],
+    "#4286ae": [
+      [
+        "src/climb/caught.ts",
+        34
+      ],
+      [
+        "src/climb/court.ts",
+        264
+      ],
+      [
+        "src/people/actors.ts",
+        68
+      ]
+    ],
+    "#8a4f2e": [
+      [
+        "src/climb/caught.ts",
+        37
+      ],
+      [
+        "src/climb/home.ts",
+        43
+      ],
+      [
+        "src/climb/town.ts",
+        45
+      ],
+      [
+        "src/climb/upper.ts",
+        47
+      ],
+      [
+        "src/climb/upper.ts",
+        207
+      ],
+      [
+        "src/climb/upper.ts",
+        208
+      ],
+      [
+        "src/climb/wayside.ts",
+        37
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        12
+      ],
+      [
+        "demo/src/walk/walk.ts",
+        151
+      ]
+    ],
+    "#e8edf0": [
+      [
+        "src/climb/caught.ts",
+        38
+      ]
+    ],
+    "#e3ac77": [
+      [
+        "src/climb/court.ts",
+        93
+      ],
+      [
+        "src/climb/court.ts",
+        191
       ],
       [
         "src/story/court.ts",
@@ -5223,7 +5340,7 @@
     "#f1be83": [
       [
         "src/climb/court.ts",
-        99
+        93
       ],
       [
         "src/story/court.ts",
@@ -5237,7 +5354,7 @@
     "#eec391": [
       [
         "src/climb/court.ts",
-        99
+        93
       ],
       [
         "src/story/court.ts",
@@ -5251,11 +5368,11 @@
     "#efbe92": [
       [
         "src/climb/court.ts",
-        99
+        93
       ],
       [
         "src/climb/court.ts",
-        197
+        189
       ],
       [
         "src/story/court.ts",
@@ -5269,11 +5386,11 @@
     "#fbd097": [
       [
         "src/climb/court.ts",
-        99
+        93
       ],
       [
         "src/climb/court.ts",
-        198
+        190
       ],
       [
         "src/story/court.ts",
@@ -5287,7 +5404,7 @@
     "#693428": [
       [
         "src/climb/court.ts",
-        141
+        133
       ],
       [
         "src/climb/fireside.ts",
@@ -5301,7 +5418,7 @@
     "#ffba43": [
       [
         "src/climb/court.ts",
-        142
+        134
       ],
       [
         "src/climb/fireside.ts",
@@ -5315,11 +5432,11 @@
     "#ffe4ac": [
       [
         "src/climb/court.ts",
-        143
+        135
       ],
       [
         "src/climb/court.ts",
-        241
+        233
       ],
       [
         "src/story/court.ts",
@@ -5329,23 +5446,23 @@
     "#ff9238": [
       [
         "src/climb/court.ts",
-        190
+        182
       ]
     ],
     "#6d625c": [
       [
         "src/climb/court.ts",
-        200
+        192
       ]
     ],
     "#ff751b": [
       [
         "src/climb/court.ts",
-        202
+        194
       ],
       [
         "src/climb/court.ts",
-        204
+        196
       ],
       [
         "src/story/court.ts",
@@ -5355,7 +5472,7 @@
     "#ffbf32": [
       [
         "src/climb/court.ts",
-        203
+        195
       ],
       [
         "src/story/court.ts",
@@ -5365,53 +5482,53 @@
     "#cdbb9c": [
       [
         "src/climb/court.ts",
-        209
+        201
       ]
     ],
     "#8d8f96": [
       [
         "src/climb/court.ts",
-        210
+        202
       ],
       [
         "src/climb/court.ts",
-        325
+        308
       ]
     ],
     "#fff3cf": [
       [
         "src/climb/court.ts",
-        212
+        204
       ]
     ],
     "#a9744a": [
       [
         "src/climb/court.ts",
-        219
+        211
       ]
     ],
     "#e8d2a8": [
       [
         "src/climb/court.ts",
-        220
+        212
       ]
     ],
     "#f6e7bf": [
       [
         "src/climb/court.ts",
-        226
+        218
       ]
     ],
     "#3a2b2b": [
       [
         "src/climb/court.ts",
-        226
+        218
       ]
     ],
     "#cfab45": [
       [
         "src/climb/court.ts",
-        238
+        230
       ],
       [
         "src/climb/land.ts",
@@ -5421,7 +5538,7 @@
     "#5d3320": [
       [
         "src/climb/court.ts",
-        242
+        234
       ],
       [
         "src/climb/upper.ts",
@@ -5431,7 +5548,7 @@
     "#ba5727": [
       [
         "src/climb/court.ts",
-        271
+        263
       ],
       [
         "src/climb/fireside.ts",
@@ -5449,7 +5566,7 @@
     "#97295e": [
       [
         "src/climb/court.ts",
-        271
+        263
       ],
       [
         "src/climb/fireside.ts",
@@ -5462,26 +5579,6 @@
       [
         "src/people/actors.ts",
         62
-      ]
-    ],
-    "#97589c": [
-      [
-        "src/climb/court.ts",
-        272
-      ],
-      [
-        "src/people/actors.ts",
-        66
-      ]
-    ],
-    "#4286ae": [
-      [
-        "src/climb/court.ts",
-        272
-      ],
-      [
-        "src/people/actors.ts",
-        68
       ]
     ],
     "#7c4526": [
@@ -6338,40 +6435,6 @@
         42
       ]
     ],
-    "#8a4f2e": [
-      [
-        "src/climb/home.ts",
-        43
-      ],
-      [
-        "src/climb/town.ts",
-        45
-      ],
-      [
-        "src/climb/upper.ts",
-        47
-      ],
-      [
-        "src/climb/upper.ts",
-        207
-      ],
-      [
-        "src/climb/upper.ts",
-        208
-      ],
-      [
-        "src/climb/wayside.ts",
-        37
-      ],
-      [
-        "demo/src/walk/walk.ts",
-        12
-      ],
-      [
-        "demo/src/walk/walk.ts",
-        151
-      ]
-    ],
     "#f6d9a0": [
       [
         "src/climb/home.ts",
@@ -6551,19 +6614,19 @@
     "#8f4a2c": [
       [
         "src/climb/main.ts",
-        140
+        142
       ]
     ],
     "#b5673a": [
       [
         "src/climb/main.ts",
-        141
+        143
       ]
     ],
     "#fff1ce": [
       [
         "src/climb/main.ts",
-        151
+        153
       ],
       [
         "src/world/scenery.ts",
