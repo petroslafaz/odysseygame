@@ -16,9 +16,9 @@ Separate producer observations, scripted checks, AI reviews, blind AI visits and
 
 ## 31 December 2026
 
-### The beach, one thing at a time, and the man at the fork (#165, rule change)
+### The beach, one thing at a time, and the man at the fork (#165 and #178, rule change)
 
-[Experiment 031](experiments/031-the-beach-one-thing-at-a-time.md). Petros, Dec 29: give the way from the shore to the palace “more space / time to allow the player to understand better”. The first stretch is the beach. The intro no longer says that the suitors want his son dead. After the mist lifts nobody speaks for a few seconds. The gold has its own moment and a chest that can be seen, and then Athena offers to hide him and leaves for his son. Petros, Dec 31: the herdsman with the boar moves from above the beach to the fork by the well, “so you don’t miss it if you choose to go to town”. He takes him for a suitor, never for his king. On the goat path the goat boy does the same. No choice or consequence changes. A preview for Petros to judge. `?from=shore`, `?from=beach`, `?from=well`.
+[Experiment 031](experiments/031-the-beach-one-thing-at-a-time.md). Petros, Dec 29: give the way from the shore to the palace “more space / time to allow the player to understand better”. The first stretch is the beach. The intro no longer says that the suitors want his son dead. He wakes alone with the treasure and worries where to hide it, and only then does Athena come as the shepherd (Petros, Dec 31, from Book 13: “maybe we introduce just the treasure. He says a few things, so Athena doesn’t have to say it.”). After the mist lifts nobody speaks for a few seconds. The chest can be seen better, the cave is his own thought, and Athena never raises the gold. She offers to hide him, warns him that joy is hard to hide, and leaves for his son. Petros, Dec 31: the herdsman with the boar moves from above the beach to the fork by the well, “so you don’t miss it if you choose to go to town”. He takes him for a suitor, never for his king. On the goat path the goat boy does the same. No choice or consequence changes. A preview for Petros to judge. `?from=shore`, `?from=beach`, `?from=well`.
 
 ### Farm dogs to be afraid of (#173, polish)
 

@@ -58,6 +58,7 @@ import {
   route,
   survey,
   shepherdAt,
+  shepherdFrom,
   shipAt,
   start,
   townGate,
@@ -141,7 +142,7 @@ ball(cover, "#b5673a", 0, 0.05, -0.62, 0.5, 0.25, 0.34);
 bake(cover, undefined, false);
 cover.visible = false;
 // Shadows are drawn once, so whoever walks off must not leave one behind.
-for (const o of [own, beggar, swineherd, herdsman, watcher].map(
+for (const o of [own, beggar, shepherd, swineherd, herdsman, watcher].map(
   (who) => who.root,
 ))
   o.traverse((part) => (part.castShadow = false));
@@ -159,6 +160,16 @@ const opened = openJourney(usual, slot),
   { x: fromX, z: fromZ } = opened.at ?? start,
   pos = new T.Vector3(fromX, 0, fromZ);
 joins(pos);
+// He wakes alone. She comes once he has looked over the gold (issue #178).
+if (!facts.counted)
+  shepherd.root.position.set(
+    shepherdFrom.x,
+    ground(shepherdFrom.x, shepherdFrom.z),
+    shepherdFrom.z,
+  );
+const shepherdGoes = walker(shepherd),
+  shepherdHere = () =>
+    !facts.revealed && far(shepherd.root.position, shepherdAt) < 1.6;
 let finished = opened.finished;
 // The gold: in his arms, then on the floor of the cave until he comes out.
 let triedAlone = false,
@@ -400,7 +411,7 @@ const goals: Goal[] = [
     reach: 1.75,
     label: written("prompt", "shepherd"),
     over: 2.55,
-    open: () => !facts.revealed,
+    open: shepherdHere,
     begin: () => begin("shepherd", shepherd.root.position),
   },
   {
@@ -1178,8 +1189,13 @@ const ASIDE = 9;
 // How far he was from the foot of the steps, and how long he is given to turn back.
 let wasGone = 0,
   thinksUntil = 0;
+// When he woke, and how long he is left to walk over to the gold by himself.
+let wokeAt: number | undefined;
 /** The gold, and Athena leaving once she has said it all. */
 function onTheBeach() {
+  wokeAt ??= t;
+  if (!facts.counted && !facts.revealed && !playing)
+    if (far(pos, chest) < 2.4 || t > wokeAt + 7) begin("treasure");
   if (!facts.revealed || facts.climbed) return;
   const quiet = !playing || (!talking() && !beat?.warns && t - saidAt > 2.4);
   if (!facts.gold_told && quiet && far(pos, chest) < 2.2) begin("gold");
@@ -1426,12 +1442,16 @@ function others(dt: number) {
     speaker,
   );
   if (facts.son && facts.met_boy && !facts.disguised) locals.boyGone();
-  shepherd.root.visible = !facts.revealed;
-  shepherd.root.rotation.y = Math.atan2(
-    pos.x - shepherdAt.x,
-    pos.z - shepherdAt.z,
+  // He finishes his thought before she comes.
+  const comes = facts.counted && playingName !== "treasure";
+  shepherd.root.visible =
+    !facts.revealed && (comes || far(shepherd.root.position, shepherdFrom) > 0.4);
+  shepherd.pose(
+    t,
+    shepherd.root.visible && comes ? shepherdGoes(shepherdAt, dt, pos, 2.2) : 0,
+    dt,
+    speaker === "Shepherd",
   );
-  shepherd.pose(t, 0, dt, speaker === "Shepherd");
   goddess.update(
     t,
     pos,
@@ -1820,7 +1840,7 @@ const inTown = () => facts.set_out,
 // Whoever has something he hasn't heard. Only on the beach, in the court and in
 // the hall so far (issue #120).
 const unheard: Speaker[] = [
-    { id: "shepherd", at: shepherd.root.position, news: () => !facts.revealed },
+    { id: "shepherd", at: shepherd.root.position, news: shepherdHere },
     {
       id: "athena",
       at: goddess.root.position,
@@ -1928,7 +1948,7 @@ function labels() {
   const close =
     talking() || heading || dogsAt || seated ? undefined : beside();
   taught ||= strides > 2.5;
-  el("hint").classList.toggle("on", !taught && !close && t > 0.8);
+  el("hint").classList.toggle("on", !taught && !close && !beat && t > 0.8);
   if (beat?.kind === "aside") {
     // In the house, over whoever is speaking, as his name is.
     const who =
@@ -2389,6 +2409,7 @@ if (checking)
         athena: { x: goddess.root.position.x, z: goddess.root.position.z },
         chest: { ...chestAt },
         here: goddess.root.visible,
+        stranger: shepherd.root.visible,
       }),
       him: () => ({ head: screen(pos, 1.9), feet: screen(pos) }),
       cost: () => ({ ...renderer.info.render }),

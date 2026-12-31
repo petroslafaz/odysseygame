@@ -22,6 +22,7 @@
 
 VAR scene = ""            // the 3D test sets this before "play"
 VAR revealed = false      // Athena has named Ithaca and the mist is gone
+VAR counted = false       // he has looked over what the Phaeacians left him
 VAR gold_told = false     // Athena has said what the gold would give away
 VAR gifts_hidden = false
 VAR saw_cave = false
@@ -124,6 +125,7 @@ VAR met_nurse = false     // she has gone for more water
 
 === play ===
 { scene:
+- "treasure": -> treasure ->
 - "shepherd": -> shepherd ->
 - "gifts": -> gifts ->
 - "cave": -> cave ->
@@ -211,6 +213,15 @@ VAR met_nurse = false     // she has gone for more water
 
 // ───────────── Book 13 · the beach
 
+// He wakes alone, and the treasure is the first thing on his mind (issue #178).
+// Homer: he counts it, misses nothing, and doesn’t know where to put it, and only
+// then does Athena come (Od. 13).
+=== treasure ===
+~ counted = true
+Gold, bronze, cloaks. The sailors took nothing. # sight
+But where do I hide it all, in a land I don’t know? # sight
+->->
+
 === shepherd ===
 The Phaeacians left me sleeping on this shore. Friend, what land is this? # speaker:Odysseus
 You must come from very far away. Even in Troy they know the name of Ithaca. # speaker:Shepherd
@@ -221,12 +232,12 @@ A Cretan now? You can’t resist a good lie. I hid Ithaca in mist, so you wouldn
 // Then nobody speaks. He has his island back, and time to look at it (issue #165).
 ->->
 
-// When he comes near the gold. She says what is so, and he decides (issue #28).
-// Homer: he hides the gifts because she tells him to (Od. 13). Invented: that she
-// leaves it to him.
+// When he comes near the gold, now that he knows the land. Nobody tells him what to
+// do with it (issues #28 and #178). Homer: he knows the cave, and Athena tells him to
+// hide the gifts there (Od. 13). Invented: that he thinks of it himself.
 === gold ===
 ~ gold_told = true
-That gold isn’t from Ithaca. Whoever finds it will know someone landed. The Nymphs’ cave is close by. # aside:Athena # warning
+If anyone finds this gold, they’ll know someone landed. The Nymphs’ cave is close by. # sight # warning
 ->->
 
 === gifts ===
@@ -257,7 +268,10 @@ Someone will know you sooner or later. Shall I hide you? # speaker:Athena
 + [Yes, make me an old beggar]
     ~ disguised = true
     Then not even your own son will know you. # aside:Athena
-    He has sailed away to look for news of you. I’ll bring him home. # aside:Athena
+    // Homer: she keeps it from Eumaeus, so that the news can’t reach Penelope (Od. 16).
+    // Invented: that she says so here. It is a warning, and never an order.
+    Even those who love you could give you away. Joy is hard to hide. # aside:Athena # warning
+    Your son has sailed away to look for news of you. I’ll bring him home. # aside:Athena
 + [No, I’ll go as I am]
     Then be careful who sees you. # aside:Athena # warning
     Your son has sailed away to look for news of you. I’ll bring him home. # aside:Athena
@@ -1880,7 +1894,11 @@ There are signs that only my husband and I know. A scar isn’t one of them. # s
 -> the_shore
 
 === the_shore ===
-You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mist on every side. A shepherd stands near the water.
+You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mist on every side.
+{ not counted:
+    -> treasure ->
+}
+A young shepherd comes out of the mist.
 + [Go to the shepherd]
     -> shepherd -> beach
 + [Look for a way up]
@@ -2187,7 +2205,8 @@ The road bends away to the right. A goat path goes straight up.
 // What the journal says about a scene he has lived through.
 === function journal_line(name)
 { name:
-- "shepherd": ~ return "You woke on a shore you didn’t know. A young shepherd told you it was Ithaca. You told him you were a Cretan, and he turned out to be Athena."
+- "treasure": ~ return "You woke alone on a shore you didn’t know, beside the Phaeacians’ gifts. Nothing was missing."
+- "shepherd": ~ return "A young shepherd told you that the shore was Ithaca. You told him you were a Cretan, and he turned out to be Athena."
 - "cave": ~ return "You stood in the cave where you once burned offerings to the Nymphs."
 - "gifts":
     { gifts_hidden:
@@ -2863,7 +2882,7 @@ The road bends away to the right. A goat path goes straight up.
 { i:
 - 0:
     { climbed:
-        ~ return "13 · The mist lifts / Athena hides Ithaca in mist so that Odysseus does not know his own land. She comes to him as a young shepherd, and he tells her he is a Cretan. They hide his gifts in the cave of the Nymphs. Then she makes him an old beggar and leaves for Sparta. / The mist lifts sooner here. You can climb in your own face, or leave the gifts behind. In Homer Athena sends him to Eumaeus first and tells him to trust no one. Here she leaves that to you. The fisherman’s hut is invented, and so is the herdsman who sees you from the path. / " + book_thirteen()
+        ~ return "13 · The mist lifts / Athena hides Ithaca in mist so that Odysseus does not know his own land. He counts the treasure and worries where to hide it. She comes to him as a young shepherd, and he tells her he is a Cretan. They hide his gifts in the cave of the Nymphs. Then she makes him an old beggar and leaves for Sparta. / The mist lifts sooner here. You can climb in your own face, or leave the gifts behind. In Homer Athena sends him to Eumaeus first and tells him to trust no one. Here she leaves that to you. Here he thinks of the cave himself, and she hides it because he brings it there. The fisherman’s hut is invented. / " + book_thirteen()
     }
 - 1:
     { welcomed:

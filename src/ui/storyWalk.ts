@@ -261,6 +261,7 @@ export function walk(ch: Choices): Journey {
     undefined,
     [0, 1, 2].map((i) => ({ who: "", text: ask(f, "intro", i) })),
   );
+  run("wake", "treasure");
   maybe("mist", "lost_in_mist");
   run("shepherd", "shepherd");
   put("gifts");

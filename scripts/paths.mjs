@@ -109,6 +109,7 @@ export function walk({
     Object.assign(facts, now.facts);
     lost ||= now.lost;
   };
+  play("treasure");
   play("shepherd");
   play("gold");
   if (gold === "hidden") play("gifts");

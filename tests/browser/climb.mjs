@@ -123,7 +123,15 @@ async function visit(begin) {
     }
     return boxes;
   };
+  /** He looks over the gold, and then the shepherd comes (issue #178). */
+  const joined = () =>
+    until(
+      "the shepherd",
+      "!climb.beat() && climb.offers().some((o) => o.label === 'Speak to the shepherd')",
+      40,
+    );
   const meet = async (i) => {
+    if (i === 0) await joined();
     await p.evaluate((i) => climb.goal(i), i);
     await pass(5);
   };
@@ -220,6 +228,7 @@ async function visit(begin) {
     follow,
     talk,
     meet,
+    joined,
     errors,
     context,
   };
@@ -234,8 +243,9 @@ async function byRoad() {
   const lost = await v.go(15, -6.4);
   assert.ok(lost.at.y < 0.6, "he stays on the beach while the mist holds");
   assert.deepEqual(lost.seen, ["I can’t make out a way up in this mist."]);
-  await v.pass(6);
-  assert.equal(await v.beat(), undefined, "a thought fades without a tap");
+  // A thought fades without a tap. The next one is about the gold.
+  await v.until("the end of it", "!/in this mist/.test(climb.beat()?.words)", 7);
+  await v.until("silence", "climb.facts().counted && !climb.beat()", 25);
   // A held thumb steers him.
   const before = await v.at();
   const touch = await v.context.newCDPSession(v.p);
@@ -347,7 +357,7 @@ async function byRoad() {
   await v.p.tap("#journal");
   assert.equal(
     await v.p.locator("#past p").count(),
-    (await v.facts()).observed ? 14 : 13,
+    (await v.facts()).observed ? 15 : 14,
   );
   assert.equal(await v.p.locator("#books details").count(), 2);
   await v.p.tap("#tab-homer");
@@ -853,6 +863,7 @@ async function whoIsOnTheShore() {
     { shown, until } = watching(v);
   // A stranger stays a stranger until she shows who she is.
   await v.p.evaluate(() => climb.draw());
+  await v.joined();
   assert.equal((await until("A shepherd")).role, "");
   await shown("names-4-shepherd");
   await v.seek("Speak to the shepherd", 20);
@@ -920,6 +931,8 @@ function marking(v) {
 async function diamondOnTheShore() {
   const v = await visit("shore"),
     { settle, tap, over } = marking(v);
+  assert.deepEqual(over(await settle(1)), [], "he wakes alone");
+  await v.joined();
   assert.deepEqual(over(await settle(1)), ["shepherd"]);
   await v.capture("diamond-1-shepherd");
   // A tap on it goes to her, not to the ground behind her.
@@ -959,7 +972,7 @@ async function beachInTurn() {
   assert.ok(!(await v.p.evaluate(() => climb.herdsman())).visible);
   await v.go(chest.x + 1.2, chest.z + 1.4);
   await v.pass(0.5);
-  assert.match((await v.beat()).words, /^That gold/);
+  assert.match((await v.beat()).words, /^If anyone finds this gold/);
   await v.pass(3);
   await v.shown("beach-3-gold");
   await v.seek("Take up the gifts", 2);
@@ -971,12 +984,54 @@ async function beachInTurn() {
   await v.seek("Speak to Athena");
   await v.shown("beach-4-athena");
   await v.say("Yes, make me an old beggar");
+  await v.until("her warning", "/Joy is hard/.test(climb.beat()?.words)", 12);
+  await v.shown("beach-4b-joy");
   await v.until("her last words", "/sailed away/.test(climb.beat()?.words)", 12);
   await v.until("the end of them", "!climb.beat()", 12);
   await v.pass(2);
   // She has said it all, and his son is waiting.
   assert.ok(!(await v.p.evaluate(() => climb.beach().here)), "she is gone");
   await v.shown("beach-5-alone");
+  assert.deepEqual(v.errors, []);
+}
+/** He wakes alone with the treasure, whether he walks over to it or not, and only
+ * then does Athena come (issue #178). */
+async function wakesAlone() {
+  const v = await visit("shore"),
+    look = () =>
+      v.p.evaluate(() => ({ ...climb.beach(), offers: climb.offers().length }));
+  await v.pass(1);
+  const first = await look();
+  assert.ok(!first.stranger && !first.here && !first.offers, "nobody is there");
+  await v.shown("wake-1-alone");
+  await v.go(first.chest.x + 1.2, first.chest.z + 1.4);
+  await v.pass(0.5);
+  assert.match((await v.beat()).words, /^Gold, bronze, cloaks/);
+  await v.shown("wake-2-gold");
+  assert.ok(!(await look()).stranger, "he is still alone");
+  await v.until("his worry", "/where do I hide/.test(climb.beat()?.words)", 12);
+  await v.shown("wake-3-worry");
+  await v.until("the end of it", "!climb.beat()", 12);
+  await v.pass(1.6);
+  assert.ok((await look()).stranger, "she comes out of the mist");
+  await v.shown("wake-4-comes");
+  await v.joined();
+  await v.seek("Speak to the shepherd");
+  await v.talk();
+  assert.ok((await v.facts()).revealed);
+  await v.go(first.chest.x + 1.2, first.chest.z + 1.4);
+  await v.pass(0.5);
+  const thought = await v.beat();
+  assert.match(thought.words, /^If anyone finds this gold/);
+  assert.equal(thought.kind, "sight", "it is his own worry");
+  await v.shown("wake-5-cave");
+  // Standing still, he thinks the same, and closing the page keeps it.
+  await v.open();
+  await v.until("his thought", "climb.facts().counted", 12);
+  await v.joined();
+  await v.open();
+  await v.pass(0.2);
+  assert.ok((await look()).stranger, "she is there when he comes back");
   assert.deepEqual(v.errors, []);
 }
 /** Nobody takes the road without hearing how his face is taken, whichever way he
@@ -1109,6 +1164,8 @@ function wording(v) {
 async function wordsOnTheBeach() {
   const v = await visit("shore"),
     { settle, words, stand, tap, around } = wording(v);
+  await v.joined();
+  await v.pass(4);
   const her = await v.p.evaluate(() => climb.beach().shepherd);
   assert.deepEqual((await stand(her.x + 1, her.z + 4)).marks, ["shepherd"]);
   assert.equal(await words(), undefined, "the words wait until he is near");
@@ -3277,6 +3334,7 @@ try {
     whoIsOnTheShore,
     diamondOnTheShore,
     diamondsInTheHouse,
+    wakesAlone,
     beachInTurn,
     manAtTheFork,
     wordsOnTheBeach,
