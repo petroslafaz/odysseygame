@@ -14,11 +14,25 @@ For each design discussion or build, add an entry at the top, under a heading fo
 
 Separate producer observations, scripted checks, AI reviews, blind AI visits and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
 
+## 31 December 2026
+
+### Going to town in his own face ends in failure (#179, rule change)
+
+[Experiment 032](experiments/032-known-at-the-spring.md). Petros, Dec 31: “not being disguised should result in a fail. We should limit the options now so that we can develop something end-to-end that feels coherent.” This takes the place of the chair for a lord (#119). To fail is that the suitors learn he is home before he is ready. The herdsman at the fork or the goat boy takes him for a suitor, and Athena is still on the beach if he turns back (*invented*). At the spring Melanthius knows him and runs ahead, and Antinous waits at the gate with armed men (*invented*). He thinks of Agamemnon (*Homer*, Od. 13). The card says who gave him away, and he can go back to the fork. The town, court and hall in his own face are gone. The farm in his own face stays. A preview for Petros to judge. `?from=well`, `?from=known`.
+
+### The beach, one thing at a time, and the man at the fork (#165, rule change)
+
+[Experiment 031](experiments/031-the-beach-one-thing-at-a-time.md). Petros, Dec 29: give the way from the shore to the palace “more space / time to allow the player to understand better”. The first stretch is the beach. The intro no longer says that the suitors want his son dead. After the mist lifts nobody speaks for a few seconds. The gold has its own moment and a chest that can be seen, and then Athena offers to hide him and leaves for his son. Petros, Dec 31: the herdsman with the boar moves from above the beach to the fork by the well, “so you don’t miss it if you choose to go to town”. He takes him for a suitor, never for his king. On the goat path the goat boy does the same. No choice or consequence changes. A preview for Petros to judge. `?from=shore`, `?from=beach`, `?from=well`.
+
+### Farm dogs to be afraid of (#173, polish)
+
+Petros, Dec 31: “they look like puppies really. And they have a bark that sounds like some kind of sine wave beep.” The four dogs are now big, heavy guard dogs with broad heads, short blunt muzzles and ears that stand up, each with its own colour and size. A first version was lean with a long muzzle, and Petros found it “a bit too ugly”. They come in faster, close in from both sides of him, hold their heads low and lunge in turn. The bark is cut from four recordings of real dogs, overlapping, with a growl for as long as he has not answered. Two things in the staging moved with it: Eumaeus stays a few steps off until he has crouched or called, and the dogs run back to the yard at Eumaeus’s “Back! Away with you!” instead of after the last line. The choice, the words and what follows are the same (*Homer*, Od. 14). They still greet Telemachus and shrink from Athena (*Homer*, Od. 16), and Argos is unchanged. To play it, start from “Below the farm gate” (`?from=dogs`). Open until Petros has played it with sound on: whether they frighten, and whether the growl sounds like a dog on a phone.
+
 ## 30 December 2026
 
-### The beach, one thing at a time (#165, rule change)
+### The island behind the clock, from the Home Screen (#167, polish)
 
-[Experiment 031](experiments/031-the-beach-one-thing-at-a-time.md). Petros, Dec 29: give the way from the shore to the palace “more space / time to allow the player to understand better”. The first stretch is the beach. The intro no longer says that the suitors want his son dead. After the mist lifts nobody speaks. The gold has its own moment and a chest that can be seen, the herdsman goes by above and takes him for a suitor (he no longer says “my lord”, which sounded to Petros as if he knew his king), and then Athena offers to hide him and leaves for his son. No choice or consequence changes. A preview for Petros to judge. Open: the hill, the farm and meeting Telemachus in the same way. `?from=shore`, `?from=beach`.
+On an iPhone a solid navy band sat behind the clock. Opened from a Home Screen icon, the game now fills the whole screen, using Apple’s own tag for it in `index.html`. The place name, buttons, names and speech bubbles stay below the clock. In a browser there is no such setting. A first version worked around that by keeping a taller page scrolled up behind the clock, and it was dropped: Petros, Dec 30, “it doesn’t work in rh browser anyway , so only from home screen icon”. Open until Petros has looked: how it sits on a real iPhone.
 
 ## 29 December 2026
 

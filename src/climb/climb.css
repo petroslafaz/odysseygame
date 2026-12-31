@@ -53,10 +53,14 @@ p {
   inset: 0;
   pointer-events: none;
   opacity: 0;
+  visibility: hidden;
   background: #0b1420;
-  transition: opacity 0.5s;
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
 }
 #veil.on {
+  visibility: visible;
   opacity: 1;
 }
 /* The same soft dark frame as the game. */
@@ -158,7 +162,9 @@ header svg {
   display: none;
 }
 button[aria-pressed="true"],
-#again {
+/* After a failure, going back a short way comes before starting over. */
+#goback,
+#goback[hidden] + #again {
   background: var(--gold);
   color: #112636;
 }

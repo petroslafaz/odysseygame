@@ -21,10 +21,10 @@ export function hisEnemies() {
   const men = (
     [
       ["antinous", 0, 0.5],
-      ["goatherd", -1.35, 0.1],
-      ["guest", 1.4, 0],
-      ["guest", 2.7, -0.5],
-      ["guest", -2.7, -0.6],
+      ["goatherd", -1.8, 0.1],
+      ["guest", 1.7, 0],
+      ["guest", 3.1, -0.5],
+      ["guest", -3.3, -0.6],
     ] as const
   ).map(([role, aside, ahead], i) => {
     const who = human(role);

@@ -31,6 +31,7 @@ import {
   townSquare,
   type Spot,
 } from "./land";
+import { joins } from "./crowd";
 import { bush } from "./wayside";
 import { dry, house } from "./town";
 
@@ -295,8 +296,10 @@ export function upperTown() {
       parts = scene.children.slice(before),
       holder = group(scene);
     holder.add(...parts);
+    const at = { x: boyAt.x + 1.5 + i * 1.3, z: boyAt.z + 0.8 - i * 1.1 };
+    joins(at, 0.35);
     return {
-      at: { x: boyAt.x + 1.5 + i * 1.3, z: boyAt.z + 0.8 - i * 1.1 },
+      at,
       turn: i * 2.1 + 0.5,
       pose,
       parts,

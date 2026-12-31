@@ -40,7 +40,7 @@ export const ROUTES = {
       has("gifts_hidden"),
       quiet,
       // She lets him look first.
-      wait(16),
+      wait(6),
       say("old beggar"),
       seek("Speak to Athena"),
       hears("not even your own son"),
@@ -74,7 +74,7 @@ export const ROUTES = {
       quiet,
       go(1, 0),
       // She lets him look first.
-      wait(16),
+      wait(6),
       say("as I am"),
       seek("Speak to Athena"),
       quiet,

@@ -64,6 +64,7 @@ export function diamonds(
       him: Spot;
       /** Nothing holds him: no conversation, and nothing being told. */
       calm: boolean;
+      ceiling: number;
       floor: number;
       bubble: Box | undefined;
       /** The top of the name that is up over someone, if one is. */
@@ -97,7 +98,7 @@ export function diamonds(
           has &&
           x > edge &&
           x < innerWidth - edge &&
-          box.top > 66 &&
+          box.top > now.ceiling + 10 &&
           y < now.floor &&
           !(now.bubble && meet(now.bubble, box)) &&
           !(now.offer && meet(now.offer.box, box))

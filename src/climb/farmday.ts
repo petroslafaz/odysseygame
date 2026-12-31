@@ -14,6 +14,7 @@ import {
   type Spot,
 } from "./land";
 import { yard } from "./scenery";
+import { goingRound, past } from "./crowd";
 import type { Facts, SceneName } from "./journey";
 
 // The day at the farm (issue #59). Eumaeus goes round his work, and where he
@@ -29,13 +30,29 @@ export function step(
   dt: number,
   face: Spot,
   pace = 2.9,
+  /** Where the whole walk ends. */
+  aim = to,
 ) {
   const p = who.root.position,
-    left = far(p, to),
-    gone = left > 0.06 ? Math.min(left, dt * pace) : 0;
+    left = far(p, to);
+  let gone = left > 0.06 ? Math.min(left, dt * pace) : 0;
   if (gone) {
-    p.x += ((to.x - p.x) / left) * gone;
-    p.z += ((to.z - p.z) / left) * gone;
+    const next = past(
+      p,
+      {
+        x: p.x + ((to.x - p.x) / left) * gone,
+        z: p.z + ((to.z - p.z) / left) * gone,
+      },
+      aim,
+    );
+    if (!next) gone = 0;
+    else {
+      // He looks where he is going, and that may be round someone.
+      if (goingRound(p))
+        to = { x: 2 * next.x - p.x, z: 2 * next.z - p.z };
+      p.x = next.x;
+      p.z = next.z;
+    }
   }
   const toward = gone ? to : face,
     a = Math.atan2(toward.x - p.x, toward.z - p.z) - who.root.rotation.y;
@@ -47,7 +64,8 @@ export function step(
 /** The same, going round whatever stands in the way. */
 export function walker(who: Person) {
   let way: Spot[] = [],
-    aim: Spot | undefined;
+    aim: Spot | undefined,
+    strayed = false;
   return (to: Spot, dt: number, face: Spot, pace?: number) => {
     const p = who.root.position;
     if (!aim || far(aim, to) > 0.3) {
@@ -55,7 +73,14 @@ export function walker(who: Person) {
       way = far(p, to) > 0.3 ? route({ x: p.x, z: p.z }, to) : [];
     }
     while (way.length && far(p, way[0]) < 0.08) way.shift();
-    return step(who, way[0] ?? to, dt, face, pace);
+    const gone = step(who, way[0] ?? to, dt, face, pace, to);
+    // Going round someone took him off the way that was looked over.
+    if (goingRound(p)) strayed = true;
+    else if (strayed) {
+      strayed = false;
+      aim = undefined;
+    }
+    return gone;
   };
 }
 /** The same figure in another colour of cloth, so that two men are not twins. */

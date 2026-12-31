@@ -26,7 +26,7 @@ VAR gold_told = false     // Athena has said what the gold would give away
 VAR gifts_hidden = false
 VAR saw_cave = false
 VAR advised = false       // Athena has offered to hide him
-VAR hailed = ""           // "lord" or "beggar": what the herdsman took him for, from above the beach
+VAR hailed = ""           // "lord" or "beggar": what the herdsman took him for, at the fork
 VAR disguised = false
 VAR climbed = false       // he has left the beach
 VAR athena_gone = false   // the game says so: she has gone for his son, once he is hidden or Eumaeus has let him in
@@ -230,20 +230,6 @@ A Cretan now? You can’t resist a good lie. I hid Ithaca in mist, so you wouldn
 That gold isn’t from Ithaca. Whoever finds it will know someone landed. The Nymphs’ cave is close by. # aside:Athena # warning
 ->->
 
-// Eumaeus’s man passes above the beach with the day’s boar, before Athena offers
-// to hide him, so he has seen what his own face does (issue #165). Homer: a boar
-// goes to the suitors every day (Od. 14). Invented: that he sees it go by.
-// He sees a stranger, never his king: “my lord” sounded as if he knew him.
-=== hail ===
-{ disguised:
-    ~ hailed = "beggar"
-    Mind the boar when you come up, old man! He’s for the suitors. # aside:Herdsman
-- else:
-    ~ hailed = "lord"
-    You there! Another suitor, are you? This boar’s for your table. # aside:Herdsman
-}
-->->
-
 === gifts ===
 { athena_gone:
     I can’t roll that stone alone. # sight
@@ -286,6 +272,7 @@ I burned offerings to the Nymphs in here, before Troy. The bees never left. # si
         ~ met_woman = false
         ~ met_boy = false
         ~ met_herdsman = false
+        ~ hailed = ""
         ~ saw_face = false
         ~ saw_town = false
     }
@@ -364,25 +351,27 @@ There. Your place, master, same as every day. # aside:Eumaeus
 }
 ->->
 
-// He is driving the day's boar down. He says nothing unless he is spoken to.
+// Eumaeus’s man waits at the fork with the day’s boar, so whoever takes the road
+// sees what his face does (issue #165). Homer: a boar goes down to the suitors
+// every day (Od. 14). That he meets it here is invented. He sees a stranger, never
+// his king: “my lord” sounded as if he knew him.
+=== hail ===
+{ disguised:
+    ~ hailed = "beggar"
+    Mind the boar, old man! He’s for the suitors. # aside:Herdsman
+- else:
+    ~ hailed = "lord"
+    You there! Another suitor, are you? This boar’s for your table. # aside:Herdsman
+}
+->->
+
+// He says more only if he is asked.
 === herdsman ===
 ~ met_herdsman = true
-{
-// He has seen this man already, from above the beach (issue #165). Invented.
-- disguised and hailed == "beggar":
-    You’ve strong legs, old man. This one’s our fattest, so he’s for the suitors. They want another every day. # speaker:Herdsman
+He’s our fattest. They want another like him every day. # speaker:Herdsman
+{ disguised:
     Go on up to Eumaeus. He’s never turned a hungry man away. # speaker:Herdsman
-- hailed == "lord" and not disguised:
-    You again. This boar’s our fattest. They want another like him every day. # speaker:Herdsman
-    You’re not one of them, are you? Then go up to Eumaeus. If they ask me, I met no one. # speaker:Herdsman
-- disguised:
-    Mind the boar, old man. He’s our fattest, so he’s for the suitors. They want another every day. # speaker:Herdsman
-    Go on up to Eumaeus. He’s never turned a hungry man away. # speaker:Herdsman
-    { hailed == "lord":
-        He took me for a suitor from the top of the steps. Now he sees an old beggar. # sight
-    }
 - else:
-    You there! Are you one of the suitors? This boar’s for them. They want our fattest, every day. # speaker:Herdsman
     You’re not one of them, are you? Then go up to Eumaeus. If they ask me, I met no one. # speaker:Herdsman
 }
 ->->
@@ -1608,7 +1597,7 @@ There are signs that only my husband and I know. A scar isn’t one of them. # s
 - "shepherd": ~ return "The shepherd is Athena"
 - "gifts": ~ return "The Phaeacians’ gifts"
 - "cave": ~ return "The Nymphs’ cave"
-- "hail": ~ return "The boar goes by"
+- "hail": ~ return "The boar at the fork"
 - "athena": ~ return "Athena’s offer"
 - "climb": ~ return "Leave the beach"
 - "goat_boy": ~ return person("goat_boy", "title")
@@ -1842,8 +1831,6 @@ You wake beside a chest of gold cups and folded cloaks, and a bronze tripod. Mis
     -> gifts -> beach
 + {not saw_cave} [{deed("cave", "stop")}]
     -> cave -> beach
-+ {hailed == ""} [Look up at the path]
-    -> hail -> beach
 + {not advised} [Go to Athena]
     -> athena -> beach
 + [Climb]
@@ -1865,11 +1852,14 @@ The road bends away to the right. A goat path goes straight up.
     -> goat_path
 
 === road ===
+{ hailed == "":
+    -> hail ->
+}
 + {not saw_face} [Turn off to the spring]
     -> spring -> road
 + {not met_woman} [{deed("well", "stop")}]
     -> well -> road
-+ {not met_herdsman} [Speak to the man driving a boar]
++ {not met_herdsman} [Speak to the man with the boar]
     -> herdsman -> road
 + {not saw_town} [Look along the road to town]
     -> town_road -> road
@@ -2159,9 +2149,9 @@ The road bends away to the right. A goat path goes straight up.
     ~ return "Athena told you that Penelope has refused every suitor. She offered to hide you, and you kept your own face. Then she went to bring your son home."
 - "hail":
     { hailed == "lord":
-        ~ return "One of Eumaeus’s men passed above the bay with a boar, and took you for one of the suitors."
+        ~ return "One of Eumaeus’s men was driving a boar to the suitors, and took you for one of them."
     }
-    ~ return "One of Eumaeus’s men passed above the bay with a boar for the suitors."
+    ~ return "One of Eumaeus’s men was driving a boar to the suitors."
 - "leave_beach":
     { not gifts_hidden:
         ~ return "You left the bay with the gifts still lying on the sand."
@@ -2177,7 +2167,7 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "A boy with goats warned you about the brown one."
     }
     ~ return "A boy with goats took you for a suitor and ran."
-- "herdsman": ~ return "One of Eumaeus’s men was driving a boar to the suitors. They want the fattest every day."
+- "herdsman": ~ return "The herdsman told you that the suitors want the fattest boar every day."
 - "spring":
     { disguised:
         ~ return "You saw your new face in the spring."
@@ -2607,7 +2597,7 @@ The road bends away to the right. A goat path goes straight up.
 { part:
 - "name": ~ return "A herdsman"
 - "title": ~ return "The herdsman"
-- "met": ~ return met_herdsman or hailed != ""
+- "met": ~ return hailed != ""
 - "about": ~ return "One of Eumaeus’s men."
 }
 ~ return ""
@@ -2812,7 +2802,7 @@ The road bends away to the right. A goat path goes straight up.
 { i:
 - 0:
     { climbed:
-        ~ return "13 · The mist lifts / Athena hides Ithaca in mist so that Odysseus does not know his own land. She comes to him as a young shepherd, and he tells her he is a Cretan. They hide his gifts in the cave of the Nymphs. Then she makes him an old beggar and leaves for Sparta. / The mist lifts sooner here. You can climb in your own face, or leave the gifts behind. In Homer Athena sends him to Eumaeus first and tells him to trust no one. Here she leaves that to you. The fisherman’s hut is invented, and so is the herdsman who sees you from the path. / " + book_thirteen()
+        ~ return "13 · The mist lifts / Athena hides Ithaca in mist so that Odysseus does not know his own land. She comes to him as a young shepherd, and he tells her he is a Cretan. They hide his gifts in the cave of the Nymphs. Then she makes him an old beggar and leaves for Sparta. / The mist lifts sooner here. You can climb in your own face, or leave the gifts behind. In Homer Athena sends him to Eumaeus first and tells him to trust no one. Here she leaves that to you. The fisherman’s hut is invented, and so is the herdsman at the fork. / " + book_thirteen()
     }
 - 1:
     { welcomed:

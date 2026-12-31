@@ -31,6 +31,7 @@ import {
   wall,
   type Spot,
 } from "./land";
+import { joins } from "./crowd";
 import { bush } from "./wayside";
 import { step } from "./farmday";
 
@@ -240,6 +241,7 @@ export function townside() {
       x: sx - 0.8 + 0.9 * i + rand(-0.5, 0.5),
       z: sz + 2.3 + rand(-0.6, 0.9),
     };
+    joins(at, 0.35, () => state !== "gone" || far(at, townGate) > 1.8);
     return { at, turn: i * 1.9 + 0.4, pose, parts, holder };
   });
 

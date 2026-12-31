@@ -235,8 +235,13 @@ export const lanewayHouses = (
   };
 });
 export const road = flighted(winding);
-/** Eumaeus's man takes the day's boar down it and off to town. */
-export const droving = curve([...winding.slice(4, 15).reverse(), ...toTown]);
+/** Eumaeus's man waits with the day's boar where the road parts, between the way
+ * to the farm and the way to town, and then he takes it on to town. */
+export const droving = curve([
+  [26.2, 4, -12.7],
+  [28.2, 4, -11.2],
+  ...toTown,
+]);
 /** Steeper and shorter. It comes out on a ledge over the yard. */
 export const goatPath = curve([
   [6.3, 2.5, -5.3],
@@ -252,30 +257,6 @@ export const goatPath = curve([
   [11.6, 13.9, -49],
   [15.4, 13, -48.4],
 ]);
-/** Or he comes down the goat path, past the top of the steps, where the man on
- * the beach sees him go by, and on to town (issue #165). */
-export const passingBy = curve([
-  [-0.8, 4.4, -14.4],
-  [1.8, 3.2, -11.6],
-  [2, 2.8, -8.6],
-  [3.1, 2.6, -6.3],
-  [6.3, 2.5, -5.3],
-  ...winding.slice(2, 5),
-  ...toTown,
-]);
-const along = (x: number, z: number) => {
-  let best = 0,
-    near = Infinity;
-  for (let i = 0; i <= 200; i++) {
-    const p = passingBy.getPointAt(i / 200),
-      d = Math.hypot(p.x - x, p.z - z);
-    if (d < near) [near, best] = [d, i / 200];
-  }
-  return best * passingBy.getLength();
-};
-/** How far along it he calls down to the beach, and where he rests after that. */
-export const callsAt = along(4, -5.9),
-  restsAt = along(18.6, -8);
 /** Side tracks, worn by pigs and by whoever keeps a lookout. */
 export const tracks = [
   curve([[24, 4, -11], ...toTown]),
