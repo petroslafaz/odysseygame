@@ -307,6 +307,7 @@ export function townside() {
 
   // ───────── What happens as he comes
   let state: "waiting" | "leading" | "gone" = "waiting",
+    runs = false,
     kickedAt = -9,
     along = 0;
   const length = townRoad.getLength();
@@ -322,6 +323,21 @@ export function townside() {
   return {
     herder: me,
     near: (him: Spot) => state === "waiting" && far(him, me) < 3.3,
+    /** He has seen a face he knows, from as far off as anyone can. Nobody goes by
+     * him unseen. */
+    knows: (him: Spot) =>
+      state === "waiting" && (far(him, me) < 6 || him.z < me.z),
+    /** He leaves his goats where they are, and runs to tell them in the town. */
+    runs: () => {
+      state = "leading";
+      runs = true;
+    },
+    /** The page was opened after he had gone. */
+    left: () => {
+      state = "gone";
+      runs = true;
+      me.y = -50;
+    },
     gone: () => state === "gone",
     /** The scene is over: he drives them on up the road. */
     leads: () => (state = state === "waiting" ? "leading" : state),
@@ -337,7 +353,7 @@ export function townside() {
       dt: number,
       him: Spot,
       speaking: string,
-      /** What he did at the spring: endured, answered or marked. */
+      /** What came of the spring: endured, answered or knew. */
       bore: string,
       talking: boolean,
     ) {
@@ -354,7 +370,7 @@ export function townside() {
           dt * 5,
         );
       } else if (state === "leading") {
-        along = Math.min(length, along + dt * 1.9);
+        along = Math.min(length, along + dt * (runs ? 5.4 : 1.9));
         const p = townRoad.getPointAt(along / length),
           before = { x: me.x, z: me.z },
           q = townRoad.getPointAt(Math.min(1, (along + 1) / length));
@@ -365,7 +381,8 @@ export function townside() {
           Math.atan2(q.x - p.x, q.z - p.z),
           dt * 8,
         );
-        if (along >= length - 0.3) {
+        // When he runs, caught.ts has him from here on, beside the suitors.
+        if (along >= length - (runs ? 6.4 : 0.3)) {
           state = "gone";
           me.y = -50;
         }
@@ -379,7 +396,7 @@ export function townside() {
       herder.root.rotation.x = -0.35 * kick;
       // The goats keep to him, a little behind.
       flock.forEach((g, i) => {
-        const lead = state !== "waiting",
+        const lead = state !== "waiting" && !runs,
           p = lead
             ? townRoad.getPointAt(
                 Math.max(0, Math.min(1, (along - 1.4 - i * 0.9) / length)),
@@ -408,7 +425,7 @@ export function townside() {
       // the spring, and on nothing else.
       const close = far(him, her) < 9;
       let shy = 0;
-      if (bore === "answered") shy = close ? 1 : 0;
+      if (bore === "answered" || bore === "knew") shy = close ? 1 : 0;
       const drawn = { x: womanAt.x + 0.6 * shy, z: womanAt.z - 1.6 * shy };
       her.x += (drawn.x - her.x) * Math.min(1, dt * 3);
       her.z += (drawn.z - her.z) * Math.min(1, dt * 3);
@@ -435,14 +452,14 @@ export function townside() {
       );
       woman.pose(t, 0, dt, false);
       child.pose(t + 2, 0, dt, false);
-      // The man at the gate runs ahead to say that a stranger has come, if he
-      // was told to look for one. Otherwise he nods, and stays where he is.
-      const runs = bore === "marked" && far(him, keeperAt) < 9,
+      // The man at the gate gets out of the way of men with spears. Otherwise he
+      // nods, and stays where he is.
+      const flees = bore === "knew",
         hurry = { x: gx - 9, z: gz - 6 };
       const kp = keeper.root.position;
       let run = 0;
-      if (runs && far(kp, hurry) > 0.5) run = step(keeper, hurry, dt, him, 3.6);
-      else if (!runs && far(kp, keeperAt) < 0.1)
+      if (flees && far(kp, hurry) > 0.5) run = step(keeper, hurry, dt, him, 3.6);
+      else if (!flees && far(kp, keeperAt) < 0.1)
         keeper.root.rotation.y = turnTo(
           keeper.root.rotation.y,
           far(him, keeperAt) < 8

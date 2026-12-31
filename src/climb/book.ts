@@ -21,6 +21,7 @@ export type Mark = {
     | "morning"
     | "alone"
     | "road"
+    | "fork"
     | "dusk";
   facts: Facts;
   x: number;

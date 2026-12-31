@@ -66,7 +66,8 @@ export const SCENES: Record<string, Scene> = {
   ended: [3, 5, M],
   setout: [4, 0, L],
   alone: [4, 0, R],
-  melanthius: [4, 1, M, ["quiet", "answer"]],
+  melanthius: [4, 1, L, ["quiet", "answer"]],
+  caught: [4, 1, R],
   edge: [5, 0, M],
   weaver: [5, 1, L, STOP],
   baker: [5, 1, R, STOP],
@@ -84,8 +85,7 @@ export const SCENES: Record<string, Scene> = {
   bread: [7, 1, R],
   pourer: [7, 2, L, STOP],
   footstool: [7, 2, R, ["quiet", "answer"]],
-  chair: [7, 3, L, ["cretan", "refuse"]],
-  word: [7, 3, R],
+  word: [7, 3, M],
   dusk: [8, 0, M],
   queen: [8, 1, M, ["clasp", "cretan", "name", "both"]],
   nurse: [8, 2, M, ["hold", "whisper", "speak", "caught", "shown"]],
@@ -112,8 +112,8 @@ export const LINES =
   `wake-mist wake-shepherd mist-shepherd shepherd-gifts shepherd-cave gifts-hail cave-hail hail-athena athena-climb climb-goat_boy climb-well
 goat_boy-headland headland-ledge ledge-dogs well-spring spring-herdsman herdsman-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
 farmhand-again fire-evening again-evening evening-night night-voyage voyage-passing voyage-footsteps passing-footsteps footsteps-message message-visit visit-leaves visit-reveal
-reveal-homeward leaves-ended homeward-ended ended-setout setout-melanthius alone-melanthius melanthius-edge edge-weaver edge-baker weaver-lad baker-upper lad-argos upper-argos
-argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-chair footstool-word word-dusk dusk-queen queen-nurse nurse-end chair-end`
+reveal-homeward leaves-ended homeward-ended ended-setout setout-melanthius alone-melanthius melanthius-caught melanthius-edge edge-weaver edge-baker weaver-lad baker-upper lad-argos upper-argos
+argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-footstool footstool-word word-dusk dusk-queen queen-nurse nurse-end`
     .split(/\s+/)
     .map((e) => e.split("-"));
 export const LANE = ["fork", "evening", "footsteps"]; // these can leave for town alone
@@ -140,7 +140,6 @@ export const HOMER: Choices = {
   jars: "vouch",
   passage: "front",
   footstool: "answer",
-  chair: "cretan",
   queen: "clasp",
   nurse: "hold",
 };
@@ -374,12 +373,19 @@ export function walk(ch: Choices): Journey {
   }
   if (alone) run("alone", "go_alone");
   run(alone ? "alone" : "setout", "setout");
-  const kicked = run(
+  run(
     "melanthius",
     "melanthius",
     ch.melanthius === "answer" ? /Answer/ : /Say nothing/,
   );
-  if (!kicked.length) at.melanthius.did = "none";
+  if (!looksOld(f)) {
+    // Melanthius knows him, and the journey ends before the gate.
+    at.melanthius.did = "none";
+    run("caught", "caught");
+    at.caught.lines = at.caught.lines.concat(card("caught_card", f));
+    at.caught.name = card("caught_card", f)[0].text;
+    return at;
+  }
   run("edge", "town_edge");
   maybe("weaver", "weaver");
   maybe("baker", "baker");
@@ -404,33 +410,30 @@ export function walk(ch: Choices): Journey {
   if (!f.away) maybe("prince", "prince");
   run("bread", "bread");
   maybe("pourer", "pourer");
-  // Antinous throws the stool at a beggar, and gives a lord a chair and a guard.
-  if (looksOld(f)) {
-    run(
-      "footstool",
-      "footstool",
-      ch.footstool === "answer" ? /Answer/ : /Say nothing/,
-    );
-    run("word", "word");
-    f.dusk = true;
-    run("dusk", "dusk");
-    run(
-      "queen",
-      "queen",
-      /name|both/.test(ch.queen) ? /Odysseus/ : /Cretan/,
-      /clasp|both/.test(ch.queen) ? /Describe/ : /too long/,
-    );
-    run(
-      "nurse",
-      "nurse",
-      /caught|shown/.test(ch.nurse) ? /Stay in/ : /Turn away/,
-      ch.nurse === "hold"
-        ? /Cover/
-        : /speak|shown/.test(ch.nurse)
-          ? /Let her/
-          : /Whisper/,
-    );
-  } else run("chair", "chair", ch.chair === "refuse" ? /Refuse/ : /Cretan/);
+  run(
+    "footstool",
+    "footstool",
+    ch.footstool === "answer" ? /Answer/ : /Say nothing/,
+  );
+  run("word", "word");
+  f.dusk = true;
+  run("dusk", "dusk");
+  run(
+    "queen",
+    "queen",
+    /name|both/.test(ch.queen) ? /Odysseus/ : /Cretan/,
+    /clasp|both/.test(ch.queen) ? /Describe/ : /too long/,
+  );
+  run(
+    "nurse",
+    "nurse",
+    /caught|shown/.test(ch.nurse) ? /Stay in/ : /Turn away/,
+    ch.nurse === "hold"
+      ? /Cover/
+      : /speak|shown/.test(ch.nurse)
+        ? /Let her/
+        : /Whisper/,
+  );
   put("end", undefined, card("town_card", f));
   return at;
 }

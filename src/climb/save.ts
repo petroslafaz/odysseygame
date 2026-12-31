@@ -3,6 +3,7 @@ import {
   ASKS,
   FACTS,
   livedThrough,
+  looksOld,
   type Facts,
   type SceneName,
 } from "./journey.ts";
@@ -45,6 +46,63 @@ export type Opened = Omit<Kept, "x" | "z"> &
     marks: Mark[];
   };
 
+/** What came after the fork on the road to town, as if it had not. */
+const BEFORE_TOWN = {
+  early: false,
+  set_out: false,
+  met_goatherd: false,
+  bore: "",
+  at_town: false,
+  met_weaver: false,
+  met_baker: false,
+  met_lad: false,
+  saw_hall: false,
+  at_palace: false,
+  in_court: false,
+  jug: "",
+  met_medon: false,
+  met_jars: false,
+  vouched: false,
+  in_hall: false,
+  met_prince: false,
+  fed: false,
+  stood: "",
+  away: false,
+  ended: "",
+} satisfies Partial<Facts>;
+/** Where the road to town leaves the way to the farm. */
+export const FORK = { x: 38.5, z: -5.6 };
+/** He used to be able to go through the town, and into the hall, in his own face.
+ * Now that ends at the gate (issue #179), so a journey that had set out in it is
+ * put back at the fork, with the beach, the farm and his son as he left them. */
+function backAtTheFork(journey: Opened) {
+  const { facts, lived } = journey;
+  if (!facts.set_out || looksOld(facts)) return;
+  if (journey.marks.some((mark) => mark.name === "fork")) return;
+  // The court used to settle that he had missed his son.
+  if (facts.son === "gone")
+    facts.son = facts.spoke_with_son
+      ? "alone"
+      : lived.includes("footsteps")
+        ? "greeted"
+        : lived.includes("voyage")
+          ? "ashore"
+          : "";
+  Object.assign(facts, BEFORE_TOWN);
+  const left = lived.findIndex((name) =>
+    ["town_road", "east_road", "go_alone", "melanthius"].includes(name),
+  );
+  if (left >= 0)
+    journey.lived = lived.filter(
+      (name, i) => i < left || !TOWNWARD.includes(name),
+    );
+  Object.assign(journey, { at: FORK, finished: false, hallLeft: 0 });
+}
+const TOWNWARD: SceneName[] =
+  "town_road east_road go_alone setout melanthius town_edge weaver baker lad upper argos court jug medon jars hall prince bread altar draughts discus beasts quern window store passage pourer".split(
+    " ",
+  ) as SceneName[];
+
 /** Saves made before a scene was kept whole can hold half of one. */
 function mend({ facts, lived }: Opened, old: Partial<Facts>) {
   // His son was leaving, and nothing came of it.
@@ -58,6 +116,12 @@ function mend({ facts, lived }: Opened, old: Partial<Facts>) {
   // The journal used to guess that he had met the farmhand.
   if (old.met_farmhand === undefined)
     facts.met_farmhand = lived.includes("farmhand");
+  // Athena used to leave for good as he climbed, whatever face he had. Now she
+  // waits for a man in his own, until Eumaeus has let him in (issue #179).
+  if (old.athena_gone === undefined)
+    facts.athena_gone =
+      facts.welcomed ||
+      (facts.disguised && (facts.climbed || facts.gifts_hidden));
   // Athena used to speak of the gold as the mist lifted.
   if (old.gold_told === undefined) facts.gold_told = facts.revealed;
 }
@@ -109,11 +173,11 @@ export function openJourney(usual: string, slot: string): Opened {
       ),
     });
     // The story used to stop at the bread. Now it goes on from there.
-    journey.finished = kept.finished && !!facts.ended;
+    journey.finished = kept.finished && (!!facts.ended || facts.caught);
     // The road used to end at the town wall, later at Argos, at the word from
     // Penelope, and then by her fire. Now it goes on to the nurse, so a journey
     // saved at any of those ends is not over.
-    if (facts.at_town && !facts.met_nurse && !facts.guarded)
+    if (facts.at_town && !facts.met_nurse)
       journey.finished = false;
     journey.driven = kept.driven ?? 0;
     journey.at = { x: kept.x, z: kept.z };
@@ -126,6 +190,7 @@ export function openJourney(usual: string, slot: string): Opened {
     journey.hallLeft = kept.hallLeft ?? 0;
     journey.answered = answersIn(kept.answered);
     mend(journey, kept.facts ?? {});
+    backAtTheFork(journey);
   } catch {
     journey.facts = { ...FACTS };
   }
@@ -191,9 +256,15 @@ export function keepJourney(
     ends: () => void (before = undefined),
 
     marks: () => marks,
-    /** Keep this moment, so that he can come back to it. */
-    remember(name: Mark["name"], { x, z }: { x: number; z: number }) {
-      const { facts, driven, lived } = now();
+    /** Keep this moment, so that he can come back to it. What he thought there
+     * just before can come to him again. */
+    remember(
+      name: Mark["name"],
+      { x, z }: { x: number; z: number },
+      again: SceneName[] = [],
+    ) {
+      const { facts, driven, ...rest } = now(),
+        lived = rest.lived.filter((scene) => !again.includes(scene));
       marks = marks.filter((mark) => mark.name !== name);
       marks.push({ name, facts, x, z, driven, lived });
     },

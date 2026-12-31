@@ -10,6 +10,8 @@ import { pathToFileURL } from "node:url";
 import { FACTS, looksOld, perform, recall } from "../src/climb/journey.ts";
 
 const FACES = {
+  "own face, then back down to be hidden": /as I am/,
+  "never asked Athena, then back down to be hidden": null,
   disguised: /old beggar/,
   "own face": /as I am/,
   "never asked Athena": null,
@@ -89,6 +91,7 @@ function act(scene, before, answers) {
 /** One journey, or undefined if one of its answers is never offered to him. */
 export function walk({
   face,
+  returns,
   gold,
   farm,
   leaves,
@@ -118,6 +121,12 @@ export function walk({
   if (!facts.advised) play("call_back");
   else if (!facts.gifts_hidden) play("gold_left");
   play("leave_beach");
+  // He goes up in his own face, meets someone, and comes back down to be hidden.
+  if (returns) {
+    for (const scene of ["herdsman", "well", "goat_boy", "town_road"])
+      play(scene);
+    play("athena", /old beggar/);
+  }
   if (!farm) {
     play("herdsman");
     play("spring");
@@ -162,6 +171,13 @@ export function walk({
     play("go_alone");
   }
   if (door === "servants’ door" && facts.ended !== "household") return;
+  // In his own face he gets no further than this, whatever else he would have done.
+  if (!looksOld(facts)) {
+    if (kick === ANSWER || jug || door !== "front") return;
+    play("melanthius");
+    play("caught");
+    return ended("caught_card");
+  }
   play("melanthius", kick);
   for (const scene of [
     "town_edge",
@@ -189,25 +205,25 @@ export function walk({
   if (!facts.away) play("prince");
   play("bread");
   play("pourer");
-  // Antinous throws the stool at a beggar, and gives a lord a chair and a guard.
-  if (looksOld(facts)) {
-    play("footstool", kick);
-    play("word");
-    facts.dusk = true;
-    play("dusk");
-    play("queen", name, clasp);
-    play("nurse", fire, nurse);
-  } else play("chair", kick === BEAR ? /Cretan/ : /Refuse/);
+  play("footstool", kick);
+  play("word");
+  facts.dusk = true;
+  play("dusk");
+  play("queen", name, clasp);
+  play("nurse", fire, nurse);
   if (lost) return;
-  const ask = recall(facts);
-  lines.push({
-    scene: "last card",
-    who: "(card)",
-    words: ask("town_card"),
-    facts,
-    old: looksOld(facts),
-  });
-  return lines;
+  return ended("town_card");
+  function ended(card) {
+    for (const words of [card, "what_next"])
+      lines.push({
+        scene: "last card",
+        who: "(card)",
+        words: recall(facts)(words),
+        facts,
+        old: looksOld(facts),
+      });
+    return lines;
+  }
 }
 const BEAR = /Say nothing/,
   ANSWER = /Answer/,
@@ -260,6 +276,7 @@ export function journeys() {
                 scar = SCAR[Math.floor(turn++ / TELLS.length) % SCAR.length];
               const lines = walk({
                 face,
+                returns: face.includes("back down"),
                 gold,
                 farm,
                 leaves,

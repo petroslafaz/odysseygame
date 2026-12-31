@@ -57,12 +57,6 @@ export const medonAt = old(29.2, -50.1),
   // beside it for a man he knows.
   doorAt = old(26.45, -51.9),
   besideDoor = old(27.55, -50.8);
-// The chair Antinous gives a man he takes for a lord, where his man stands beside
-// it, where the other stands by the stair, and how far the queen's maid gets.
-const chairAt = old(36.5, -58.7),
-  besideChair = old(35.3, -57.9),
-  stairAt = old(31.9, -60.5),
-  halfway = old(33.2, -58.6);
 // Melantho with the wine, and where she bends to Melanthius's ear.
 const pourerAt = old(36.7, -56.6),
   whisperAt = old(37.5, -55.4),
@@ -114,20 +108,18 @@ export type Who = {
   facts: Facts;
   /** Who is speaking, if anyone. */
   speaker: string;
-  /** What the court last did: stool, or chair, guards and turns. */
+  /** What the court last did: the stool. */
   cue: string;
   carrying: boolean;
   /** The queen’s maid is on her way to him. */
   maidComes: boolean;
-  /** He is in the chair that Antinous gave him. */
-  sitting: boolean;
 };
 /** Whom Eumaeus waits for at the servants' door. climb.ink asks the same. */
 export const trusted = (f: Facts) => f.ended === "household";
 
 /** Whether the house has heard of him before he comes. climb.ink asks the same. */
 export const talkedOf = (f: Facts) =>
-  f.bore === "answered" || f.bore === "marked" || f.word === "spread" || !f.gifts_hidden;
+  f.bore === "answered" || f.word === "spread" || !f.gifts_hidden;
 
 export function court() {
   // The old set draws itself round (33, -53). Take what it adds, and move it.
@@ -291,15 +283,6 @@ export function court() {
         talks: luck(0, 6),
       });
     }
-  // Two of them get up when Antinous nods: the last on the prince's bench, and the
-  // one nearest the stair.
-  const guards = [old(27.75, -55.38), old(27.75, -59.9)].map((spot, i) => {
-    const seat = seats.splice(
-      seats.findIndex((s) => far(s.at, spot) < 0.1),
-      1,
-    )[0];
-    return { ...seat, goes: walker(seat.who), post: [besideChair, stairAt][i] };
-  });
   // Phemius's lyre, as he held it in the old game.
   const harp = group(singer.root, 0, 1.04, 0.57, -0.04);
   ball(harp, gold, 0, 0, 0, 0.45, 0.19, 0.12);
@@ -350,7 +333,6 @@ export function court() {
     mocker,
     kinder,
     ...seats.map((s) => s.who),
-    ...guards.map((s) => s.who),
     ...players,
     thrower,
     marker,
@@ -371,18 +353,6 @@ export function court() {
   for (const x of [-1, 1]) for (const z of [-1, 1]) box(stool, wood, x * 0.2, 0.18, z * 0.14, 0.05, 0.36, 0.05);
   bake(stool, undefined, false);
   stool.visible = false;
-  // The chair he gives instead, with a back to it.
-  const chair = group(scene);
-  box(chair, wood, 0, 0.42, 0, 0.72, 0.09, 0.7);
-  box(chair, wood, -0.33, 0.85, 0, 0.09, 0.85, 0.7);
-  box(chair, gold, -0.33, 1.3, 0, 0.12, 0.09, 0.78);
-  for (const x of [-0.3, 0.3])
-    for (const z of [-0.28, 0.28]) box(chair, wood, x, 0.2, z, 0.08, 0.4, 0.08);
-  bake(chair, undefined, false);
-  chair.position.set(chairAt.x, ground(chairAt.x, chairAt.z), chairAt.z);
-  // Its back is to the west, so it is turned to face him.
-  chair.rotation.y = -Math.atan2(chiefAt.z - chairAt.z, chiefAt.x - chairAt.x);
-  chair.visible = false;
   // His own gold, in Antinous's hand, if he left it on the beach (issue #28).
   const drinks = group(chief.arm, -0.137, -0.5, 0.27);
   goldCup(drinks, 0, 0, 0, 1.5);
@@ -397,11 +367,6 @@ export function court() {
     melanthius: melanthius.root.position,
     prince: prince.root.position,
     chief: chief.root.position,
-    chair: chairAt,
-    stair: stairAt,
-    /** For the checks: where the two who watch him are. */
-    guards: () =>
-      guards.map(({ who }) => ({ x: who.root.position.x, z: who.root.position.z })),
     /** They sit and lean, so their names go by the head. */
     princeHead: prince.head,
     chiefHead: chief.head,
@@ -536,9 +501,6 @@ export function court() {
       const maidIs = maid.root.position;
       if (w.maidComes && far(him, maidIs) > 1.5)
         steps = maidGoes({ x: him.x, z: him.z }, dt, him, 2.6);
-      // For a man who is watched she sets out, and turns back.
-      else if (w.cue === "guards") steps = maidGoes(halfway, dt, him, 1.3);
-      else if (w.cue === "turns") steps = maidGoes(maidAt, dt, stairAt, 1.6);
       else
         maid.root.rotation.y = turned(
           maid.root.rotation.y,
@@ -599,25 +561,6 @@ export function court() {
         const talk = !stared && sin(t * 0.55 + s.talks * 2.1) > 0.55;
         s.who.pose(t + s.talks, 0, dt, talk, false, true);
       }
-      // Antinous's two men sit like the rest until he nods. Then one stands by the
-      // stair, and the other goes wherever the stranger goes.
-      const up = w.cue === "guards" || w.cue === "turns";
-      guards.forEach((s, i) => {
-        if (!up) {
-          s.who.root.rotation.y = turned(s.who.root.rotation.y, looks(s.at, s.face), dt * 2);
-          s.who.pose(t + s.talks, 0, dt, false, false, true);
-          return;
-        }
-        const follows = !i && !w.sitting && inside,
-          near = follows && far(s.who.root.position, him) < 1.6,
-          to = near
-            ? { x: s.who.root.position.x, z: s.who.root.position.z }
-            : follows
-              ? { x: him.x, z: him.z }
-              : s.post;
-        s.who.pose(t + s.talks, s.goes(to, dt, him, 2), dt);
-      });
-      chair.visible = near && ["chair", "guards", "turns"].includes(w.cue);
       // Telemachus keeps his eyes on his cup, and does not let anyone see why.
       prince.root.rotation.y = turned(prince.root.rotation.y, Math.PI / 2, dt * 2);
       prince.pose(t, 0, dt, w.speaker === "Telemachus", false, true);

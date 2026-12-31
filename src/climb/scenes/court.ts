@@ -1,5 +1,4 @@
 import type { Vector3 } from "three";
-import type { Shot } from "../camera";
 import {
   besideDoor,
   deepInHall,
@@ -12,7 +11,7 @@ import {
   trusted,
   type court,
 } from "../court";
-import { looksOld, written, type Facts, type Place, type SceneName } from "../journey";
+import { written, type Facts, type Place, type SceneName } from "../journey";
 import { home, type Spot } from "../land";
 import type { Speaker } from "../marks";
 import type { Person } from "../names";
@@ -42,18 +41,11 @@ type Stage = {
   stop: () => void;
   /** The scene that is playing is left where it is. */
   leaveOff: () => void;
-  /** The last card, after this many seconds. */
-  end: (after: number) => void;
   /** The men go home, after this many seconds, and scenes/penelope.ts goes on. */
   nightfall: (after: number) => void;
-  /** The last card is on its way. */
-  ending: () => boolean;
 };
 
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
-/** What the house does as a line is said: the stool Antinous throws, or the chair
- * he gives, his men getting up, and the maid turning back. */
-const CUES = ["stool", "chair", "guards", "turns"];
 
 export function courtStory(
   stage: Stage,
@@ -61,8 +53,8 @@ export function courtStory(
   leftAt: number,
 ) {
   const { facts, him, house, begin, playing, talking } = stage;
-  // The last of those cues. It stays so.
-  let did = facts.guarded ? "turns" : "";
+  // Whether Antinous has thrown the stool: "stool" once he has. It stays so.
+  let did = "";
   // How many lines of the hall he has been given, and where he walked out on them.
   let hallTold = 0,
     hallLeft = leftAt;
@@ -75,18 +67,14 @@ export function courtStory(
   let within = inHall(him),
     cameBy = within ? facts.came : facts.told ? "door" : "front";
 
-  /** He has taken the chair, and stays in it until the last card. */
-  const inChair = () =>
-    playing() === "chair" ? !!did : facts.guarded && stage.ending();
   /** Whether he is being told something that nobody nearby may talk over. */
   const heardOut = () =>
     (playing() === "passage" && trusted(facts)) ||
-    ["hall", "footstool", "chair", "word"].includes(playing() ?? "");
+    ["hall", "footstool", "word"].includes(playing() ?? "");
   /** The scenes here that ask him something. */
   const asking = {
     jars: () => begin("jars", house.melanthius),
     footstool: () => begin("footstool", house.chief),
-    chair: () => begin("chair", house.chief, () => stage.end(3.4)),
   };
 
   function afterTheStool() {
@@ -107,28 +95,23 @@ export function courtStory(
       facts.in_hall &&
       inHall(him) &&
       !facts.struck &&
-      !facts.guarded &&
       far(him, who) > 2.9,
     mill = sights.find((s) => s.scene === "quern")!,
     near = () => facts.set_out && !facts.dusk && far(him, home) < 24;
 
   return {
     asking,
-    inChair,
-    /** Where he sits, and whom he looks at. */
-    seat: () =>
-      inChair() ? { at: house.chair, face: house.chief } : undefined,
     heardOut,
     /** What the house did last, for its people to go on with. */
     did: () => did,
     maidComes: () => maidComes && !facts.word_sent,
     hallLeft: () => hallLeft,
-    /** Nothing is written over the stool, or the chair. */
-    bare: () => playing() === "footstool" || playing() === "chair",
+    /** Nothing is written over the stool. */
+    bare: () => playing() === "footstool",
 
     /** A line is said. True if the house does something at this cue. */
     cue(name: string) {
-      if (!CUES.includes(name)) return false;
+      if (name !== "stool") return false;
       did = name;
       return true;
     },
@@ -176,7 +159,6 @@ export function courtStory(
         return;
       }
       if (heardOut()) return;
-      if (facts.guarded) return;
       if (facts.struck) {
         if (!facts.word_sent) afterTheStool();
         return;
@@ -218,9 +200,7 @@ export function courtStory(
         )
           begin("pourer");
         else if (facts.fed && far(him, house.chief) < 2.9)
-          // Antinous throws the stool at a beggar. A lord gets a chair, and a guard.
-          if (looksOld(facts)) asking.footstool();
-          else asking.chair();
+          asking.footstool();
       }
     },
 
@@ -255,12 +235,6 @@ export function courtStory(
       if (inside || (inCourt(him) && settled))
         return { x: home.x + 2.8, z: home.z - 2.9 };
     },
-    /** What must be seen. */
-    shots: (): Shot[] =>
-      // The chair and the stair in one view, while he is being hemmed in.
-      inChair() && did !== "chair"
-        ? [{ at: { x: house.stair.x }, share: 0.45 }]
-        : [],
     place: (): Place | undefined =>
       !facts.in_court
         ? undefined
