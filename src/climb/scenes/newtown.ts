@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import { human } from "../../people/actors";
 import { bake, ball, cyl, group, scene, stick } from "../../world/art";
 import { dressed, step, walker } from "../farmday";
-import { recall, type Facts, type SceneName } from "../journey";
+import { looksOld, recall, type Facts, type SceneName } from "../journey";
 import { free, ground, townGate, townRoad, townSquare, type Spot } from "../land";
 import type { Shot } from "../camera";
 import { bakerAt } from "../upper";
@@ -20,34 +20,25 @@ type Stage = {
   /** Telemachus, if he knows whom he is waiting for. */
   son: ReturnType<typeof human>;
   stop: () => void;
-  lived: (name: SceneName) => boolean;
   playing: () => SceneName | undefined;
   begin: (name: SceneName, who?: Vector3, then?: () => void) => void;
-  end: (after: number) => void;
-  ending: () => boolean;
 };
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 const posts = [
     { x: townGate.x + 1.9, z: townGate.z + 2.2 },
     { x: townGate.x - 1.7, z: townGate.z - 2.3 },
   ],
+  /** Out of the middle of the road, once he has let him by. */
+  letsBy = { x: townGate.x + 0.7, z: townGate.z + 3.3 },
   above = { x: 23.4, z: -73 };
-/** Where the morning begins: on the road, with the gate in sight. */
-export const morningAt = (() => {
-  const long = townRoad.getLength();
-  let at = 0;
-  for (let s = 0, best = Infinity; s < long; s += 0.5) {
-    const d = far(townRoad.getPointAt(s / long), townGate);
-    if (d < best) [best, at] = [d, s];
-  }
-  const { x, z } = townRoad.getPointAt(Math.max(0, at - 10) / long);
-  return { x, z };
-})();
-
 export function newTown(stage: Stage) {
   const { facts, him, begin, ossa } = stage,
     l = ossa.person.root.position,
-    here = () => facts.slept && facts.set_out && !facts.early,
+    here = () =>
+      facts.trial && facts.set_out && !!facts.story && looksOld(facts),
+    /** She was off before it was light. By day she may still be at the farm. */
+    herself = () =>
+      facts.slept || facts.ossa_at === "town" || facts.ossa_at === "leaving",
     stands = free({ x: townSquare.x + 0.4, z: townSquare.z + 1.7 });
   const men = posts.map((post) => {
     const man = human("servant"),
@@ -68,6 +59,7 @@ export function newTown(stage: Stage) {
     spear.visible = false;
     return { man, at, spear, goes: walker(man) };
   });
+  const aside = free(letsBy);
   let has = "",
     placed = false;
   /** What they make of him decides whether anyone walks behind him. The man who
@@ -89,30 +81,45 @@ export function newTown(stage: Stage) {
     here,
     asking,
     spearman: men[0].man.root.position,
+    /** Whether something of hers has just begun. The rest of the town is as ever. */
     happens() {
-      if (facts.saw_hall) {
-        if (!stage.ending()) stage.end(1.5);
-      } else if (!facts.at_town) {
-        if (!stage.lived("yard_road")) begin("yard_road");
-        else if (far(him, townGate) < 4.6) asking.yard_gate();
-      } else if (!facts.met_baker) {
-        if (far(him, l) < 3.6 || far(him, bakerAt) < 3.6) begin("yard_square");
-      }
-      else if (far(him, above) < 3.2) begin("yard_above", undefined, () => stage.end(2.2));
+      if (!here()) return false;
+      if (!facts.at_town) {
+        if (
+          far(him, townGate) > 4.6 &&
+          !(him.x < townGate.x + 1.2 && Math.abs(him.z - townGate.z) < 6)
+        )
+          return false;
+        asking.yard_gate();
+      } else if (
+        !facts.met_baker &&
+        ((herself() && far(him, l) < 3.6) || far(him, bakerAt) < 3.6)
+      )
+        begin("yard_square");
+      else if (!facts.saw_hall && far(him, above) < 3.2) begin("yard_above");
+      else return false;
+      return true;
     },
     update(t: number, dt: number, speaker: string) {
-      if (!here()) return;
+      if (!here()) {
+        // He has turned back, and she is where she was.
+        if (placed) for (const { man, spear } of men) man.root.visible = spear.visible = false;
+        placed = false;
+        has = "";
+        return;
+      }
       has ||= recall(facts)("town_has");
-      if (!placed) {
+      if (!placed && herself()) {
         placed = true;
         l.set(stands.x, ground(stands.x, stands.z), stands.z);
         ossa.person.root.visible = ossa.pack.visible = true;
       }
       const close = far(l, him) < 9;
-      ossa.person.pose(t + 1.7, step(ossa.person, l, dt, close ? him : bakerAt), dt, speaker === "Ossa");
+      if (herself()) ossa.person.pose(t + 1.7, step(ossa.person, l, dt, close ? him : bakerAt), dt, speaker === "Ossa");
       ossa.person.root.rotation.z = 0;
-      stage.son.root.visible = facts.son === "known";
-      if (facts.son === "known") {
+      // He goes up ahead of his father, and is in the hall before him.
+      stage.son.root.visible = facts.son === "known" && !facts.saw_hall;
+      if (facts.son === "known" && !facts.saw_hall) {
         if (!sonStands) {
           sonStands = true;
           son.set(waits.x, ground(waits.x, waits.z), waits.z);
@@ -135,10 +142,15 @@ export function newTown(stage: Stage) {
           spear.rotation.set(0, 0, 0.2 + i * 0.05);
           return;
         }
-        const after = !i && facts.at_town && followed() && speaker !== "Spearman",
-          gone =
-            after && far(p, him) > 4.2
-              ? goes(him, dt, him, far(p, him) > 7 ? 4 : 2.9)
+        // He walks behind him as far as the stable doors.
+        if (!i && facts.in_court) p.set(at.x, ground(at.x, at.z), at.z);
+        // Once he has let him by he gets out of the road, and may come after him.
+        const by = !i && !!facts.let_in && speaker !== "Spearman" && !facts.in_court,
+          behind = by && followed() && far(p, him) > 4.2,
+          gone = behind
+            ? goes(him, dt, him, far(p, him) > 7 ? 4 : 2.9)
+            : by && far(p, at) < 1
+              ? goes(aside, dt, him, 2.9)
               : step(man, p, dt, near ? him : { x: p.x + 6, z: p.z + 2 });
         man.pose(t + i * 2, gone, dt, speaker === "Spearman" && !i);
         const a = man.root.rotation.y;

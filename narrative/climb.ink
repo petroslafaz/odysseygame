@@ -122,8 +122,8 @@ VAR lit = ""              // dark or light: whether he turned from the fire befo
 VAR nurse = ""            // held, hushed or spoke: what he did when she knew him
 VAR met_nurse = false     // she has gone for more water
 
-// The farm on trial (issue #171, experiment 033). Only its own start link sets
-// "trial", so nobody else meets any of it.
+// Ossa's farm (issue #171, experiment 033). Every new journey has "trial" set. Only
+// a journey saved at the farmhand's farm, before 2027, goes on without it.
 VAR trial = false
 VAR noticed = 0           // what Ossa makes of him: 0 nothing, 3 a story worth taking to town
 VAR sat_on = ""           // ground, stool or given: where he sat first. Given: Eumaeus led him to the stool
@@ -713,7 +713,7 @@ He’s gone out to sleep beside the pigs, in the wind. No one told him to. # sig
 ~ slept = true
 ->->
 
-// ───────────── Book 14 · the farm on trial (issue #171, experiment 033)
+// ───────────── Book 14 · Ossa’s farm (issue #171, experiment 033)
 // One rule: every friend who knows him makes him stronger, and makes the secret
 // harder to keep. All of Ossa shows how it is going: she weaves while she has no
 // interest, stops and turns to him, then leaves the basket and comes after him.
@@ -1119,8 +1119,19 @@ The light’s going. Stay the night, {stranger()}. There’s room by my fire. # 
 }
 ~ return story
 
-// Eumaeus has been to the palace and back in the time that is skipped.
+// Eumaeus has been to the palace and back in the time that is skipped. What the
+// farm comes to is settled here, for the town and the palace.
 === yard_road ===
+{ son == "known":
+    ~ ended = ending()
+- else:
+    ~ ended = "missed"
+    ~ away = north
+}
+{ not disguised:
+    // They talk about the lord she saw, and an old beggar comes down the road.
+    ~ word = "quiet"
+}
 {
 // He left a man with another face here (invented).
 - not disguised and claim == "known":
@@ -1132,6 +1143,7 @@ The light’s going. Stay the night, {stranger()}. There’s room by my fire. # 
 - else:
     I told the queen her boy’s safe. Now let’s see who’ll give you some bread, old man. # aside:Eumaeus
 }
+Gladly. Lend me a staff, friend. The road is steep, and I’m not young. # aside:Odysseus
 ->->
 
 // They stop him only if Ossa has made them curious, and one answer gets him by.
@@ -1187,7 +1199,7 @@ The light’s going. Stay the night, {stranger()}. There’s room by my fire. # 
     He puts his hand flat on my chest, and pushes. # speaker:Odysseus
     Take your hand off him! # speaker:Telemachus
     For a beggar, prince? As you like. I’ll tell Antinous you said so. # speaker:Spearman
-- let_in == "" and claim == "known":
+- let_in == "" and claim == "known" and not early:
     ~ let_in = "friend"
     { town_has() == "watched":
         He’s my… cousin! From Crete! # speaker:Eumaeus
@@ -1198,7 +1210,11 @@ The light’s going. Stay the night, {stranger()}. There’s room by my fire. # 
 - let_in == "":
     ~ let_in = "followed"
     Then I’ll walk behind you, and see where you go. # speaker:Spearman
-    Eumaeus looks at his feet. Why would he speak up for me? He doesn’t know who I am. # sight
+    { early:
+        There’s nobody here to speak up for me. # sight
+    - else:
+        Eumaeus looks at his feet. Why would he speak up for me? He doesn’t know who I am. # sight
+    }
 - son == "known" and (town_has() == "landed" or town_has() == "cretan" or town_has() == "lord"):
     My son is standing by the road. He’s trying so hard not to look at me. # sight
 - son == "known":
@@ -1206,27 +1222,48 @@ The light’s going. Stay the night, {stranger()}. There’s room by my fire. # 
 }
 ->->
 
+// She may still be up at the farm, if he came down without waiting for the night.
+=== function ossa_in_town()
+~ return slept or ossa_at == "town" or ossa_at == "leaving"
+
 === yard_square ===
 ~ met_baker = true
 { town_has():
 - "watched":
-    Look at him. He walks as if he owned the street. # aside:Ossa
+    { ossa_in_town():
+        Look at him. He walks as if he owned the street. # aside:Ossa
+    }
     I look at my feet the rest of the way. # sight
 - "lord":
     He was taller than you, grandfather. And a lot cleaner. # aside:Ossa
     She looks straight at me, and tells me all about myself. # sight
 - "landed":
-    { deal:
+    {
+    - ossa_in_town() and deal:
         Not a ship in sight, they say. So I’ve told them to try further along. # aside:Ossa
-    - else:
+    - ossa_in_town():
         It’s forty ships this morning. It grows while I’m asleep. # aside:Ossa
     }
-    Quietest morning in years. Here, it’s still warm. # aside:Baker
+    { bore == "answered":
+        She sees me coming, and puts a cloth over her loaves. # sight
+    - else:
+        Quietest morning in years. Here, it’s still warm. # aside:Baker
+    }
 - "cretan":
-    You’re the Cretan! I kept you a loaf. Tell me a lie while you eat it. # aside:Baker
+    { bore == "answered":
+        The Cretan? They say you’ve got a tongue. No bread for that here. # aside:Baker
+    - else:
+        You’re the Cretan! I kept you a loaf. Tell me a lie while you eat it. # aside:Baker
+    }
 - else:
-    Take it and go. And tell your pirates we’re poor. # aside:Baker
-    You should have given me something better, grandfather. # aside:Ossa
+    { bore == "answered":
+        She sees a pirate coming, and puts a cloth over her loaves. # sight
+    - else:
+        Take it and go. And tell your pirates we’re poor. # aside:Baker
+    }
+    { ossa_in_town():
+        You should have given me something better, grandfather. # aside:Ossa
+    }
 }
 ->->
 
@@ -1260,34 +1297,7 @@ My own walls, above the roofs. Bigger than I remembered, or I am smaller. # sigh
 }
 ->->
 
-// The last card of the trial: "Title / what comes of it".
-=== function trial_card()
-{ town_has():
-- "watched": ~ return "A strange kind of beggar / They’ll be watching you before you’ve said a word. " + trial_friend() + trial_son()
-- "lord": ~ return "The lord at the pig farm / They’re looking for a tall man in good clothes, and an old beggar has walked past them. " + trial_friend() + trial_son()
-- "landed": ~ return "Twenty ships / The suitors’ men are on the north shore, looking for a king who has just walked past their gate. " + trial_friend() + trial_son()
-- "cretan": ~ return "Only a Cretan / Nobody is afraid of you, and nobody is out of your way. " + trial_friend() + trial_son()
-}
-~ return "The old pirate / You gave Ossa nothing, so she gave them a pirate. " + trial_friend() + trial_son()
-
-=== function trial_friend()
-{
-- claim == "known" and let_in == "friend": ~ return "Eumaeus got you through the gate, and they won’t forget it."
-- claim == "known": ~ return "Eumaeus would die for you. He just can’t act."
-- hoped: ~ return "You told Eumaeus the truth, and he didn’t believe a word of it."
-}
-~ return "Eumaeus gave you his cloak, and he still thinks his king is dead."
-
-=== function trial_son()
-{
-- let_in == "son": ~ return " Your son stood up for you, and Antinous will hear of it."
-- son == "known": ~ return " Your son knows you, and he has to stand there and do nothing."
-- north: ~ return " Your son has gone to look for you, where your lie sent their men."
-- son == "gone": ~ return " Your son sat across the fire from you, and never knew."
-}
-~ return ""
-
-// The morning after the night on trial. Homer (Od. 16): "Don't get up, stranger",
+// The morning after the night at Ossa’s farm. Homer (Od. 16): "Don't get up, stranger",
 // Eumaeus sent to Penelope, Athena whom only the father and the dogs can see, and
 // that Telemachus must bear it when they strike his father. Invented: that he has
 // met Ossa on the road, what he asks because of it, that Eumaeus nearly tells him,
@@ -1389,7 +1399,11 @@ When I left, I could carry you on one arm. No other Odysseus is coming, Telemach
 ~ return suspicion >= 2 and not confided
 
 === function ending()
-{ word == "spread":
+// What Ossa saw reaches the suitors. If she saw a lord, it isn't about this beggar.
+{ word == "spread" and trial and not disguised and claim == "known":
+    ~ return "household"
+}
+{ word == "spread" and not (trial and not disguised):
     ~ return "rumour"
 }
 { suspicion > 0 and not confided:
@@ -1673,6 +1687,10 @@ The queen knows you’re safe, my boy. But I saw a ship come in, full of spears.
 
 === setout ===
 ~ set_out = true
+{ trial and not early:
+    -> yard_road ->
+    ->->
+}
 { early:
     No one to lead me down. The road is steeper than I remember it. # sight
 - else:
@@ -1771,7 +1789,8 @@ The wall, and white houses stepping down behind it. My own house is above them. 
 
 === weaver ===
 ~ met_weaver = true
-{ bore == "answered" or word == "spread":
+// Ossa has told them that he jumped off a pirate ship.
+{ bore == "answered" or word == "spread" or story == "silent":
     The weaver looks up, and her shutter closes before I reach it. The loom goes on behind it. # sight
     { not gifts_hidden:
         Foreign gold, they say, found on the beach. And no one saw a ship. # aside:Weaver
@@ -1872,7 +1891,7 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // is invented: Homer’s Odysseus hides the gifts and they are never found.
 
 === function known_on_the_road()
-~ return bore == "answered" or word == "spread"
+~ return bore == "answered" or word == "spread" or let_in == "friend" or let_in == "followed"
 
 === function talked_of()
 ~ return known_on_the_road() or not gifts_hidden
@@ -1885,7 +1904,8 @@ His head goes down on his paws. Twenty years, and he waited. # sight # cue:dies
 // There is no turning back to the farm from here. If he never slept there, his
 // son is still at sea.
 { early and ended == "":
-    ~ away = son == ""
+    // Or he went north to look for his father, before his father came down here.
+    ~ away = son == "" or north
     ~ son = "gone"
     ~ ended = "missed"
 }
@@ -2028,6 +2048,9 @@ It is heavier than it looks. I carry it across my own yard like a servant. # sig
     They laugh, all but that one. Then Phemius takes up his song of the Achaeans’ homecoming, and they forget me. # sight
 }
 {
+- north:
+    The place by the door is empty. My son is in the north, looking for me. # sight
+    Twenty ships, and my men can’t find one. When they’re back, someone will pay for it. # aside:Antinous
 - away:
     The place by the door is empty. My son should be sitting there. # sight
     Save your wine, Eurymachus. Our ship will reach Telemachus before he reaches home. # aside:Antinous
@@ -2039,6 +2062,10 @@ It is heavier than it looks. I carry it across my own yard like a servant. # sig
     Telemachus sits by the door with a cup he isn’t drinking. He doesn’t know me. # sight
 - else:
     Telemachus sits by the door with a cup he isn’t drinking. He doesn’t look up. # sight
+    // What it cost him to speak up at the gate of the town (invented).
+    { let_in == "son":
+        So the prince lays hands on my men now, for a beggar. I’d like to see that beggar. # aside:Antinous
+    }
 }
 ->->
 
@@ -2225,7 +2252,11 @@ Then my own maids gave me away. Now I have nothing left to put them off with. # 
 
 // What she has heard today that he could have a part in.
 === her_troubles ===
-{ away:
+{
+- north:
+    My son has gone north to look for his father. The suitors’ men are up there too, and I can only wait. # speaker:Penelope
+    I sent him there. A girl with baskets carried it for me. # sight
+- away:
     My son has gone to look for his father. They’ve sent a ship to kill him, and I can only wait. # speaker:Penelope
     She knows. She has been carrying that alone. # sight
 }
@@ -2765,7 +2796,10 @@ The road bends away to the right. A goat path goes straight up.
 ~ return out
 
 === function son_at_sea()
-{ away:
+{
+- north:
+    ~ return "Your son is in the north, looking for you."
+- away:
     ~ return "Your son is still at sea."
 }
 ~ return ""
@@ -2775,7 +2809,10 @@ The road bends away to the right. A goat path goes straight up.
 ~ return "The suitors know you’re home / Melanthius knew your face at the spring, and ran to tell them. They killed you before you reached your own door."
 
 === function at_dusk()
-{ away:
+{
+- north:
+    ~ return "Penelope will see the beggar at dusk. Your son is in the north, looking for you. The night and the bow come next."
+- away:
     ~ return "Penelope will see the beggar at dusk. Your son isn’t home, and the suitors’ ship is still out there. The night and the bow come next."
 }
 ~ return "Penelope will see the beggar at dusk. The night and the bow come next."
@@ -2858,7 +2895,6 @@ The road bends away to the right. A goat path goes straight up.
 - caught and not welcomed: ~ return "You can go back. / Athena is still on the beach, and she can hide your face."
 - caught and (son == "" or son == "ashore"): ~ return "You can go back. / Eumaeus has a place for you by his fire, and your son is on his way home."
 - caught: ~ return "You can go back. / Your son is at the farm, and he doesn’t know who you are."
-- trial and slept and not at_palace: ~ return "This is as far as the new farm goes. / Play it again, and give Ossa something else to carry."
 - not at_palace: ~ return "Morning. / The road to town is open."
 }
 ~ return "To be continued. / The morning and the bow aren’t built on the hill yet. " + older_game()
@@ -2908,6 +2944,7 @@ The road bends away to the right. A goat path goes straight up.
 - fed: ~ return "Antinous is the only one who hasn’t given. I want to look him in the face."
 - in_court: ~ return "Who in this house is still mine?"
 - early and ended == "": ~ return "No one knows I’m coming. No one is there to help me, either."
+- ended == "missed" and north: ~ return "My son is in the north, looking for me. I sent him there."
 - ended == "missed": ~ return "My son is somewhere down there, and he doesn’t know I’m alive."
 - son == "known": ~ return "My son knows me. Now for the others."
 - son == "chosen": ~ return "What do I say to him, after twenty years?"
@@ -3048,6 +3085,7 @@ The road bends away to the right. A goat path goes straight up.
     }
     ~ return "You came in through the gate of the town."
 - "yard_square": ~ return "In the town, you saw what Ossa had made of you."
+- "yard_above": ~ return journal_line("upper")
 - "night":
     { claim == "known":
         ~ return "You slept by the fire in Eumaeus’s cloak. He slept outside with the pigs."
@@ -3091,7 +3129,7 @@ The road bends away to the right. A goat path goes straight up.
     { not gifts_hidden:
         ~ return "A weaver was talking about foreign gold found on the beach. It was yours."
     }
-    { bore == "answered" or word == "spread":
+    { bore == "answered" or word == "spread" or story == "silent":
         ~ return "A weaver shut her shutter as you came up the lane."
     }
     ~ return "A weaver warned you about the worn step."
@@ -3161,7 +3199,10 @@ The road bends away to the right. A goat path goes straight up.
 ~ return ""
 
 === function empty_place()
-{ away:
+{
+- north:
+    ~ return " Your son’s place was empty. He is in the north, looking for you."
+- away:
     ~ return " Your son’s place was empty. The suitors have sent a ship to kill him."
 }
 ~ return ""
@@ -3431,7 +3472,7 @@ The road bends away to the right. A goat path goes straight up.
 }
 ~ return ""
 
-// Only on the farm on trial. Ossa is Rumour's name in Homer, where she runs through
+// Ossa is Rumour's name in Homer, where she runs through
 // the town with news (Od. 24). Nothing here says so. The girl is invented.
 === function who_ossa(part)
 { part:
@@ -3682,7 +3723,7 @@ The road bends away to the right. A goat path goes straight up.
         ~ return "19 · The stranger by the fire / When the suitors have gone home, Penelope sends for the beggar and asks who he is. He says he is a Cretan who once sheltered Odysseus. She asks what her husband wore. He describes the clasp, and she weeps while he keeps his eyes still. Then she has the old nurse wash his feet." + scar_in_homer() + " / In Homer he never tells her his name that night. Her doubt and the maid who listens are invented, and so is keeping the clasp to yourself. In Homer she speaks of the bow later the same evening." + nurse_we_changed() + " / " + book_nineteen() + book_nurse()
     }
 - 3:
-    { ended != "" and not away:
+    { ended != "" and (north or not away):
         ~ return "16 · Father and son / The dogs run to Telemachus without barking, and Eumaeus kisses him like a lost son. Telemachus sends him to Penelope. Athena comes to the door, and only Odysseus and the dogs see her. She gives him back his own looks. Telemachus takes him for a god, and then they weep together. She makes him a beggar again before Eumaeus returns. / In Homer, Odysseus never lets his son go. Leaving for town alone is invented, and so is the warning you could give him. / " + book_sixteen()
     }
 }
@@ -3753,6 +3794,12 @@ The road bends away to the right. A goat path goes straight up.
 ~ return "You kept your own face and left the gifts on the sand. Homer’s Odysseus does neither."
 
 === function book_fourteen()
+{ trial and called:
+    ~ return "You walked on when the dogs ran at you, and Eumaeus had to drag them off."
+}
+{ trial:
+    ~ return "You sat down when the dogs ran at you, as in Homer."
+}
 { way == "goat":
     { called:
         ~ return "You came up the goat path and called for help when the dogs ran at you."
@@ -3772,6 +3819,9 @@ The road bends away to the right. A goat path goes straight up.
 ~ return ""
 
 === function day_we_changed()
+{ slept and trial:
+    ~ return " So is the girl with the baskets, but Rumour runs through Homer’s town too, and her name there is Ossa. In Homer, Eumaeus only sees the scar in Book 21, just before the fight."
+}
 { slept:
     ~ return " So is the farmhand. In Homer, Eumaeus only sees the scar in Book 21, just before the fight."
 }
@@ -3800,6 +3850,7 @@ The road bends away to the right. A goat path goes straight up.
 {
 - early: ~ return "You went to town alone, before he knew you."
 - ended == "missed": ~ return "You let him go, and he never knew you."
+- trial and not shown: ~ return "Eumaeus told him who you were, before you could."
 - disguised: ~ return "You showed him his father’s face, as in Homer."
 }
 ~ return "He had seen your own face from the start. You told him whose it was."

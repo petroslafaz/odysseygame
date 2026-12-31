@@ -103,13 +103,44 @@ const TOWNWARD: SceneName[] =
     " ",
   ) as SceneName[];
 
-/** Saves made before a scene was kept whole can hold half of one. */
-function mend({ facts, lived }: Opened, old: Partial<Facts>) {
-  // His son was leaving, and nothing came of it.
-  if (facts.son === "gone" && !facts.ended && !facts.early && !facts.trial) {
-    facts.ended = "missed";
-    facts.aged ||= !facts.disguised;
+/** The road just below the farm, before the dogs. */
+export const BELOW_FARM = { x: 19.9, z: -34.5 };
+/** Ossa came in place of the farmhand (issue #171). A man who was with him in the
+ * yard comes up to the gate again, as if he had not been in. After a night there,
+ * or on the road, he goes on from where he was. */
+function toOssa(journey: Opened) {
+  const { facts } = journey;
+  facts.trial = true;
+  if (!facts.met_dogs || facts.set_out) return;
+  if (facts.slept) {
+    Object.assign(facts, {
+      story: facts.disguised ? "cretan" : "lord",
+      ossa_at: "back",
+      late: true,
+    });
+    if (!facts.ended) facts.suspicion = 0;
+    return;
   }
+  const { met_dogs, welcomed, called, claim, word, suspicion, heard } = FACTS;
+  Object.assign(facts, { met_dogs, welcomed, called, claim, word, suspicion, heard });
+  const { sat, staying, tale, pressed, weaving, apologised } = FACTS;
+  Object.assign(facts, { sat, staying, tale, pressed, weaving, apologised });
+  facts.met_farmhand = facts.watched = false;
+  journey.at = { ...BELOW_FARM };
+  journey.answered = undefined;
+  journey.lived = journey.lived.filter(
+    (name) => !["ledge", "dogs", "gate", "farmer", "farmhand", "fire"].includes(name),
+  );
+}
+
+/** Saves made before a scene was kept whole can hold half of one. */
+function mend(journey: Opened, old: Partial<Facts>) {
+  const { facts, lived } = journey;
+  if (!facts.trial) toOssa(journey);
+  // His son was leaving, and nothing came of it.
+  // How it ended is settled as he sets out.
+  if (facts.son === "gone" && !facts.ended && !facts.early)
+    facts.aged ||= !facts.disguised;
   // Melanthius was still speaking.
   if (facts.met_goatherd && !facts.bore && !facts.at_town)
     facts.met_goatherd = false;
@@ -148,7 +179,7 @@ function answersIn(kept: unknown): Kept["answered"] {
 export function openJourney(usual: string, slot: string): Opened {
   const journey: Opened = {
     fresh: true,
-    facts: { ...FACTS },
+    facts: { ...FACTS, trial: true },
     at: undefined,
     driven: 0,
     lived: [],
@@ -169,8 +200,7 @@ export function openJourney(usual: string, slot: string): Opened {
     }
     const kept = JSON.parse(localStorage.getItem(slot) ?? "null");
     if (!kept) return journey;
-    // The shore with the farm on trial is new, but it isn't empty (issue #171).
-    journey.fresh = !!kept.fresh;
+    journey.fresh = false;
     // A fact the game no longer keeps is dropped, or the story would refuse it.
     const facts = (journey.facts = {
       ...FACTS,
@@ -186,7 +216,7 @@ export function openJourney(usual: string, slot: string): Opened {
     if (facts.at_town && !facts.met_nurse)
       journey.finished = false;
     journey.driven = kept.driven ?? 0;
-    if (!journey.fresh) journey.at = { x: kept.x, z: kept.z };
+    journey.at = { x: kept.x, z: kept.z };
     journey.marks = kept.marks ?? [];
     journey.named = kept.named ?? [];
     journey.lived = (kept.lived ?? livedThrough(facts)).filter(
@@ -198,7 +228,7 @@ export function openJourney(usual: string, slot: string): Opened {
     mend(journey, kept.facts ?? {});
     backAtTheFork(journey);
   } catch {
-    journey.facts = { ...FACTS };
+    journey.facts = { ...FACTS, trial: true };
   }
   return journey;
 }

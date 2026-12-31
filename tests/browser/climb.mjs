@@ -168,11 +168,12 @@ async function visit(begin) {
     assert.deepEqual(words, [], "not everything was said");
   };
   const night = async () => {
-    await seek("Sit by the fire", 12);
-    await say("Stay here for the night");
-    await say();
-    await pass(8);
-    assert.ok((await p.evaluate(() => climb.farm())).asleep);
+    await p.evaluate(() =>
+      climb.set({ sat_on: "ground", asked: true, story: "cretan", ossa_at: "back", met_farmhand: true, late: true }),
+    );
+    await seek("Sit on the goatskin", 12);
+    await seek("Stay the night", 4);
+    await until("sleep", "climb.farm().asleep", 20);
     await capture("6b-night");
     assert.ok((await facts()).slept);
     await dawn();
@@ -340,9 +341,7 @@ async function byRoad() {
   assert.equal(f.way, "road");
   assert.ok(f.met_dogs, "the dogs see whoever comes up the road");
   await v.capture("5-dogs");
-  boxes += await v.talk(0);
-  await v.pass(1);
-  assert.ok((await v.facts()).welcomed);
+  await v.until("the bread", "climb.facts().welcomed", 30);
   await v.pass(4);
   await v.capture("6-bread");
   // One more than before: Petros agreed three short boxes from Athena (#90),
@@ -357,7 +356,7 @@ async function byRoad() {
   await v.p.tap("#journal");
   assert.equal(
     await v.p.locator("#past p").count(),
-    (await v.facts()).observed ? 15 : 14,
+    12,
   );
   assert.equal(await v.p.locator("#books details").count(), 2);
   await v.p.tap("#tab-homer");
@@ -432,17 +431,13 @@ async function byGoatPath() {
   f = await v.facts();
   assert.ok(f.watched && !f.met_dogs, "he can watch before the dogs know");
   await v.capture("9-ledge");
-  await v.pass(12);
+  await v.pass(20);
   assert.equal(await v.beat(), undefined, "overheard words end by themselves");
   await v.go(17, -47);
-  await v.pass(1.5);
+  await v.until("the bread", "climb.facts().welcomed", 30);
   f = await v.facts();
   assert.equal(f.way, "goat");
-  assert.ok(f.met_dogs);
-  boxes += await v.talk(1);
-  await v.pass(1);
-  f = await v.facts();
-  assert.ok(f.welcomed && f.called && !f.disguised);
+  assert.ok(f.met_dogs && !f.disguised);
   await v.capture("10-own-face");
   // The sea and the wind are left behind, and the fire is close.
   const yard = await v.p.evaluate(() => climb.hears());
@@ -1253,32 +1248,20 @@ async function wordsByTheFire() {
   assert.deepEqual(v.errors, []);
 }
 async function wordsAtTheFarm() {
-  const v = await visit({ facts: { ...fed, observed: true }, x: 19, z: -44 }),
+  const v = await visit("farm"),
     { beside, tap } = wording(v);
   await v.pass(5);
-  await beside("Sit by the fire", "fire");
-  await beside("Speak to the farmhand", "farmhand");
+  await beside("Speak to Ossa", "ossa");
   await beside("Speak to Eumaeus", "eumaeus");
   await tap();
   assert.equal((await v.beat()).kind, "speech");
   assert.deepEqual(v.errors, []);
 }
 async function wordsWithHisSon() {
-  const v = await visit({
-      facts: { ...rested, disguised: true, claim: "known", heard: true },
-      x: 18.2,
-      z: -51.3,
-    }),
+  const v = await visit("reunion"),
     { beside } = wording(v);
-  await v.dawn();
-  await v.until("the welcome", "climb.facts().son === 'greeted'");
-  await v.pass(5);
-  await beside("Sit down with them", "join");
-  await v.seek("Sit down with them", 4);
-  await v.say("Warn him about the suitors’ ship");
   await v.until("Athena", "climb.farm().athena");
-  await beside("Speak to Athena", "visit");
-  await v.seek("Speak to Athena", 5);
+  await v.seek("Speak to Athena", 20);
   await v.say("Give me back my own face");
   await v.until("Athena to go", "!climb.farm().athena");
   await beside("Speak to Telemachus", "son");
@@ -1465,41 +1448,6 @@ const fed = {
   met_dogs: true,
   welcomed: true,
 };
-/** A beggar says his name where the farmhand can hear it. */
-async function nameInTheYard() {
-  const v = await visit({ facts: { ...fed, disguised: true }, x: 19, z: -44 });
-  const farm = () => v.p.evaluate(() => climb.farm());
-  await v.pass(5);
-  assert.ok((await farm()).earshot, "he works beside the farmhand first");
-  await v.seek("Speak to Eumaeus", 3);
-  assert.match((await v.beat()).words, /^Mind your words/);
-  assert.ok(!(await v.beat()).answers.includes("Show him my scar"));
-  await v.say("Tell him my name");
-  assert.equal((await v.facts()).word, "overheard");
-  await v.pass(25);
-  // He sets off, and rests by the road for as long as it takes.
-  const { lad } = await farm();
-  assert.ok(lad.z > -34, JSON.stringify(lad));
-  await v.pass(60);
-  assert.equal((await v.facts()).word, "overheard", "nobody is hurried");
-  await v.seek("Stop the farmhand", 14);
-  await v.capture("11-farmhand");
-  await v.say("Give him my silver to keep quiet");
-  await v.pass(12);
-  assert.equal((await v.facts()).word, "stopped");
-  assert.ok((await farm()).lad.z < -42, "he goes back to his basket");
-  // Eumaeus prays when he comes to the fire. After that the scar can be shown.
-  await v.go(19.5, -48);
-  for (let i = 0; i < 12 && !(await v.facts()).observed; i++) await v.pass(7);
-  assert.ok((await v.facts()).observed, "he overhears the prayer");
-  await v.pass(10);
-  for (let i = 0; i < 12 && (await farm()).earshot; i++) await v.pass(7);
-  await v.seek("Speak to Eumaeus");
-  await v.say("Show him my scar");
-  const f = await v.facts();
-  assert.deepEqual([f.claim, f.suspicion], ["known", 0]);
-  assert.deepEqual(v.errors, []);
-}
 /** The farm on trial (issue #171): the dogs, the stool, the scar, and Eumaeus
  * giving him away until the farmhand sets off, is caught, and the night comes. */
 async function theNewFarm() {
@@ -1666,12 +1614,66 @@ async function theLordIsGone() {
   await v.say("Let him go");
   await v.until("the road to town", "climb.facts().set_out", 30);
   assert.ok((await v.facts()).aged);
-  await v.pass(3);
-  await v.p.evaluate(() => climb.go(42, -64.8));
+  assert.equal((await v.facts()).word, "quiet", "nothing she saw is about this beggar");
+  await v.pass(9);
+  // Past the spring already, and up at the gate.
+  await v.p.evaluate(() => {
+    climb.set({ met_goatherd: true, bore: "endured" });
+    climb.put(48.8, -57.5);
+    climb.go(42, -64.8);
+  });
   await v.until("the gate", "climb.facts().let_in === 'in'", 20);
   await v.shown("newlord-3-gate");
   assert.equal((await v.p.evaluate(() => climb.trial())).has, "lord");
   assert.ok(!(await v.facts()).caught);
+  assert.deepEqual([...v.errors, ...w.errors], []);
+}
+/** From the farm to the court without a stop: the kick at the spring, the gate
+ * where they ask about him, Ossa and the baker, his own walls, and Argos. */
+async function onFromOssasFarm() {
+  const w = await visit("newson"),
+    kept = await w.facts(),
+    v = await visit({
+      facts: { ...kept, story: "silent", son: "gone", disguised: true },
+      lived: ["yard_ledge", "voyage", "morning"],
+      x: 18.2,
+      z: -50.7,
+    });
+  await v.until("the road", "climb.facts().set_out", 10);
+  await v.pass(12);
+  await v.go(61, -24);
+  assert.ok(!(await v.facts()).at_town);
+  await v.go(60.8, -30);
+  assert.equal((await v.beat()).who, "Melanthius");
+  await through(v, "Say nothing");
+  await v.go(44.2, -64.4);
+  await v.until("the question", "climb.beat()?.answers.length", 45);
+  await v.shown("join-1-gate");
+  await v.say("Say nothing");
+  assert.equal((await v.facts()).let_in, "friend");
+  await v.pass(6);
+  // Ossa and the baker, his own walls, the hound, and in at the door.
+  await v.pass(4);
+  // The man with the spear stood in the middle of the road, and he couldn't get by.
+  await v.go(30.5, -72);
+  await v.until("the baker", "climb.facts().met_baker", 10);
+  await v.shown("join-2-square");
+  await v.pass(12);
+  for (const [x, z] of [[28.6, -75.2], [25.4, -73.8]]) await v.go(x, z);
+  await v.until("his own walls", "climb.facts().saw_hall", 10);
+  assert.ok(await v.p.isHidden("#end"), "the town is not the end any more");
+  await v.go(15, -69.2);
+  await v.seek("Look at the old hound", 8);
+  await v.until("Argos", "climb.facts().at_palace", 20);
+  await v.until("Argos dying", "climb.upper().cue === 'dies'", 70);
+  await v.pass(8);
+  await v.until("Eumaeus to finish", "!climb.beat()", 30);
+  await v.go(11, -70);
+  await v.go(6.5, -76);
+  await v.until("the court", "climb.facts().in_court", 30);
+  const f = await v.facts();
+  assert.deepEqual([f.ended, f.away], ["missed", false]);
+  await v.shown("join-3-court");
   assert.deepEqual([...v.errors, ...w.errors], []);
 }
 /** The man at the gate walks behind him, or his son can't bear it. */
@@ -1705,70 +1707,46 @@ async function theGateOfTheTown() {
   }
   assert.deepEqual(w.errors, []);
 }
-/** A king asks for a quiet word, and the lad who heard nothing says nothing. */
-async function wordUnderTheTree() {
-  const v = await visit({ facts: fed, x: 19, z: -44 });
-  await v.pass(5);
-  await v.seek("Speak to Eumaeus", 3);
-  await v.say("Ask to talk somewhere else");
-  await v.pass(50);
-  const { eumaeus, earshot } = await v.p.evaluate(() => climb.farm());
-  assert.ok(!earshot && eumaeus.x > 22, "he waits under the tree");
-  await v.seek("Speak to Eumaeus");
-  await v.capture("12-under-the-tree");
-  // He keeps quiet and comes back, and isn't asked the same thing again.
-  await v.say("Say nothing");
-  await v.pass(8);
-  await v.seek("Speak to Eumaeus");
-  assert.match((await v.beat()).words, /^I said I wouldn’t ask again/);
-  await v.capture("12b-he-came-back");
-  await v.say("Show him my scar");
-  assert.equal((await v.facts()).claim, "known");
-  await v.seek("Speak to the farmhand");
-  assert.match((await v.beat()).words, /^You’ll know more than I do, my lord/);
-  await v.say();
-  await v.pass(8);
-  // Up from the fire again, and nothing has been decided.
-  await v.seek("Sit by the fire", 12);
-  await v.say("Ask about Penelope", "Get up again");
-  assert.ok(!(await v.facts()).slept);
+/** Before nightfall is a moment he can go back to, and a page closed the next
+ * morning opens there. */
+async function backBeforeNightfall() {
+  const v = await visit("farm");
+  await v.pass(4);
   await v.night();
-  assert.equal((await v.facts()).word, "quiet");
-  // The page can be closed that morning and opened again.
-  await v.open();
+  await reload(v);
   assert.equal((await v.facts()).son, "ashore");
   assert.ok(await v.p.locator("#end").isHidden());
-  // Before nightfall is a moment he can go back to.
   await v.p.tap("#pause");
   await v.p.tap("#marks button:nth-child(2)");
   await v.reopen("#yes");
   const f = await v.facts();
-  assert.ok(f.claim === "known" && !f.slept && !f.son);
-  assert.ok(await v.p.locator("#end").isHidden());
+  assert.ok(f.trial && f.welcomed && !f.slept && !f.son);
   assert.deepEqual(v.errors, []);
 }
 
 // ───────── Telemachus
 const rested = { ...fed, sat: true, slept: true };
-/** The beggar gets his own face back, and his son takes him for a god. */
+/** The beggar gets his own face back, and his son takes him for a god. The next
+ * morning goes down to town with Eumaeus, who knows him, so a door is kept. */
 async function fatherAndSon() {
   const v = await visit({
     facts: { ...rested, disguised: true, claim: "known", heard: true },
     x: 18.2,
     z: -51.3,
   });
-  // A save from before Telemachus had a story picks up at the crossing.
+  // A save from the farmhand's farm goes on at Ossa's.
+  assert.ok((await v.facts()).trial);
   await v.dawn();
   await v.until("the dogs", "climb.beat()?.words.startsWith('Footsteps')");
   await v.until("the welcome", "climb.facts().son === 'greeted'");
-  await v.pass(5);
-  await v.seek("Sit down with them", 4);
+  await v.until("his son’s words", "climb.beat()?.kind === 'speech'", 20);
   assert.match((await v.beat()).words, /^Don’t get up, stranger/);
-  await v.say("Warn him about the suitors’ ship");
-  assert.ok((await v.facts()).confided);
+  await v.say("“I’m nobody”");
+  await v.until("Eumaeus to go", "climb.facts().son === 'alone'", 30);
+  await v.say();
   await v.until("Athena", "climb.farm().athena");
   await v.capture("15-athena-comes");
-  await v.seek("Speak to Athena", 5);
+  await v.seek("Speak to Athena", 20);
   await v.say("Give me back my own face");
   await v.until("Athena to go", "!climb.farm().athena");
   await v.seek("Speak to Telemachus", 6);
@@ -1778,25 +1756,18 @@ async function fatherAndSon() {
   await v.capture("16-father-and-son");
   await v.until("words again", "climb.beat()?.kind === 'speech'");
   await v.say();
-  await v.until("Eumaeus", "climb.beat()?.who === 'Eumaeus'");
-  await v.say();
-  await v.until("the last card", "!document.getElementById('end').hidden");
-  assert.equal(await v.p.textContent("#ending"), "A trusted household");
-  await v.capture("17-ending");
-  await v.p.evaluate(() => document.querySelector("#stay").click());
+  await v.until("the road", "climb.facts().set_out", 20);
+  const f = await v.facts();
+  assert.deepEqual([f.son, f.ended, f.aged], ["known", "household", true]);
+  await v.capture("17-setting-out");
+  await v.pass(8);
   await v.p.tap("#journal");
   assert.equal(await v.p.locator("#books details").count(), 4);
   await v.p.tap("#tab-people");
   assert.match(await v.p.textContent("#names"), /He knows you now/);
-  // The last card is still there for someone who comes back to it.
   await v.p.tap("#close");
   await v.open();
-  assert.equal(await v.p.textContent("#ending"), "A trusted household");
-  assert.ok(await v.p.locator("#end").isVisible());
-  // The morning card offers the road. The older link waits at the stable doors.
-  assert.match(await v.p.textContent("#continued"), /road to town is open/);
-  assert.ok(await v.p.isVisible("#setout"));
-  assert.ok(await v.p.isHidden("#onward"));
+  assert.ok(await v.p.locator("#end").isHidden());
   await v.p.evaluate(() => {
     climb.set({ at_town: true, at_palace: true });
     climb.finish();
@@ -1835,19 +1806,15 @@ async function movedHouse() {
   await p.goto(new URL("climb/?check", at).href);
   await p.waitForURL(at.href);
   await p.waitForSelector("body.ready");
-  assert.equal(await p.evaluate(() => climb.facts().welcomed), true);
+  assert.equal(await p.evaluate(() => climb.facts().climbed), true);
   assert.equal(
     await p.evaluate((s) => localStorage[s], slot + "climb/"),
     undefined,
   );
 }
-/** His own face, met on the road, and doubted too often to be left alone. */
+/** His own face, and met on the road, before the welcome that waits for him. */
 async function strangerToHisSon() {
-  const v = await visit({
-    facts: { ...rested, claim: "doubted", suspicion: 2, pressed: true },
-    x: 18.2,
-    z: -51.3,
-  });
+  const v = await visit({ facts: rested, x: 18.2, z: -51.3 });
   await v.dawn(true);
   await v.pass(2);
   // Down the road to meet him.
@@ -1862,19 +1829,14 @@ async function strangerToHisSon() {
   await v.until("the welcome", "climb.facts().son === 'greeted'");
   await v.pass(5);
   await v.seek("Sit down with them", 6);
-  assert.match((await v.beat()).words, /^Stay where you are/);
-  await v.say("Say nothing");
-  await v.until("Athena", "climb.farm().athena");
-  await v.seek("Speak to Athena", 5);
-  await v.say();
-  await v.until("the last card", "!document.getElementById('end').hidden");
-  assert.equal(await v.p.textContent("#ending"), "A missed reunion");
+  await v.until("his son’s words", "climb.beat()?.kind === 'speech'", 20);
+  assert.match((await v.beat()).words, /^Don’t get up, stranger/);
   assert.deepEqual(v.errors, []);
 }
 /** He takes the road to town before his son has come. He thinks of him once,
  * and nothing stops him. */
 async function roadToTown() {
-  const v = await visit({ facts: fed, x: 40, z: -8 });
+  const v = await visit({ facts: { ...fed, trial: true }, x: 40, z: -8 });
   await v.go(44.4, -8.2);
   const thought = await v.beat();
   assert.match(thought.words, /^That’s the road to town/);
@@ -2606,27 +2568,6 @@ async function backForTheDisguise() {
   assert.deepEqual(v.errors, []);
 }
 
-/** He sets out from the last card, in the morning, with Eumaeus beside him. */
-async function settingOut() {
-  const v = await visit("reunion");
-  await v.p.evaluate(() =>
-    climb.set({ son: "known", aged: true, ended: "secret" }),
-  );
-  await v.p.evaluate(() => climb.finish());
-  await v.until("the last card", "!document.getElementById('end').hidden", 10);
-  assert.equal(await v.p.isVisible("#setout"), true);
-  await v.p.tap("#setout");
-  await v.until("the first words", "climb.beat()", 10);
-  assert.equal((await v.facts()).set_out, true);
-  assert.match((await v.beat()).words, /down to town/);
-  const at = await v.at(),
-    eumaeus = (await v.p.evaluate(() => climb.farm())).eumaeus;
-  assert.ok(
-    Math.hypot(at.x - eumaeus.x, at.z - eumaeus.z) < 3,
-    "he is beside him",
-  );
-  assert.deepEqual(v.errors, []);
-}
 
 /** A page that can be heard, for the lines a new journey opens with. */
 async function introPage() {
@@ -2879,7 +2820,7 @@ async function linksOnward() {
 
 /** A drop made on purpose is in the report, and time in the menu is not. */
 async function frameDrops() {
-  const v = await visit({ facts: fed, x: 19, z: -44 });
+  const v = await visit("farm");
   const { p } = v;
   await v.context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await p.tap("#pause");
@@ -3002,50 +2943,36 @@ async function cutOff(v, line, come, back = come) {
   assert.deepEqual(v.errors, []);
 }
 
-/** The evening by the fire. Its card opens the road to town. */
-async function cutOffInTheEvening() {
+
+/** His son leaves him, and the page closes before the morning. So does one saved
+ * at the farmhand's farm, before this was mended. */
+async function cutOffAsHisSonLeaves() {
   const v = await visit("reunion");
-  await v.p.evaluate(() =>
-    climb.set({ son: "known", shown: true, aged: true, confided: true }),
-  );
+  await v.until("Athena", "climb.farm().athena", 40);
+  await v.seek("Speak to Athena", 20);
+  await v.say("Let him go");
+  await v.until("his son to go", "/gone on ahead/.test(climb.beat()?.words)", 60);
   await reload(v);
-  await cutOff(v, /Athena has made me old/, async () => {});
-  await v.p.tap("#setout");
-  await v.until("the road", "climb.facts().set_out", 5);
+  // Letting him go is not asked of him twice.
+  await v.until("his son again", "/gone on ahead/.test(climb.beat()?.words)", 60);
+  await reload(v);
+  await v.until("the road", "climb.facts().set_out", 40);
   await v.until("Eumaeus", "climb.beat()?.who === 'Eumaeus'", 5);
   // Their first words on the road are not lost either.
   await reload(v);
-  assert.equal((await v.beat())?.who, "Eumaeus");
-  assert.deepEqual(v.errors, []);
-}
-
-/** His son leaves him. A save from before this was mended is set right too. */
-async function cutOffAsHisSonLeaves() {
-  const v = await visit("reunion");
-  const toAthena = async () => {
-    await v.until("Athena", "climb.farm().athena", 40);
-    await v.seek("Speak to Athena", 4);
-    await v.talk(1);
-  };
-  // Letting him go is not asked of him twice.
-  await cutOff(v, /gone on ahead/, toAthena, async () => {});
+  await v.until("Eumaeus again", "climb.beat()?.who === 'Eumaeus'", 8);
+  assert.equal((await v.facts()).ended, "missed");
+  await savingAtEveryLine(v);
   const old = await visit({
-    facts: {
-      revealed: true,
-      advised: true,
-      disguised: true,
-      climbed: true,
-      met_dogs: true,
-      welcomed: true,
-      slept: true,
-      son: "gone",
-    },
+    facts: { ...fed, disguised: true, slept: true, son: "gone" },
     x: 18.2,
     z: -51.3,
     finished: false,
   });
-  await old.until("the card", CARD, 10);
+  await old.until("the road", "climb.facts().set_out", 10);
+  await old.pass(1);
   assert.equal((await old.facts()).ended, "missed");
+  assert.deepEqual([...v.errors, ...old.errors], []);
 }
 
 const AT_TABLE = {
@@ -3206,25 +3133,22 @@ async function decisionsHoldAtTheFarm() {
   // He leaves without another word to her.
   await v.go(1, 0.6);
   assert.ok((await v.facts()).disguised);
-  const yard = [19, -44],
-    plain = { claim: "none", observed: false, word: "quiet", earshot: false };
+  await v.open("farm");
+  await v.pass(4);
+  const yard = [19, -44];
   const at = (...rest) => answeredThenClosed(v, ...rest);
-  await at("dogs", { ...MET, met_dogs: false, welcomed: false }, yard, "help", {
-    called: true,
+  await at("yard_news", { ...MET, sat_on: "ground" }, yard, "Cretan", {
+    story: "cretan",
   });
-  await at("farmer", { ...MET, ...plain, observed: true }, yard, "scar", {
+  await at("yard_hope", { ...MET, ossa_at: "town", story: "cretan" }, yard, "scar", {
     claim: "known",
-  });
-  await at("farmer", { ...MET, ...plain, earshot: true }, yard, "my name", {
-    claim: "doubted",
-    word: "overheard",
   });
   assert.deepEqual(v.errors, []);
 }
 /** An answer that can't be read must not keep the page from opening. */
 async function answerDamaged() {
   const v = await visit({
-    facts: fed,
+    facts: { ...fed, trial: true },
     x: 19,
     z: -44,
     lived: ["shepherd", "dogs", "gate"],
@@ -3241,18 +3165,8 @@ async function decisionsHoldByTheFire() {
   const yard = [19, -44],
     fire = [18.2, -51.3];
   const at = (...rest) => answeredThenClosed(v, ...rest);
-  await at(
-    "farmhand",
-    { ...MET, claim: "doubted", word: "overheard" },
-    yard,
-    "silver",
-    { word: "stopped" },
-  );
-  await at("fire", { ...MET, word: "stopped" }, fire, "loyal", {
-    pressed: true,
-  });
-  await at("message", { ...SLEPT, heard: true, son: "greeted" }, fire, "ship", {
-    confided: true,
+  await at("yard_meets", { ...SLEPT, story: "landed", son: "greeted" }, fire, "heard it too", {
+    north: true,
   });
   await at("visit", { ...SLEPT, son: "alone" }, fire, "my own face", {
     son: "chosen",
@@ -3276,40 +3190,27 @@ async function decisionsHoldInTheHall() {
   assert.deepEqual(v.errors, []);
 }
 
-/** What he does before the dogs, and that he stays the night, both hold. */
+/** Eumaeus's welcome, and that he stays the night, both hold. */
 async function cutOffAtTheFarm() {
-  const v = await visit({
-    facts: {
-      revealed: true,
-      gifts_hidden: true,
-      advised: true,
-      disguised: true,
-      climbed: true,
-    },
-    x: 19.9,
-    z: -36.4,
-    finished: false,
-  });
+  const v = await visit("dogs");
   await v.go(19, -42);
-  await v.until("the dogs", "climb.beat()?.answers.length", 20);
-  await v.p.evaluate(() => climb.reply(1));
-  await v.until(
-    "the gate",
-    "climb.facts().met_dogs && (climb.beat()?.who === 'Eumaeus' || climb.forward())",
-    20,
-  );
+  await v.until("Eumaeus", "climb.facts().met_dogs", 20);
+  await v.pass(2);
   await reload(v);
-  assert.equal((await v.beat())?.who, "Eumaeus", "not the dogs again");
-  assert.ok((await v.facts()).called);
-  await savingAtEveryLine(v);
-  assert.ok((await v.facts()).welcomed);
-  await v.seek("Sit by the fire", 12);
-  await v.say("Stay here for the night");
-  await v.pass(1);
+  await v.until("the bread", "climb.facts().welcomed", 20);
+  await v.pass(5);
+  await v.p.evaluate(() =>
+    climb.set({ sat_on: "ground", asked: true, story: "cretan", ossa_at: "back", late: true }),
+  );
+  await v.seek("Sit on the goatskin", 12);
+  await v.seek("Stay the night", 1);
   assert.ok(await v.beat(), "the night has begun");
   await reload(v);
-  await savingAtEveryLine(v);
-  await v.until("sleep", "climb.farm().asleep", 5);
+  // He is on his feet by the fire again, and nothing of the night is kept.
+  assert.ok(!(await v.facts()).slept);
+  await v.seek("Sit on the goatskin", 6);
+  await v.seek("Stay the night", 4);
+  await v.until("sleep", "climb.farm().asleep", 20);
   assert.deepEqual(v.errors, []);
 }
 
@@ -3443,7 +3344,7 @@ const SECONDS = {
   theIntro: 32,
   linksOnward: 28,
   frameDrops: 11,
-  wordUnderTheTree: 21,
+  backBeforeNightfall: 21,
   theNewFarm: 26,
   ossaAndTheShip: 22,
   noWayPastTheCup: 20,
@@ -3464,7 +3365,6 @@ const SECONDS = {
   backForTheDisguise: 18,
   theCourtAndTheHall: 12,
   strictPhone: 12,
-  cutOffInTheEvening: 26,
   cutOffAsHisSonLeaves: 26,
   cutOffByTheMaid: 22,
   penelopeByTheFire: 24,
@@ -3495,8 +3395,7 @@ try {
   const all = [
     byRoad,
     byGoatPath,
-    nameInTheYard,
-    wordUnderTheTree,
+    backBeforeNightfall,
     theNewFarm,
     ossaAndTheShip,
     noWayPastTheCup,
@@ -3504,6 +3403,7 @@ try {
     aLordAtTheFarm,
     theLordIsGone,
     theGateOfTheTown,
+    onFromOssasFarm,
     fatherAndSon,
     strangerToHisSon,
     roadToTown,
@@ -3526,7 +3426,6 @@ try {
     caughtAtTheGate,
     caughtOnTheRoad,
     backForTheDisguise,
-    settingOut,
     theIntro,
     theIntroByLink,
     theIntroAloud,
@@ -3558,7 +3457,6 @@ try {
     wordsByTheFire,
     wordsWithHisSon,
     pages,
-    cutOffInTheEvening,
     cutOffAsHisSonLeaves,
     cutOffByTheMaid,
     cutOffOnTheWay,

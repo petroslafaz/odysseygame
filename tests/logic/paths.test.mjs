@@ -15,7 +15,7 @@ const FITS = [
     fits: (l) => l.old,
     // Said of someone else, or of what he will look like later.
     unless:
-      /^An old man at the gate|I’ll come after you, as a beggar|I’ll need a beggar’s face|^Your clothes|^Eumaeus warned me/,
+      /^An old man at the gate|I’ll come after you, as a beggar|I’ll come as a beggar|I’ll need a beggar’s face|^Your clothes|^Eumaeus warned me/,
   },
   {
     what: "a word for a lord",
@@ -57,6 +57,22 @@ const FITS = [
     what: "his son at sea",
     words: /They’ve sent a ship to kill him, and I can only wait/,
     fits: (l) => l.facts.away,
+  },
+  {
+    what: "his son in the north",
+    words: /My son (has gone north|is in the north)|Twenty ships, and my men/,
+    fits: (l) => l.facts.north && l.facts.away,
+  },
+  {
+    what: "his son at sea when he is in the north",
+    words: /sent a ship to kill him|still at sea/,
+    fits: (l) => !l.facts.north,
+    unless: /suitors sent a ship out/,
+  },
+  {
+    what: "the prince's hand on the spearman",
+    words: /the prince lays hands on my men/,
+    fits: (l) => l.facts.let_in === "son" && !l.facts.away,
   },
   {
     what: "what Eumaeus told him by the fire",
@@ -114,10 +130,9 @@ const asks = new Set(
     lines.filter((l) => l.offered).map((l) => l.scene),
   ),
 );
-// The farm on trial (issue #171) is on none of those journeys. Every way through
+// Those journeys go one way or another through Ossa's farm (issue #171). Every way through
 // it, scene by scene, as src/climb/scenes/newfarm.ts puts them in order.
 {
-  const cards = new Set();
   let visits = 0;
   const ways = (scene, before, then) => {
     const from = (picks) => {
@@ -173,10 +188,6 @@ const asks = new Set(
       assert.equal(has === "lord", !g.disguised, key);
       if (g.let_in === "friend") assert.ok(g.claim === "known" && g.son !== "known", key);
       if (g.let_in === "son") assert.equal(g.son, "known");
-      const card = recall(g)("trial_card");
-      assert.match(card, /^[^/]+ \/ \S.+\.$/);
-      if (g.claim !== "known") assert.doesNotMatch(card, /loves you|can’t act/);
-      cards.add(card.split(" / ")[0]);
       const square = plain("yard_square", g);
       if (/cousin/.test(square)) assert.equal(g.claim, "known");
       const above = plain("yard_above", g);
@@ -215,7 +226,6 @@ const asks = new Set(
         if (i.son === "chosen") return told(i);
         plain("leaves", i);
         assert.equal(i.son, "gone");
-        assert.ok(!i.ended, "the trial goes on to the town");
         town(i);
       });
     });
@@ -283,11 +293,9 @@ const asks = new Set(
             else eumaeus(b);
           }),
         );
-  // However it goes, there is a reason to go back and do something else.
-  assert.equal(cards.size, 5, [...cards].join());
   for (const way of ["watched followed", "silent followed", "watched friend", "silent friend", "watched son", "lord in", "landed in", "cretan in"])
     assert.ok(ways_in.has(way), `${way}: ${[...ways_in].join(", ")}`);
-  console.log(`the farm on trial: ${morning.size} mornings, ${visits} ways into town, ${cards.size} ways it can end`);
+  console.log(`Ossa’s farm: ${morning.size} mornings, ${visits} ways into town`);
 }
 assert.deepEqual([...asks].sort(), [...ASKS].sort(), "ASKS in journey.ts");
 // All three faces reach the hall, by every way of leaving the farm.
@@ -298,6 +306,7 @@ for (const words of [
   "straight to town",
   "lets his son go",
   "tells his son",
+  "given away to his son",
   "servants’ door",
 ])
   assert.ok(

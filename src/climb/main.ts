@@ -86,7 +86,7 @@ import { followHim } from "./seen";
 import { doorway, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
 import { ossa } from "./scenes/ossa";
-import { morningAt, newTown } from "./scenes/newtown";
+import { newTown } from "./scenes/newtown";
 import { torches } from "./scenes/torches";
 import { trusted } from "./court";
 import { closeEnough, gather, givesWay, goingRound, joins, past, touching } from "./crowd";
@@ -733,8 +733,12 @@ const trial = facts.trial
       playing: () => playingName,
       talking,
       stop,
-      bark: sound.bark,
+      rushed() {
+        sound.bark();
+        journey.remember("gate", outside);
+      },
       lived: (name) => lived.includes(name),
+      evening: () => journey.remember("evening", pos),
       morning: () => (asleepAt ||= t),
       son: prince,
       alone() {
@@ -754,33 +758,34 @@ const morningAfter = basketGirl
       him: pos,
       ossa: basketGirl,
       son: prince.son,
-      lived: (name) => lived.includes(name),
       begin,
       playing: () => playingName,
       stop,
-      end: (after) => (endAt = t + after),
-      ending: () => !!endAt,
     })
   : undefined;
 if (trial) work.lad.y = -50;
-/** He has slept at the farm on trial, and he is on the road with the gate in sight. */
-function toTheGate() {
-  Object.assign(facts, { set_out: true, met_goatherd: true });
-  // How the town's own people take him: a pirate frightens them.
-  facts.bore = facts.story === "silent" ? "answered" : "endured";
-  seated = hugging = visiting = false;
+/** What the farm came to is settled as he sets out, so the servants' door waits. */
+const setsOut = () =>
+  begin("setout", swineherd.root.position, () =>
+    set.court.keepDoor(!trusted(facts)),
+  );
+/** Morning, at the gate of the farm, facing the way he came, with Eumaeus beside him. */
+function downToTown() {
+  facts.set_out = true;
+  evening = seated = hugging = visiting = false;
   morning = true;
   aloneAt = 0;
-  path = [];
+  prince.left = true;
   trial?.rise();
   swineherd.root.visible = true;
-  const at = free(morningAt),
-    beside = free({ x: at.x + 1.3, z: at.z + 0.6 });
+  const at = free({ x: gate.x + 0.4, z: gate.z + 2.6 });
   pos.set(at.x, ground(at.x, at.z), at.z);
-  swineherd.root.position.set(beside.x, ground(beside.x, beside.z), beside.z);
-  turn = Math.atan2(townGate.x - at.x, townGate.z - at.z);
+  path = [];
+  swineherd.root.position.set(at.x - 1.3, ground(at.x - 1.3, at.z), at.z);
+  consider();
   journey.remember("road", pos);
   save();
+  setsOut();
 }
 // Everyone is made by now: the people he and the others go round. The boar is
 // as good as a man.
@@ -890,8 +895,7 @@ function goesOn() {
   if (facts.bore === "knew") outskirts.left();
   if (facts.caught) el("veil").classList.add("on");
   if (stowed) chest.set(niche.x, 0.1, niche.z - 0.55);
-  const atFarm = facts.ended && !facts.set_out;
-  if (!finished && (atFarm || facts.met_nurse || facts.caught)) endAt = t + 2.5;
+  if (!finished && (facts.met_nurse || facts.caught)) endAt = t + 2.5;
   if (facts.word_sent && !facts.dusk) duskAt = t + 2.5;
   // What he had just decided holds, whether or not he would go back to them.
   const scene = ASKS.find((name) => name === journey.cutOff());
@@ -900,8 +904,8 @@ function goesOn() {
     begin("gate", swineherd.root.position);
   if (facts.staying) sleeps();
   if (facts.son === "alone" && lived.includes("visit")) sonLeaves();
-  // His last morning at the farm on trial was over.
-  if (trial && !facts.set_out && ["gone", "known"].includes(facts.son)) dawnAt = t + 1.5;
+  // His last morning at the farm was over.
+  if (!finished && !facts.set_out && ["gone", "known"].includes(facts.son)) dawnAt = t + 1.5;
   if (facts.son === "ashore" && !facts.early && !lived.includes("morning")) {
     journey.remember("morning", trial ? pos : seat);
     begin("morning");
@@ -913,7 +917,7 @@ function goesOn() {
     !facts.at_town &&
     !lived.includes("setout")
   )
-    begin("setout", swineherd.root.position);
+    setsOut();
 }
 
 // ───────── Walking. Tap a place, or hold a thumb down and steer.
@@ -1095,9 +1099,7 @@ function theEnd() {
         ? "caught_card"
         : town
           ? "town_card"
-          : trial
-            ? "trial_card"
-            : "ending_card",
+          : "ending_card",
     ).split(" / ");
   el("ending").textContent = title;
   el("comes").textContent = words;
@@ -1105,10 +1107,10 @@ function theEnd() {
     strong = document.createElement("b");
   strong.textContent = head;
   el("continued").replaceChildren(strong, " " + next);
-  el("setout").hidden = town || failed || !!trial;
+  el("setout").hidden = town || failed;
   el("onward").hidden = !town;
   el("goback").hidden = !failed;
-  el("stay").hidden = failed || (!!trial && !town);
+  el("stay").hidden = failed;
   (el("onward") as HTMLAnchorElement).href = "old/?after=" + facts.ended;
   el("end").hidden = !finished;
 }
@@ -1404,7 +1406,7 @@ function notice(dt: number) {
   }
   if (dawnAt && t > dawnAt && !cutTo) {
     dawnAt = 0;
-    cut(toTheGate);
+    cut(downToTown);
   }
   if (duskAt && t > duskAt) {
     duskAt = 0;
@@ -1439,7 +1441,7 @@ function notice(dt: number) {
   }
   if (facts.set_out && wordsDone && !endAt) {
     if (facts.dusk) night.happens();
-    else if (morningAfter?.here()) morningAfter.happens();
+    else if (facts.met_goatherd && morningAfter?.happens()) return;
     else if (
       !facts.met_goatherd &&
       (looksOld(facts) ? outskirts.near(pos) : outskirts.knows(pos))
@@ -1450,16 +1452,23 @@ function notice(dt: number) {
       else begin("melanthius", outskirts.herder);
     } else if (
       !facts.at_town &&
+      !(facts.met_goatherd && morningAfter?.here()) &&
       (far(pos, townGate) < 3.6 ||
         (pos.x < townGate.x + 1.2 && Math.abs(pos.z - townGate.z) < 6))
     ) {
       // He walks on while it fades. No card stops him here any more.
       begin("town_edge");
     } else if (facts.at_town) {
-      if (!facts.met_baker && far(pos, bakerAt) < 3.8) begin("baker");
+      if (!facts.met_baker && !morningAfter?.here() && far(pos, bakerAt) < 3.8)
+        begin("baker");
       else if (!facts.met_weaver && far(pos, weaverAt) < 3.6) begin("weaver");
       else if (!facts.met_lad && far(pos, boyAt) < 3.6) begin("lad");
-      else if (!facts.saw_hall && far(pos, upperLook) < 3.2) begin("upper");
+      else if (
+        !facts.saw_hall &&
+        !morningAfter?.here() &&
+        far(pos, upperLook) < 3.2
+      )
+        begin("upper");
       // Argos is not met by walking past. He is looked at, or he is left.
       else if (!facts.at_palace && looking(argosAt, 2.6)) lookAtArgos();
       else if (facts.at_palace) palace.happens();
@@ -1539,16 +1548,6 @@ const mayGoAlone = () =>
  * not, and the farm goes on where he left it. In the court it is settled. */
 function goesAlone() {
   if (!facts.climbed || talking() || !mayGoAlone()) return;
-  // On trial, a man with the beggar's face can leave before his son has said a word
-  // to him. In his own face he takes the same road as in the main game.
-  if (trial && facts.son && looksOld(facts)) {
-    if (!facts.set_out && pos.x > 47 && !cutTo) {
-      facts.north = searching();
-      facts.son = "gone";
-      cut(toTheGate);
-    }
-    return;
-  }
   // What the fork has to say is finished first, unless he is nearly at the spring.
   if (!facts.set_out && pos.x > (beat?.warns ? 57 : 47)) {
     // The last place where he can turn round in his own face (issue #179). What he
@@ -1709,7 +1708,8 @@ function others(dt: number) {
     pos,
     speaker,
     facts.bore,
-    facts.word,
+    // They have heard from Ossa that he jumped off a pirate ship.
+    facts.story === "silent" ? "spread" : facts.word,
     facts.at_palace && !argosDid ? "dies" : argosDid,
   );
   set.court.update(t, dt, pos, {
@@ -2301,7 +2301,6 @@ const pages = book(() => ({ facts, lived, marks: journey.marks() }), {
     reopen();
   },
   afresh: () => {
-    if (trial) return playFrom("newshore");
     journey.replace();
     reopen();
   },
@@ -2311,7 +2310,7 @@ const pages = book(() => ({ facts, lived, marks: journey.marks() }), {
     save();
   },
 });
-el("again").onclick = trial ? () => playFrom("newshore") : pages.restart;
+el("again").onclick = pages.restart;
 /** Back to the fork, after the suitors have had him. */
 el("goback").onclick = () => {
   const fork = journey.marks().find((mark) => mark.name === "fork");
@@ -2325,22 +2324,7 @@ el("setout").onclick = () => {
   el("end").hidden = true;
   finished = false;
   if (cutTo) return;
-  cut(() => {
-    facts.set_out = true;
-    set.court.keepDoor(!trusted(facts));
-    evening = seated = hugging = false;
-    morning = true;
-    prince.left = true;
-    // At the gate, facing the way he came, with Eumaeus beside him.
-    const at = free({ x: gate.x + 0.4, z: gate.z + 2.6 });
-    pos.set(at.x, ground(at.x, at.z), at.z);
-    path = [];
-    swineherd.root.position.set(at.x - 1.3, ground(at.x - 1.3, at.z), at.z);
-    consider();
-    journey.remember("road", pos);
-    save();
-    begin("setout", swineherd.root.position);
-  });
+  cut(downToTown);
 };
 addEventListener("pagehide", () => !leaving && save());
 

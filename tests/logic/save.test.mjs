@@ -1,8 +1,10 @@
 // What a save holds, and what becomes of an older one. No browser is needed.
 import assert from "node:assert/strict";
 import { FACTS } from "../../src/climb/journey.ts";
-import { keepJourney, openJourney } from "../../src/climb/save.ts";
+import { BELOW_FARM, keepJourney, openJourney } from "../../src/climb/save.ts";
 
+/** Every new journey goes to Ossa's farm. */
+const NEW = { ...FACTS, trial: true };
 const OWN = "ithaca-climb@/",
   AGAIN = OWN + ":again";
 let phone = {};
@@ -25,7 +27,7 @@ const checks = {
     const j = open();
     assert.equal(j.fresh, true);
     assert.equal(j.at, undefined);
-    assert.deepEqual(j.facts, FACTS);
+    assert.deepEqual(j.facts, NEW);
     assert.notEqual(
       j.facts,
       FACTS,
@@ -36,7 +38,7 @@ const checks = {
     phone = { [OWN]: "{half" };
     const j = openJourney(OWN, OWN);
     assert.equal(j.fresh, true);
-    assert.deepEqual(j.facts, FACTS);
+    assert.deepEqual(j.facts, NEW);
   },
   "a phone that refuses is a new journey, and the walk goes on"() {
     const refuse = () => {
@@ -62,6 +64,33 @@ const checks = {
     } finally {
       Object.assign(storage, was);
     }
+  },
+  "a journey from the farmhand's yard comes up to Ossa's gate"() {
+    const j = open({
+      facts: { ...FACTS, trial: undefined, revealed: true, gifts_hidden: true, disguised: true, climbed: true, met_dogs: true, welcomed: true, claim: "known", met_farmhand: true, word: "stopped", suspicion: 1 },
+      lived: ["shepherd", "gifts", "dogs", "gate", "farmer", "farmhand"],
+      x: 19,
+      z: -45,
+    });
+    assert.deepEqual(j.at, BELOW_FARM);
+    assert.deepEqual(j.lived, ["shepherd", "gifts"]);
+    const { trial, met_dogs, welcomed, claim, word, suspicion, gifts_hidden } = j.facts;
+    assert.deepEqual(
+      [trial, met_dogs, welcomed, claim, word, suspicion, gifts_hidden],
+      [true, false, false, "none", "quiet", 0, true],
+    );
+  },
+  "after a night at the farmhand's farm he goes on with his son"() {
+    const kept = { ...FACTS, trial: undefined, revealed: true, disguised: true, climbed: true, met_dogs: true, welcomed: true, slept: true, claim: "known", son: "alone", spoke_with_son: true };
+    const j = open({ facts: kept, lived: ["dogs", "night", "message"], x: 18, z: -51 });
+    assert.deepEqual(j.at, { x: 18, z: -51 });
+    assert.equal(j.facts.trial, true);
+    assert.equal(j.facts.story, "cretan");
+    assert.equal(j.facts.son, "alone");
+    // Already on the road, nothing is changed for him.
+    const road = open({ facts: { ...kept, son: "known", ended: "household", set_out: true, aged: true }, lived: ["setout"], x: 60, z: -20 });
+    assert.equal(road.facts.story, "");
+    assert.equal(road.facts.ended, "household");
   },
   "a journey begun at the climb's old address goes on"() {
     phone = {
@@ -107,7 +136,7 @@ const checks = {
     assert.ok(facts.counted);
     assert.deepEqual(
       { ...facts, revealed: false, counted: false, gold_told: false },
-      FACTS,
+      NEW,
     );
   },
   "a save from before the journal still knows where he has been"() {
@@ -121,7 +150,7 @@ const checks = {
       "shepherd",
     ]);
     assert.deepEqual(
-      open({ facts: { met_dogs: true }, lived: ["dogs"] }).lived,
+      open({ facts: { trial: true, met_dogs: true }, lived: ["dogs"] }).lived,
       ["dogs"],
     );
   },
@@ -219,9 +248,8 @@ const checks = {
     assert.equal(gone({ climbed: true, welcomed: true }), true);
     assert.equal(gone({ welcomed: true, athena_gone: false }), false);
   },
-  "a save cut off as his son left gets its ending"() {
+  "a save cut off as his son left has a beggar's face for the road"() {
     const { facts } = open({ facts: { son: "gone" } });
-    assert.equal(facts.ended, "missed");
     assert.equal(facts.aged, true);
     assert.equal(
       open({ facts: { son: "gone", disguised: true } }).facts.aged,

@@ -8,8 +8,8 @@ import type { Shot } from "../camera";
 import type { Ossa } from "./ossa";
 
 // The farm on trial (issue #171, experiment 033): every friend who knows him
-// makes him stronger, and makes the secret harder to keep. It runs only from its
-// own start link, in place of what farmday.ts does with the same two men.
+// makes him stronger, and makes the secret harder to keep. It takes the
+// place of what farmday.ts does with the same two men, for every new journey.
 // climb.ink has the words. What the player reads is Ossa, who sells baskets and
 // carries news. All of her says what she makes of him, also while he answers her:
 // she weaves and hardly looks up, or she stops and turns to him, or she leaves the
@@ -32,8 +32,11 @@ type Stage = {
   lived: (name: SceneName) => boolean;
   talking: () => boolean;
   stop: () => void;
-  bark: () => void;
+  /** The dogs come at him. */
+  rushed: () => void;
   /** He is asleep, and his son is on his way over the sea. */
+  /** He is about to lie down, and could still do something else. */
+  evening: () => void;
   morning: () => void;
   son: {
     at: Vector3;
@@ -163,7 +166,10 @@ export function newFarm(stage: Stage) {
     } else if (facts.late && where === "ground" && stayed) {
       // A last cup first. There is no way to bed past a friend who knows him.
       if (seen() && left().includes("cup")) slips("cup");
-      else begin("yard_night", e, stage.morning);
+      else {
+        stage.evening();
+        begin("yard_night", e, stage.morning);
+      }
     }
   }
   /** A slip is over, however it went. */
@@ -276,7 +282,7 @@ export function newFarm(stage: Stage) {
     if (!rushed) {
       if (!inYardNow() || him.x < 11.6 || him.z > gate.z - 2.6) return;
       stage.stop();
-      stage.bark();
+      stage.rushed();
       rushed = t;
       walked = 0;
       begin("yard_dogs");
@@ -554,7 +560,11 @@ export function newFarm(stage: Stage) {
             ? 0.22
             : 0,
     update(t: number, dt: number, speaker: string) {
-      if (facts.slept && facts.set_out && !facts.early) return;
+      // On the road Eumaeus walks with him, and Ossa is in the town.
+      if (facts.set_out && (!facts.early || facts.story)) {
+        placed = false;
+        return;
+      }
       skin.visible = facts.welcomed || far(e, bySkin) < 0.5 && facts.met_dogs;
       moveEumaeus(t, dt, speaker);
       moveOssa(t, dt, speaker);
