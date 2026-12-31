@@ -28,6 +28,13 @@ const hill: Moment = {
     x: 1.6,
     z: 1.8,
   },
+  // On the road below the farm, a few steps from the gate and the dogs.
+  dogs: Moment = {
+    facts: { ...hill.facts, way: "road" },
+    lived: hill.lived,
+    x: 19.9,
+    z: -34.5,
+  },
   farm: Moment = {
     facts: { ...hill.facts, way: "road", met_dogs: true, welcomed: true },
     lived: [...hill.lived, "dogs", "gate"],
@@ -292,6 +299,7 @@ const moments: Record<string, Moment> = {
   beach,
   hill,
   fork,
+  dogs,
   farm,
   ship,
   reunion,
@@ -317,6 +325,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "beach", label: "The shore, when the mist has lifted" },
   { key: "hill", label: "The shore, after the gifts" },
   { key: "fork", label: "The fork: farm or town" },
+  { key: "dogs", label: "Below the farm gate" },
   { key: "farm", label: "The farm gate" },
   { key: "newfarm", label: "The new farm, on trial" },
   { key: "newson", label: "The new farm: your son’s ship" },
