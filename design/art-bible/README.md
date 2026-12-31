@@ -32,4 +32,4 @@ node design/art-bible/build.mjs --palace
 
 ## Pages
 
-After relevant merges to `main`, the separate **Art Bible** workflow refreshes [the published catalogue](https://petroslafaz.github.io/odysseygame/art-bible/). It can also be run manually on `main`. Only the publishing job has write permission. It copies a successful build to the `art-bible/` directory on `gh-pages`. A failed render leaves the previous page in place. Check **Progress** for its revision.
+A push to a branch that touches `src/` only checks that the catalogue still builds. After relevant merges to `main`, the separate **Art Bible** workflow refreshes [the published catalogue](https://petroslafaz.github.io/odysseygame/art-bible/). It can also be run manually on `main`. Only the publishing job has write permission. It copies a successful build to the `art-bible/` directory on `gh-pages`. A failed render leaves the previous page in place. Check **Progress** for its revision.

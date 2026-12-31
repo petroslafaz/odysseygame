@@ -14,7 +14,7 @@ import { townHouses } from "../../src/climb/land";
 import { studyHut } from "../../src/climb/cove";
 import { boar } from "../../src/climb/herd";
 import { goat } from "../../src/world/square";
-import { build, sunStudy, chairs } from "study:court";
+import { build, sunStudy, stool } from "study:court";
 import { offering, cup } from "../../src/story/gifts";
 import { loaf, farmProps } from "../../src/world/props";
 import * as proto from "study:pieces";
@@ -456,18 +456,8 @@ add(
   "Court",
   "climb/court",
   369,
-  () => chairs().stool,
-  "A flat seat and four legs. Compare its outline with the high-backed chair.",
-);
-add(
-  "chair",
-  "Chair of honour",
-  "Objects",
-  "Court",
-  "climb/court",
-  375,
-  () => chairs().chair,
-  "A tall back edged in gold distinguishes this seat from the stool.",
+  stool,
+  "A flat seat and four legs. Antinous throws it.",
 );
 add(
   "cup",
