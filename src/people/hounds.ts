@@ -10,59 +10,60 @@ const kennels = [
   [10.93, -4.72],
 ];
 export function dog(i: number) {
-  // Lean and long in the leg, with a small head, a long muzzle and ears that
-  // stand up. Seen from above on a phone, that outline is all there is of them.
+  // Heavy guard dogs: a deep chest, a thick neck, a broad head with a short blunt
+  // muzzle and small ears that stand up. A long thin muzzle looked like a rat's.
   const root = group(scene),
     trunk = group(root),
-    head = group(trunk, 0, 1.08, 0.72),
-    tail = group(trunk, 0, 0.98, -0.68);
+    head = group(trunk, 0, 1.16, 0.66),
+    tail = group(trunk, 0, 0.98, -0.62);
   const chest = group(trunk),
     skull = group(head),
     legs: (typeof root)[] = [],
     ears: (typeof root)[] = [];
-  const coat = ["#3d2a27", "#262027", "#55342a", "#4a4148"][i],
-    back = ["#241a1e", "#17141b", "#35211f", "#2c272f"][i],
-    tan = ["#a5673a", "#9c6240", "#b0754a", "#8d7a70"][i];
-  ball(chest, coat, 0, 0.84, 0.24, 0.27, 0.35, 0.42);
-  ball(chest, coat, 0, 0.9, -0.34, 0.2, 0.22, 0.44);
-  ball(chest, back, 0, 1.03, -0.05, 0.19, 0.17, 0.62);
-  ball(chest, tan, 0, 0.76, 0.55, 0.15, 0.2, 0.13);
-  stick(chest, coat, [0, 0.92, 0.36], [0, 1.12, 0.76], 0.23, 0.17);
-  // The hair up along the neck and shoulders.
-  for (let k = 0; k < 6; k++)
-    stick(
-      chest,
-      back,
-      [0, 1.1 - k * 0.012, 0.52 - k * 0.15],
-      [0, 1.29 - k * 0.025, 0.34 - k * 0.15],
-      0.13,
-      0.012,
-      4,
-    );
-  ball(skull, coat, 0, 0.06, 0.05, 0.19, 0.17, 0.23);
-  stick(skull, tan, [0, 0.03, 0.16], [0, -0.03, 0.56], 0.125, 0.075);
-  stick(skull, back, [0, 0.11, 0.14], [0, 0.03, 0.58], 0.075, 0.05);
-  ball(skull, "#120e14", 0, 0, 0.6, 0.065);
+  const coat = ["#6b4030", "#3a2f36", "#8a5233", "#655a5e"][i],
+    back = ["#42282a", "#231d26", "#593228", "#40383f"][i],
+    tan = ["#c98a55", "#b9764a", "#d9a063", "#b5a392"][i];
+  ball(chest, coat, 0, 0.84, 0.22, 0.34, 0.38, 0.42);
+  ball(chest, coat, 0, 0.87, -0.3, 0.26, 0.27, 0.4);
+  ball(chest, back, 0, 1.0, -0.05, 0.27, 0.21, 0.56);
+  ball(chest, tan, 0, 0.78, 0.5, 0.21, 0.25, 0.17);
+  stick(chest, coat, [0, 0.9, 0.3], [0, 1.14, 0.62], 0.3, 0.24);
+  ball(chest, back, 0, 1.14, 0.36, 0.23, 0.17, 0.27);
+  ball(skull, coat, 0, 0.08, 0.03, 0.27, 0.23, 0.26);
+  ball(skull, back, 0, 0.17, 0, 0.21, 0.16, 0.22);
+  ball(skull, tan, 0, -0.03, 0.25, 0.17, 0.13, 0.19);
+  ball(skull, back, 0, 0.045, 0.26, 0.1, 0.075, 0.18);
+  ball(skull, "#17121a", 0, 0.04, 0.42, 0.075, 0.055, 0.05);
   for (const s of [-1, 1]) {
-    ball(skull, "#ffc552", s * 0.125, 0.11, 0.2, 0.035);
-    const ear = group(head, s * 0.115, 0.17, -0.03);
-    stick(ear, back, [0, 0, 0], [s * 0.05, 0.3, -0.03], 0.095, 0.01, 4);
+    ball(skull, "#17121a", s * 0.135, 0.12, 0.235, 0.045, 0.04, 0.035);
+    ball(skull, "#ffc552", s * 0.138, 0.125, 0.26, 0.022);
+    const ear = group(head, s * 0.17, 0.22, -0.03);
+    stick(ear, back, [0, 0, 0], [s * 0.05, 0.22, -0.01], 0.105, 0.015, 4);
     bake(ear, undefined, false);
     ears.push(ear);
     for (const end of [-1, 1]) {
-      const leg = group(root, s * 0.16, 0.76, end > 0 ? 0.34 : -0.52);
-      stick(leg, coat, [0, 0.06, 0], [0, -0.38, 0], end > 0 ? 0.1 : 0.13, 0.06);
-      stick(leg, tan, [0, -0.36, 0], [0, -0.7, 0], 0.058, 0.052);
-      ball(leg, tan, 0, -0.71, 0.05, 0.075, 0.055, 0.12);
+      const leg = group(root, s * 0.2, 0.74, end > 0 ? 0.3 : -0.46);
+      stick(
+        leg,
+        coat,
+        [0, 0.06, 0],
+        [0, -0.4, 0],
+        end > 0 ? 0.14 : 0.16,
+        0.085,
+      );
+      stick(leg, tan, [0, -0.36, 0], [0, -0.66, 0], 0.082, 0.075);
+      ball(leg, tan, 0, -0.68, 0.05, 0.1, 0.075, 0.14);
       bake(leg, undefined, false);
       legs.push(leg);
     }
   }
-  stick(tail, back, [0, 0, 0], [0, 0.06, -0.6], 0.07, 0.025);
+  stick(tail, back, [0, 0, 0], [0, 0.12, -0.26], 0.085, 0.07);
+  stick(tail, back, [0, 0.12, -0.26], [0, 0.33, -0.4], 0.07, 0.025);
   for (const part of [tail, skull, chest]) bake(part, undefined, false);
   const shadow = shade(0, 0, 0, 0.82, 0.9, 0.51);
   const spot = root.position;
-  root.scale.setScalar(0.96 + i * 0.04);
+  // The black one is the biggest, the red one the smallest.
+  root.scale.setScalar([1, 1.16, 0.86, 1.07][i]);
   const [homeX, homeZ] = kennels[i];
   // How far it has gone from standing about to holding someone, 0 to 1.
   let threat = 0;
@@ -91,8 +92,8 @@ export function dog(i: number) {
     let x = homeX,
       z = homeZ;
     if (rush) {
-      x = hero.x + (2.3 - lunge) * cos(angle);
-      z = hero.z + (2.2 - lunge) * sin(angle);
+      x = hero.x + (2.1 - lunge) * cos(angle);
+      z = hero.z + (2.0 - lunge) * sin(angle);
     } else if (welcome) {
       x = son.x + 1.9 * cos(i * 1.5 + 0.25);
       z = son.z + 1.75 * sin(i * 1.5 + 0.25);
@@ -127,8 +128,8 @@ export function dog(i: number) {
       : 0.1 * Math.abs(stride) + 0.014 * sin(4 * t + i) - 0.07 * threat;
     trunk.rotation.x = fear ? 0 : 0.1 * threat;
     // Held low and pushed forward. It jerks up with each bark.
-    head.position.y = 1.08 - 0.13 * threat;
-    head.position.z = 0.72 + 0.12 * threat;
+    head.position.y = 1.16 - 0.15 * threat;
+    head.position.z = 0.66 + 0.12 * threat;
     head.rotation.x = fear
       ? 0.53
       : 0.09 * sin(2 * t + i) * (1 - threat) +
