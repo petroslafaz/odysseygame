@@ -119,7 +119,10 @@ export const trusted = (f: Facts) => f.ended === "household";
 
 /** Whether the house has heard of him before he comes. climb.ink asks the same. */
 export const talkedOf = (f: Facts) =>
-  f.bore === "answered" || f.word === "spread" || !f.gifts_hidden;
+  f.bore === "answered" ||
+  f.word === "spread" ||
+  ["friend", "followed"].includes(f.let_in) ||
+  !f.gifts_hidden;
 
 export function court() {
   // The old set draws itself round (33, -53). Take what it adds, and move it.

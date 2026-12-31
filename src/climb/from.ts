@@ -14,6 +14,7 @@ type Moment = {
 };
 const hill: Moment = {
     facts: {
+      trial: true,
       counted: true,
       revealed: true,
       saw_cave: true,
@@ -29,7 +30,7 @@ const hill: Moment = {
   },
   // The mist has just lifted. The gold, Athena and the steps are all open to him.
   beach: Moment = {
-    facts: { counted: true, revealed: true },
+    facts: { trial: true, counted: true, revealed: true },
     lived: ["treasure", "shepherd"],
     x: 1.6,
     z: 1.8,
@@ -43,25 +44,28 @@ const hill: Moment = {
   },
   farm: Moment = {
     facts: { ...hill.facts, way: "road", met_dogs: true, welcomed: true },
-    lived: [...hill.lived, "dogs", "gate"],
+    lived: [...hill.lived, "yard_down"],
     x: 19,
     z: -44,
   },
   ship: Moment = {
     facts: {
       ...farm.facts,
-      sat: true,
+      sat_on: "ground",
       met_farmhand: true,
       heard: true,
+      story: "cretan",
+      ossa_at: "back",
+      late: true,
       slept: true,
     },
-    lived: [...farm.lived, "farmhand", "fire", "night"],
+    lived: [...farm.lived, "yard_sits", "yard_news", "yard_night"],
     x: 18.2,
     z: -51.3,
   },
   reunion: Moment = {
-    facts: { ...ship.facts, son: "alone" },
-    lived: [...ship.lived, "voyage", "morning", "footsteps", "message"],
+    facts: { ...ship.facts, son: "alone", spoke_with_son: true },
+    lived: [...ship.lived, "voyage", "morning", "footsteps", "yard_meets"],
     x: 18.2,
     z: -51.3,
   },
@@ -70,7 +74,6 @@ const hill: Moment = {
     facts: {
       ...reunion.facts,
       son: "known",
-      confided: true,
       shown: true,
       aged: true,
       ended: "secret",
@@ -81,7 +84,6 @@ const hill: Moment = {
       "visit",
       "reveal",
       "embrace",
-      "homeward",
       "setout",
     ],
     x: 19.9,
@@ -279,14 +281,14 @@ const left = (m: Moment): Moment => ({
 });
 // On the ledge over the farm on trial (issue #171). He hasn't been down there.
 const newfarm: Moment = {
-  facts: { ...hill.facts, trial: true, way: "goat", met_boy: true, saw_ship: true },
+  facts: { ...hill.facts, way: "goat", met_boy: true, saw_ship: true },
   lived: [...hill.lived, "goat_boy", "headland"],
   x: 9.2,
   z: -51.6,
 };
 // The same, in his own face, and on the road below the gate.
 const newlord: Moment = {
-  facts: { ...ownFace.facts, trial: true, way: "road", hailed: "lord", saw_town: true },
+  facts: { ...ownFace.facts, way: "road", hailed: "lord", saw_town: true },
   lived: [...ownFace.lived, "hail", "town_road"],
   x: dogs.x,
   z: dogs.z,
@@ -363,11 +365,10 @@ export const starts: { key: string; label: string }[] = [
   { key: "ownface", label: "The fork, in your own face" },
   { key: "dogs", label: "Below the farm gate" },
   { key: "farm", label: "The farm gate" },
-  { key: "newshore", label: "The new farm, from the shore" },
-  { key: "newfarm", label: "The new farm, on trial" },
-  { key: "newlord", label: "The new farm, in your own face" },
-  { key: "newson", label: "The new farm: your son’s ship" },
-  { key: "newtown", label: "The town the morning after, on trial" },
+  { key: "newfarm", label: "The ledge above the farm" },
+  { key: "newlord", label: "Below the farm gate, in your own face" },
+  { key: "newson", label: "Telemachus’s ship, if Eumaeus knows you" },
+  { key: "newtown", label: "The road, with the suitors’ men gone north" },
   { key: "ship", label: "Telemachus’s ship" },
   { key: "reunion", label: "The reunion" },
   { key: "road", label: "The road to town" },
@@ -385,7 +386,7 @@ export const starts: { key: string; label: string }[] = [
   { key: "nurse", label: "The old nurse is called" },
   { key: "gold", label: "Inside the town wall, if you left the gold" },
   { key: "goldhall", label: "The foot of the hall, if you left the gold" },
-].filter((s) => s.key in moments || s.key === "newshore");
+].filter((s) => s.key in moments);
 
 /** Opens the page at one of those starts. It has its own save, so the real journey stays. */
 export function playFrom(key: string) {
@@ -398,21 +399,14 @@ export function playFrom(key: string) {
 /** Where this page keeps its save. A link's moment is put there once. */
 export function saveSlot(usual: string) {
   const asked = new URLSearchParams(location.search),
-    shore = asked.get("from") === "shore",
-    // The same beginning, with the farm on trial further up (issue #171).
-    newshore = asked.get("from") === "newshore",
+    shore = ["shore", "newshore"].includes(asked.get("from") ?? ""),
     moment = moments[asked.get("from") ?? ""];
-  if (!moment && !shore && !newshore && !asked.has("again")) return usual;
+  if (!moment && !shore && !asked.has("again")) return usual;
   const slot = usual + ":again";
-  if (moment || shore || newshore)
+  if (moment || shore)
     try {
       // The shore is a new journey, with nothing kept.
       if (shore) localStorage.removeItem(slot);
-      else if (newshore)
-        localStorage.setItem(
-          slot,
-          JSON.stringify({ fresh: true, facts: { ...FACTS, trial: true } }),
-        );
       else
         localStorage.setItem(
           slot,

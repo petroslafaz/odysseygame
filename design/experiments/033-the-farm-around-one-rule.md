@@ -32,6 +32,10 @@ For both faces. The beats that differ for a man in his own face are under [In hi
 | Tell him or let him go | Athena at the gate: his son can’t hide what he feels, and will have to stand by while they hit his father. | Athena and the dogs, and that he must bear it, are *Homer* (Od. 16). Letting him go is *invented* |
 | The gate of the town | Four ways in, by what Ossa told them. The Cretan is waved by. With the men gone north there is nobody. The pirate, and the beggar she saw too much of, are stopped and asked. After a wrong answer whoever knows him speaks up. Eumaeus does it badly, and the man remembers the face. Telemachus does it well, and Antinous hears of it. With nobody who knows him, the man with the spear walks behind him. | *Invented* |
 | In the town | The men are gone north, or walking behind him, by what she brought there. | *Invented* |
+| The spring | Between the farm and the town Melanthius insults them and kicks him. If he answers, the baker covers her loaves. | *Homer* (Od. 17). The answer and the baker are *invented* |
+| The servants’ door | Eumaeus keeps it for him if he and Telemachus both know him and Ossa saw too little to talk. What she saw of a lord isn’t about this beggar. | *Invented* |
+| The hall | If his son went north, his place is empty, and Antinous complains that his men can’t find a single ship. If his son pushed a man’s hand away at the gate, Antinous has heard. | *Invented* |
+| Penelope | If his son went north, she says so, and he knows that he sent him there. | *Invented* |
 
 What Ossa thinks is never written on the page. All of her shows it, also while she waits for his answer. She weaves and hardly looks up. She stops and turns to him. She leaves the basket where it is and comes after him. She sets off for town.
 
@@ -57,18 +61,17 @@ She took the farmhand’s place after Petros’s first visit. He called the farm
 
 ## What it must not do
 
-- Change the farm that is live. It runs only from its own link.
 - Slip more than three times, or twice after he chose the stool himself.
 - Hurry him. A slip waits until he does something about it.
 - Leave him waiting for Eumaeus, or let him go to bed to be safe from him.
 
 ## Playing it
 
-`?from=newshore` is the whole of it, from the moment he wakes on the beach. `?from=newlord` starts below the gate in his own face. `?from=newfarm` starts on the ledge and ends in the town the next morning, below the palace. `?from=newson` starts in the night before his son comes, with Eumaeus told and the men sent north. `?from=newtown` starts at the town gate that morning, with the suitors’ men sent north.
+The main game plays it. `?from=shore` starts at the beach, `?from=dogs` below the gate, and `?from=newlord` there in his own face. `?from=newfarm` starts on the ledge. `?from=newson` starts in the night before his son comes, with Eumaeus told and the men sent north. `?from=newtown` starts at the town gate the next morning, with the suitors’ men sent north. All of them go on to the palace.
 
 ## Scripted evidence
 
-`theNewFarm` in `tests/browser/climb.mjs` plays one visit to the end, `ossaAndTheShip` the made-up ship, `noWayPastTheCup` the scar shown at bedtime, `hisSonOnTrial` the morning `theGateOfTheTown` the two ways the gate goes wrong, and `aLordAtTheFarm` and `theLordIsGone` his own face. `npm run test:paths` goes through every order of dogs, seat, story, question, scar and slips, and reads his son’s morning and the town for each. They show that it works, not that it is fun.
+`theNewFarm` in `tests/browser/climb.mjs` plays one visit to the end, `ossaAndTheShip` the made-up ship, `noWayPastTheCup` the scar shown at bedtime, `hisSonOnTrial` the morning `theGateOfTheTown` the two ways the gate goes wrong, and `aLordAtTheFarm` and `theLordIsGone` his own face. `onFromOssasFarm` walks from the farm into the court without a stop. `npm run test:paths` goes through every order of dogs, seat, story, question, scar and slips, and reads his son’s morning and the town for each. It also walks eleven ways through the farm on to the nurse. They show that it works, not that it is fun.
 
 ## Questions for the player
 
@@ -85,3 +88,5 @@ If the last answer is no, there is one round of changes. After a second no, the 
 Open. After the first visit, 30 December, Petros said: “I kinda like this … it feels more Dynamic”. He agreed to Ossa, and to choosing what she carries. A review by Codex, which Petros passed on, found that going to bed got round Eumaeus, that Ossa put her basket down for any talk, and that the gate let everyone in. All three are changed. Petros, 30 December, on fixing them and then building his son’s morning: “Ok let’s try it out”. He plays that next.
 
 31 December: Petros asked whether Ossa is the right approach, and agreed to keep her, to cut the town’s eight versions of her news, and to join the trial to the new beach. He plays it from the shore next.
+
+Merged 31 December, on its own links. Petros: “coo lets merge this”. He then chose to make it the farm that everyone plays, joined to the palace. He plays that before it merges.
