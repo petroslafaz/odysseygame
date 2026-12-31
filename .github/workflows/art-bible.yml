@@ -1,9 +1,11 @@
 name: Art Bible
 
-# A separate refresh after merge. No game PR, build or deployment waits on this.
+# On main it refreshes the page. On a branch it only checks that the page can still be
+# built, so a change that breaks it shows before the merge and not after. No game
+# build or deployment waits on this.
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "src/**"
       - "design/art-bible/**"
@@ -20,7 +22,6 @@ concurrency:
 
 jobs:
   render:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -48,6 +49,7 @@ jobs:
           retention-days: 7
 
   publish:
+    if: github.ref == 'refs/heads/main'
     needs: render
     runs-on: ubuntu-latest
     permissions:

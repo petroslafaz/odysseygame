@@ -558,17 +558,9 @@ function review() {
       "Keep the distinction for now. Compare several trees at the cove and the farm before defining a planting rule.",
     ],
     [
-      "stool",
-      "chair",
-      "07 · Keep the silhouette",
-      "A seat can show a consequence",
-      "The stool is low and square. The offered chair has a tall back with a gold edge. They read differently even before the player sees what Antinous does.",
-      "Preserve that contrast. Use it as the reference when two objects have different consequences in a scene.",
-    ],
-    [
       "court",
       "palace",
-      "08 · Separate the experiments",
+      "07 · Separate the experiments",
       "The hall and the climb serve different views",
       "The main hall is a dense furnished shell. The prototype stretches across several levels, with the two staircases, a spring and a room over the narrow route. These studies omit the moving cast.",
       "Use the game angle to compare how much of a route is visible at once. Check the window and both stair entrances in context before agreeing sightline standards.",

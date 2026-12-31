@@ -80,7 +80,6 @@ export function adapters(meta, S) {
     ["jug", court, "pot(jug,"],
     ["pitcher", court, "pot(pitcher,"],
     ["stool", court, "const stool = group("],
-    ["chair", court, "const chair = group("],
   ]) {
     if (!text.includes(start)) throw Error("Check study " + id);
     meta.lines[id] = text.slice(0, text.indexOf(start)).split("\n").length;
@@ -104,11 +103,11 @@ export function adapters(meta, S) {
     "\nreturn env}\nexport function sunStudy(){let env=new T.Group();" +
     between(hall, "function rosette(", "rosette(33.4,") +
     between(hall, "rosette(32.9,", ";") +
-    ";bake(env);return env}\nexport function chairs(){" +
+    ";bake(env);return env}\nexport function stool(){" +
     between(court, "const wood =", ";") +
     ";" +
-    between(court, "const stool = group(scene);", "chair.position.set(") +
-    "\nreturn {chair,stool}}";
+    between(court, "const stool = group(scene);", "stool.visible = false;") +
+    "\nreturn stool}";
   return {
     name: "study",
     resolveId(id) {
