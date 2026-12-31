@@ -1,5 +1,5 @@
 {
-  "main": "152f7b3637b47d67e0608c94b77d3945fbf3b583",
+  "main": "ffc84dad484c9ee749cffa9e91dfd9e709732cf4",
   "demo": "f7fa8760029b5c8b6721699754d83cfab8c879fe",
   "files": 80,
   "graph": 64,
@@ -140,7 +140,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          135
+          136
         ]
       ]
     },
@@ -160,7 +160,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          660
+          685
         ]
       ]
     },
@@ -282,7 +282,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          117
+          118
         ]
       ]
     },
@@ -415,7 +415,7 @@
       "name": "(module)",
       "file": "src/climb/main.ts",
       "start": 1,
-      "end": 2399,
+      "end": 2467,
       "ops": {
         "group": 2,
         "ball": 2,
@@ -428,8 +428,8 @@
     {
       "name": "offered",
       "file": "src/climb/main.ts",
-      "start": 1792,
-      "end": 1816,
+      "start": 1858,
+      "end": 1882,
       "ops": {
         "faces": 1
       },
@@ -437,7 +437,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          1923
+          1989
         ]
       ]
     },
@@ -456,7 +456,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          116
+          117
         ]
       ]
     },
@@ -473,7 +473,7 @@
       "uses": [
         [
           "src/climb/main.ts",
-          104
+          105
         ]
       ]
     },
@@ -1080,19 +1080,11 @@
         ],
         [
           "src/climb/main.ts",
-          106
-        ],
-        [
-          "src/climb/main.ts",
           107
         ],
         [
           "src/climb/main.ts",
-          109
-        ],
-        [
-          "src/climb/main.ts",
-          109
+          108
         ],
         [
           "src/climb/main.ts",
@@ -1100,7 +1092,11 @@
         ],
         [
           "src/climb/main.ts",
-          112
+          110
+        ],
+        [
+          "src/climb/main.ts",
+          111
         ],
         [
           "src/climb/main.ts",
@@ -1108,7 +1104,11 @@
         ],
         [
           "src/climb/main.ts",
-          115
+          114
+        ],
+        [
+          "src/climb/main.ts",
+          116
         ],
         [
           "src/climb/neighbours.ts",
@@ -1483,11 +1483,11 @@
       "uses": [
         [
           "src/climb/main.ts",
-          111
+          112
         ],
         [
           "src/climb/main.ts",
-          402
+          423
         ],
         [
           "src/climb/portraits.ts",
@@ -1728,27 +1728,60 @@
       ]
     },
     {
-      "name": "riches",
+      "name": "spread",
       "file": "src/story/gifts.ts",
-      "start": 25,
-      "end": 37,
+      "start": 26,
+      "end": 32,
       "ops": {
-        "box": 5,
-        "cyl": 2
+        "box": 5
       },
       "scope": "Main graph",
       "uses": [
         [
           "src/story/gifts.ts",
-          100
+          188
+        ]
+      ]
+    },
+    {
+      "name": "hoard",
+      "file": "src/story/gifts.ts",
+      "start": 45,
+      "end": 73,
+      "ops": {
+        "cyl": 10,
+        "stick": 4,
+        "group": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/story/gifts.ts",
+          190
+        ]
+      ]
+    },
+    {
+      "name": "glints",
+      "file": "src/story/gifts.ts",
+      "start": 75,
+      "end": 114,
+      "ops": {
+        "Sprite": 1
+      },
+      "scope": "Main graph",
+      "uses": [
+        [
+          "src/story/gifts.ts",
+          192
         ]
       ]
     },
     {
       "name": "cup",
       "file": "src/story/gifts.ts",
-      "start": 39,
-      "end": 49,
+      "start": 116,
+      "end": 126,
       "ops": {
         "cyl": 4,
         "stick": 2
@@ -1761,19 +1794,19 @@
         ],
         [
           "src/story/gifts.ts",
-          33
+          71
         ],
         [
           "src/story/gifts.ts",
-          34
+          72
         ]
       ]
     },
     {
       "name": "tripod",
       "file": "src/story/gifts.ts",
-      "start": 52,
-      "end": 73,
+      "start": 129,
+      "end": 150,
       "ops": {
         "group": 1,
         "stick": 3,
@@ -1784,24 +1817,24 @@
       "uses": [
         [
           "src/story/gifts.ts",
-          104
+          194
         ],
         [
           "src/story/gifts.ts",
-          105
+          195
         ]
       ]
     },
     {
       "name": "offering",
       "file": "src/story/gifts.ts",
-      "start": 75,
-      "end": 142,
+      "start": 152,
+      "end": 235,
       "ops": {
-        "group": 4,
-        "ball": 4,
-        "bake": 3,
-        "box": 3,
+        "group": 8,
+        "ball": 3,
+        "bake": 6,
+        "box": 6,
         "shade": 1,
         "Mesh": 1
       },
@@ -2320,23 +2353,39 @@
         ],
         [
           "src/story/gifts.ts",
-          46
+          58
         ],
         [
           "src/story/gifts.ts",
-          47
+          59
         ],
         [
           "src/story/gifts.ts",
-          56
+          64
         ],
         [
           "src/story/gifts.ts",
-          68
+          65
         ],
         [
           "src/story/gifts.ts",
-          69
+          123
+        ],
+        [
+          "src/story/gifts.ts",
+          124
+        ],
+        [
+          "src/story/gifts.ts",
+          133
+        ],
+        [
+          "src/story/gifts.ts",
+          145
+        ],
+        [
+          "src/story/gifts.ts",
+          146
         ],
         [
           "src/story/hearth.ts",
@@ -2688,11 +2737,11 @@
         ],
         [
           "src/climb/main.ts",
-          141
+          142
         ],
         [
           "src/climb/main.ts",
-          151
+          152
         ],
         [
           "src/climb/neighbours.ts",
@@ -2868,19 +2917,31 @@
         ],
         [
           "src/story/gifts.ts",
-          71
+          148
         ],
         [
           "src/story/gifts.ts",
-          91
+          168
         ],
         [
           "src/story/gifts.ts",
-          94
+          171
         ],
         [
           "src/story/gifts.ts",
-          102
+          177
+        ],
+        [
+          "src/story/gifts.ts",
+          184
+        ],
+        [
+          "src/story/gifts.ts",
+          189
+        ],
+        [
+          "src/story/gifts.ts",
+          191
         ],
         [
           "src/story/hearth.ts",
@@ -3204,7 +3265,7 @@
         ],
         [
           "src/story/gifts.ts",
-          108
+          203
         ],
         [
           "src/story/hearth.ts",
@@ -3284,7 +3345,7 @@
       "uses": [
         [
           "src/climb/land.ts",
-          538
+          546
         ],
         [
           "src/world/hill.ts",
@@ -5354,7 +5415,7 @@
       ],
       [
         "src/climb/land.ts",
-        548
+        556
       ]
     ],
     "#5d3320": [
@@ -6478,31 +6539,31 @@
     "#ffdfa6": [
       [
         "src/climb/land.ts",
-        547
+        555
       ]
     ],
     "#a3a43f": [
       [
         "src/climb/land.ts",
-        549
+        557
       ]
     ],
     "#8f4a2c": [
       [
         "src/climb/main.ts",
-        139
+        140
       ]
     ],
     "#b5673a": [
       [
         "src/climb/main.ts",
-        140
+        141
       ]
     ],
     "#fff1ce": [
       [
         "src/climb/main.ts",
-        150
+        151
       ],
       [
         "src/world/scenery.ts",
@@ -8501,94 +8562,122 @@
       [
         "src/story/gifts.ts",
         27
-      ]
-    ],
-    "#a04c78": [
-      [
-        "src/story/gifts.ts",
-        28
       ],
       [
         "src/story/gifts.ts",
         29
       ]
     ],
-    "#ffe0a0": [
+    "#ffc848": [
       [
         "src/story/gifts.ts",
-        30
-      ]
-    ],
-    "#f3e3c3": [
+        28
+      ],
       [
         "src/story/gifts.ts",
         31
       ]
     ],
+    "#6b2a58": [
+      [
+        "src/story/gifts.ts",
+        30
+      ],
+      [
+        "src/story/gifts.ts",
+        176
+      ]
+    ],
+    "#ffe27a": [
+      [
+        "src/story/gifts.ts",
+        33
+      ]
+    ],
+    "#e8a024": [
+      [
+        "src/story/gifts.ts",
+        34
+      ]
+    ],
+    "#b06a00": [
+      [
+        "src/story/gifts.ts",
+        40
+      ]
+    ],
+    "#fffbe6": [
+      [
+        "src/story/gifts.ts",
+        84
+      ]
+    ],
     "#d98a45": [
       [
         "src/story/gifts.ts",
-        65
+        142
       ]
     ],
     "#4e2a1c": [
       [
         "src/story/gifts.ts",
-        66
+        143
       ]
     ],
     "#f0c899": [
       [
         "src/story/gifts.ts",
-        81
+        158
       ]
     ],
     "#d79e78": [
       [
         "src/story/gifts.ts",
-        81
+        158
       ]
     ],
     "#573937": [
       [
         "src/story/gifts.ts",
-        90
+        167
       ]
     ],
     "#e3ac84": [
       [
         "src/story/gifts.ts",
-        93
+        170
       ]
     ],
     "#8f4326": [
       [
         "src/story/gifts.ts",
-        96
-      ]
-    ],
-    "#be6c31": [
+        173
+      ],
       [
         "src/story/gifts.ts",
-        97
+        180
       ]
     ],
     "#ffb643": [
       [
         "src/story/gifts.ts",
-        99
-      ]
-    ],
-    "#128489": [
+        175
+      ],
       [
         "src/story/gifts.ts",
-        101
+        183
+      ]
+    ],
+    "#be6c31": [
+      [
+        "src/story/gifts.ts",
+        181
       ]
     ],
     "#ffe691": [
       [
         "src/story/gifts.ts",
-        111
+        206
       ]
     ],
     "#ffc356": [
