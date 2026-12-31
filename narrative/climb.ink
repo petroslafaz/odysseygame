@@ -286,8 +286,8 @@ I burned offerings to the Nymphs in here, before Troy. The bees never left. # si
     { again:
         Then be careful who sees you. # aside:Athena # warning
     - else:
-        Then be careful who sees you. If you change your mind, I’ll be here. # aside:Athena # warning
-        Your son has sailed away to look for news of you. Once you have a roof over you, I’ll bring him home. # aside:Athena
+        Then be careful who sees you. I’ll wait here. # aside:Athena # warning
+        Your son has sailed away to look for news of you. I’ll bring him home. # aside:Athena
     }
 -
 ->->
@@ -312,7 +312,7 @@ The gold is still in the open. Someone will find it. # sight # warning
 - advised:
     I could be at my own door by nightfall. Alone, and hungry. # sight # warning
 - else:
-    Then go. Eumaeus keeps your pigs, up there. I’ll wait here a while, and then I’ll fetch your son. # aside:Athena
+    Then go. Eumaeus keeps your pigs, up there. I’ll wait here. # aside:Athena
 }
 ->->
 

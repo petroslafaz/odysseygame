@@ -1758,6 +1758,7 @@ async function savedAtArgos() {
       climbed: true,
       welcomed: true,
       son: "known",
+      aged: true,
       ended: "secret",
       set_out: true,
       at_town: true,

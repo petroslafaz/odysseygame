@@ -1341,15 +1341,27 @@ function notice() {
   // The man at the fork calls out to whoever comes by, whichever way he then goes.
   // Whoever spoke before him is heard first, unless it is only a line in passing
   // that has been up for a while.
+  const heard = !playing || (!talking() && !beat?.warns && t - saidAt > 2.4);
   if (
     !facts.hailed &&
     facts.climbed &&
     herdsman.root.visible &&
     !dogsAt &&
-    (!playing || (!talking() && !beat?.warns && t - saidAt > 2.4)) &&
+    heard &&
     far(pos, herdsman.root.position) < 7
   )
     begin("hail");
+  // So does the boy on the goat path. Each way up has its warning (issue #179).
+  if (
+    !facts.met_boy &&
+    facts.climbed &&
+    !dogsAt &&
+    heard &&
+    far(pos, locals.boy) < 4.4
+  ) {
+    shouted = t;
+    begin("goat_boy");
+  }
   if (playing || dogsAt || !facts.climbed) return;
   if (facts.son === "ashore" && leg < 0) {
     if (inYard(pos.x, pos.z)) {
@@ -1375,11 +1387,8 @@ function notice() {
   )
     begin("prayer");
   // He looks where he has stopped to look, and once is enough.
-  // The boy calls out as he passes. The woman speaks if he comes to the well.
-  if (!facts.met_boy && far(pos, locals.boy) < 3.3) {
-    shouted = t;
-    begin("goat_boy");
-  } else if (!facts.met_woman && looking(locals.woman, 2.9)) {
+  // The woman speaks if he comes to the well.
+  if (!facts.met_woman && looking(locals.woman, 2.9)) {
     begin("well");
     if (facts.disguised) pour();
   } else if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)

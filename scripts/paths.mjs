@@ -122,7 +122,7 @@ export function walk({
   play("leave_beach");
   // He goes up in his own face, meets someone, and comes back down to be hidden.
   if (returns) {
-    for (const scene of ["herdsman", "well", "goat_boy", "town_road"])
+    for (const scene of ["hail", "herdsman", "well", "goat_boy", "town_road"])
       play(scene);
     play("athena", /old beggar/);
   }
@@ -168,6 +168,7 @@ export function walk({
   if (facts.ended) play("setout");
   else {
     if (farm) play("east_road");
+    if (farm && !looksOld(facts) && !facts.hailed) play("hail");
     play("go_alone");
   }
   if (door === "servants’ door" && facts.ended !== "household") return;
