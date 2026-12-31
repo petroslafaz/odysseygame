@@ -1,3 +1,5 @@
+import type { Mark } from "./book";
+import { FORK } from "./save";
 import { FACTS, type Facts, type SceneName } from "./journey";
 
 // A link can open the climb partway: the main address with ?from=ship. It is for playing one
@@ -7,6 +9,8 @@ type Moment = {
   lived: SceneName[];
   x: number;
   z: number;
+  /** Moments he can go back to. */
+  marks?: Mark[];
 };
 const hill: Moment = {
     facts: {
@@ -17,6 +21,7 @@ const hill: Moment = {
       advised: true,
       disguised: true,
       climbed: true,
+      athena_gone: true,
     },
     lived: ["treasure", "shepherd", "cave", "gifts", "athena", "leave_beach"],
     x: 1,
@@ -99,13 +104,13 @@ const alone: Moment = {
 // By the well, in his own face, a few steps before the man with the boar.
 const well: Moment = {
   ...hill,
-  facts: { ...hill.facts, disguised: false },
+  facts: { ...hill.facts, disguised: false, athena_gone: false },
   x: 13.4,
   z: -6.5,
 };
 // Below the bend where the road to town leaves the way to the farm. He has been
 // no further than this, and can go either way (issue #92).
-const fork: Moment = { ...hill, x: 38.5, z: -5.6 };
+const fork: Moment = { ...hill, ...FORK };
 // At the foot of the hall, if he came straight here from the beach.
 const straight: Moment = {
   facts: {
@@ -148,24 +153,35 @@ const straight: Moment = {
   x: 6.5,
   z: -80.4,
 };
-// Through the gate, alone, for a man who never took the beggar's face. The
-// goatherd looked him over at the spring and went ahead with the news.
-const lord: Moment = {
+// The fork again, in his own face. Athena is still on the beach.
+// The man with the boar has called to him, and gone on to town.
+const ownFace: Moment = {
+  ...fork,
   facts: {
-    ...straight.facts,
+    ...hill.facts,
     disguised: false,
-    bore: "marked",
-    in_court: false,
-    away: false,
-    son: "",
-    ended: "",
-    met_medon: false,
-    met_jars: false,
-    jug: "",
+    athena_gone: false,
+    hailed: "lord",
+    met_herdsman: true,
   },
-  lived: straight.lived.slice(0, straight.lived.indexOf("court")),
-  x: 6.5,
-  z: -74.4,
+  lived: [...hill.lived, "hail", "herdsman"],
+};
+// On the road to town in his own face, a few steps below Melanthius (issue #179).
+const known: Moment = {
+  facts: { ...ownFace.facts, saw_town: true, early: true, set_out: true },
+  lived: [...ownFace.lived, "town_road", "go_alone"],
+  x: spring.x,
+  z: -17,
+  marks: [
+    {
+      name: "fork",
+      facts: { ...FACTS, ...ownFace.facts },
+      x: ownFace.x,
+      z: ownFace.z,
+      driven: 0,
+      lived: ownFace.lived,
+    },
+  ],
 };
 // The same morning, just outside the town gate.
 const entrance: Moment = { ...road, x: 43.2, z: -62 };
@@ -280,7 +296,8 @@ const moments: Record<string, Moment> = {
   trusted,
   hall,
   straight,
-  lord,
+  ownface: ownFace,
+  known,
   dusk,
   nurse,
   gold: left(town),
@@ -293,12 +310,14 @@ export const starts: { key: string; label: string }[] = [
   { key: "hill", label: "The shore, after the gifts" },
   { key: "well", label: "The well, in your own face" },
   { key: "fork", label: "The fork: farm or town" },
+  { key: "ownface", label: "The fork, in your own face" },
   { key: "dogs", label: "Below the farm gate" },
   { key: "farm", label: "The farm gate" },
   { key: "ship", label: "Telemachus’s ship" },
   { key: "reunion", label: "The reunion" },
   { key: "road", label: "The road to town" },
   { key: "spring", label: "The spring" },
+  { key: "known", label: "The spring, in your own face" },
   { key: "alone", label: "The spring, if you left alone" },
   { key: "entrance", label: "The town entrance" },
   { key: "town", label: "Inside the town wall" },
@@ -307,7 +326,6 @@ export const starts: { key: string; label: string }[] = [
   { key: "trusted", label: "The court, if Eumaeus knows you" },
   { key: "hall", label: "The foot of the hall" },
   { key: "straight", label: "The hall, if you went straight there" },
-  { key: "lord", label: "The court, if you kept your own face" },
   { key: "dusk", label: "Penelope by the fire" },
   { key: "nurse", label: "The old nurse is called" },
   { key: "gold", label: "Inside the town wall, if you left the gold" },

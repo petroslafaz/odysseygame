@@ -348,13 +348,11 @@ export function upperTown() {
       /** What the goatherd made of him at the spring, and the farmhand's word. */
       bore: string,
       word: string,
-      /** Whether he walks as a beggar. */
-      beggar: boolean,
       cue: string,
     ) {
       // ── The weaver: at her loom. She shuts the door on a man she does not like the look of.
       const near = far(him, weaverAt) < 7,
-        cold = bore === "answered" || bore === "marked" || word === "spread";
+        cold = bore === "answered" || word === "spread";
       shut += (Number(near && cold) - shut) * Math.min(1, dt * 2.2);
       shutter.position.y = ground(wh.x, wh.z) + 0.72 * wh.size;
       shutter.rotation.y = wh.turn + (-1.45 + 1.45 * shut);
@@ -377,11 +375,10 @@ export function upperTown() {
       weaver.root.visible = !(shut > 0.9 && cold);
 
       // ── The baker: bread for a man who has taken things quietly, a cloth over
-      // the loaves for a man who answered back, a bow too low for a lord.
+      // the loaves for a man who answered back.
       const closeBy = far(him, bakerAt) < 6.4,
-        kind = closeBy && (bore === "endured" || bore === "") && beggar,
-        afraid = closeBy && bore === "marked";
-      offered += (Number(kind || afraid) - offered) * Math.min(1, dt * 5);
+        kind = closeBy && (bore === "endured" || bore === "");
+      offered += (Number(kind) - offered) * Math.min(1, dt * 5);
       covered +=
         (Number(closeBy && bore === "answered") - covered) *
         Math.min(1, dt * 4);
@@ -401,7 +398,6 @@ export function upperTown() {
       baker.root.rotation.x = closeBy ? 0 : 0.1 + 0.07 * sin(t * 1.7);
       baker.right.rotation.x -= 1.1 * offered;
       baker.arm.rotation.x -= 1.1 * offered;
-      baker.root.rotation.x += 0.16 * Number(afraid);
       bread.visible = offered > 0.4;
       cloth.visible = covered > 0.5;
       for (const l of loaves) l.visible = covered < 0.5;
@@ -419,7 +415,7 @@ export function upperTown() {
         0,
         dt,
         speaking === "Goat boy",
-        beggar && gazing && far(him, boyHere) > 1.4,
+        gazing && far(him, boyHere) > 1.4,
       );
       flock.forEach((g, i) => {
         const want = {

@@ -14,6 +14,7 @@ export const FACTS = {
   hailed: "",
   disguised: false,
   climbed: false,
+  athena_gone: false,
   way: "",
   saw_face: false,
   saw_ship: false,
@@ -55,6 +56,7 @@ export const FACTS = {
   set_out: false,
   met_goatherd: false,
   bore: "",
+  caught: false,
   at_town: false,
   met_weaver: false,
   met_baker: false,
@@ -80,7 +82,6 @@ export const FACTS = {
   saw_window: false,
   saw_store: false,
   by_passage: false,
-  guarded: false,
   told: false,
   came: "front",
   saw_pourer: false,
@@ -138,6 +139,7 @@ export type SceneName =
   | "go_alone"
   | "setout"
   | "melanthius"
+  | "caught"
   | "town_edge"
   | "weaver"
   | "baker"
@@ -161,7 +163,6 @@ export type SceneName =
   | "store"
   | "passage"
   | "pourer"
-  | "chair"
   | "word"
   | "dusk"
   | "queen"
@@ -179,7 +180,6 @@ export const ASKS = [
   "melanthius",
   "jars",
   "footstool",
-  "chair",
   "queen",
   "nurse",
 ] as const satisfies readonly SceneName[];
@@ -262,6 +262,7 @@ export const WRITTEN = {
     "morning",
     "alone",
     "road",
+    "fork",
     "dusk",
   ],
 } as const;

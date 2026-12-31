@@ -162,11 +162,62 @@ const checks = {
       true,
       "the nurse",
     );
-    assert.equal(
-      over({ ended: "missed", at_town: true, guarded: true }),
-      true,
-      "the chair",
-    );
+    const caught = open({
+      facts: { caught: true, early: true, set_out: true, bore: "knew" },
+      finished: true,
+      marks: [{ name: "fork" }],
+    });
+    assert.equal(caught.finished, true, "the gate");
+  },
+  "a journey past the fork in his own face opens at the fork"() {
+    // Issue #179: the town and the hall are no longer built for a lord.
+    const lord = open({
+      facts: {
+        revealed: true,
+        advised: true,
+        climbed: true,
+        welcomed: true,
+        early: true,
+        set_out: true,
+        met_goatherd: true,
+        bore: "marked",
+        at_town: true,
+        in_hall: true,
+        guarded: true,
+        away: true,
+        son: "gone",
+        ended: "missed",
+      },
+      x: 60,
+      z: -40,
+      lived: ["shepherd", "athena", "gate", "town_road", "melanthius", "hall"],
+      finished: true,
+    });
+    assert.deepEqual(lord.at, { x: 38.5, z: -5.6 });
+    assert.equal(lord.finished, false);
+    assert.deepEqual(lord.lived, ["shepherd", "athena", "gate"]);
+    const { facts } = lord;
+    assert.ok(facts.welcomed && facts.advised);
+    for (const name of ["set_out", "at_town", "in_hall", "met_goatherd"])
+      assert.equal(facts[name], false, name);
+    assert.deepEqual([facts.son, facts.ended, facts.bore], ["", "", ""]);
+    // A beggar, and whoever sets out in his own face now, stay where they are.
+    const at = { x: 60, z: -40 };
+    for (const [set, marks] of [
+      [{ disguised: true, at_town: true }, []],
+      [{}, [{ name: "fork" }]],
+    ]) {
+      const j = open({ facts: { set_out: true, ...set }, ...at, marks });
+      assert.deepEqual(j.at, at);
+      assert.equal(j.facts.set_out, true);
+    }
+  },
+  "Athena waits only for a man in his own face"() {
+    const gone = (facts) => open({ facts }).facts.athena_gone;
+    assert.equal(gone({ climbed: true }), false);
+    assert.equal(gone({ climbed: true, disguised: true }), true);
+    assert.equal(gone({ climbed: true, welcomed: true }), true);
+    assert.equal(gone({ welcomed: true, athena_gone: false }), false);
   },
   "a save cut off as his son left gets its ending"() {
     const { facts } = open({ facts: { son: "gone" } });

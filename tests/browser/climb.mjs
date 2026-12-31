@@ -1815,6 +1815,7 @@ async function savedAtArgos() {
       climbed: true,
       welcomed: true,
       son: "known",
+      aged: true,
       ended: "secret",
       set_out: true,
       at_town: true,
@@ -2182,54 +2183,6 @@ async function onFromTheMaidsWord() {
   assert.deepEqual(v.errors, []);
 }
 
-/** A man who kept his own face walks the court and the hall, and no one there
- * calls him a beggar. */
-async function ownFaceInTheHall() {
-  const v = await visit("lord");
-  await v.pass(6);
-  await v.shown("lord-1-court");
-  await v.go(6.5, -83.4);
-  await v.until("the hall", "climb.facts().in_hall", 60);
-  await v.until("Eurymachus", "climb.beat()?.who === 'Eurymachus'", 20);
-  assert.match((await v.beat()).words, /come to court her/);
-  await v.shown("lord-2-hall");
-  await v.pass(30);
-  await v.go(6.5, -86);
-  await v.until("the bread", "climb.facts().fed", 30);
-  await v.pass(14);
-  await v.go(10.4, -89.4);
-  await v.until("Antinous", "climb.beat()?.kind === 'speech'", 20);
-  assert.match((await v.beat()).words, /A chair for him/);
-  await v.shown("lord-3-antinous");
-  await v.pass(2.6);
-  await v.p.tap("#speech");
-  assert.equal((await v.p.evaluate(() => climb.court())).stool, "chair");
-  await v.pass(1.5);
-  await v.shown("lord-4-chair");
-  // He stays in it. There is no walking off while Antinous asks.
-  const sat = await v.at();
-  await v.p.evaluate(() => climb.go(6.5, -84));
-  await v.until("the question", "climb.beat()?.answers.length", 20);
-  await v.shown("lord-5-question");
-  await v.talk(1);
-  await v.until("the guards", "climb.court().stool === 'guards'", 20);
-  await v.pass(3);
-  await v.shown("lord-6-guards");
-  await v.until("the maid turns back", "climb.court().stool === 'turns'", 20);
-  await v.pass(2);
-  await v.shown("lord-7-turned-back");
-  const now = await v.at();
-  assert.ok(
-    Math.hypot(now.x - sat.x, now.z - sat.z) < 0.3,
-    "he keeps his chair",
-  );
-  await v.until("the card", "!document.getElementById('end').hidden", 40);
-  const facts = await v.facts();
-  assert.ok(facts.guarded && !facts.struck && !facts.word_sent);
-  assert.match(await v.p.textContent("#comes"), /Penelope can’t send for you/);
-  assert.deepEqual(v.errors, []);
-}
-
 /** No two people in the house stand or sit so close that their heads become one. */
 async function headsApart() {
   const v = await visit("hall");
@@ -2358,23 +2311,94 @@ async function whatTheLaneSaw(bore, shut, bread) {
   assert.deepEqual(v.errors, []);
 }
 const laneAfterEnduring = () => whatTheLaneSaw("endured", false, true),
-  laneAfterAnswering = () => whatTheLaneSaw("answered", true, false),
-  laneAfterALord = () => whatTheLaneSaw("marked", true, true);
+  laneAfterAnswering = () => whatTheLaneSaw("answered", true, false);
 
-/** A beggar who says nothing is left alone. A lord is looked over. */
-async function whatTheSpringSaw() {
-  for (const [facts, bore] of [
-    [{}, "endured"],
-    [{ aged: false, disguised: false, shown: false }, "marked"],
-  ]) {
-    const v = await visit("road");
-    await v.p.evaluate((f) => climb.set(f), facts);
-    await v.go(61, -24);
-    await v.go(60.8, -30);
-    assert.equal((await v.beat()).who, "Melanthius");
-    await through(v, ...(bore === "endured" ? ["Say nothing"] : []));
-    assert.equal((await v.facts()).bore, bore);
-  }
+/** In his own face Melanthius knows him, and says nothing to him (issue #179). The
+ * suitors are at the gate. After that he can go back to the fork, and only there. */
+async function caughtAtTheGate() {
+  const v = await visit("known");
+  await v.go(60.8, -28);
+  await v.until("the goatherd", "/my own goatherd/i.test(climb.beat()?.words)", 20);
+  await v.shown("caught-1-known");
+  await v.until("he runs", "/runs for the town/.test(climb.beat()?.words)", 20);
+  await v.pass(1);
+  await v.shown("caught-2-runs");
+  assert.equal((await v.facts()).bore, "knew");
+  // Nothing holds him up on the way there.
+  await v.until("the end of his thoughts", "!climb.beat()", 20);
+  const wall = await v.go(44.2, -64.4);
+  assert.equal(wall.stopped, "speech");
+  assert.equal((await v.beat()).who, "Melanthius");
+  await v.pass(1.5);
+  await v.shown("caught-3-gate");
+  // Closed here, it is told again, and the card still comes.
+  await reload(v);
+  await v.until("them again", "climb.beat()?.who === 'Melanthius'", 30);
+  await v.pass(2.6);
+  await v.p.tap("#speech");
+  await v.pass(1.5);
+  assert.equal((await v.beat()).who, "Antinous");
+  await v.shown("caught-4-antinous");
+  await v.pass(2.6);
+  await v.p.tap("#speech");
+  await v.pass(2);
+  await v.shown("caught-5-dark");
+  await v.until("the card", CARD, 30);
+  await v.shown("caught-6-card");
+  assert.match(await v.p.textContent("#end"), /Melanthius knew your face/);
+  const facts = await v.facts();
+  assert.ok(facts.caught && !facts.at_town);
+  await reload(v);
+  assert.ok(await v.p.evaluate(CARD), "it is still the end");
+  await v.reopen("#goback");
+  const back = await v.facts();
+  assert.ok(!back.caught && !back.set_out && !back.bore && !back.athena_gone);
+  const at = await v.at();
+  assert.ok(Math.hypot(at.x - 38.5, at.z + 5.6) < 1.5, JSON.stringify(at));
+  await v.shown("caught-7-fork");
+  assert.deepEqual(v.errors, []);
+}
+/** Once the goatherd has run, turning back is too late. They come after him. */
+async function caughtOnTheRoad() {
+  const v = await visit("known");
+  await v.go(60.8, -28);
+  await v.until("he runs", "climb.facts().bore === 'knew' && !climb.beat()", 30);
+  await v.go(56, -12);
+  await v.go(36, -5.2);
+  await v.until("they reach him", "climb.facts().caught", 40);
+  assert.ok((await v.p.evaluate(() => climb.enemies())).hunting);
+  await v.shown("caught-8-hunted");
+  await through(v);
+  await v.until("the card", CARD, 30);
+  assert.deepEqual(v.errors, []);
+}
+/** Athena is still on the beach for a man in his own face. Hidden, he is a beggar
+ * to everyone who saw him before. */
+async function backForTheDisguise() {
+  const v = await visit("well");
+  await v.go(28.4, -14.6);
+  await v.until("the herdsman", "climb.facts().hailed === 'lord'", 10);
+  await v.until("the end of his words", "!climb.beat()", 12);
+  await v.go(2.4, 1.4);
+  assert.ok((await v.p.evaluate(() => climb.beach())).here, "she has waited");
+  await v.seek("Speak to Athena");
+  assert.match((await v.beat()).words, /came back down/);
+  await v.shown("back-1-athena");
+  await v.say("Yes, make me an old beggar");
+  await v.until("she leaves", "climb.facts().athena_gone", 25);
+  await v.pass(2);
+  const facts = await v.facts();
+  assert.ok(facts.disguised && facts.athena_gone && !facts.hailed);
+  assert.ok(!(await v.p.evaluate(() => climb.beach())).here, "and now she goes");
+  await v.shown("back-2-hidden");
+  // Up the road again, to the spring, where Melanthius sees only a beggar.
+  await v.go(17, -7);
+  await v.go(52, -9.4);
+  await v.until("the road alone", "climb.facts().early", 20);
+  const spring = await v.go(60.8, -30);
+  assert.equal(spring.stopped, "speech");
+  assert.equal((await v.beat()).who, "Melanthius");
+  assert.deepEqual(v.errors, []);
 }
 
 /** He sets out from the last card, in the morning, with Eumaeus beside him. */
@@ -2856,15 +2880,6 @@ async function cutOffByTheMaid() {
   await v.until("dusk", "climb.facts().dusk", 10);
   assert.deepEqual(v.errors, []);
 }
-async function cutOffInTheChair() {
-  const v = await atTable("lord", {}, 8.6, -86);
-  await cutOff(
-    v,
-    /A guest, and nobody told me/,
-    async () => void (await v.go(10.4, -89.4)),
-  );
-}
-
 /** Scenes that no card follows: the kick, and the news in the hall. */
 async function cutOffOnTheWay() {
   const v = await visit("spring");
@@ -3053,27 +3068,6 @@ async function decisionsHoldInTheHall() {
   await at("footstool", { ...IN_HALL, ...AT_TABLE }, [8.6, -86], "Answer", {
     stood: "answered",
   });
-  await at(
-    "chair",
-    {
-      ...IN_HALL,
-      ...AT_TABLE,
-      struck: false,
-      stood: "",
-      disguised: false,
-      aged: false,
-      shown: false,
-      son: "",
-      ended: "",
-    },
-    [8.6, -86],
-    "Refuse",
-    { stood: "refused" },
-  );
-  // He is still in the chair, and it goes on to the card.
-  assert.equal((await v.p.evaluate(() => climb.court())).stool, "chair");
-  await savingAtEveryLine(v);
-  await v.until("the card", CARD, 10);
   assert.deepEqual(v.errors, []);
 }
 
@@ -3253,7 +3247,9 @@ const SECONDS = {
   walkingOnWhileTheySpeak: 15,
   evenly: 15,
   theFrontAndTheMaid: 14,
-  whatTheSpringSaw: 13,
+  caughtAtTheGate: 30,
+  caughtOnTheRoad: 16,
+  backForTheDisguise: 18,
   theCourtAndTheHall: 12,
   strictPhone: 12,
   cutOffInTheEvening: 26,
@@ -3262,13 +3258,12 @@ const SECONDS = {
   penelopeByTheFire: 24,
   onFromTheMaidsWord: 26,
   theNurseAndTheScar: 26,
-  cutOffInTheChair: 22,
   cutOffOnTheWay: 22,
   cutOffAtTheFarm: 20,
   cutOffInTheCave: 14,
   decisionsHoldAtTheFarm: 28,
   decisionsHoldByTheFire: 28,
-  decisionsHoldInTheHall: 26,
+  decisionsHoldInTheHall: 18,
 };
 /** Deals the tests out, longest first, each to whoever has least to do. */
 function shares(tests, count) {
@@ -3301,7 +3296,6 @@ try {
     theCourtAndTheHall,
     theServantsDoor,
     theFrontAndTheMaid,
-    ownFaceInTheHall,
     penelopeByTheFire,
     onFromTheMaidsWord,
     theNurseAndTheScar,
@@ -3310,8 +3304,9 @@ try {
     headsApart,
     laneAfterEnduring,
     laneAfterAnswering,
-    laneAfterALord,
-    whatTheSpringSaw,
+    caughtAtTheGate,
+    caughtOnTheRoad,
+    backForTheDisguise,
     settingOut,
     theIntro,
     theIntroByLink,
@@ -3347,7 +3342,6 @@ try {
     cutOffInTheEvening,
     cutOffAsHisSonLeaves,
     cutOffByTheMaid,
-    cutOffInTheChair,
     cutOffOnTheWay,
     cutOffAtTheFarm,
     cutOffInTheCave,

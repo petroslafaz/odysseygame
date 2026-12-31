@@ -30,9 +30,10 @@ import { dropRecorder } from "../ui/drops";
 import { steadyClock } from "../ui/steady";
 import { frameCounter } from "../ui/framerate";
 import { book, reading } from "./book";
+import { hisEnemies } from "./caught";
 import { courtStory } from "./scenes/court";
-import { follower } from "./camera";
-import { keepJourney, openJourney } from "./save";
+import { follower, type Shot } from "./camera";
+import { FORK, keepJourney, openJourney } from "./save";
 import {
   cave,
   chestAt,
@@ -134,7 +135,8 @@ const atPen = { x: yard.x + 9, z: yard.z - 5.6 },
   atStool = { x: yard.x + 7.2, z: yard.z - 3.6 };
 swineherd.root.position.set(atPen.x, farm.y, atPen.z);
 const work = farmday(swineherd),
-  prince = telemachus();
+  prince = telemachus(),
+  enemies = hisEnemies();
 // Eumaeus's cloak, over him for the night.
 const cover = group(scene);
 ball(cover, "#8f4a2c", 0, 0, 0, 0.62, 0.3, 0.98);
@@ -258,6 +260,8 @@ function forward() {
   if (palace.cue(beat?.cue ?? "")) stop();
   else if (night.cue(beat?.cue ?? "")) stop();
   else if (beat?.cue === "stagger") staggered = t;
+  else if (beat?.cue === "runs") outskirts.runs();
+  else if (beat?.cue === "dark") el("veil").classList.add("on");
   else if (beat?.cue) argosDid = beat.cue;
   if (!beat) {
     const then = after;
@@ -402,8 +406,14 @@ const hasMore = () =>
   facts.revealed &&
   !facts.advised &&
   !facts.climbed &&
-  (lived.includes("call_back") ||
-    t > liftedAt + 6);
+  (lived.includes("call_back") || t > liftedAt + 6);
+/** Whoever goes in his own face can come back to her for the other one, until
+ * Eumaeus has let him in (issue #179). */
+const stillOffers = () =>
+  facts.revealed &&
+  !facts.disguised &&
+  !facts.athena_gone &&
+  (facts.advised || facts.climbed);
 const chest = new T.Vector3(chestAt.x, 0.1, chestAt.z);
 const goals: Goal[] = [
   {
@@ -419,7 +429,7 @@ const goals: Goal[] = [
     reach: 1.75,
     label: written("prompt", "athena"),
     over: 2.55,
-    open: () => hasMore(),
+    open: () => hasMore() || stillOffers(),
     begin: () => asking.athena(),
   },
   {
@@ -434,7 +444,7 @@ const goals: Goal[] = [
       !carried &&
       !stowed,
     begin: () => {
-      if (facts.climbed) {
+      if (facts.athena_gone) {
         begin("gifts");
         triedAlone = true;
       } else carried = true;
@@ -467,6 +477,7 @@ const herdsmanGoal: Goal = {
     !!facts.hailed &&
     playingName !== "hail" &&
     !facts.met_herdsman &&
+    !facts.welcomed &&
     herdsman.root.visible,
   begin: () => begin("herdsman", herdsman.root.position),
 };
@@ -675,9 +686,7 @@ const palace = courtStory(
       save();
       paint();
     },
-    end: (after) => (endAt = t + after),
     nightfall: (after) => (duskAt = t + after),
-    ending: () => !!endAt,
   },
   opened.hallLeft,
 );
@@ -702,7 +711,7 @@ gather([
 joins(goddess.root.position, 0.45, () => goddess.root.visible);
 joins(fatted.mesh.position, 0.45, () => fatted.mesh.visible);
 /** Where he sits in the house, if he is sitting. */
-const seatInside = () => palace.seat() ?? night.seat();
+const seatInside = () => night.seat();
 goals.push(...palace.goals, ...night.goals);
 /** The men have gone home, and he waits where the fire is. */
 function nightFalls() {
@@ -734,7 +743,17 @@ function comesToGate() {
  * A page closed after his answer opens on the same scene again, so each has to
  * be able to begin from here, without him walking up to anyone. */
 const asking: Record<Asks, () => void> = {
-  athena: () => begin("athena", goddess.root.position),
+  athena: () => {
+    const own = !facts.disguised;
+    begin("athena", goddess.root.position, () => {
+      if (!own || !facts.disguised || !facts.climbed) return;
+      // They met a man with another face, so whatever they said to him then the
+      // journal lets go. They can meet this one.
+      for (const met of ["well", "goat_boy", "spring", "town_road"] as const)
+        if (lived.includes(met)) lived.splice(lived.indexOf(met), 1);
+      save();
+    });
+  },
   dogs: () =>
     begin("dogs", swineherd.root.position, () =>
       begin("gate", swineherd.root.position),
@@ -779,9 +798,11 @@ const asking: Record<Asks, () => void> = {
  * the gate, the night, his son leaving, his first
  * words with Eumaeus in the morning, or the ones they set out with. */
 function goesOn() {
+  if (facts.bore === "knew") outskirts.left();
+  if (facts.caught) el("veil").classList.add("on");
   if (stowed) chest.set(niche.x, 0.1, niche.z - 0.55);
   const atFarm = facts.ended && !facts.set_out;
-  if (!finished && (atFarm || facts.met_nurse || facts.guarded)) endAt = t + 2.5;
+  if (!finished && (atFarm || facts.met_nurse || facts.caught)) endAt = t + 2.5;
   if (facts.word_sent && !facts.dusk) duskAt = t + 2.5;
   // What he had just decided holds, whether or not he would go back to them.
   const scene = ASKS.find((name) => name === journey.cutOff());
@@ -975,17 +996,20 @@ let turn = 0,
 /** What has come of it all, on the last card. */
 function theEnd() {
   const town = facts.at_palace,
-    [title, words] = recall(facts)(town ? "town_card" : "ending_card").split(
-      " / ",
-    );
+    failed = facts.caught,
+    [title, words] = recall(facts)(
+      failed ? "caught_card" : town ? "town_card" : "ending_card",
+    ).split(" / ");
   el("ending").textContent = title;
   el("comes").textContent = words;
   const [head, next] = recall(facts)("what_next").split(" / "),
     strong = document.createElement("b");
   strong.textContent = head;
   el("continued").replaceChildren(strong, " " + next);
-  el("setout").hidden = town;
+  el("setout").hidden = town || failed;
   el("onward").hidden = !town;
+  el("goback").hidden = !failed;
+  el("stay").hidden = failed;
   (el("onward") as HTMLAnchorElement).href = "old/?after=" + facts.ended;
   el("end").hidden = !finished;
 }
@@ -1051,6 +1075,7 @@ function walk(dt: number) {
     return 0;
   }
   if (talking() || seated || seatInside() || hugging || leg >= 0) return 0;
+  if (facts.caught || playingName === "caught") return 0;
   let x = 0,
     z = 0;
   for (const key of keys) {
@@ -1139,9 +1164,8 @@ const above = goatPath.getPointAt(0.74),
   bend = road.getPointAt(0.72);
 // A long time ago, if he had already run when the page was closed.
 let shouted = -1000;
-let vanishing = 0,
-  // When Athena left the beach, if he hadn't yet.
-  leftAt = facts.advised && facts.gifts_hidden ? 0.01 : 0,
+// When Athena left the beach.
+let goneAt = facts.athena_gone ? 0.01 : 0,
   dogsAt = 0,
   endAt = 0,
   duskAt = 0,
@@ -1189,9 +1213,26 @@ const ASIDE = 9;
 // How far he was from the foot of the steps, and how long he is given to turn back.
 let wasGone = 0,
   thinksUntil = 0;
+/** Athena goes for his son once he is hidden and the gold is, or he has climbed
+ * without hiding it. For a man in his own face she waits until Eumaeus has let him
+ * in, so that he can come back to her (issue #179). */
+function athenaLeaves() {
+  if (facts.athena_gone || playing || !facts.revealed) return;
+  if (
+    !facts.welcomed &&
+    !(facts.disguised && (facts.gifts_hidden || (facts.climbed && pos.y > 1)))
+  )
+    return;
+  facts.athena_gone = true;
+  goneAt = t + 0.5;
+  save();
+  if (pos.y > 1) return;
+  set.gifts.flash(t, local(goddess.root.position));
+  sound.divine();
+}
 // When he woke, and how long he is left to walk over to the gold by himself.
 let wokeAt: number | undefined;
-/** The gold, and Athena leaving once she has said it all. */
+/** The treasure as he wakes, and the gold. */
 function onTheBeach() {
   wokeAt ??= t;
   if (!facts.counted && !facts.revealed && !playing)
@@ -1199,15 +1240,11 @@ function onTheBeach() {
   if (!facts.revealed || facts.climbed) return;
   const quiet = !playing || (!talking() && !beat?.warns && t - saidAt > 2.4);
   if (!facts.gold_told && quiet && far(pos, chest) < 2.2) begin("gold");
-  if (facts.advised && facts.gifts_hidden && !playing && !leftAt) {
-    leftAt = t + 0.5;
-    set.gifts.flash(t, local(goddess.root.position));
-    sound.divine();
-  }
 }
 function notice() {
   gifts();
   onTheBeach();
+  athenaLeaves();
   if (!inYard(pos.x, pos.z)) Object.assign(outside, { x: pos.x, z: pos.z });
   // At the foot of the steps he can still turn round, so what he would be leaving
   // undone comes to him there. If someone is still speaking, it waits until that
@@ -1241,7 +1278,6 @@ function notice() {
   ) {
     journey.remember("hill", { x: 1, z: 0.6 });
     begin("leave_beach");
-    vanishing = t + (facts.advised ? 0.6 : 4.6);
   }
   if (far(pos, above) < 3) facts.way = "goat";
   if (far(pos, bend) < 3) facts.way = "road";
@@ -1283,11 +1319,24 @@ function notice() {
   palace.crosses();
   // Words in the air don't hold him up in the town. The next person speaks over them.
   const wordsDone = !playing || (!talking() && t - saidAt > 1.2);
+  if (facts.bore === "knew") {
+    // Nothing else matters now. They are at the gate, or on the road behind him.
+    if (!facts.caught && wordsDone && !cutTo && enemies.meet(pos)) {
+      stop();
+      begin("caught", enemies.antinous, () => (endAt = t + 0.8));
+    }
+    return;
+  }
   if (facts.set_out && wordsDone && !endAt) {
     if (facts.dusk) night.happens();
-    else if (!facts.met_goatherd && outskirts.near(pos)) {
+    else if (
+      !facts.met_goatherd &&
+      (looksOld(facts) ? outskirts.near(pos) : outskirts.knows(pos))
+    ) {
       stop();
-      asking.melanthius();
+      // To a man in his own face he says nothing, and runs.
+      if (looksOld(facts)) asking.melanthius();
+      else begin("melanthius", outskirts.herder);
     } else if (
       !facts.at_town &&
       (far(pos, townGate) < 3.6 ||
@@ -1308,15 +1357,27 @@ function notice() {
   // The man at the fork calls out to whoever comes by, whichever way he then goes.
   // Whoever spoke before him is heard first, unless it is only a line in passing
   // that has been up for a while.
+  const heard = !playing || (!talking() && !beat?.warns && t - saidAt > 2.4);
   if (
     !facts.hailed &&
     facts.climbed &&
     herdsman.root.visible &&
     !dogsAt &&
-    (!playing || (!talking() && !beat?.warns && t - saidAt > 2.4)) &&
+    heard &&
     far(pos, herdsman.root.position) < 7
   )
     begin("hail");
+  // So does the boy on the goat path. Each way up has its warning (issue #179).
+  if (
+    !facts.met_boy &&
+    facts.climbed &&
+    !dogsAt &&
+    heard &&
+    far(pos, locals.boy) < 4.4
+  ) {
+    shouted = t;
+    begin("goat_boy");
+  }
   if (playing || dogsAt || !facts.climbed) return;
   if (facts.son === "ashore" && leg < 0) {
     if (inYard(pos.x, pos.z)) {
@@ -1342,17 +1403,18 @@ function notice() {
   )
     begin("prayer");
   // He looks where he has stopped to look, and once is enough.
-  // The boy calls out as he passes. The woman speaks if he comes to the well.
-  if (!facts.met_boy && far(pos, locals.boy) < 3.3) {
-    shouted = t;
-    begin("goat_boy");
-  } else if (!facts.met_woman && looking(locals.woman, 2.9)) {
+  // The woman speaks if he comes to the well.
+  if (!facts.met_woman && looking(locals.woman, 2.9)) {
     begin("well");
     if (facts.disguised) pour();
   } else if (!facts.saw_face && looking(pool, 3.4) && pos.z < pool.z - 1.4)
     begin("spring");
   else if (!facts.saw_ship && looking(headland, 2.2)) begin("headland");
-  else if (!facts.saw_town && !facts.welcomed && far(pos, townward) < ASIDE)
+  else if (
+    !lived.includes("town_road") &&
+    !facts.welcomed &&
+    far(pos, townward) < ASIDE
+  )
     begin("town_road");
   else if (!facts.watched && !facts.met_dogs && looking(ledge, 1.8))
     begin("ledge");
@@ -1367,8 +1429,17 @@ const mayGoAlone = () =>
 function goesAlone() {
   if (!facts.climbed || talking() || !mayGoAlone()) return;
   // What the fork has to say is finished first, unless he is nearly at the spring.
-  if (!facts.set_out && pos.x > (beat?.warns ? 57 : 47)) begin("go_alone");
-  else if (facts.early && pos.x < 45 && pos.z > -50) {
+  if (!facts.set_out && pos.x > (beat?.warns ? 57 : 47)) {
+    // The last place where he can turn round in his own face (issue #179). What he
+    // thinks there comes to him again if he has to come back to it.
+    if (!looksOld(facts))
+      journey.remember("fork", FORK, ["town_road", "east_road"]);
+    begin("go_alone");
+  }
+  // The goatherd knows him. There is no turning back from that.
+  else if (facts.bore === "knew") {
+    if (pos.z > -17 || (pos.x < 48 && pos.z > -50)) enemies.hunt(pos);
+  } else if (facts.early && pos.x < 45 && pos.z > -50) {
     facts.early = facts.set_out = false;
     facts.turned_back = true;
     consider();
@@ -1457,9 +1528,7 @@ function others(dt: number) {
     pos,
     speaker === "Athena",
     !visiting &&
-      (!facts.revealed ||
-        (!!leftAt && t > leftAt) ||
-        (facts.climbed && t > vanishing)),
+      (!facts.revealed || (!!goneAt && t > goneAt)),
   );
   const coming: Coming = {
     t,
@@ -1494,6 +1563,14 @@ function others(dt: number) {
     prince.left = work.eumaeus(moment(eumaeusGoal)) || prince.left;
   else comesOut(dt, speaker === "Eumaeus");
   outskirts.update(t, dt, pos, speaker, facts.bore, talking());
+  enemies.update(
+    t,
+    dt,
+    pos,
+    facts.bore === "knew" && outskirts.gone(),
+    speaker,
+    talking(),
+  );
   set.upper.update(
     t,
     dt,
@@ -1501,7 +1578,6 @@ function others(dt: number) {
     speaker,
     facts.bore,
     facts.word,
-    facts.aged || facts.disguised,
     facts.at_palace && !argosDid ? "dies" : argosDid,
   );
   set.court.update(t, dt, pos, {
@@ -1510,7 +1586,6 @@ function others(dt: number) {
     cue: palace.did(),
     carrying: facts.jug === "carried",
     maidComes: palace.maidComes(),
-    sitting: palace.inChair(),
   });
   hearthside.update(t, dt, pos, night.evening(speaker));
   // The dogs were made for the game's yard, so tell them where he is in it.
@@ -1546,7 +1621,12 @@ let driven = opened.driven;
 droving.getPointAt(clamp(driven / wayDown), herdsman.root.position);
 function drive(dt: number) {
   const man = herdsman.root,
-    seen = facts.climbed && !facts.welcomed && driven < wayDown;
+    // Whoever leaves the farm for the town in his own face is hailed as well, so
+    // nobody takes that road unwarned (issue #179).
+    seen =
+      facts.climbed &&
+      (!facts.welcomed || (!facts.disguised && !facts.hailed)) &&
+      driven < wayDown;
   man.visible = fatted.mesh.visible = fatted.shadow.visible = seen;
   const beside = far(pos, man.position),
     talks = partner === man.position && !!playing;
@@ -1665,7 +1745,7 @@ function resize() {
 addEventListener("resize", resize);
 /** What is to be seen in what he is living through now. */
 function shots() {
-  const list = [...palace.shots(), ...night.shots()];
+  const list: Shot[] = [...night.shots()];
   // Two men asleep, one of them outside.
   if (asleepAt || playingName === "night")
     list.push({
@@ -1827,6 +1907,8 @@ const inTown = () => facts.set_out,
         matters: true,
         says: "Melanthius",
       },
+      { id: "melanthius", at: enemies.melanthius, here: enemies.here, matters: true },
+      { id: "antinous", at: enemies.antinous, here: enemies.here, matters: true },
       { id: "weaver", at: set.upper.weaver, here: inTown, says: "Weaver" },
       { id: "baker", at: set.upper.baker, here: inTown, says: "Baker" },
       { id: "lad", at: set.upper.boy, here: inTown, up: 2.1 },
@@ -1844,7 +1926,7 @@ const unheard: Speaker[] = [
     {
       id: "athena",
       at: goddess.root.position,
-      news: () => hasMore(),
+      news: () => hasMore() || (facts.climbed && stillOffers()),
     },
     ...palace.unheard,
     ...night.unheard,
@@ -1896,6 +1978,7 @@ function nameThem() {
       hugging ||
       playingName === "argos" ||
       palace.bare() ||
+      (facts.caught && !talking()) ||
       !el("end").hidden,
     floor =
       innerHeight - (talking() ? 300 : beat?.kind === "sight" ? 190 : 80),
@@ -2063,6 +2146,13 @@ const pages = book(() => ({ facts, lived, marks: journey.marks() }), {
   },
 });
 el("again").onclick = pages.restart;
+/** Back to the fork, after the suitors have had him. */
+el("goback").onclick = () => {
+  const fork = journey.marks().find((mark) => mark.name === "fork");
+  if (!fork) return;
+  journey.goBack(fork);
+  reopen();
+};
 el("stay").onclick = () => (el("end").hidden = true);
 /** Morning. He leaves the farm for town, and the road past it is open. */
 el("setout").onclick = () => {
@@ -2375,7 +2465,6 @@ if (checking)
         melanthius: { x: set.court.melanthius.x, z: set.court.melanthius.z },
         eumaeus: { x: swineherd.root.position.x, z: swineherd.root.position.z },
         stool: palace.did(),
-        guards: set.court.guards(),
         heads: set.court.heads(),
         maid: { x: set.court.maid.x, z: set.court.maid.z },
         pourer: {
@@ -2384,6 +2473,12 @@ if (checking)
           at: screen(set.court.pourer, 2.35).x,
           y: screen(set.court.pourer, 2.35).y,
         },
+      }),
+      enemies: () => ({
+        here: enemies.here(),
+        hunting: enemies.hunting(),
+        x: enemies.antinous.x,
+        z: enemies.antinous.z,
       }),
       evening: () => ({
         queen: { x: hearthside.queen.x, z: hearthside.queen.z },

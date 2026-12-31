@@ -2,6 +2,8 @@
 
 28 December 2026 · Issue #119 · Rule change · Follows [023, Farm or town](023-farm-or-town.md) and [024, Who is still mine?](024-who-is-still-mine.md)
 
+**Replaced on 31 December** by [032, Known at the spring](032-known-at-the-spring.md) (#179). In his own face he no longer reaches the hall, and `?from=lord` is gone.
+
 ## Hypothesis
 
 If coming to the palace in his own face costs him Penelope, players will see the disguise as a real choice, because each face opens one thing and closes another. Before this a lord got the beggar’s stool, and Penelope sent for him all the same.

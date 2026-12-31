@@ -49,6 +49,8 @@ for (const hide of [true, false])
           // Whichever way he leaves, he has been told where to go.
           assert.ok(said.some((s) => s.includes("Eumaeus")));
           if (!hide) {
+            // Once Athena has gone, nobody can roll the stone for him.
+            facts.athena_gone = true;
             play("gifts");
             assert.equal(facts.gifts_hidden, false);
           }
@@ -151,8 +153,8 @@ console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
     ["telemachus", { ...farm, son: "gone", early: true, away: true }, /^$/],
     [
       "telemachus",
-      { ...farm, son: "gone", early: true, met_prince: true },
-      /suitor/,
+      { ...farm, disguised: true, son: "gone", early: true, met_prince: true },
+      /stranger/,
     ],
     ["penelope", asBeggar, /^$/],
     ["penelope", { ...asBeggar, word_sent: true }, /doesn’t know it’s you/],
@@ -178,7 +180,8 @@ console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
     ],
     ["medon", { ...asBeggar, met_medon: true }, /told a stranger was coming/],
     ["antinous", { ...asBeggar, struck: true, gifts_hidden: true }, /a beggar/],
-    ["antinous", { ...farm, in_hall: true, guarded: true }, /rival/],
+    ["antinous", { ...farm, caught: true }, /you’re Odysseus/],
+    ["melanthius", { ...farm, met_goatherd: true, bore: "knew" }, /knows your face/],
     ["melantho", { ...asBeggar, told: true }, /^$/],
     [
       "melantho",
@@ -259,10 +262,6 @@ console.log(`climb: ${taps.routes} routes, at most ${taps.most} boxes to tap`);
   assert.equal(written("prompt", "telemachus"), "Speak to Telemachus");
   const next = (facts) => recall({ ...FACTS, ...facts })("what_next");
   assert.match(next({}), /^Morning\. \/ The road to town is open\.$/);
-  assert.match(
-    next({ at_palace: true }),
-    /^To be continued\. \/ A way to Penelope/,
-  );
   assert.match(
     next({ at_palace: true, met_nurse: true }),
     /^To be continued\. \/ The morning and the bow/,
@@ -538,12 +537,7 @@ for (const disguised of [true, false]) {
           assert.ok(say("journal_line", "melanthius"));
           assert.equal(say("journal_book", 4).split(" / ").length, 4);
         }
-        // A beggar can bear it or answer. A lord is only looked over.
-        const beggar = last.aged || last.disguised;
-        assert.deepEqual(
-          [...boxes].sort(),
-          beggar ? ["answered", "endured"] : ["marked"],
-        );
+        assert.deepEqual([...boxes].sort(), ["answered", "endured"]);
       }
     }
   }
@@ -717,56 +711,55 @@ if (!share) {
         " ",
       );
   for (const early of [true, false])
-    for (const disguised of [true, false])
-      for (const word of ["quiet", "spread"])
-        for (const pick of [0, 1]) {
-          const facts = {
-            ...FACTS,
-            gifts_hidden: true,
-            revealed: true,
-            climbed: true,
-            welcomed: true,
-            disguised,
-            word,
-            early,
-            son: early ? "gone" : "known",
-            ended: early ? "missed" : "household",
-          };
-          const said = {};
-          for (const name of [...road, ...house]) {
-            const scene = perform(name, facts);
-            said[name] = [];
-            for (let beat; (beat = scene.next());) {
-              said[name].push(beat);
-              if (beat.answers.length) scene.answer(pick);
-            }
-            assert.ok(said[name].length, name);
-            if (early)
-              assert.ok(
-                said[name].every((beat) => beat.who !== "Eumaeus"),
-                `Eumaeus speaks in ${name}, and he isn't there`,
-              );
+    for (const word of ["quiet", "spread"])
+      for (const pick of [0, 1]) {
+        const facts = {
+          ...FACTS,
+          gifts_hidden: true,
+          revealed: true,
+          climbed: true,
+          welcomed: true,
+          disguised: true,
+          word,
+          early,
+          son: early ? "gone" : "known",
+          ended: early ? "missed" : "household",
+        };
+        const said = {};
+        for (const name of [...road, ...house]) {
+          const scene = perform(name, facts);
+          said[name] = [];
+          for (let beat; (beat = scene.next());) {
+            said[name].push(beat);
+            if (beat.answers.length) scene.answer(pick);
           }
-          assert.equal(
-            said.setout.some((beat) => beat.who === "Eumaeus"),
-            !early,
-          );
-          // At the spring nobody talks to him or about him either.
-          const spring = said.melanthius;
-          assert.equal(
-            spring.some((beat) => /swineherd|sell him/.test(beat.words)),
-            disguised && !early,
-          );
-          assert.equal(
-            spring.some((beat) => beat.who === "Eumaeus"),
-            disguised && !early,
-          );
-          // He is kicked all the same, and what he did is remembered.
-          assert.equal(
-            facts.bore,
-            disguised ? ["endured", "answered"][pick] : "marked",
-          );
+          assert.ok(said[name].length, name);
+          if (early)
+            assert.ok(
+              said[name].every((beat) => beat.who !== "Eumaeus"),
+              `Eumaeus speaks in ${name}, and he isn't there`,
+            );
         }
+        assert.equal(
+          said.setout.some((beat) => beat.who === "Eumaeus"),
+          !early,
+        );
+        // At the spring nobody talks to him or about him either.
+        const spring = said.melanthius;
+        assert.equal(
+          spring.some((beat) => /swineherd|sell him/.test(beat.words)),
+          !early,
+        );
+        assert.equal(
+          spring.some((beat) => beat.who === "Eumaeus"),
+          !early,
+        );
+        // He is kicked all the same, and what he did is remembered.
+        assert.equal(
+          facts.bore,
+          ["endured", "answered"][pick],
+        );
+      }
   console.log("road and court: nobody speaks who isn't there");
 }
 
@@ -806,45 +799,49 @@ if (!share) {
     play("dogs gate", back);
     assert.equal(recall(back)("journal_place"), "Eumaeus’s farm");
     assert.equal(play("go_alone", back).length, 0, "it is said once");
+    if (face) {
+      // In his own face he is known at the spring, and it ends at the gate
+      // (issue #179). Nothing is asked of him on the way.
+      const end = play("melanthius caught", facts);
+      assert.equal(facts.bore, "knew");
+      assert.ok(facts.caught && !facts.at_town && !facts.in_hall);
+      assert.ok(end.every((beat) => !beat.answers.length));
+      assert.deepEqual(end.map((beat) => beat.cue).filter(Boolean), [
+        "runs",
+        "dark",
+      ]);
+      // The card says who gave him away, and what he can do about it.
+      assert.match(recall(facts)("caught_card"), /Melanthius/);
+      assert.match(recall(facts)("what_next"), /go back/);
+      // Back at the fork, Athena still offers, and then he is a beggar to all.
+      const again = { ...back, welcomed: false, hailed: "lord", met_boy: true };
+      const hidden = play("athena", again, 0);
+      assert.ok(has(hidden, /came back down/));
+      assert.ok(again.disguised && !again.hailed && !again.met_boy);
+      assert.ok(has(play("hail", again), /old man/));
+      continue;
+    }
     // Or on, to the end of what is built.
     const town = play(
-      "melanthius town_edge weaver baker lad upper argos court medon hall bread " +
-        (face ? "chair" : "footstool word"),
+      "melanthius town_edge weaver baker lad upper argos court medon hall bread footstool word",
       facts,
-      face,
     );
     assert.ok(
       town.every((beat) => !["Eumaeus", "Telemachus"].includes(beat.who)),
     );
     assert.ok(!has(town, /Eumaeus/), "nobody he hasn't met is spoken of");
     assert.ok(facts.away && facts.heard && facts.ended === "missed");
-    if (face) {
-      // A lord gets a chair and a guard, and Penelope can't send for him.
-      assert.deepEqual(
-        town
-          .map((beat) => beat.cue)
-          .filter((cue) => /chair|guards|turns/.test(cue)),
-        ["chair", "guards", "turns"],
-      );
-      assert.ok(facts.guarded && !facts.struck && !facts.word_sent);
-      assert.ok(has(town, /I haven’t slept/));
-      assert.match(recall(facts)("town_card"), /Penelope can’t send for you/);
-    } else {
-      assert.ok(has(town, /I stagger/) && !has(town, /like a rock/));
-      assert.ok(town.some((beat) => beat.cue === "stagger"));
-      assert.ok(facts.word_sent);
-    }
+    assert.ok(has(town, /I stagger/) && !has(town, /like a rock/));
+    assert.ok(town.some((beat) => beat.cue === "stagger"));
+    assert.ok(facts.word_sent);
     assert.match(recall(facts)("town_card"), /[Yy]our son isn’t home/);
     assert.equal(recall(facts)("journal_book", 3), "", "that is still to come");
     // Whoever slept at the farm first keeps his feet, and his son is home.
     const rested = { ...FACTS, revealed: true, climbed: true, welcomed: true };
-    Object.assign(rested, { disguised: !face, slept: true, son: "ashore" });
-    const later = play(
-      "go_alone court hall bread " + (face ? "footstool" : "chair"),
-      rested,
-    );
+    Object.assign(rested, { disguised: true, slept: true, son: "ashore" });
+    const later = play("go_alone court hall bread footstool", rested);
     assert.ok(has(later, /Telemachus sits/));
-    assert.ok(has(later, face ? /like a rock/ : /My own chair/));
+    assert.ok(has(later, /like a rock/));
     assert.ok(!has(later, /I haven’t slept/));
     assert.equal(rested.away, false);
   }
