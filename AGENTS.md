@@ -86,6 +86,7 @@ Older text already uses "errand" (`src/story/village.ts`, `src/story/morning.ts`
 | Pieces shared with the older game | `src/world/`, `src/people/`, `src/story/`, `src/ui/` |
 | Tests · tools | `tests/logic/`, `tests/browser/` · `scripts/` |
 | Brief, principles, backbone, log, experiments | `design/` |
+| The whole poem, to check what Homer says | [design/homer/](design/homer/README.md) |
 | How far the game goes | [README.md](README.md), and nowhere else |
 
 Before you change code, read the matching part of [Where the code is](guides/development.md#where-the-code-is). The older game is frozen: never change `old/frozen.html`. Its source and tests are in [its guide](guides/older-game.md).
