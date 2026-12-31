@@ -116,6 +116,8 @@ export function adapters(meta, S) {
       if (id === "study:pieces") return process.cwd() + "/pieces.ts";
     },
     load(id) {
+      // Vite turns a sound into text for the game. Nothing is heard here.
+      if (id.endsWith(".mp3?inline")) return { code: 'export default ""', moduleType: "js" };
       if (id.endsWith("/study-court.ts")) return scenes;
       if (id.endsWith("/pieces.ts")) return extra;
       if (id.endsWith("/climb/farmday.ts"))
