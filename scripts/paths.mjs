@@ -112,13 +112,13 @@ export function walk({
   play("shepherd");
   play("gold");
   if (gold === "hidden") play("gifts");
-  play("hail");
   if (FACES[face]) play("athena", FACES[face]);
   // What he would leave undone comes to him at the foot of the steps.
   if (!facts.advised) play("call_back");
   else if (!facts.gifts_hidden) play("gold_left");
   play("leave_beach");
   if (!farm) {
+    play("hail");
     play("herdsman");
     play("spring");
     play("town_road");

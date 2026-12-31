@@ -58,6 +58,9 @@ function mend({ facts, lived }: Opened, old: Partial<Facts>) {
   // The journal used to guess that he had met the farmhand.
   if (old.met_farmhand === undefined)
     facts.met_farmhand = lived.includes("farmhand");
+  // The man with the boar used to say nothing until he was asked, further up.
+  if (old.hailed === undefined && facts.met_herdsman)
+    facts.hailed = facts.disguised ? "beggar" : "lord";
   // Athena used to speak of the gold as the mist lifted.
   if (old.gold_told === undefined) facts.gold_told = facts.revealed;
 }

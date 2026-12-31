@@ -36,15 +36,14 @@ export const SCENES: Record<string, Scene> = {
   shepherd: [0, 1, R],
   gifts: [0, 2, L, ["hide", "leave"]],
   cave: [0, 2, R, STOP],
-  hail: [0, 3, M],
-  athena: [0, 4, M, ["beggar", "own", "none"]],
-  climb: [0, 5, M, ["goat", "road"]],
+  athena: [0, 3, M, ["beggar", "own", "none"]],
+  climb: [0, 4, M, ["goat", "road"]],
   goat_boy: [1, 0, L, STOP],
   well: [1, 0, R, STOP],
   headland: [1, 1, L, STOP],
-  spring: [1, 1, R, STOP],
+  herdsman: [1, 1, R, STOP],
   ledge: [1, 2, L, STOP],
-  herdsman: [1, 2, R, STOP],
+  spring: [1, 2, R, STOP],
   fork: [1, 3, R, ["farm", "town"]],
   dogs: [2, 0, M, ["crouch", "call"]],
   gate: [2, 1, M],
@@ -109,8 +108,8 @@ export const silent = (id: string) => mapped("silent", id);
 /** What he does there, where the game has no button for it. */
 export const deed = (id: string, choice: string) => mapped("deed", id, choice);
 export const LINES =
-  `wake-mist wake-shepherd mist-shepherd shepherd-gifts shepherd-cave gifts-hail cave-hail hail-athena athena-climb climb-goat_boy climb-well
-goat_boy-headland headland-ledge ledge-dogs well-spring spring-herdsman herdsman-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
+  `wake-mist wake-shepherd mist-shepherd shepherd-gifts shepherd-cave gifts-athena cave-athena athena-climb climb-goat_boy climb-well
+goat_boy-headland headland-ledge ledge-dogs well-herdsman herdsman-spring spring-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
 farmhand-again fire-evening again-evening evening-night night-voyage voyage-passing voyage-footsteps passing-footsteps footsteps-message message-visit visit-leaves visit-reveal
 reveal-homeward leaves-ended homeward-ended ended-setout setout-melanthius alone-melanthius melanthius-edge edge-weaver edge-baker weaver-lad baker-upper lad-argos upper-argos
 argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-chair footstool-word word-dusk dusk-queen queen-nurse nurse-end chair-end`
@@ -268,7 +267,6 @@ export function walk(ch: Choices): Journey {
   run("gifts", "gold");
   if (ch.gifts === "hide") run("gifts", "gifts");
   maybe("cave", "cave");
-  run("hail", "hail");
   put("athena");
   if (ch.athena !== "none")
     run("athena", "athena", ch.athena === "own" ? /as I am/ : /old beggar/);
@@ -282,7 +280,12 @@ export function walk(ch: Choices): Journey {
     for (const s of ["goat_boy", "headland", "ledge"]) maybe(s, s);
   } else {
     f.way = "road";
-    for (const s of ["well", "spring", "herdsman"]) maybe(s, s);
+    maybe("well", "well");
+    // He calls out to whoever comes by, and says more if he is asked.
+    put("herdsman");
+    run("herdsman", "hail");
+    maybe("herdsman", "herdsman");
+    maybe("spring", "spring");
     run("fork", "town_road");
     alone = ch.fork === "town";
     if (alone) f.way = "";

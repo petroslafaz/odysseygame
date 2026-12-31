@@ -5,59 +5,71 @@ import type { Vector3 } from "three";
 import type { Stage } from "../story/story";
 const kennels = [
   [9.97, -5.5],
-  [6.42, -3.07],
+  // The black one, clear of the stool where Eumaeus lays his master's place.
+  [8.6, -1.8],
   [8.6, -6.16],
   [10.93, -4.72],
 ];
 export function dog(i: number) {
+  // Heavy guard dogs: a deep chest, a thick neck, a broad head with a short blunt
+  // muzzle and small ears that stand up. A long thin muzzle looked like a rat's.
   const root = group(scene),
     trunk = group(root),
-    head = group(trunk, 0, 0.92, 0.47),
-    tail = group(trunk, 0, 0.64, -0.46);
+    head = group(trunk, 0, 1.16, 0.66),
+    tail = group(trunk, 0, 0.98, -0.62);
   const chest = group(trunk),
     skull = group(head),
     legs: (typeof root)[] = [],
     ears: (typeof root)[] = [];
-  const cream = "#fff0c6",
-    chestnut = ["#ce7735", "#543637", "#af5c2a", "#d59962"][i],
-    dark = ["#823f20", "#322531", "#54291f", "#aa582c"][i];
-  ball(chest, chestnut, 0, 0.61, -0.02, 0.296, 0.336, 0.633);
-  ball(chest, dark, 0, 0.735, -0.143, 0.288, 0.234, 0.49);
-  ball(chest, cream, 0, 0.586, 0.312, 0.268, 0.333, 0.29);
-  stick(chest, cream, [0, 0.59, 0.31], [0, 0.99, 0.46], 0.239, 0.216);
-  ball(skull, chestnut, 0, 0.15, 0.049, 0.345, 0.335, 0.328);
-  ball(skull, cream, 0, 0.175, 0.287, 0.093, 0.225, 0.12);
-  ball(skull, cream, 0, 0.026, 0.323, 0.209, 0.139, 0.205);
-  ball(skull, "#251c24", 0, 0.081, 0.496, 0.11, 0.068, 0.063);
-  ball(skull, "#451d24", 0, -0.051, 0.322, 0.159, 0.077, 0.168);
-  ball(skull, "#f77e70", 0, -0.119, 0.42, 0.068, 0.083, 0.053);
+  const coat = ["#6b4030", "#3a2f36", "#8a5233", "#655a5e"][i],
+    back = ["#42282a", "#231d26", "#593228", "#40383f"][i],
+    tan = ["#c98a55", "#b9764a", "#d9a063", "#b5a392"][i];
+  ball(chest, coat, 0, 0.84, 0.22, 0.34, 0.38, 0.42);
+  ball(chest, coat, 0, 0.87, -0.3, 0.26, 0.27, 0.4);
+  ball(chest, back, 0, 1.0, -0.05, 0.27, 0.21, 0.56);
+  ball(chest, tan, 0, 0.78, 0.5, 0.21, 0.25, 0.17);
+  stick(chest, coat, [0, 0.9, 0.3], [0, 1.14, 0.62], 0.3, 0.24);
+  ball(chest, back, 0, 1.14, 0.36, 0.23, 0.17, 0.27);
+  ball(skull, coat, 0, 0.08, 0.03, 0.27, 0.23, 0.26);
+  ball(skull, back, 0, 0.17, 0, 0.21, 0.16, 0.22);
+  ball(skull, tan, 0, -0.03, 0.25, 0.17, 0.13, 0.19);
+  ball(skull, back, 0, 0.045, 0.26, 0.1, 0.075, 0.18);
+  ball(skull, "#17121a", 0, 0.04, 0.42, 0.075, 0.055, 0.05);
   for (const s of [-1, 1]) {
-    ball(skull, "#201921", s * 0.159, 0.181, 0.318, 0.039, 0.049, 0.036);
-    ball(skull, "#fffddd", s * 0.157, 0.198, 0.35, 0.013);
-    ball(skull, cream, s * 0.166, 0.264, 0.274, 0.074, 0.038, 0.028);
-    const ear = group(head, s * 0.279, 0.358, 0.055);
-    ball(ear, dark, s * 0.057, -0.167, -0.052, 0.113, 0.246, 0.144).rotation.z =
-      s * 0.3;
+    ball(skull, "#17121a", s * 0.135, 0.12, 0.235, 0.045, 0.04, 0.035);
+    ball(skull, "#ffc552", s * 0.138, 0.125, 0.26, 0.022);
+    const ear = group(head, s * 0.17, 0.22, -0.03);
+    stick(ear, back, [0, 0, 0], [s * 0.05, 0.22, -0.01], 0.105, 0.015, 4);
     bake(ear, undefined, false);
     ears.push(ear);
     for (const end of [-1, 1]) {
-      const leg = group(root, s * 0.155, 0.6, end * 0.323);
-      stick(leg, chestnut, [0, 0, 0], [0, -0.37, 0], 0.11, 0.07);
-      stick(leg, cream, [0, -0.34, 0], [0, -0.526, 0], 0.071, 0.064);
-      ball(leg, cream, 0, -0.531, 0.046, 0.089, 0.082, 0.127);
+      const leg = group(root, s * 0.2, 0.74, end > 0 ? 0.3 : -0.46);
+      stick(
+        leg,
+        coat,
+        [0, 0.06, 0],
+        [0, -0.4, 0],
+        end > 0 ? 0.14 : 0.16,
+        0.085,
+      );
+      stick(leg, tan, [0, -0.36, 0], [0, -0.66, 0], 0.082, 0.075);
+      ball(leg, tan, 0, -0.68, 0.05, 0.1, 0.075, 0.14);
       bake(leg, undefined, false);
       legs.push(leg);
     }
   }
-  stick(tail, chestnut, [0, 0, 0], [0, 0.103, -0.316], 0.087, 0.07);
-  stick(tail, chestnut, [0, 0.103, -0.316], [0, 0.348, -0.46], 0.072, 0.06);
-  stick(tail, cream, [0, 0.348, -0.46], [0, 0.532, -0.452], 0.074, 0.029);
+  stick(tail, back, [0, 0, 0], [0, 0.12, -0.26], 0.085, 0.07);
+  stick(tail, back, [0, 0.12, -0.26], [0, 0.33, -0.4], 0.07, 0.025);
   for (const part of [tail, skull, chest]) bake(part, undefined, false);
-  const shadow = shade(0, 0, 0, 0.54, 0.73, 0.51);
+  const shadow = shade(0, 0, 0, 0.82, 0.9, 0.51);
   const spot = root.position;
-  root.scale.setScalar(0.68 + i * 0.035);
+  // The black one is the biggest, the red one the smallest.
+  root.scale.setScalar([1, 1.16, 0.86, 1.07][i]);
   const [homeX, homeZ] = kennels[i];
+  // How far it has gone from standing about to holding someone, 0 to 1.
+  let threat = 0;
   function reset() {
+    threat = 0;
     spot.set(homeX, top, homeZ);
   }
   reset();
@@ -74,26 +86,31 @@ export function dog(i: number) {
   ) {
     const welcome = stage === "welcome",
       fear = stage === "visit",
-      angle = -1.25 + i * 0.76;
+      // Two on each side of him, so that he doesn't hide them.
+      angle = [-0.05, -0.95, 2.45, 3.3][i],
+      // One after another they come at him, and fall back.
+      lunge = 0.5 * Math.max(0, sin(2.3 * t + i * 2.2)) ** 6;
     let x = homeX,
       z = homeZ;
     if (rush) {
-      x = hero.x + 1.63 * cos(angle);
-      z = hero.z + 1.58 * sin(angle);
+      x = hero.x + (2.1 - lunge) * cos(angle);
+      z = hero.z + (2.0 - lunge) * sin(angle);
     } else if (welcome) {
-      x = son.x + 1.49 * cos(i * 1.5 + 0.25);
-      z = son.z + 1.37 * sin(i * 1.5 + 0.25);
+      x = son.x + 1.9 * cos(i * 1.5 + 0.25);
+      z = son.z + 1.75 * sin(i * 1.5 + 0.25);
     } else if (fear) {
-      x = refuge.x + i * 1.14;
+      x = refuge.x + i * 1.3;
       z = refuge.z + (i % 2) * 0.27;
     }
     const distance = dist(spot, { x, z });
     const speed = Math.min(
       1,
-      (dt * (rush ? 7 : 4.85)) / Math.max(distance, 0.001),
+      (dt * (rush ? 9 : 4.85)) / Math.max(distance, 0.001),
     );
+    threat += (Number(rush) - threat) * (1 - Math.exp(-dt * 6));
+    // Once they are round him they never turn their backs to fall back.
     const look =
-      distance > 0.25
+      distance > (rush ? 0.8 : 0.25)
         ? { x, z }
         : welcome
           ? son
@@ -108,22 +125,29 @@ export function dog(i: number) {
     const moving = distance > 0.05,
       stride = moving ? sin(19 * t + i) : 0;
     trunk.position.y = fear
-      ? -0.24
-      : 0.095 * Math.abs(stride) + 0.014 * sin(4 * t + i);
+      ? -0.34
+      : 0.1 * Math.abs(stride) + 0.014 * sin(4 * t + i) - 0.07 * threat;
+    trunk.rotation.x = fear ? 0 : 0.1 * threat;
+    // Held low and pushed forward. It jerks up with each bark.
+    head.position.y = 1.16 - 0.15 * threat;
+    head.position.z = 0.66 + 0.12 * threat;
     head.rotation.x = fear
       ? 0.53
-      : rush
-        ? -0.18 + 0.16 * sin(11 * t + i)
-        : 0.09 * sin(2 * t + i);
+      : 0.09 * sin(2 * t + i) * (1 - threat) +
+        threat * (0.12 - 0.42 * Math.max(0, sin(8.5 * t + i * 1.9)) ** 4);
     head.rotation.z = welcome ? 0.19 * sin(6 * t + i) : 0;
     tail.rotation.y = sin(t * (welcome ? 19 : 4) + i) * (welcome ? 1.2 : 0.29);
     tail.rotation.x = fear ? -1 : 0;
-    ears.forEach((ear) => (ear.rotation.x = stride * 0.41));
+    ears.forEach(
+      (ear) =>
+        (ear.rotation.x =
+          stride * 0.12 - 0.75 * (fear || welcome ? 1 : threat)),
+    );
     legs.forEach(
       (leg, j) =>
         (leg.rotation.x = fear
           ? 1
-          : stride * (j === 0 || j === 3 ? 0.78 : -0.78)),
+          : stride * (j === 0 || j === 3 ? 0.72 : -0.72)),
     );
     shadow.position.copy(spot);
     shadow.position.y += 0.03;

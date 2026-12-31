@@ -28,6 +28,13 @@ const hill: Moment = {
     x: 1.6,
     z: 1.8,
   },
+  // On the road below the farm, a few steps from the gate and the dogs.
+  dogs: Moment = {
+    facts: { ...hill.facts, way: "road" },
+    lived: hill.lived,
+    x: 19.9,
+    z: -34.5,
+  },
   farm: Moment = {
     facts: { ...hill.facts, way: "road", met_dogs: true, welcomed: true },
     lived: [...hill.lived, "dogs", "gate"],
@@ -87,6 +94,13 @@ const alone: Moment = {
     set_out: true,
   },
   lived: [...ship.lived, "voyage", "east_road", "setout"],
+};
+// By the well, in his own face, a few steps before the man with the boar.
+const well: Moment = {
+  ...hill,
+  facts: { ...hill.facts, disguised: false },
+  x: 13.4,
+  z: -6.5,
 };
 // Below the bend where the road to town leaves the way to the farm. He has been
 // no further than this, and can go either way (issue #92).
@@ -249,7 +263,9 @@ const left = (m: Moment): Moment => ({
 const moments: Record<string, Moment> = {
   beach,
   hill,
+  well,
   fork,
+  dogs,
   farm,
   ship,
   reunion,
@@ -274,7 +290,9 @@ const moments: Record<string, Moment> = {
 export const starts: { key: string; label: string }[] = [
   { key: "beach", label: "The shore, when the mist has lifted" },
   { key: "hill", label: "The shore, after the gifts" },
+  { key: "well", label: "The well, in your own face" },
   { key: "fork", label: "The fork: farm or town" },
+  { key: "dogs", label: "Below the farm gate" },
   { key: "farm", label: "The farm gate" },
   { key: "ship", label: "Telemachus’s ship" },
   { key: "reunion", label: "The reunion" },

@@ -35,10 +35,7 @@ import { follower } from "./camera";
 import { keepJourney, openJourney } from "./save";
 import {
   cave,
-  callsAt,
   chestAt,
-  passingBy,
-  restsAt,
   clear,
   cork,
   droving,
@@ -86,6 +83,7 @@ import { followHim } from "./seen";
 import { doorway, telemachus, type Coming } from "./telemachus";
 import { boyAt, weaverAt, bakerAt } from "./upper";
 import { trusted } from "./court";
+import { closeEnough, gather, givesWay, goingRound, joins, past, touching } from "./crowd";
 import { fireside, waitsAt } from "./fireside";
 import { penelopeStory } from "./scenes/penelope";
 import { build, giftsMoved, yard } from "./scenery";
@@ -160,6 +158,7 @@ const opened = openJourney(usual, slot),
   { facts, lived, named } = opened,
   { x: fromX, z: fromZ } = opened.at ?? start,
   pos = new T.Vector3(fromX, 0, fromZ);
+joins(pos);
 let finished = opened.finished;
 // The gold: in his arms, then on the floor of the cave until he comes out.
 let triedAlone = false,
@@ -385,17 +384,15 @@ type Goal = {
 };
 /** Where he is going, and what happens once he is there. */
 type Bound = { at: Spot } & Pick<Goal, "reach" | "begin">;
-// Once the mist has lifted she lets him look. She speaks again when the herdsman
-// has gone by, or after a while if he hasn't been seen (issue #165). Whoever she
-// has called back from the steps doesn't have to wait for that.
+// Once the mist has lifted she lets him look for a moment before she has more to
+// say (issue #165). Whoever she has called back from the steps doesn't wait.
 let liftedAt = facts.revealed ? 0 : Infinity;
 const hasMore = () =>
   facts.revealed &&
   !facts.advised &&
   !facts.climbed &&
   (lived.includes("call_back") ||
-    (!!facts.hailed && playingName !== "hail") ||
-    t > liftedAt + 16);
+    t > liftedAt + 6);
 const chest = new T.Vector3(chestAt.x, 0.1, chestAt.z);
 const goals: Goal[] = [
   {
@@ -455,7 +452,11 @@ const herdsmanGoal: Goal = {
   reach: 2,
   label: written("prompt", "herdsman"),
   over: 2.55,
-  open: () => facts.climbed && !facts.met_herdsman && herdsman.root.visible,
+  open: () =>
+    !!facts.hailed &&
+    playingName !== "hail" &&
+    !facts.met_herdsman &&
+    herdsman.root.visible,
   begin: () => begin("herdsman", herdsman.root.position),
 };
 // ───────── The day at the farm
@@ -680,6 +681,15 @@ const hearthside = fireside(),
     end: (after) => (endAt = t + after),
     ending: () => !!endAt,
   });
+// Everyone is made by now: the people he and the others go round. The boar is
+// as good as a man.
+// The cook is on the chart already, and fills her doorway.
+gather([
+  ...[own, beggar, ...images].map((who) => who.root.position),
+  set.court.cook,
+]);
+joins(goddess.root.position, 0.45, () => goddess.root.visible);
+joins(fatted.mesh.position, 0.45, () => fatted.mesh.visible);
 /** Where he sits in the house, if he is sitting. */
 const seatInside = () => palace.seat() ?? night.seat();
 goals.push(...palace.goals, ...night.goals);
@@ -968,9 +978,31 @@ function theEnd() {
   (el("onward") as HTMLAnchorElement).href = "old/?after=" + facts.ended;
   el("end").hidden = !finished;
 }
+// He goes round people. If he is ever hemmed in between them he may squeeze by,
+// so that nobody can shut him in.
+let hemmedIn = 0,
+  held = false,
+  strayed = false;
+const roomFor = (p: Spot) =>
+  pass(pos, p) && (!!facts.revealed || !outOfBay(p));
 /** One stride. He slides along whatever he can't climb. */
 function stride(x: number, z: number, size: number, charted = false) {
   const angle = Math.atan2(x, z);
+  if (hemmedIn < 0.6) {
+    const to = {
+        x: pos.x + Math.sin(angle) * size,
+        z: pos.z + Math.cos(angle) * size,
+      },
+      next = past(pos, to, undefined, roomFor);
+    held = !next;
+    if (!next) return 0;
+    if (goingRound(pos)) {
+      turn = Math.atan2(next.x - pos.x, next.z - pos.z);
+      pos.x = next.x;
+      pos.z = next.z;
+      return size;
+    }
+  }
   // He keeps going round the same side, so that he doesn't dither.
   for (const by of [
     0, 0.25, 0.5, 0.8, 1.1, 1.4, -0.25, -0.5, -0.8, -1.1, -1.4,
@@ -1055,14 +1087,24 @@ function along(size: number) {
       path.shift();
       continue;
     }
+    // Going round someone took him off the way that was looked over.
+    if (goingRound(pos)) strayed = true;
+    else if (strayed) {
+      strayed = false;
+      path = way(path[path.length - 1]);
+      continue;
+    }
     const step = stride(
       to.x - pos.x,
       to.z - pos.z,
       Math.min(left, size - gone),
       true,
     );
-    if (step < 0.0001) {
-      path = [];
+    // Whoever he has come up against is standing where he was going.
+    if (closeEnough(pos, to)) path.shift();
+    else if (step < 0.0001) {
+      // Someone may be about to move. A wall won't.
+      if (!goingRound(pos)) path = [];
       break;
     }
     gone += step;
@@ -1136,23 +1178,16 @@ const ASIDE = 9;
 // How far he was from the foot of the steps, and how long he is given to turn back.
 let wasGone = 0,
   thinksUntil = 0;
-/** The gold, the herdsman going by, and Athena leaving once she has said it all. */
+/** The gold, and Athena leaving once she has said it all. */
 function onTheBeach() {
   if (!facts.revealed || facts.climbed) return;
   const quiet = !playing || (!talking() && !beat?.warns && t - saidAt > 2.4);
   if (!facts.gold_told && quiet && far(pos, chest) < 2.2) begin("gold");
-  else if (!facts.hailed && !playing && !carried && driven >= callsAt && inSight())
-    begin("hail");
   if (facts.advised && facts.gifts_hidden && !playing && !leftAt) {
     leftAt = t + 0.5;
     set.gifts.flash(t, local(goddess.root.position));
     sound.divine();
   }
-}
-/** Whether he can see the man on the path from where he stands. */
-function inSight() {
-  const { x, y } = screen(herdsman.root.position, 1);
-  return pos.y < 0.4 && x > 20 && x < innerWidth - 20 && y > 90 && y < innerHeight;
 }
 function notice() {
   gifts();
@@ -1189,8 +1224,6 @@ function notice() {
     (met || (further && t > thinksUntil))
   ) {
     journey.remember("hill", { x: 1, z: 0.6 });
-    // He never saw the man go by, so the boar is still at the farm.
-    if (!facts.hailed) driven = 0;
     begin("leave_beach");
     vanishing = t + (facts.advised ? 0.6 : 4.6);
   }
@@ -1256,6 +1289,18 @@ function notice() {
       else if (facts.at_palace) palace.happens();
     }
   }
+  // The man at the fork calls out to whoever comes by, whichever way he then goes.
+  // Whoever spoke before him is heard first, unless it is only a line in passing
+  // that has been up for a while.
+  if (
+    !facts.hailed &&
+    facts.climbed &&
+    herdsman.root.visible &&
+    !dogsAt &&
+    (!playing || (!talking() && !beat?.warns && t - saidAt > 2.4)) &&
+    far(pos, herdsman.root.position) < 7
+  )
+    begin("hail");
   if (playing || dogsAt || !facts.climbed) return;
   if (facts.son === "ashore" && leg < 0) {
     if (inYard(pos.x, pos.z)) {
@@ -1324,7 +1369,8 @@ function comesOut(dt: number, speaks: boolean) {
     laying = playingName === "ledge" && beat?.words.startsWith("There");
   const gone = step(
     swineherd,
-    near ? guest : laying ? atStool : atPen,
+    // Until he has crouched or called, the dogs have him to themselves.
+    playingName === "dogs" ? { x: pos.x + 1.9, z: pos.z - 5.4 } : near ? guest : laying ? atStool : atPen,
     dt,
     near || facts.met_dogs
       ? pos
@@ -1362,6 +1408,7 @@ function escort(dt: number, speaks: boolean) {
         far(p, pos) > 5 ? 4.4 : 2.9,
       );
   if (!gone) {
+    if (!post) givesWay(p, dt);
     const a = Math.atan2(pos.x - p.x, pos.z - p.z) - swineherd.root.rotation.y;
     swineherd.root.rotation.y +=
       Math.atan2(sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 6));
@@ -1448,7 +1495,8 @@ function others(dt: number) {
   hearthside.update(t, dt, pos, night.evening(speaker));
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = new T.Vector3(pos.x - yard.x, top, pos.z - yard.z);
-  const rush = !!dogsAt || (facts.met_dogs && !facts.welcomed && !!playing);
+  const rush = !!dogsAt || playingName === "dogs";
+  sound.dogsHold(rush);
   const theirs = (p: Spot) => new T.Vector3(p.x - yard.x, top, p.z - yard.z),
     // They know the boy, and they know a god when they see one.
     mood =
@@ -1469,40 +1517,27 @@ function others(dt: number) {
       theirs(doorway),
     );
 }
-// The day's boar goes down to the suitors, whether or not anyone is looking.
-// He goes by above the beach as the mist lifts, and rests further on. Whoever has
-// climbed before that meets him coming down from the farm.
-const goesBy = () => !!facts.hailed || !facts.climbed;
+// The day's boar rests at the fork on its way to the suitors, so that nobody who
+// takes the road can miss it. It goes on once he has walked on or asked about it.
 const wayDown = droving.getLength(),
-  wayPast = passingBy.getLength(),
   spot = new T.Vector3();
-let driven = opened.driven,
-  stared = 0;
+let driven = opened.driven;
+// He is there before the first frame, or he would call from the middle of the bay.
+droving.getPointAt(clamp(driven / wayDown), herdsman.root.position);
 function drive(dt: number) {
   const man = herdsman.root,
-    past = goesBy(),
-    way = past ? passingBy : droving,
-    long = past ? wayPast : wayDown,
-    calls = playingName === "hail",
-    seen = facts.revealed && driven < long;
+    seen = facts.climbed && !facts.welcomed && driven < wayDown;
   man.visible = fatted.mesh.visible = fatted.shadow.visible = seen;
   const beside = far(pos, man.position),
     talks = partner === man.position && !!playing;
   let gone = 0;
   if (seen) {
-    // A beggar is nothing to stop for. A lord on this road is.
-    const stares =
-        facts.climbed && !facts.disguised && beside < 5 && stared < 3.4,
+    const calls = playingName === "hail",
       waits =
-        past &&
-        (calls ||
-          (!facts.hailed && driven >= callsAt) ||
-          (driven >= restsAt && driven < restsAt + 1 && beside > 4.5));
-    if (stares) stared += dt;
-    if (!talks && !stares && !waits && heading !== herdsmanGoal)
-      gone = dt * 1.5;
+        !facts.hailed || calls || (!facts.met_herdsman && beside < 14);
+    if (!talks && !waits && heading !== herdsmanGoal) gone = dt * 1.5;
     driven += gone;
-    const along = (s: number) => way.getPointAt(clamp(s / long), spot);
+    const along = (s: number) => droving.getPointAt(clamp(s / wayDown), spot);
     const lead = along(driven + 1.9),
       hog = fatted.mesh;
     hog.rotation.y = Math.atan2(
@@ -1515,7 +1550,8 @@ function drive(dt: number) {
     fatted.shadow.position.set(lead.x, hog.position.y + 0.05, lead.z);
     const p = along(driven),
       ahead = Math.atan2(hog.position.x - p.x, hog.position.z - p.z),
-      wants = stares || talks || calls ? Math.atan2(pos.x - p.x, pos.z - p.z) : ahead,
+      wants =
+        talks || calls || (!gone && beside < 7) ? Math.atan2(pos.x - p.x, pos.z - p.z) : ahead,
       a = wants - man.rotation.y;
     man.position.set(p.x, ground(p.x, p.z), p.z);
     man.rotation.y +=
@@ -1597,7 +1633,11 @@ const MURK = 6.5,
   g.fillStyle = far;
   g.fillRect(0, 0, fog.width, fog.height);
 }
+/** Where the row at the top of the page ends, lower where it clears a clock. */
+let ceiling = 56;
 function resize() {
+  ceiling =
+    document.querySelector("header")!.getBoundingClientRect().top + 44;
   camera.resize();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
   renderer.setSize(innerWidth, innerHeight);
@@ -1857,6 +1897,7 @@ function nameThem() {
       top: head.y,
       bottom: feet.y,
     },
+    ceiling,
     floor,
     marks: offer ? [...news.boxes(), offer] : news.boxes(),
     offered: offer?.at,
@@ -1865,6 +1906,7 @@ function nameThem() {
     dt,
     him: pos,
     calm: !hushed && !talking() && !palace.heardOut() && !night.heardOut(),
+    ceiling,
     floor,
     bubble,
     named: names.top,
@@ -1903,7 +1945,7 @@ function labels() {
     const s = screen(who, who === prince.sea.bow ? 0 : 2.7),
       half = bubble.wide / 2 + 10;
     let left = clamp(s.x, half, innerWidth - half);
-    let top = clamp(s.y, 84 + bubble.tall, innerHeight - 90);
+    let top = clamp(s.y, ceiling + 28 + bubble.tall, innerHeight - 90);
     // Never over Odysseus himself. Then it goes below the speaker instead.
     const his = screen(pos, 2.4).y,
       feet = screen(pos).y;
@@ -2058,6 +2100,12 @@ function live(passed: number) {
       morning || leg >= 0 || (!!asleepAt && t > asleepAt + 1),
     ) || turned;
   const gone = walk(dt);
+  if (held) hemmedIn += dt;
+  else if (hemmedIn < 0.6 || !touching(pos)) hemmedIn = 0;
+  held = false;
+  // Nobody walks through him while he stands about, either.
+  if (hemmedIn < 0.6 && !seated && !seatInside() && !hugging && !asleepAt && leg < 0 && playingName !== "argos")
+    givesWay(pos, dt, roomFor);
   strides += gone;
   still = gone ? 0 : still + dt;
   const y = footing(pos.x, pos.z);

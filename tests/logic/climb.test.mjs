@@ -55,7 +55,7 @@ for (const hide of [true, false])
           facts.way = way;
           if (look)
             for (const s of way === "road"
-              ? ["well", "town_road", "herdsman", "spring"]
+              ? ["well", "hail", "herdsman", "town_road", "spring"]
               : ["goat_boy", "headland", "ledge"])
               play(s);
           // A save is only the facts.
@@ -983,7 +983,7 @@ if (!share) {
   console.log("no box of talk is longer than three lines on a phone");
 }
 
-// The beach, one thing at a time (issue #165).
+// The beach, one thing at a time, and the man at the fork (issue #165).
 {
   const play = (name, facts, pick = 0) => {
     const scene = perform(name, facts),
@@ -994,32 +994,27 @@ if (!share) {
     }
     return said;
   };
-  // Nobody tells him that his son is in danger before he is on the hill.
   for (const pick of [0, 1]) {
     const facts = { ...FACTS },
       early = [0, 1, 2].map((i) => recall(facts)("intro", i));
-    for (const name of ["shepherd", "gold", "hail", "athena", "leave_beach"])
+    // Nobody tells him that his son is in danger before he is on the hill.
+    for (const name of ["shepherd", "gold", "athena", "leave_beach"])
       early.push(...play(name, facts, pick).map((beat) => beat.words));
     assert.doesNotMatch(
       early.join(" "),
       /dead\.? his son|son .*(dead|kill)|Sparta/,
     );
-    assert.equal(facts.hailed, "lord");
-    // The same man again, and what her disguise has done.
-    const again = play("herdsman", facts).map((beat) => beat.words);
-    assert.match(
-      again[0],
-      pick ? /^You again\./ : /^Mind the boar, old man/,
-    );
-    assert.equal(/He took me for a suitor/.test(again.join(" ")), !pick);
+    const [called] = play("hail", facts);
+    assert.equal(called.kind, "aside", "he walks on while the man calls");
+    assert.match(called.words, pick ? /Another suitor/ : /old man/);
+    assert.equal(facts.hailed, pick ? "lord" : "beggar");
+    const asked = play("herdsman", facts).map((beat) => beat.words);
+    assert.match(asked[1], pick ? /not one of them/ : /hungry man/);
+    // He sees a stranger. Nobody knows that the king is home.
+    assert.doesNotMatch([called.words, ...asked].join(" "), /my lord|king/i);
   }
-  const facts = { ...FACTS },
-    lifted = play("shepherd", facts);
-  assert.match(lifted.at(-1).words, /Look again\.$/);
+  const facts = { ...FACTS };
+  assert.match(play("shepherd", facts).at(-1).words, /Look again\.$/);
   const [gold] = play("gold", facts);
   assert.ok(gold.warns && gold.kind === "aside" && facts.gold_told);
-  play("athena", facts, 0);
-  assert.match(play("hail", facts)[0].words, /old man/);
-  assert.equal(facts.hailed, "beggar");
-  assert.match(play("herdsman", facts)[0].words, /strong legs/);
 }
