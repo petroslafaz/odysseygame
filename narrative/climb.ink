@@ -2403,7 +2403,10 @@ It’s you. My child, it’s you, and I didn’t know you until I touched you. #
 { melantho_near():
     By the wall, Melantho still has a cup in her hand. She’d hear it too. # sight # warning
 - else:
-    { shadowed():
+    {
+    - shadowed() and gave == "name":
+        By the door, Antinous’s man lifts his head. He thinks I lied. He’d believe the nurse. # sight # warning
+    - shadowed():
         By the door, Antinous’s man lifts his head. If she says it out loud, he’ll hear it. # sight # warning
     }
 }
