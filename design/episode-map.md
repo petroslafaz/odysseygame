@@ -76,6 +76,10 @@ What the older game contains, by episode, scene and beat. An episode is a chapte
 - **Argos and the feast.** Argos at the stables (Homer); the courtyard (wine jug, Medon, Melanthius, service passage, ash threshold); the hall (Telemachus, Phemius, the suitors, a private message, Antinous); a summons. Mostly inference and invented.
 - **The servants’ door** (#81, [experiment 020](experiments/020-the-servants-door.md)). Built on the hill: Eumaeus waits there for a man he and Telemachus both know, and anyone else is sent to the front. The two maids. Invented, with Melantho, Eurymachus and Amphinomus from Homer (Od. 18).
 
+## Episode 18 · The beggar at the door
+
+*Built on the hill* (#181, #182 and #183, [experiment 034](experiments/034-the-stool-the-fight-and-the-queen.md)): Antinous’s stool and the laugh, Penelope at her window, the fight with Irus, and Penelope on the stair. Homer for all four (Od. 17 and 18). Invented: trying again after too soft a blow, and the man who follows him. Not built: Amphinomus warned, Penelope drawing gifts.
+
 ## Episode 19 · The scar (skeleton)
 
 *Built on the hill so far:* the talk by the fire (#136, [experiment 027](experiments/027-penelope-by-the-fire.md)), and the nurse and the scar (#138, [experiment 028](experiments/028-the-nurse-and-the-scar.md)). The dream is not.
@@ -92,4 +96,4 @@ The queen sets the contest; six choices (a turn, your son, Penelope, the herdsme
 
 ## Not in the game
 
-Book 13: gifts under the olive, the Phaeacian ship turned to stone. Book 14: Eumaeus sleeping out with the pigs. Book 15: Eumaeus's own story, Theoclymenus, the eagle omen. Book 16: Antinous plans to kill Telemachus; Penelope rebukes him. Book 17: the footstool. Book 18: all of it (Irus, Amphinomus, Penelope drawing gifts). Books 22 and 23: the slaughter, the bed, the cleansing.
+Book 13: gifts under the olive, the Phaeacian ship turned to stone. Book 14: Eumaeus sleeping out with the pigs. Book 15: Eumaeus's own story, Theoclymenus, the eagle omen. Book 16: Antinous plans to kill Telemachus; Penelope rebukes him. Book 18: Amphinomus warned, Penelope drawing gifts. Books 22 and 23: the slaughter, the bed, the cleansing.

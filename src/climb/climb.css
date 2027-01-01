@@ -256,6 +256,10 @@ button:focus-visible {
     0 0 18px #10242e,
     0 0 30px #10242e;
 }
+/* In the fight his thought stands below it. */
+.fights #hint {
+  bottom: calc(190px + env(safe-area-inset-bottom));
+}
 #aside {
   left: 0;
   top: 0;

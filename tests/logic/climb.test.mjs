@@ -512,7 +512,12 @@ for (const disguised of [true, false]) {
             "prince",
             "bread",
             "footstool",
+            "listens",
             "word",
+            "irus",
+            "bout",
+            "bout_won",
+            "rebuke",
           ]) {
             const scene = perform(name, { ...house });
             for (let beat; (beat = scene.next());) {
@@ -524,8 +529,8 @@ for (const disguised of [true, false]) {
           assert.deepEqual(
             [...new Set(spoke)],
             met.bore === "endured" && walked.word !== "spread"
-              ? ["footstool"]
-              : ["jars", "footstool"],
+              ? ["footstool", "bout"]
+              : ["jars", "footstool", "bout"],
           );
           assert.ok(house.struck && house.word_sent && house.in_hall);
           assert.equal(recall(house)("journal_place"), "The hall");
@@ -648,7 +653,7 @@ console.log(`farm: ${days} ways to reach the night`);
       // Nobody is asked for it. Penelope sends for him.
       const word = lines("word", facts);
       assert.ok(says(word, /still pray for our king/));
-      assert.ok(says(word, /She wants to see you/));
+      assert.ok(says(word, /My queen wants to see you/));
       assert.ok(facts.word_sent);
       after(/at dusk/);
       const card = recall(facts)("town_card");
@@ -707,7 +712,7 @@ if (!share) {
       " ",
     ),
     house =
-      "court altar draughts discus beasts quern window store passage jug medon jars hall prince bread pourer footstool word".split(
+      "court altar draughts discus beasts quern window store passage jug medon jars hall prince bread pourer footstool listens word irus bout measure bout_soft bout_won rebuke".split(
         " ",
       );
   for (const early of [true, false])
@@ -831,8 +836,8 @@ if (!share) {
     );
     assert.ok(!has(town, /Eumaeus/), "nobody he hasn't met is spoken of");
     assert.ok(facts.away && facts.heard && facts.ended === "missed");
-    assert.ok(has(town, /I stagger/) && !has(town, /like a rock/));
-    assert.ok(town.some((beat) => beat.cue === "stagger"));
+    assert.ok(has(town, /and I go down/) && !has(town, /I don’t fall/));
+    assert.ok(town.some((beat) => beat.cue === "stool"));
     assert.ok(facts.word_sent);
     assert.match(recall(facts)("town_card"), /[Yy]our son isn’t home/);
     assert.equal(recall(facts)("journal_book", 3), "", "that is still to come");
@@ -841,11 +846,54 @@ if (!share) {
     Object.assign(rested, { disguised: true, slept: true, son: "ashore" });
     const later = play("go_alone court hall bread footstool", rested);
     assert.ok(has(later, /Telemachus sits/));
-    assert.ok(has(later, /like a rock/));
-    assert.ok(!has(later, /I haven’t slept/));
+    assert.ok(has(later, /I don’t fall/));
+    assert.ok(!has(later, /night’s sleep/));
     assert.equal(rested.away, false);
   }
   console.log("farm or town: either way can be walked, and town costs him");
+}
+
+// The stool, the fight and the queen on the stair (issues #181 to #183). Antinous has
+// a man on him if he answered back or hit too hard, and that lasts into the night.
+if (!share) {
+  for (const answer of [0, 1])
+    for (const hit of ["bout_won", "bout_hard"]) {
+      const facts = {
+        ...FACTS,
+        gifts_hidden: true,
+        disguised: true,
+        slept: true,
+        son: "known",
+        in_hall: true,
+        fed: true,
+      };
+      const said = {};
+      for (const name of `footstool listens word irus bout measure bout_soft ${hit} rebuke dusk`.split(
+        " ",
+      )) {
+        const scene = perform(name, facts);
+        said[name] = [];
+        for (let beat; (beat = scene.next());) {
+          said[name].push(beat);
+          if (beat.answers.length) scene.answer(answer);
+        }
+      }
+      const at = (name, words) =>
+          said[name].findIndex((beat) => words.test(beat.words)),
+        watched = !answer || hit === "bout_hard";
+      // The insult, then the blow, then what he says to it.
+      assert.ok(at("footstool", /rags/) < at("footstool", /footstool flies/));
+      assert.ok(said.footstool.findIndex((b) => b.answers.length) > 1);
+      // She asks for him before he has asked for anything.
+      assert.equal(said.listens.at(-1).who, "Penelope");
+      // What a blow could cost is said before he strikes one.
+      assert.ok(said.measure[0].warns);
+      assert.equal(facts.irus, hit === "bout_hard" ? "hard" : "light");
+      assert.ok(facts.queen_heard && facts.dared && facts.rebuked);
+      assert.equal(said.rebuke.filter((b) => b.who).length, 1, "one line");
+      assert.equal(at("dusk", /One of Antinous’s men/) >= 0, watched);
+    }
+  console.log("stool, fight and queen: who is watched afterwards, and why");
 }
 
 // Penelope by the fire (issue #136). She doubts his name whatever he knows, and

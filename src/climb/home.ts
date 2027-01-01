@@ -1,5 +1,6 @@
 import * as T from "three";
 import {
+  bake,
   ball,
   box,
   choose,
@@ -15,6 +16,8 @@ import { cypress } from "../world/scenery";
 import { ground, home } from "./land";
 import { bush } from "./wayside";
 
+/** His gate. It is out of the picture while he fights, which is seen from there. */
+export const gateway = group(scene);
 // His own house, high on the ridge, seen only from far off on this climb. The
 // site is invented. Homer gives it courts, a stout wall and double gates, and
 // says you would know it among many (Od. 17).
@@ -38,14 +41,12 @@ export function palaceAbove() {
   // The upper rooms behind the hall. The court and the hall themselves are the
   // old game's, moved up here (court.ts).
   block(0, -21.2, 14, 4.4, 2.8, 4.2);
-  // Her window, with the shutter half open.
-  box(g, "#4b2d3b", 4.5, 5.9, -18.95, 0.9, 1, 0.1);
-  box(g, "#8a4f2e", 4.05, 5.9, -18.88, 0.4, 1.05, 0.07);
-  // The piers of the gate.
-  for (const s of [-1, 1]) {
-    box(g, "#fff3dc", s * 1.55, 1.3, 6.4, 0.7, 2.7, 0.9);
-  }
-  box(g, "#b5472d", 0, 2.75, 6.4, 4, 0.36, 1);
+  // The piers of the gate, apart from the rest. The view of the fight is from there.
+  const piers = group(gateway, home.x, y, home.z);
+  for (const s of [-1, 1])
+    box(piers, "#fff3dc", s * 1.55, 1.3, 6.4, 0.7, 2.7, 0.9);
+  box(piers, "#b5472d", 0, 2.75, 6.4, 4, 0.36, 1);
+  bake(piers);
   for (const [x, z, h] of [
     [-11.6, 4, 6],
     [-12.4, 1, 7.4],
@@ -90,7 +91,7 @@ export function palaceAbove() {
   return (t: number) =>
     puffs.forEach((m, i) => {
       const u = (t * 0.035 + i / 16) % 1,
-        side = i % 2 ? 4.4 : -8;
+        side = i % 2 ? 4.4 : 1;
       m.position.set(
         home.x + side + u * 6 + 0.4 * sin(t * 0.5 + i),
         y + 6 + u * 13,

@@ -19,6 +19,7 @@ import { top } from "../world/island";
 import { build } from "../story/court";
 import { cup as goldCup } from "../story/gifts";
 import { flame } from "./lantern";
+import { laugh, silence, thud } from "./uproar";
 import { dressed, walker } from "./farmday";
 import { ground, home, movable, solid, wall, type Spot } from "./land";
 import type { Facts } from "./journey";
@@ -52,7 +53,7 @@ export const medonAt = old(29.2, -50.1),
   princeAt = old(27.75, -56.7),
   chiefAt = old(38.8, -59.3),
   singerAt = old(33, -59.84),
-  maidAt = old(31.4, -61.4),
+  maidAt = old(29.4, -59.6),
   // The servants' door (issue #81): the way through it, and where Eumaeus waits
   // beside it for a man he knows.
   doorAt = old(26.45, -51.9),
@@ -71,7 +72,7 @@ export const sights = [
   { scene: "discus", seen: "saw_discus", at: at(-3.6, 3.2), reach: 2.6 },
   { scene: "beasts", seen: "saw_beasts", at: at(-8, 4.6), reach: 2.4 },
   { scene: "quern", seen: "saw_quern", at: at(-2.7, 0), reach: 2.2 },
-  { scene: "window", seen: "saw_window", at: at(3, -13.4), reach: 2 },
+  { scene: "window", seen: "saw_window", at: old(30.9, -59.4), reach: 1.6 },
   { scene: "store", seen: "saw_store", at: at(6.2, -13.8), reach: 2 },
   { scene: "passage", seen: "by_passage", at: at(-7, -3.9), reach: 1.3 },
 ] as const;
@@ -113,7 +114,26 @@ export type Who = {
   carrying: boolean;
   /** The queen’s maid is on her way to him. */
   maidComes: boolean;
+  /** They are all out in the court, round him and Irus. fight.ts has them. */
+  fighting: boolean;
+  /** Penelope is there, and they get to their feet. */
+  rise: boolean;
 };
+/** Antinous has set a man on him. climb.ink asks the same. */
+export const shadowed = (f: Facts) => f.stood === "answered" || f.irus === "hard";
+/** How long the stool is in the air. */
+export const FLIGHT = 0.7;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** A man laughing with his feet on the ground: he leans back, and it shakes him.
+ * Call it after his pose. */
+export function laughs(man: ReturnType<typeof human>, much: number, t: number) {
+  if (much <= 0) return;
+  man.head.parent!.rotation.x -= much * (0.26 + (calm ? 0 : 0.06 * Math.sin(t * 15)));
+  man.head.rotation.x -= much * 0.24;
+}
+
+const ease = (a: number, b: number, k: number, dt: number) =>
+  a + (b - a) * (1 - Math.exp(-dt * k));
 /** Whom Eumaeus waits for at the servants' door. climb.ink asks the same. */
 export const trusted = (f: Facts) => f.ended === "household";
 
@@ -157,7 +177,9 @@ export function court() {
   rect(23.4, -52.3, 25.2, -51.7);
   rect(27.7, -52.3, 31.6, -51.7);
   rect(35.24, -52.3, 43.2, -51.7);
-  for (const x of [23, 28, 32.95, 38, 43]) round(x, -61.7, 0.4);
+  for (const x of [23, 32.95, 38, 43]) round(x, -61.7, 0.4);
+  // Penelope’s stair, which upstairs.ts builds.
+  rect(26.5, -62.6, 31.5, -61.3);
   for (const x of [25.2, 27.8, 31.6, 35.24, 40.94]) round(x, -52, 0.35);
   for (const s of [-1, 1])
     for (let z = -60.4; z <= -55.4; z += 1) round(33.35 + s * 7.13, z, 0.85);
@@ -167,7 +189,6 @@ export function court() {
     [26.2, -46.9, 1.44],
     [40.3, -50, 1.27],
     [39.7, -50.1, 1],
-    [28.5, -61, 1.02],
     [38, -47.3, 1.16],
     [39, -47.36, 0.91],
   ])
@@ -286,6 +307,20 @@ export function court() {
         talks: luck(0, 6),
       });
     }
+  // Two who stand about with their cups, and won't stand near him (issue #181). The
+  // first is the one Antinous sets on him.
+  const standers = [
+    { home: old(31.9, -55.4), other: old(30, -57.6), body: "#8f9a3c" },
+    { home: old(35, -56.6), other: old(32.3, -54), body: "#b5673a" },
+  ].map(({ home, other, body }) => {
+    const who = mk("guest", home, 0);
+    dressed(who, "#4286ae", body);
+    return { who, home, other, spot: home, goes: walker(who) };
+  });
+  const shadow = standers[0].who;
+  /** Where he sits by the door at night, to keep an eye on the beggar. */
+  const byDoor = old(34.2, -52.9),
+    slipsOut = walker(shadow);
   // Phemius's lyre, as he held it in the old game.
   const harp = group(singer.root, 0, 1.04, 0.57, -0.04);
   ball(harp, gold, 0, 0, 0, 0.45, 0.19, 0.12);
@@ -336,6 +371,7 @@ export function court() {
     mocker,
     kinder,
     ...seats.map((s) => s.who),
+    ...standers.map((s) => s.who),
     ...players,
     thrower,
     marker,
@@ -352,17 +388,41 @@ export function court() {
   bake(pitcher, undefined, false);
   // The stool that Antinous throws.
   const stool = group(scene);
-  box(stool, wood, 0, 0.4, 0, 0.5, 0.07, 0.4);
+  box(stool, gold, 0, 0.4, 0, 0.56, 0.12, 0.46);
   for (const x of [-1, 1]) for (const z of [-1, 1]) box(stool, wood, x * 0.2, 0.18, z * 0.14, 0.05, 0.36, 0.05);
   bake(stool, undefined, false);
   stool.visible = false;
+  // Large enough to be seen on its way.
+  stool.scale.setScalar(1.5);
   // His own gold, in Antinous's hand, if he left it on the beach (issue #28).
   const drinks = group(chief.arm, -0.137, -0.5, 0.27);
   goldCup(drinks, 0, 0, 0, 1.5);
   bake(drinks, undefined, false);
   const spare = new T.Vector3();
-  let thrownAt = -1;
-  let wine = 0;
+  let thrownAt = -1,
+    landed = false,
+    /** Where it comes down, and how hard they are laughing. */
+    lands = { x: 0, z: 0 },
+    laughing = 0,
+    /** How far they have got to their feet. */
+    up = 0,
+    lent = false;
+  let wine = 0,
+    begun = false,
+    satDown = false,
+    heardIt = false;
+  /** A man at the tables: in his seat, or on his feet beside it. */
+  function seated(who: ReturnType<typeof human>, spot: Spot, t: number, dt: number, talks: boolean) {
+    // Away from the table, which has a bench on either side.
+    const side = Math.sign(spot.x - home.x),
+      into = Math.abs(spot.x - home.x) > 7 ? side : -side;
+    who.root.position.set(
+      spot.x + 0.5 * up * into,
+      ground(spot.x, spot.z) + 0.34 * (1 - up),
+      spot.z,
+    );
+    who.pose(t, 0, dt, talks && !laughing, false, up < 0.5);
+  }
 
   return {
     medon: medon.root.position,
@@ -383,6 +443,22 @@ export function court() {
     mocker: mocker.root.position,
     kinder: kinder.root.position,
     miller: miller.root.position,
+    /** When the stool reaches him, on the game's own clock. */
+    hitAt: () => (thrownAt < 0 ? Infinity : thrownAt + FLIGHT),
+    /** Those who go out to see the fight. They are put back once it is over. */
+    crowd: (son: boolean) => [
+      { man: chief },
+      ...(son ? [{ man: prince, son: true }] : [{ man: seats[4].who }]),
+      { man: medon },
+      { man: mocker },
+      { man: standers[0].who },
+      { man: standers[1].who },
+      { man: seats[0].who },
+      { man: seats[1].who },
+      { man: seats[2].who },
+    ],
+    /** The man at the door gets up and goes, with what he has heard. */
+    tells: () => void (heardIt = true),
     /** Who has the servants' door. A friend's guest finds the way clear. */
     keepDoor(against: boolean) {
       if (against === kept) return;
@@ -413,8 +489,38 @@ export function court() {
       });
 
       // At dusk the men have gone home, and fireside.ts has whoever is left.
-      const near = far(him, at(0, -6)) < 34 && !f.dusk;
+      const near = far(him, at(0, -6)) < 34 && !f.dusk && !w.fighting;
       for (const root of everyone) root.visible = near;
+      // While they are out in the court, fight.ts moves them.
+      if (w.fighting) {
+        lent = true;
+        medon.root.visible = jug.visible = stool.visible = disc.visible = drinks.visible = false;
+        for (const goatling of goats) goatling.holder.visible = false;
+        return;
+      }
+      if (lent) {
+        lent = false;
+        for (const who of figures) who.root.rotation.x = 0;
+        medon.root.position.set(medonAt.x, ground(medonAt.x, medonAt.z), medonAt.z);
+        for (const s of standers) s.who.root.position.set(s.home.x, ground(s.home.x, s.home.z), s.home.z);
+      }
+      // One of them may stay the night by the door, if Antinous has told him to.
+      if (f.dusk && shadowed(f)) {
+        const p = shadow.root.position;
+        if (!satDown) {
+          satDown = true;
+          p.set(byDoor.x, ground(byDoor.x, byDoor.z), byDoor.z);
+        }
+        shadow.root.visible = far(p, old(33.4, -47)) > 0.5;
+        if (heardIt) shadow.pose(t, slipsOut(old(33.4, -47), dt, at(0, 8), 2.6), dt);
+        else {
+          shadow.root.rotation.y = turned(shadow.root.rotation.y, toward(byDoor, him), dt * 2);
+          shadow.pose(t, 0, dt, false, false, true);
+          p.y = ground(byDoor.x, byDoor.z);
+        }
+      }
+      up = ease(up, Number(w.rise), 5, dt);
+      if (!w.rise && up < 0.01) up = 0;
       // His place is empty while he is still at sea.
       prince.root.visible = near && !f.away;
       disc.visible = near;
@@ -480,6 +586,9 @@ export function court() {
       // ── Melanthius at the jars. Wine takes him to the table, and he forgets.
       const cup = f.jug === "given" || f.fed,
         going = cup && wine < 0.98;
+      // Whoever opens the page after the bread finds him at the table.
+      if (!begun && f.fed) wine = 1;
+      begun = true;
       wine = Math.min(1, wine + (cup ? (dt * 2.4) / wineLength : 0));
       const hereMel = wineAt(wine);
       melanthius.root.position.set(hereMel.x, ground(hereMel.x, hereMel.z), hereMel.z);
@@ -518,7 +627,7 @@ export function court() {
         // there while Antinous has the stranger before him, or she would hide him.
         leans =
           wine >= 0.98 &&
-          (f.struck || far(him, chiefAt) < 3.6 || sin(t * 0.45) > -0.2),
+          (f.struck || far(him, chiefAt) < 5.5 || sin(t * 0.45) > -0.2),
         spot = leans ? whisperAt : pourerAt,
         away = far(she, spot),
         gone = away < 0.05 ? 0 : Math.min(away, dt * 1.5);
@@ -547,6 +656,7 @@ export function court() {
       const inside = inHall(him);
       // Whoever comes in by the front is looked at by all of them, until he begs.
       // By the servants' door, no one turns round before that.
+      const foot = old(31.5, -60.5);
       const stared = f.in_hall && f.came === "front" && !f.fed,
         slipped = f.came === "door" && !f.fed;
       const looks = (from: Spot, face: number) =>
@@ -555,31 +665,58 @@ export function court() {
         [mocker, mockerAt, -Math.PI / 2, "Eurymachus"],
         [kinder, kinderAt, Math.PI / 2, "Amphinomus"],
       ] as const) {
-        who.root.rotation.y = turned(who.root.rotation.y, looks(spot, face), dt * 2);
-        who.pose(t + spot.x, 0, dt, w.speaker === name, false, true);
+        who.root.rotation.y = turned(who.root.rotation.y, w.rise ? toward(spot, foot) : looks(spot, face), dt * (w.rise ? 5 : 2));
+        seated(who, spot, t + spot.x, dt, w.speaker === name);
+        if (who === mocker) laughs(who, laughing, t);
       }
       for (const s of seats) {
-        const turn = looks(s.at, s.face);
-        s.who.root.rotation.y = turned(s.who.root.rotation.y, turn, dt * 2);
+        const turn = w.rise ? toward(s.at, foot) : laughing ? toward(s.at, him) : looks(s.at, s.face);
+        s.who.root.rotation.y = turned(s.who.root.rotation.y, turn, dt * (w.rise || laughing ? 5 : 2));
         const talk = !stared && sin(t * 0.55 + s.talks * 2.1) > 0.55;
-        s.who.pose(t + s.talks, 0, dt, talk, false, true);
+        seated(s.who, s.at, t + s.talks, dt, talk && !w.rise);
+        laughs(s.who, laughing, t + s.talks);
       }
+      // ── Nobody stands near a beggar. They walk off as he comes, until the stool.
+      standers.forEach((s, i) => {
+        const p = s.who.root.position,
+          beat = f.struck && !f.queen_heard && !f.word_sent;
+        if (f.dusk) return;
+        const sticks = i === 0 && f.struck && shadowed(f) && (f.in_court || f.in_hall);
+        if (!beat && !sticks && !w.rise && far(him, s.spot) < 2.7) {
+          const next = s.spot === s.home ? s.other : s.home;
+          if (far(him, next) > far(him, s.spot)) s.spot = next;
+        }
+        const behind = sticks && far(p, him) > 2.5,
+          moved = w.rise || beat
+            ? 0
+            : sticks
+              ? behind ? s.goes({ x: him.x, z: him.z }, dt, him, 2.5) : 0
+              : s.goes(s.spot, dt, him, 2.1);
+        if (!moved) s.who.root.rotation.y = turned(s.who.root.rotation.y, toward(p, w.rise ? foot : him), dt * 5);
+        s.who.pose(t + i * 2, moved, dt);
+        laughs(s.who, laughing, t + i);
+      });
       // Telemachus keeps his eyes on his cup, and does not let anyone see why.
-      prince.root.rotation.y = turned(prince.root.rotation.y, Math.PI / 2, dt * 2);
-      prince.pose(t, 0, dt, w.speaker === "Telemachus", false, true);
+      prince.root.rotation.y = turned(prince.root.rotation.y, w.rise ? toward(princeAt, foot) : Math.PI / 2, dt * 2);
+      seated(prince, princeAt, t, dt, w.speaker === "Telemachus");
       prince.head.rotation.x = 0.42;
-      if (f.struck) {
+      if (f.struck && !w.rise) {
         prince.head.rotation.x = 0.6;
         prince.arm.rotation.x = -0.9;
       }
       // Antinous is at his ease until a beggar comes near.
-      const closeIn = far(him, chiefAt) < 3.2;
+      const closeIn = far(him, chiefAt) < 4.4;
       chief.root.rotation.y = turned(
         chief.root.rotation.y,
-        closeIn || w.cue === "stool" || f.struck ? toward(chiefAt, him) : -Math.PI / 2,
+        w.rise
+          ? toward(chiefAt, foot)
+          : closeIn || w.cue === "stool" || f.struck
+            ? toward(chiefAt, him)
+            : -Math.PI / 2,
         dt * 3,
       );
-      chief.pose(t, 0, dt, w.speaker === "Antinous", false, true);
+      seated(chief, chiefAt, t, dt, w.speaker === "Antinous");
+      laughs(chief, laughing * 0.8, t);
       // He holds the cup up, and only puts it down to throw the stool.
       drinks.visible = !f.gifts_hidden && !f.struck && w.cue !== "stool";
       if (drinks.visible) {
@@ -587,15 +724,34 @@ export function court() {
         drinks.rotation.x = -chief.arm.rotation.x;
       }
       // ── The stool
-      if (w.cue === "stool" && thrownAt < 0) thrownAt = t;
+      if (w.cue === "stool" && thrownAt < 0) {
+        thrownAt = t;
+        lands = { x: him.x - 0.3, z: him.z + 0.5 };
+      }
+      if (w.cue === "stool" && !landed && t >= thrownAt + FLIGHT) {
+        landed = true;
+        thud(0.7);
+        laugh(0.9, 0.15);
+      }
+      // They laugh at him until he answers, or until they have had enough of it.
+      if (w.cue === "hush" && laughing) silence();
+      const since = t - thrownAt - FLIGHT;
+      laughing =
+        w.cue === "stool" && landed
+          ? Math.min(1, since * 4) * Math.max(0, Math.min(1, 1.6 - since / 5))
+          : w.cue === "hush" || laughing < 0.02
+            ? 0
+            : ease(laughing, 0, 2, dt);
+      // The one blow throws out his arm.
+      if (thrownAt >= 0 && t - thrownAt < 0.5) chief.arm.rotation.x = -2.2;
       if (f.dusk) stool.visible = false;
       else if (thrownAt >= 0) {
-        const u = Math.min(1, (t - thrownAt) / 0.55),
-          to = { x: him.x - 0.3, z: him.z - 0.2 };
+        const u = Math.min(1, (t - thrownAt) / FLIGHT),
+          to = lands;
         stool.visible = true;
         stool.position.set(
           chiefAt.x + (to.x - chiefAt.x) * u,
-          ground(chiefAt.x, chiefAt.z) + 1.3 + (0.1 - 1.3) * u + 0.8 * sin(u * Math.PI),
+          ground(chiefAt.x, chiefAt.z) + 1.3 + (0.1 - 1.3) * u + 1.3 * sin(u * Math.PI),
           chiefAt.z + (to.z - chiefAt.z) * u,
         );
         stool.rotation.set(u * 5, u * 3, u * 4);

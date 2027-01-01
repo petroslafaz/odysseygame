@@ -4,6 +4,7 @@ import { written, type Facts, type SceneName } from "../journey";
 import { ground, type Spot } from "../land";
 import type { Speaker } from "../marks";
 import type { Person } from "../names";
+import { windowAt } from "../upstairs";
 
 // The evening with Penelope (issue #136), and the nurse who washes his feet
 // (issue #138): what happens in the hall once the men have gone home. climb.ink has the words, ../fireside.ts the fire and the three
@@ -18,6 +19,8 @@ type Stage = {
   begin: (name: SceneName, who?: Vector3, then?: () => void) => void;
   /** The scene that is playing. */
   playing: () => SceneName | undefined;
+  /** Antinous's man at the door has heard his name. */
+  overheard: () => void;
   /** The last card, after this many seconds. */
   end: (after: number) => void;
   /** The last card is on its way. */
@@ -37,6 +40,9 @@ const CUES = [
   "holds",
   "speaks",
   "fetches",
+  "down",
+  "up",
+  "tells",
 ];
 
 export function penelopeStory(stage: Stage) {
@@ -64,6 +70,11 @@ export function penelopeStory(stage: Stage) {
     spilled: facts.met_nurse || did.has("spills"),
     held: did.has("holds"),
     tells: did.has("speaks"),
+    visits: facts.dusk || !did.has("down")
+      ? ("" as const)
+      : did.has("up")
+        ? ("up" as const)
+        : ("down" as const),
   });
   /** He sits by her from her first word to the last card. */
   const sitting = () =>
@@ -89,6 +100,7 @@ export function penelopeStory(stage: Stage) {
     cue(name: string) {
       if (!CUES.includes(name)) return false;
       did.add(name);
+      if (name === "tells") stage.overheard();
       return true;
     },
     /** Where he sits, and whom he looks at. */
@@ -130,7 +142,8 @@ export function penelopeStory(stage: Stage) {
         id: "penelope",
         at: house.queen,
         head: house.queenHead,
-        here: () => facts.dusk && (facts.queen_down || did.has("comes")),
+        here: () =>
+          facts.dusk ? facts.queen_down || did.has("comes") : did.has("down") && house.queenHere(),
         matters: true,
       },
       {
@@ -160,6 +173,10 @@ export function penelopeStory(stage: Stage) {
     speaks: (who: string): Vector3 | undefined =>
       facts.dusk
         ? { Penelope: house.queen, Melantho: house.melantho }[who]
-        : undefined,
+        : who === "Penelope"
+          ? playing() === "rebuke"
+            ? house.queen
+            : windowAt
+          : undefined,
   };
 }

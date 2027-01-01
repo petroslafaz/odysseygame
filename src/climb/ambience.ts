@@ -14,6 +14,8 @@ export type Heard = {
   still: number;
   indoors: boolean;
   hearth: Spot;
+  /** The singer has stopped. */
+  hushed?: boolean;
   goats: { x: number; z: number; startled: boolean }[];
 };
 const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -21,7 +23,7 @@ const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 /** The sea's loudest, on the sand. */
 export const SURF = 0.34;
 /** How loud each lasting sound is where he stands, from 0 to 1. */
-export function levels({ him, still, indoors, hearth }: Heard) {
+export function levels({ him, still, indoors, hearth, hushed }: Heard) {
   const inland = Math.max(0, shore(him.x, him.z)),
     edge = Math.exp(-inland / 7),
     high = clamp((him.y - 2) / 11),
@@ -49,7 +51,7 @@ export function levels({ him, still, indoors, hearth }: Heard) {
     lyre: Math.max(
       lookout ? clamp((still - 0.8) / 3) : 0,
       // Up in the town it is never far off, and loud at the stable doors.
-      him.z < -62 ? clamp(1 - far(him, home) / 38) * 0.9 : 0,
+      him.z < -62 && !hushed ? clamp(1 - far(him, home) / 38) * 0.9 : 0,
     ),
   };
 }

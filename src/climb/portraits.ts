@@ -24,6 +24,7 @@ const FIGURES: Record<string, [Role, ...cloth: [was: string, now: string][]]> =
     medon: ["medon"],
     antinous: ["antinous"],
     melantho: ["maid", ["#ba5727", "#97295e"]],
+    irus: ["trader"],
     nurse: ["nurse", ["#477d86", "#8fae4a"], ["#234658", "#4c6b2c"]],
     ossa: ["maid", ...HER_CLOTH],
     farmhand: ["hand", ["#ffc363", "#7fa06a"]],

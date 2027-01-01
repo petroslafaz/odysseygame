@@ -190,7 +190,9 @@ export function build(grounds = true, hill = false) {
         0.0,
       ).rotation.z = PI / 4;
   }
-  for (const x of [23, 28, 32.95, 38, 43]) column(x, -61.7, 5.33);
+  // On the hill Penelope’s stair comes down along this wall, so a column makes way.
+  for (const x of hill ? [23, 32.95, 38, 43] : [23, 28, 32.95, 38, 43])
+    column(x, -61.7, 5.33);
   for (let s of [-1, 1]) {
     const x = 33.5 + s * 10.25;
     box(env, "#e9ab73", x, 1.39, -52.5, 0.56, 2.8, 22);
@@ -408,7 +410,7 @@ export function build(grounds = true, hill = false) {
     [26.83, -46.56, 0.79],
     [40.3, -50, 1.27],
     [39.7, -50.1, 1],
-    [28.5, -61, 1.02],
+    ...(hill ? [] : [[28.5, -61, 1.02]]),
     [38, -47.3, 1.16],
     [39, -47.36, 0.91],
   ])

@@ -84,7 +84,10 @@ export const SCENES: Record<string, Scene> = {
   bread: [7, 1, R],
   pourer: [7, 2, L, STOP],
   footstool: [7, 2, R, ["quiet", "answer"]],
-  word: [7, 3, M],
+  listens: [7, 3, L],
+  word: [7, 3, R],
+  irus: [7, 4, M, ["light", "hard"]],
+  rebuke: [7, 5, M],
   dusk: [8, 0, M],
   queen: [8, 1, M, ["clasp", "cretan", "name", "both"]],
   nurse: [8, 2, M, ["hold", "whisper", "speak", "caught", "shown"]],
@@ -112,7 +115,7 @@ export const LINES =
 goat_boy-headland headland-ledge ledge-dogs well-herdsman herdsman-spring spring-fork fork-dogs dogs-gate gate-prayer gate-farmer prayer-farmhand farmer-fire
 farmhand-again fire-evening again-evening evening-night night-voyage voyage-passing voyage-footsteps passing-footsteps footsteps-message message-visit visit-leaves visit-reveal
 reveal-homeward leaves-ended homeward-ended ended-setout setout-melanthius alone-melanthius melanthius-caught melanthius-edge edge-weaver edge-baker weaver-lad baker-upper lad-argos upper-argos
-argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-footstool footstool-word word-dusk dusk-queen queen-nurse nurse-end`
+argos-court court-yard court-jug yard-medon jug-jars medon-passage jars-passage passage-hall hall-prince hall-bread prince-pourer bread-footstool pourer-footstool footstool-listens listens-word word-irus irus-rebuke rebuke-dusk dusk-queen queen-nurse nurse-end`
     .split(/\s+/)
     .map((e) => e.split("-"));
 export const LANE = ["fork", "evening", "footsteps"]; // these can leave for town alone
@@ -139,6 +142,7 @@ export const HOMER: Choices = {
   jars: "vouch",
   passage: "front",
   footstool: "answer",
+  irus: "light",
   queen: "clasp",
   nurse: "hold",
 };
@@ -419,7 +423,11 @@ export function walk(ch: Choices): Journey {
     "footstool",
     ch.footstool === "answer" ? /Answer/ : /Say nothing/,
   );
+  run("listens", "listens");
   run("word", "word");
+  for (const scene of ["irus", "bout", "measure"]) run("irus", scene);
+  run("irus", ch.irus === "hard" ? "bout_hard" : "bout_won");
+  run("rebuke", "rebuke");
   f.dusk = true;
   run("dusk", "dusk");
   run(
