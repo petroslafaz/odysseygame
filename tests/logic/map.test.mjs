@@ -20,7 +20,8 @@ import {
 } from "../../src/ui/storyWalk.ts";
 
 // Not on the map: she only sends him away if he wanders up to her too soon.
-const LEFT_OUT = ["maid_early"];
+// He hits Irus too softly, and tries again.
+const LEFT_OUT = ["maid_early", "bout_soft"];
 
 const choices = Object.entries(SCENES).filter(([, scene]) => scene[3]);
 for (const [id, scene] of choices)

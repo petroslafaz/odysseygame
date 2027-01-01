@@ -1,3 +1,4 @@
+import { gateway } from "./home";
 import * as T from "three";
 import { human } from "../people/actors";
 import { oldHound } from "../people/oldHound";
@@ -266,7 +267,7 @@ export function upperTown() {
     gy = ground(gx, gz + 0.5);
   for (const s of [-1, 1]) {
     // A leaf of the great gate, swung back against the wall.
-    const leafGroup = group(land, gx + s * 1.5, gy, gz + 0.35, s * 0.18);
+    const leafGroup = group(gateway, gx + s * 1.5, gy, gz + 0.35, s * 0.18);
     box(leafGroup, "#5d3320", s * -0.55, 1.22, 0, 1.3, 2.4, 0.16);
     for (let i = 0; i < 4; i++)
       box(

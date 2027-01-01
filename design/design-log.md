@@ -14,6 +14,12 @@ For each design discussion or build, add an entry at the top, under a heading fo
 
 Separate producer observations, scripted checks, AI reviews, blind AI visits and human playtests. For sessions, score **Find**, **Explain** and **Choose** separately. Use 2 for unaided, 1 with a hint, 0 for unable and a blank for unobserved. Summarise the findings here. Petros decides what ships.
 
+## 1 January 2027
+
+### The stool, the fight with Irus, and Penelope in the hall (#181, #182 and #183, rule change and episodes)
+
+[Experiment 034](experiments/034-the-stool-the-fight-and-the-queen.md). Petros wants the beggar humiliated in a way that low-poly figures can show, one fight that the player fights himself, and Penelope in “a more powerful position”, who “observes” and asks for the beggar herself. Asked whether she should hear the stool from above and also come down once after the fight: “Ok both”. The stool now comes before the choice, with an insult, a knock and a laugh from the whole hall (*Homer*, Od. 17; the laugh is *invented*). Penelope’s shape shows at a lit window over the hall, and she sends for him (*Homer*, Od. 17). Irus wants him out of the door, and he holds to draw back and lets go to strike, with only the crowd to tell him how hard (*Homer*, Od. 18). Then she comes down a stair, the men get to their feet, she says one thing about guests, and goes up again (*Homer*, Od. 18, where she says it to her son). If he answers back or hits too hard, one of Antinous’s men follows him and is still by the door that night (*invented*). `?from=stool`, `?from=irus`, `?from=stair`. Open until Petros has played it: whether the crowd is enough to go by, and whether there is too much in a row.
+
 ## 31 December 2026
 
 ### Ossa’s farm is the farm, and her morning goes on to the palace (#171, rule change)

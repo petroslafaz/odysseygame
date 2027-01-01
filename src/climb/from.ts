@@ -244,19 +244,41 @@ const hall: Moment = {
   x: 6.5,
   z: -80.4,
 };
+// In the hall, with his bread, halfway up to Antinous (issue #181).
+const stool: Moment = {
+  facts: { ...hall.facts, in_hall: true, met_prince: true, saw_pourer: true, fed: true },
+  lived: [...hall.lived, "hall", "prince", "bread", "pourer"],
+  x: 6.5,
+  z: -84,
+};
+// After the stool. Penelope has sent her maid, and Irus is at the door (issue #182).
+const irus: Moment = {
+  facts: {
+    ...stool.facts,
+    struck: true,
+    stood: "silent",
+    queen_heard: true,
+    word_sent: true,
+  },
+  lived: [...stool.lived, "footstool", "listens", "word"],
+  x: 6.5,
+  z: -84.4,
+};
+// After the fight, back inside the door. Penelope is about to come down (issue #183).
+const stair: Moment = {
+  facts: { ...irus.facts, dared: true, irus: "light" },
+  lived: [...irus.lived, "irus", "bout_won"],
+  x: 6.5,
+  z: -84.5,
+};
 // That evening. The men have gone home, and Penelope is about to come down.
 const dusk: Moment = {
   facts: {
-    ...hall.facts,
-    in_hall: true,
-    met_prince: true,
-    fed: true,
-    struck: true,
-    stood: "silent",
-    word_sent: true,
+    ...stair.facts,
+    rebuked: true,
     dusk: true,
   },
-  lived: [...hall.lived, "hall", "prince", "bread", "footstool", "word"],
+  lived: [...stair.lived, "rebuke"],
   x: 6.2,
   z: -85.3,
 };
@@ -348,6 +370,9 @@ const moments: Record<string, Moment> = {
   trusted,
   hall,
   straight,
+  stool,
+  irus,
+  stair,
   ownface: ownFace,
   known,
   dusk,
@@ -382,6 +407,9 @@ export const starts: { key: string; label: string }[] = [
   { key: "trusted", label: "The court, if Eumaeus knows you" },
   { key: "hall", label: "The foot of the hall" },
   { key: "straight", label: "The hall, if you went straight there" },
+  { key: "stool", label: "The hall, before the stool" },
+  { key: "irus", label: "The hall, before the fight" },
+  { key: "stair", label: "The hall, after the fight" },
   { key: "dusk", label: "Penelope by the fire" },
   { key: "nurse", label: "The old nurse is called" },
   { key: "gold", label: "Inside the town wall, if you left the gold" },

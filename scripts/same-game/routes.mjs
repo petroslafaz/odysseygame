@@ -21,6 +21,21 @@ const quiet = until("!climb.beat()", 90),
   card = until("!document.getElementById('end').hidden", 120),
   has = (fact, most) => until(`climb.facts().${fact}`, most);
 
+/** Goes out to Irus and hits him, holding for so many seconds each time. */
+const fights = (...held) => [
+  has("dared", 60),
+  quiet,
+  seek("Face Irus"),
+  ...held.flatMap((seconds) => [
+    until("climb.fight.waits()", 90),
+    until("(climb.fight.draw(), true)"),
+    wait(seconds),
+    until("(climb.fight.strike(), true)"),
+    wait(4),
+  ]),
+  has("rebuked", 90),
+];
+
 export const ROUTES = {
   "the shore, disguised, and up by the road": {
     from: "shore",
@@ -278,8 +293,9 @@ export const ROUTES = {
       quiet,
       say("Answer him"),
       go(10.4, -89.4),
-      hears("Not all of us pour", 120),
+      hears("still pray for our king", 120),
       reload,
+      ...fights(1.1),
       has("queen_down", 120),
       quiet,
       go(8.15, -88.5),
@@ -355,6 +371,7 @@ export const ROUTES = {
       go(10.4, -89.4),
       has("struck", 60),
       wait(20),
+      ...fights(0.2, 2),
       has("queen_down", 120),
       quiet,
       go(8.15, -88.5),

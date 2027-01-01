@@ -14,6 +14,9 @@ import {
 import { written, type Facts, type Place, type SceneName } from "../journey";
 import { home, type Spot } from "../land";
 import type { Speaker } from "../marks";
+import type { Shot } from "../camera";
+import { beside } from "../fight";
+import { downAt, windowAt } from "../upstairs";
 import type { Person } from "../names";
 
 // The story of the court and the hall (issue #77): what happens as he comes in,
@@ -41,6 +44,12 @@ type Stage = {
   stop: () => void;
   /** The scene that is playing is left where it is. */
   leaveOff: () => void;
+  /** He goes up to Irus, and they fight. */
+  squaresUp: () => void;
+  fighting: () => boolean;
+  /** Back into the hall, once it is over. */
+  goesIn: () => void;
+  irus: Vector3;
   /** The men go home, after this many seconds, and scenes/penelope.ts goes on. */
   nightfall: (after: number) => void;
 };
@@ -58,9 +67,9 @@ export function courtStory(
   // How many lines of the hall he has been given, and where he walked out on them.
   let hallTold = 0,
     hallLeft = leftAt;
-  // Once the stool is over he is left a moment to take it in. Then the queen's maid
-  // comes to him, sooner if he walks away from Antinous. Nothing else speaks until then.
-  let hushed = 0,
+  // When the last words were in the air. After the stool one thing follows another,
+  // and he is left a moment to take in each.
+  let lastHeard = 0,
     maidComes = false;
   // Which way he last came into the hall. It is noted as he crosses, because by the
   // time the hall is described he may have walked on.
@@ -70,7 +79,7 @@ export function courtStory(
   /** Whether he is being told something that nobody nearby may talk over. */
   const heardOut = () =>
     (playing() === "passage" && trusted(facts)) ||
-    ["hall", "footstool", "word"].includes(playing() ?? "");
+    ["hall", "footstool", "listens", "word", "bout", "rebuke"].includes(playing() ?? "");
   /** The scenes here that ask him something. */
   const asking = {
     jars: () => begin("jars", house.melanthius),
@@ -78,13 +87,28 @@ export function courtStory(
   };
 
   function afterTheStool() {
-    if (playing()) return;
     const t = stage.time();
-    hushed ||= t;
-    if (t > hushed + (far(him, house.chief) > 3.4 ? 2 : 6)) maidComes = true;
-    if (maidComes && far(him, house.maid) < 1.9)
-      begin("word", house.maid, () => stage.nightfall(3.4));
+    if (playing() || !lastHeard) lastHeard = t;
+    if (playing() || (stage.fighting() && !facts.irus)) return;
+    const quiet = t - lastHeard;
+    if (!facts.word_sent) {
+      // Penelope asks for him from her window, and then her maid comes down to him.
+      if (!facts.queen_heard) {
+        if (quiet > 0.8) begin("listens");
+        return;
+      }
+      maidComes = true;
+      if (far(him, house.maid) < 1.9) begin("word", house.maid);
+    } else if (!facts.dared) {
+      if (quiet > 1.5) begin("irus", stage.irus);
+    } else if (facts.irus && !facts.rebuked) {
+      // She comes down once, when he is back in the hall.
+      if (stage.fighting() || !inHall(him)) stage.goesIn();
+      else if (quiet > 0.6) begin("rebuke", undefined, () => stage.nightfall(3.4));
+    }
   }
+  /** Irus stands in the doorway, and waits for him. */
+  const irusWaits = () => facts.dared && !facts.irus && !facts.dusk && !stage.fighting();
 
   // Each is marked while going up to him would bring what he has to say, so the
   // court's people are not marked from the hall, nor the other way round.
@@ -99,6 +123,8 @@ export function courtStory(
     mill = sights.find((s) => s.scene === "quern")!,
     near = () => facts.set_out && !facts.dusk && far(him, home) < 24;
 
+  const holds = () => ["footstool", "listens", "rebuke"].includes(playing() ?? "");
+
   return {
     asking,
     heardOut,
@@ -106,12 +132,32 @@ export function courtStory(
     did: () => did,
     maidComes: () => maidComes && !facts.word_sent,
     hallLeft: () => hallLeft,
-    /** Nothing is written over the stool. */
-    bare: () => playing() === "footstool",
+    /** Nothing is written over the stool, nor over Penelope. */
+    bare: () => holds(),
+    /** He stays where he is, so that he sees it. */
+    holds,
+    irusWaits,
+    /** They are on their feet, because she is there. */
+    rise: () => playing() === "rebuke",
+    /** What is to be seen from where he stands. */
+    shots: (): Shot[] =>
+      playing() === "footstool"
+        ? [
+            {
+              at: { x: (him.x + house.chief.x) / 2, z: (him.z + house.chief.z) / 2 },
+              share: 0.85,
+              closer: 1.35,
+            },
+          ]
+        : playing() === "listens"
+        ? [{ at: { x: windowAt.x + 0.8, y: windowAt.y - 1.6, z: windowAt.z }, share: 0.95, closer: 1.12 }]
+        : playing() === "rebuke"
+          ? [{ at: { x: downAt.x, z: downAt.z + 1 }, share: 0.75, closer: 1.1 }]
+          : [],
 
     /** A line is said. True if the house does something at this cue. */
     cue(name: string) {
-      if (name !== "stool") return false;
+      if (name !== "stool" && name !== "hush") return false;
       did = name;
       return true;
     },
@@ -159,10 +205,7 @@ export function courtStory(
         return;
       }
       if (heardOut()) return;
-      if (facts.struck) {
-        if (!facts.word_sent) afterTheStool();
-        return;
-      }
+      if (facts.struck) return afterTheStool();
       // Whatever he goes near is seen once. None of it has to be.
       const seen =
         !playing() &&
@@ -199,7 +242,7 @@ export function courtStory(
           far(him, house.pourer) < 2.8
         )
           begin("pourer");
-        else if (facts.fed && far(him, house.chief) < 2.9)
+        else if (facts.fed && far(him, house.chief) < 3.9)
           asking.footstool();
       }
     },
@@ -216,10 +259,19 @@ export function courtStory(
           facts.in_court && !facts.dusk && facts.jug === "" && !facts.met_jars && !talking(),
         begin: () => begin("jug", house.servant),
       },
+      {
+        at: stage.irus,
+        reach: 1.9,
+        label: written("prompt", "irus"),
+        over: 2.85,
+        open: () => irusWaits() && playing() !== "bout",
+        begin: () => stage.squaresUp(),
+      },
     ],
     /** Where Eumaeus stands here, or nothing while he walks beside him. */
     eumaeusAt(): Spot | undefined {
       if (!facts.in_court) return;
+      if (stage.fighting()) return beside;
       const inside = inHall(him),
         settled = playing() !== "court";
       // For a man he knows, he waits at the servants' door, and once they have both
@@ -290,6 +342,7 @@ export function courtStory(
         says: "Servant",
       },
       { id: "maid", at: house.maid, here: near, says: "Maid" },
+      { id: "irus", at: stage.irus, here: irusWaits, matters: true, up: 2.75 },
       { id: "pourer", at: house.pourer, here: near },
       {
         id: "cook",
@@ -375,6 +428,11 @@ export function courtStory(
         head: house.chiefHead,
         news: () => atTables(house.chief),
       },
+      {
+        id: "irus",
+        at: stage.irus,
+        news: () => irusWaits() && playing() !== "bout",
+      },
     ] as Speaker[],
     /** Over whom passing words are written here, by the name climb.ink gives. */
     speaks: (who: string): Vector3 | undefined =>
@@ -392,6 +450,7 @@ export function courtStory(
               Amphinomus: house.kinder,
               Suitor: house.mocker,
               Maid: house.maid,
+              Irus: stage.irus,
               Odysseus: him,
             } as Record<string, Vector3>
           )[who]

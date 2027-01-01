@@ -311,7 +311,15 @@ export function walk({
   play("bread");
   play("pourer");
   play("footstool", kick);
+  play("listens");
   play("word");
+  play("irus");
+  play("bout");
+  play("measure");
+  // Whoever answers back hits hard, so that both are read.
+  if (kick === ANSWER) play("bout_soft");
+  play(kick === ANSWER ? "bout_hard" : "bout_won");
+  play("rebuke");
   facts.dusk = true;
   play("dusk");
   play("queen", name, clasp);

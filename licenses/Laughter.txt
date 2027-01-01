@@ -1,0 +1,13 @@
+The laughter in the hall (src/audio/laugh1.mp3 and laugh2.mp3) is cut from two
+recordings on Freesound, each licensed by its maker under Creative Commons
+Attribution (CC BY):
+
+small group laugh 2.flac by Corsica_S, https://freesound.org/people/Corsica_S/sounds/30039/
+small group laugh 6.flac by Corsica_S, https://freesound.org/people/Corsica_S/sounds/30043/
+
+They were taken from ESC-50, a dataset by Karol J. Piczak
+(https://github.com/karolpiczak/ESC-50), which as a whole is licensed under
+Creative Commons Attribution Non-Commercial 3.0
+(https://creativecommons.org/licenses/by-nc/3.0/).
+Changed here: made smaller, and played one over the other, slower. Slowed and
+muffled, they are also the murmur of the men.

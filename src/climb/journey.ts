@@ -74,6 +74,10 @@ export const FACTS = {
   stood: "",
   struck: false,
   word_sent: false,
+  queen_heard: false,
+  dared: false,
+  irus: "",
+  rebuked: false,
   saw_altar: false,
   saw_game: false,
   saw_discus: false,
@@ -179,7 +183,15 @@ export type SceneName =
   | "store"
   | "passage"
   | "pourer"
+  | "listens"
   | "word"
+  | "irus"
+  | "bout"
+  | "measure"
+  | "bout_soft"
+  | "bout_won"
+  | "bout_hard"
+  | "rebuke"
   | "dusk"
   | "queen"
   | "nurse"
@@ -315,6 +327,9 @@ export const WRITTEN = {
     "stop_ossa",
     "answer_ossa",
     "lie_down",
+    "irus",
+    "strike",
+    "strike_longer",
   ],
   moment: [
     "mist",
@@ -325,6 +340,7 @@ export const WRITTEN = {
     "alone",
     "road",
     "fork",
+    "irus",
     "dusk",
   ],
 } as const;

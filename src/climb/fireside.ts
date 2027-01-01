@@ -4,20 +4,20 @@ import { pot } from "../world/scenery";
 import { doorAt, old } from "./court";
 import { dressed, step, walker } from "./farmday";
 import { flame } from "./lantern";
-import { ground, movable, type Spot } from "./land";
+import { ground, movable, solid, type Spot } from "./land";
+import { downAt, onStair, stairLong } from "./upstairs";
 
 // The hall once the men have gone home (issue #136): a fire in a bronze pan, as
 // the maids carry in for light (Od. 18), a seat each for Penelope and her guest
 // (Od. 19), Melantho with the cups, and Eurycleia with the basin she washes his
 // feet in (issue #138). Where each stands is invented. By day
-// none of it is there, and by night none of the people of court.ts are.
+// only her chair is there, and by night none of the people of court.ts are.
 export const fireAt = old(33.4, -56.9),
   hisSeat = old(35.15, -58.4),
   herSeat = old(31.65, -58.4),
   /** Where he waits for her. */
   waitsAt = old(33.2, -54.6);
-const stairAt = old(28.9, -60),
-  cupsAt = old(34.3, -60.35),
+const cupsAt = old(34.3, -60.35),
   behindCups = old(34.3, -61.05);
 const from = (at: Spot, x: number, z: number) => ({ x: at.x + x, z: at.z + z });
 /** With his back to the fire. */
@@ -48,10 +48,13 @@ export type Evening = {
   held: boolean;
   /** She tells Penelope. */
   tells: boolean;
+  /** By day she comes down to the men once, and goes back up. */
+  visits: "" | "down" | "up";
 };
 
 export function fireside() {
-  const set = group(scene),
+  const all = group(scene),
+    set = all,
     high = ground(fireAt.x, fireAt.z);
   const wood = "#693428",
     gold = "#ffba43",
@@ -61,12 +64,16 @@ export function fireside() {
   cyl(set, gold, fireAt.x, high + 0.36, fireAt.z, 0.72, 0.5, 0.14, 14);
   for (let i = 0; i < 4; i++)
     box(set, wood, fireAt.x, high + 0.46, fireAt.z, 0.9, 0.12, 0.13, i * 0.8);
-  // A chair with a back and a fleece for her, and a stool with one for him.
+  // A chair with a back and a fleece for her, and a stool with one for him. Hers
+  // stands there all day, at the foot of her stair.
+  const hers = group(scene);
+  solid(herSeat.x, herSeat.z, 0.5);
   for (const [seat, back] of [
     [herSeat, true],
     [hisSeat, false],
   ] as const) {
-    const y = ground(seat.x, seat.z);
+    const y = ground(seat.x, seat.z),
+      set = back ? hers : all;
     box(set, wood, seat.x, y + 0.4, seat.z, 0.8, 0.1, 0.78);
     for (const x of [-0.33, 0.33])
       for (const z of [-0.3, 0.3])
@@ -104,6 +111,7 @@ export function fireside() {
       8,
     );
   bake(set, undefined, false);
+  bake(hers, undefined, false);
   const flames = Array.from({ length: 6 }, (_, i) => {
     const one = group(
       scene,
@@ -121,7 +129,6 @@ export function fireside() {
   // He goes round them once they are there, and through the place by day.
   const blocks = [
     [fireAt, 0.8],
-    [herSeat, 0.5],
     [cupsAt, 0.8],
   ].map(([at, r]) => {
     const { x, z } = at as Spot,
@@ -164,10 +171,8 @@ export function fireside() {
     who.root.traverse((part) => (part.castShadow = false));
   const stand = (who: typeof queen, at: Spot) =>
     who.root.position.set(at.x, ground(at.x, at.z), at.z);
-  stand(queen, stairAt);
   stand(melantho, behindCups);
   stand(nurse, doorAt);
-  queen.root.rotation.y = 0.9;
   const comesDown = walker(queen),
     goesOut = walker(melantho),
     fetches = walker(nurse);
@@ -177,6 +182,8 @@ export function fireside() {
     out = false,
     sits = false,
     since = 0,
+    /** How far down the stair she is. */
+    down = 0,
     /** She has come with the basin, and knelt. */
     kneels = false,
     tipped = 0;
@@ -184,6 +191,7 @@ export function fireside() {
   return {
     queen: queen.root.position,
     queenHead: queen.head,
+    queenHere: () => queen.root.visible,
     melantho: melantho.root.position,
     nurse: nurse.root.position,
     /** Eurycleia is there with the water. */
@@ -202,6 +210,7 @@ export function fireside() {
     /** The page has opened on an evening that had got this far. */
     already(w: Evening) {
       if (w.comes) {
+        down = stairLong;
         stand(queen, herSeat);
         sits = true;
       }
@@ -212,7 +221,25 @@ export function fireside() {
         there = w.dusk;
         for (const block of blocks) block(there);
       }
-      set.visible = queen.root.visible = there;
+      set.visible = there;
+      // ── On the stair, by day for the men and at dusk for him.
+      const downward = w.visits === "down" || (there && w.comes),
+        was = down;
+      down = Math.max(0, Math.min(stairLong, down + (downward ? 1 : -1) * dt * (there ? 2.2 : 1.9)));
+      queen.root.visible = there ? down > 0 || sits : down > 0.05;
+      if (queen.root.visible && !sits && (down < stairLong || !there)) {
+        const at = onStair(down);
+        queen.root.position.set(at.x, at.y, at.z);
+        const turn = !downward
+            ? at.turn + Math.PI
+            : down < stairLong
+              ? at.turn
+              : // To all of them, not to him.
+                0.5,
+          a = turn - queen.root.rotation.y;
+        queen.root.rotation.y += Math.atan2(sin(a), cos(a)) * (1 - Math.exp(-dt * 7));
+        queen.pose(t, Math.abs(down - was), dt, w.speaker === "Penelope");
+      }
       melantho.root.visible = there && !out;
       const away = far(nurse.root.position, doorAt) < 0.4;
       nurse.root.visible = there && (w.called || !away);
@@ -226,8 +253,8 @@ export function fireside() {
         one.rotation.z = 0.22 * cos(t * 6 + i * 2);
       });
 
-      // ── Penelope waits by the stair until she has heard enough.
-      if (w.comes && !sits) {
+      // ── Penelope stays in her room until she has heard enough.
+      if (w.comes && !sits && down >= stairLong) {
         const gone = comesDown(besideHerSeat, dt, him, 1.7);
         queen.pose(t, gone, dt, w.speaker === "Penelope");
         if (far(queen.root.position, besideHerSeat) < 0.12) sits = true;
@@ -241,7 +268,7 @@ export function fireside() {
           queen.head.rotation.x = 0.5 + 0.03 * sin(t * 5);
           queen.arm.rotation.x = -1.9;
         }
-      } else queen.pose(t, 0, dt, w.speaker === "Penelope");
+      }
 
       // ── Eurycleia comes with the basin, kneels, and goes for more water.
       const place = washing[w.turned ? 1 : 0],

@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 // main game. Usage: node scripts/standalone.mjs [build folder] [output folder]
 const read = (path) => readFileSync(path, "utf8");
 const from = process.argv[2] || "dist";
-const credits = ["Three", "Cinzel", "DM-Sans", "Dog-barks"]
+const credits = ["Three", "Cinzel", "DM-Sans", "Dog-barks", "Laughter"]
   .map((name) => read("licenses/" + name + ".txt"))
   .concat(read("node_modules/inkjs/LICENSE.md"))
   .join("\n");

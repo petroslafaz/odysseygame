@@ -91,6 +91,10 @@ import { torches } from "./scenes/torches";
 import { trusted } from "./court";
 import { closeEnough, gather, givesWay, goingRound, joins, past, touching } from "./crowd";
 import { fireside, waitsAt } from "./fireside";
+import { downAt, upstairs, windowAt } from "./upstairs";
+import { afterwards, facing, fight } from "./fight";
+import { gateway } from "./home";
+import { nearby } from "./uproar";
 import { penelopeStory } from "./scenes/penelope";
 import { build, giftsMoved, yard } from "./scenery";
 import { top } from "../world/island";
@@ -262,8 +266,8 @@ function forward() {
   saidAt = t;
   if (playingName === "hall") palace.toldOne();
   if (palace.cue(beat?.cue ?? "")) stop();
+  else if (beat?.cue === "tells") night.cue("tells");
   else if (night.cue(beat?.cue ?? "")) stop();
-  else if (beat?.cue === "stagger") staggered = t;
   else if (beat?.cue === "runs") outskirts.runs();
   else if (beat?.cue === "dark") el("veil").classList.add("on");
   else if (beat?.cue) argosDid = beat.cue;
@@ -683,6 +687,31 @@ function revealed() {
 }
 goals.push(joinGoal, athenaGoal, princeGoal, argosGoal);
 
+// ───────── The fight with Irus: fight.ts moves everyone, and climb.ink has the words
+const bout = fight(beggar, (words) => {
+  begin(words);
+  // How he hit holds, as an answer does, if the page closes on what they say to it.
+  if (words === "bout_won") journey.settled({ irus: "light" });
+  if (words === "bout_hard") journey.settled({ irus: "hard" });
+  save();
+});
+/** It is the two of them now, and the view stays where it is. */
+function fightBegins() {
+  bout.starts(set.court.crowd(!facts.away));
+  gateway.visible = false;
+  pos.set(facing.x, home.y, facing.z);
+  save();
+}
+/** He goes back in, and finds himself by the door again. */
+function goesIn() {
+  cut(() => {
+    bout.ends();
+    gateway.visible = true;
+    pos.set(afterwards.x, ground(afterwards.x, afterwards.z), afterwards.z);
+    turn = Math.PI;
+    save();
+  });
+}
 // ───────── The court and the hall: what happens there is in scenes/court.ts
 const palace = courtStory(
   {
@@ -703,11 +732,20 @@ const palace = courtStory(
       paint();
     },
     nightfall: (after) => (duskAt = t + after),
+    squaresUp() {
+      stop();
+      journey.remember("irus", pos);
+      begin("bout", bout.irus, () => cut(fightBegins));
+    },
+    fighting: bout.on,
+    goesIn,
+    irus: bout.irus,
   },
   opened.hallLeft,
 );
 // ───────── The evening after it: what happens there is in scenes/penelope.ts
-const hearthside = fireside(),
+const rooms = upstairs(),
+  hearthside = fireside(),
   night = penelopeStory({
     facts,
     him: pos,
@@ -716,6 +754,7 @@ const hearthside = fireside(),
     playing: () => playingName,
     end: (after) => (endAt = t + after),
     ending: () => !!endAt,
+    overheard: set.court.tells,
   });
 // ───────── The farm on trial: what happens there is in scenes/newfarm.ts
 const basketGirl = facts.trial ? ossa() : undefined;
@@ -896,7 +935,7 @@ function goesOn() {
   if (facts.caught) el("veil").classList.add("on");
   if (stowed) chest.set(niche.x, 0.1, niche.z - 0.55);
   if (!finished && (facts.met_nurse || facts.caught)) endAt = t + 2.5;
-  if (facts.word_sent && !facts.dusk) duskAt = t + 2.5;
+  if (facts.rebuked && !facts.dusk) duskAt = t + 2.5;
   // What he had just decided holds, whether or not he would go back to them.
   const scene = ASKS.find((name) => name === journey.cutOff());
   if (scene) return asking[scene]();
@@ -945,6 +984,12 @@ const spread = () => {
 };
 canvas.onpointerdown = (e) => {
   if (e.button || talking()) return;
+  if (bout.on()) {
+    if (cutTo) return;
+    canvas.setPointerCapture(e.pointerId);
+    bout.draw();
+    return;
+  }
   // A tap moves the crossing along.
   if (leg >= 0) {
     if (leg === 1 && playing && !atSea()) {
@@ -978,6 +1023,10 @@ canvas.onpointermove = (e) => {
 const steering = () =>
   !!finger && (finger.moved || performance.now() - finger.since > 220);
 canvas.onpointerup = canvas.onpointercancel = (e) => {
+  if (bout.on()) {
+    if (e.type === "pointerup") bout.strike();
+    else bout.rests();
+  }
   fingers.delete(e.pointerId);
   const f = finger;
   if (f && e.type === "pointerup" && !steering()) tap(f.x, f.y);
@@ -1077,14 +1126,25 @@ addEventListener("keydown", (e) => {
     if ((key === " " || key === "enter" || key === "e") && !e.repeat)
       if (!beat!.answers.length && !(e.target instanceof HTMLButtonElement))
         forward();
+  } else if (bout.on()) {
+    if (key === " " && !e.repeat && !cutTo) {
+      e.preventDefault();
+      bout.draw();
+    }
   } else if (key in arrows) {
     path = [];
     heading = undefined;
     keys.add(key);
   } else if (key === "e") el("action").click();
 });
-addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
-addEventListener("blur", () => keys.clear());
+addEventListener("keyup", (e) => {
+  if (e.key === " ") bout.strike();
+  keys.delete(e.key.toLowerCase());
+});
+addEventListener("blur", () => {
+  keys.clear();
+  bout.rests();
+});
 
 // How much the camera flattens the ground.
 const slant = 28 / Math.hypot(28, 31);
@@ -1180,6 +1240,12 @@ function walk(dt: number) {
     heading = undefined;
     return 0;
   }
+  // He sees the stool, and her, from where he stands.
+  if (bout.on() || palace.holds()) {
+    path = [];
+    heading = undefined;
+    return 0;
+  }
   if (keys.size || steering()) getsUp();
   if (talking() || seated || seatInside() || hugging || leg >= 0) return 0;
   if (facts.caught || playingName === "caught") return 0;
@@ -1254,6 +1320,20 @@ function along(size: number) {
   }
   if (path.length === 1 && far(pos, path[0]) < 0.05) path = [];
   return gone;
+}
+/** The stool drives him back, away from Antinous. */
+function drivenBack(dt: number) {
+  const hurt = t - set.court.hitAt();
+  if (hurt < 0 || hurt > 0.45) return;
+  const from = set.court.chief,
+    gap = far(pos, from) || 1,
+    size = 5.2 * (1 - hurt / 0.45) * dt,
+    to = {
+      x: pos.x + ((pos.x - from.x) / gap) * size,
+      z: pos.z + ((pos.z - from.z) / gap) * size,
+    };
+  turn = Math.atan2(from.x - pos.x, from.z - pos.z);
+  if (pass(pos, to)) Object.assign(pos, to);
 }
 /** The height he walks at. The ground is made of small slopes, and he would
  * bob on every one of them. */
@@ -1718,7 +1798,14 @@ function others(dt: number) {
     cue: palace.did(),
     carrying: facts.jug === "carried",
     maidComes: palace.maidComes(),
+    fighting: bout.on(),
+    rise: palace.rise(),
   });
+  const indoors = far(pos, home) < 40;
+  if (indoors && facts.in_court) nearby();
+  rooms.update(t, dt, indoors, facts.queen_heard && !facts.word_sent);
+  if (bout.on()) bout.update(dt, speaker);
+  else bout.stands(t, dt, palace.irusWaits(), pos, speaker === "Irus");
   hearthside.update(t, dt, pos, night.evening(speaker));
   // The dogs were made for the game's yard, so tell them where he is in it.
   const inTheirs = new T.Vector3(pos.x - yard.x, top, pos.z - yard.z);
@@ -1828,16 +1915,28 @@ function odysseus(dt: number, gone: number) {
     );
     cover.rotation.y = a;
   }
+  if (bout.on()) {
+    own.root.visible = false;
+    for (const image of images) image.root.visible = false;
+    return;
+  }
   const atPool = far(pos, pool) < 5.5,
+    hurt = t - set.court.hitAt(),
     lurch =
-      t - staggered < 0.9 ? Math.sin(((t - staggered) / 0.9) * Math.PI) : 0;
+      t - staggered < 0.9
+        ? Math.sin(((t - staggered) / 0.9) * Math.PI)
+        : hurt > 0 && hurt < 0.9
+          ? 1.6 * Math.sin((hurt / 0.9) * Math.PI)
+          : 0,
+    // Without a night's sleep the stool puts him on the ground.
+    floored = !facts.slept && hurt > 0.1 && hurt < 3;
   // Whichever face Athena has given him last.
   const old = looksOld(facts) && !(facts.aged && hugging && (facts.shown || !trial || !facts.disguised));
   [own, beggar].forEach((body, i) => {
     body.root.visible = old === !!i;
     body.root.position.copy(pos);
     body.root.rotation.y = own.root.rotation.y;
-    body.pose(t, gone, dt, speaks, false, crouch, hugging);
+    body.pose(t, gone, dt, speaks, false, crouch || floored, hugging);
     lay(body, lying);
     if (seatInside()) body.root.position.y += trial?.seat()?.up ?? 0.34;
     body.root.rotation.order = "YXZ";
@@ -1875,6 +1974,7 @@ function resize() {
   ceiling =
     document.querySelector("header")!.getBoundingClientRect().top + 44;
   camera.resize();
+  bout.resize();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
   renderer.setSize(innerWidth, innerHeight);
 }
@@ -1883,6 +1983,7 @@ addEventListener("resize", resize);
 function shots() {
   const list: Shot[] = [
     ...night.shots(),
+    ...palace.shots(),
     ...(trial?.shots() ?? []),
     ...(morningAfter?.shots() ?? []),
   ];
@@ -1961,6 +2062,7 @@ sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.normalBias = 0.04;
 const day = daylight(sun);
+const sky = scene.children.find((o) => o instanceof T.HemisphereLight) as T.HemisphereLight;
 const shine = lantern();
 if (facts.gifts_hidden) set.nymphs.seal(1);
 
@@ -2130,6 +2232,7 @@ function nameThem() {
       hugging ||
       playingName === "argos" ||
       palace.bare() ||
+      bout.on() ||
       (facts.caught && !talking()) ||
       !el("end").hidden,
     floor =
@@ -2183,7 +2286,14 @@ function labels() {
   const close =
     talking() || heading || dogsAt || seated ? undefined : beside();
   taught ||= strides > 2.5;
-  el("hint").classList.toggle("on", !taught && !close && !beat && t > 0.8);
+  const fights = bout.on();
+  if (fights)
+    el("hint").textContent = written("prompt", bout.tooSoft() ? "strike_longer" : "strike");
+  document.body.classList.toggle("fights", fights);
+  el("hint").classList.toggle(
+    "on",
+    fights ? bout.waits() && !facts.irus && !cutTo : !taught && !close && !beat && t > 0.8,
+  );
   if (beat?.kind === "aside") {
     // In the house, over whoever is speaking, as his name is.
     const who =
@@ -2220,7 +2330,8 @@ function labels() {
       }
     }
     // At the stable doors the words sit low, like a thought, and leave the hound clear.
-    if (playingName === "argos") {
+    // So they do in the fight.
+    if (playingName === "argos" || fights) {
       left = innerWidth / 2;
       top = innerHeight - 90;
     }
@@ -2339,6 +2450,7 @@ const heard = (gone: number): Heard => ({
   still,
   indoors: inCave(),
   hearth,
+  hushed: facts.struck,
   goats: flock,
 });
 let savedAt = 0,
@@ -2360,6 +2472,7 @@ function live(passed: number) {
       morning || leg >= 0 || (!!asleepAt && t > asleepAt + 1),
     ) || turned;
   const gone = walk(dt);
+  drivenBack(dt);
   if (held) hemmedIn += dt;
   else if (hemmedIn < 0.6 || !touching(pos)) hemmedIn = 0;
   held = false;
@@ -2380,6 +2493,16 @@ function live(passed: number) {
     pos.x += (argosAt.x + 2 - pos.x) * Math.min(1, dt * 2.2);
     pos.z += (argosAt.z + 1.3 - pos.z) * Math.min(1, dt * 2.2);
     turn = Math.atan2(argosAt.x - pos.x, argosAt.z - pos.z);
+  }
+  // He goes out to Irus, so that the two of them stand side by side.
+  if (playingName === "bout") {
+    pos.x += (facing.x - pos.x) * Math.min(1, dt * 3);
+    pos.z += (facing.z - pos.z) * Math.min(1, dt * 3);
+  }
+  // He hears her, and turns to where she is.
+  if (playingName === "listens" || playingName === "rebuke") {
+    const she = playingName === "listens" ? windowAt : downAt;
+    turn = Math.atan2(she.x - pos.x, she.z - pos.z);
   }
   if (seated) {
     pos.x += (seat.x - pos.x) * Math.min(1, dt * 5);
@@ -2515,7 +2638,12 @@ function frame(now: number) {
   renderer.shadowMap.needsUpdate = frames++ < 1 || turned;
   if (turned) oneOff.push("shadows redrawn");
   turned = false;
-  renderer.render(scene, cam);
+  if (bout.on()) {
+    // The light goes as they fall quiet.
+    sun.intensity *= bout.light();
+    sky.intensity *= 0.4 + 0.6 * bout.light();
+  }
+  renderer.render(scene, bout.on() ? bout.cam : cam);
   firsts();
   drops.drew(() => ({
     triangles: renderer.info.render.triangles,
@@ -2644,7 +2772,8 @@ if (checking)
         nurseHere: hearthside.nurseHere(),
       }),
       /** For scripts/same-game, which writes down all that can be seen. */
-      world: () => ({ scene, cam, playing: playingName }),
+      world: () => ({ scene, cam: bout.on() ? bout.cam : cam, playing: playingName }),
+      fight: { ...bout, where: () => ({ x: bout.irus.x, z: bout.irus.z }) },
       names: () => names.shown(),
       diamonds: () => news.boxes(),
       /** All that he could go up to now. */
