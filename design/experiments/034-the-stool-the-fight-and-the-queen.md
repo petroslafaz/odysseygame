@@ -55,4 +55,4 @@ Play the fight three times: let go at once, let go when they are loudest, hold o
 
 ## Decision
 
-Open until Petros has played it.
+Petros played it on 1 January: “Cool I like it”. Not merged yet.
